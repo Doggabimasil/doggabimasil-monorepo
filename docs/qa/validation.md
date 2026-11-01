@@ -1,6 +1,6 @@
 # 도깨비마실 사용자 검증·성공 지표
 
-[전체 PRD](README.md) · [공통 기준](common.md) · [개발 운영](development-workflow.md)
+[전체 PRD](../prd/00-root.md) · [공통 기준](../prd/01-common.md) · [개발 운영](../planning/development-workflow.md)
 
 v1.1 · 2026-11-01 · 상태: 검증 계획 제안. 참여자 모집·조사·측정은 아직 수행 결과가 연결되지 않았다. 민섭이 과제·판정을 조율하고 각 주담당이 자기 기능의 관찰·결함 분석을 맡는다.
 

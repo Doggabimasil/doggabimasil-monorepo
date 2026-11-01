@@ -5,4 +5,7 @@ The repo includes an `index.html` file (so it can render a web page), two GitHub
 
 ## 프로젝트 문서
 
-- [도깨비마실 PRD](docs/prd/README.md)
+- [도깨비마실 PRD](docs/prd/00-root.md)
+- [PRD 작성·읽기 가이드](docs/guides/01-prd.md)
+- [상세 명세 가이드](docs/guides/02-spec.md)
+- [바이브 코딩 가이드](docs/guides/03-vibe-coding.md)

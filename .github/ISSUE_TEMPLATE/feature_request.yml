@@ -53,7 +53,7 @@ body:
     attributes:
       label: 관련 PRD 요구사항
       description: 관련 문서나 요구사항 ID가 있다면 적어주세요.
-      placeholder: 예) docs/prd/map-location.md, MAP01
+      placeholder: 예) docs/prd/02-map-location.md, MAP01
     validations:
       required: false
 
