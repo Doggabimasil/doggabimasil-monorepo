@@ -82,6 +82,16 @@ CREATE TABLE IF NOT EXISTS chat_summaries (
     UNIQUE (uid, story_id)
 );
 
+-- DEFAULT는 INSERT에만 적용되므로 요약 교체(UPDATE·UPSERT) 시 updated_at을 갱신한다. 직접 지정한 값은 그대로 둔다.
+CREATE TRIGGER IF NOT EXISTS trg_chat_summaries_updated_at
+AFTER UPDATE ON chat_summaries
+FOR EACH ROW WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE chat_summaries
+    SET updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+    WHERE summary_id = NEW.summary_id;
+END;
+
 -- [운영] AI 답변 신고 — 신고한 답변만 증거로 보관, 처리 후 파기
 CREATE TABLE IF NOT EXISTS reports (
     report_id    INTEGER PRIMARY KEY AUTOINCREMENT,
