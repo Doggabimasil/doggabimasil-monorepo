@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: doggabimasil-server
+  datasource:
+    # DB 파일 위치: 기본 backend/data/, 배포 VM에서는 DB_PATH 환경변수로 영구 디스크 경로 지정
+    url: jdbc:sqlite:${DB_PATH:./data/doggabimasil.db}?foreign_keys=on&journal_mode=WAL&busy_timeout=5000
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1     # SQLite는 쓰기 1개씩 → 첫 출시 규모에선 1로 단순하게
+  sql:
+    init:
+      mode: always             # SQLite는 '내장 DB'로 인식 안 되므로 always 필요
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+server:
+  port: 8080
