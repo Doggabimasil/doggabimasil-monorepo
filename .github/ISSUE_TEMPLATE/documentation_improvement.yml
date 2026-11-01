@@ -1,0 +1,47 @@
+name: 문서 개선
+description: PRD, 개발 안내, 프로젝트 문서의 오류나 개선점을 제안해주세요.
+title: "[DOCS] "
+assignees: []
+
+body:
+  - type: dropdown
+    id: document-area
+    attributes:
+      label: 문서 영역
+      options:
+        - 전체 PRD·공통 기준
+        - 지도·위치
+        - 해설·음성
+        - AI·RAG
+        - 인증·DB
+        - 도감·기능 통합
+        - 개발 운영·실행 안내
+        - GitHub Actions·저장소 설정
+        - 기타
+    validations:
+      required: true
+
+  - type: input
+    id: document-path
+    attributes:
+      label: 대상 문서 경로
+      description: 수정이 필요한 파일의 저장소 기준 경로를 적어주세요.
+      placeholder: 예) docs/prd/ai-rag.md
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue
+    attributes:
+      label: 문제점
+      description: 어떤 내용이 잘못되었거나 부족한지 설명해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 개선 제안
+      description: 원하는 수정 방향이나 참고할 근거를 작성해주세요.
+    validations:
+      required: false
