@@ -45,7 +45,7 @@ class ServerApplicationTests {
 	@Test
 	void chatSummaryUpdatedAtChangesOnUpdate() {
 		jdbc.update("INSERT INTO users (uid, nickname, provider, terms_version, agreed_at) VALUES ('u1', 'n', 'email', 'v1', '2026-11-01T00:00:00Z')");
-		jdbc.update("INSERT INTO stories (story_id, site_id, seq, title, script) VALUES ('s1', 'jeongneung', 1, 't', 'sc')");
+		jdbc.update("INSERT INTO stories (story_id, site_id, seq, title, script) VALUES ('s1', 'JEONGNEUNG', 1, 't', 'sc')");
 		jdbc.update("INSERT INTO chat_summaries (uid, story_id, summary, updated_at) VALUES ('u1', 's1', 'old', '2000-01-01T00:00:00Z')");
 
 		jdbc.update("""

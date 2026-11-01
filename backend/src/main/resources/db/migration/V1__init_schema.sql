@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 -- [콘텐츠] 유적지 3곳
 CREATE TABLE IF NOT EXISTS sites (
-    site_id          TEXT PRIMARY KEY,               -- 'jeongneung' | 'uireung' | 'simujang'
+    site_id          TEXT PRIMARY KEY,               -- 'JEONGNEUNG' | 'UIREUNG' | 'SIMWOOJANG'
     name             TEXT NOT NULL,
     lat              REAL NOT NULL,
     lng              REAL NOT NULL,
