@@ -26,7 +26,7 @@ body:
     attributes:
       label: 대상 문서 경로
       description: 수정이 필요한 파일의 저장소 기준 경로를 적어주세요.
-      placeholder: 예) docs/prd/ai-rag.md
+      placeholder: 예) docs/prd/04-ai-rag.md
     validations:
       required: true
 
