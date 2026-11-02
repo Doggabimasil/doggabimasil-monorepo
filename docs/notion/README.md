@@ -15,7 +15,7 @@
 - [팀원 정보](databases/members.md) — 5명
 - [개발 스프린트·회고](databases/sprints.md) — 2개
 - [작업 보드](databases/tasks.md) — 73개
-- [기존 PRD](../prd/README.md)
+- [기존 PRD](../prd/00-root.md)
 
 ## 수정 방법
 

@@ -1,0 +1,1 @@
+evaluation_id,site_id,story_id,question,prior_context,expected_status,expected_claims,expected_source_ids,source_locator,content_version,reviewed_by,reviewed_at,actual_status,actual_text,actual_source_ids,retrieved_chunk_ids,retrieval_pass,grounding_pass,latency_ms,build_version,model_version,verdict,notes
