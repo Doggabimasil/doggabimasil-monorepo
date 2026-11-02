@@ -4,8 +4,8 @@
 
 | 항목 | 기준 |
 |---|---|
-| 버전·상태 | v1.6 · 2026-11-03 · 제품 요구사항 검토 기준. 구현·팀 리뷰·평가 완료를 의미하지 않음 |
-| 책임·협업 | 민섭: AI·RAG·사실/출처 검수·제품 우선순위 / 예림: 역사 자료·출처 수집 / 원섭: 음성 / 연주: 인증·개인정보·DB / 지훈: 도감·통합 |
+| 버전·상태 | v1.6 · 2026-11-02 · 제품 요구사항 검토 기준. 구현·팀 리뷰·평가 완료를 의미하지 않음 |
+| 책임·협업 | 민섭: AI·RAG·사실/출처 검수·글자/출처/상태 API 제공·제품 우선순위 / 예림: 역사 자료·출처 수집 / 원섭: 질문 API 앱 연결·음성 생성/재생 / 연주: 인증·개인정보·DB / 지훈: 도감·통합 |
 | 목표 제공 | 첫 테스트 정릉 1곳, 정식 출시 정릉·의릉·심우장 3곳. 일정은 개발 운영 참조 |
 | 정책 원본 | 공통 권한·한도·보관·현장/수집 정책은 01-common, AI 상세 동작은 이 문서. 충돌 시 같은 변경에서 함께 수정 |
 | 문서 경계 | 구현 계약은 spec, 작업·배정은 planning, 실행 검증은 qa. 현장 반경·80% 청취는 기존 추천안이며 실측·사용성 검증 필요 |
@@ -42,6 +42,12 @@ P1·P2는 구현 순서이며 출시 필수 여부와 다르다. CHAT01~04는 �
 | AI-GWT04 | 현장 밖 또는 위치 확인 불가 | 새 질문 전송 시도 | 새 생성 차단·원인과 재확인 안내. 기존 글자·출처 조회는 유지 |
 | AI-GWT05 | 유효 답변과 수집 자격 또는 기존 수집 존재 | 요약 미선택으로 저장 | 요약 생성·차감 없음. 기존 저장 요약 유지 |
 | AI-GWT06 | 기존 질문 처리 중 | 연속 탭·취소·장소 변경 | 중복 처리 방지, 취소·변경 후 늦은 결과를 새 문맥에 표시·재생·저장하지 않음 |
+
+### 이번 연결의 책임·완료 경계
+
+민섭은 RAG 글자 답변·출처·처리 상태 API와 원섭이 사용할 계약·실제 실행 정보를 제공한다. 원섭은 API를 앱에 연결하고 정상·부분 답변의 음성 생성·재생을 구현한다. 민섭 질문 API에서 음성 파일까지 반환하는 범위로 확대하지 않는다. 공급자 비밀키는 서버에 두며 앱에 배포하지 않는다.
+
+연결 완료는 원섭이 **실제 API로 글자·출처를 표시**하고 음성 기능과 연결한 실행 증거로 판정한다. API 제공·앱 글자 연결·음성 공동 검증은 각각 구분하고, 명세·합성 응답만으로 완료 처리하지 않는다. 이번 주 목표·작업·자료 인수는 [개발 계획](../planning/ai-development-plan.md), 요청/응답 계약은 SPEC에서 관리한다.
 
 ## 3. 필수 요구사항
 
@@ -230,4 +236,5 @@ CHAT01~04는 모두 출시 필수다. 아래는 요구사항의 요약이며 실
 
 - [Atlassian PRD 템플릿](https://www.atlassian.com/software/confluence/templates/product-requirements), [GitHub Spec Kit 기능 명세 템플릿](https://github.com/github/spec-kit/blob/main/templates/spec-template.md): 문서 구성 참고, 2026-11-02 확인. 수요·성과·업계 사용 빈도를 입증하는 자료는 아님.
 - [관련 지도 PRD](02-map-location.md) · [음성 PRD](03-narration-voice.md) · [인증·DB PRD](05-auth-database.md) · [도감 PRD](06-collection-integration.md).
-- [AI 설계 초안](../spec/04-ai-rag.md) · [작업 백로그](../planning/feature-backlog.md) · [개발 운영](../planning/development-workflow.md).
+- [AI 상세 명세 제안](../spec/04-ai-rag.md) · [민섭 개발 계획](../planning/ai-development-plan.md) · [원섭 API 연동](../handoffs/ai-api-wonseop.md).
+- [예림 자료 인수](../handoffs/ai-data-intake.md) · [AI API 검증](../qa/ai-api-validation.md) · [공통 작업 백로그](../planning/feature-backlog.md).

@@ -120,12 +120,15 @@ docs/
 ├── spec/      # 공통 계약·기능별 기술 설계 초안
 ├── planning/  # 개발 운영·기능별 작업 백로그
 ├── qa/        # 사용자 검증·측정·출시 판정 계획
-└── templates/ # 별도 SPEC 작성 양식
+├── templates/ # 별도 SPEC·자료·평가 작성 양식
+└── handoffs/  # 자료 인수·API 연동 안내·합성 예시
 ```
 
 처음 참여하면 [PRD 가이드](../guides/01-prd.md) → 이 문서 → 공통 기준 → 담당 기능 PRD를 읽는다. 구현 전에는 [SPEC 가이드](../guides/02-spec.md)와 기능 설계 초안을, AI로 개발할 때는 [바이브 코딩 가이드](../guides/03-vibe-coding.md)를 확인한다. 제품 동작은 PRD, 구현 계약은 spec, 작업·일정은 planning, 검증 실행은 qa에서 관리한다.
 
 작성 방식은 SDD를 적용한다. PRD와 SPEC은 별도 문서로 유지하고, 구현 항목·명세 작성 기준은 [SPEC 가이드](../guides/02-spec.md)와 [템플릿](../templates/spec-template.md)에 둔다. 각 구현 작업에서 요구사항·명세·작업·검증 결과의 연결을 유지한다.
+
+민섭의 정릉 RAG API 개발 진입점은 [개발 계획](../planning/ai-development-plan.md)이다. 예림 자료 인수 → 검수 기준본 → 대본/RAG 분리 → 실제 API → 원섭 앱/음성 연결 순서와 준비 상태를 여기서 확인한다.
 
 ## 9. 문서 탐색과 참고 근거
 

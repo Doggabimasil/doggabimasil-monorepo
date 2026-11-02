@@ -1,0 +1,21 @@
+<data-source url="{{collection://4071e85e-e44d-80b4-aa41-000b955a55b1}}">
+The title of this Data Source is: 팀원 정보
+
+Here is the database's configurable state:
+Properties with `readOnly: true` are synced or system-managed. Do not try to update their values with page update tools.
+<data-source-state>
+{"name":"팀원 정보","schema":{"github":{"description":"","name":"github","type":"text"},"맡은 작업":{"dataSourceUrl":"collection://d3d92749-b784-4d33-ade2-4f0a19ed5f4e","description":"","name":"맡은 작업","propertyUrl":"collectionProperty://d3d92749-b784-4d33-ade2-4f0a19ed5f4e/UFE8XQ","type":"relation"},"역할":{"description":"","name":"역할","options":[{"color":"pink","description":"","name":"도감/통합","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/NTlhNzM3MzQtOTU4Ni00MTA1LWFiNjctMmExNjAzODhkMzhk"},{"color":"blue","description":"","name":"인증/DB","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/NDQ4NTM3ODQtNDAzMS00YjMyLTgzMzUtNzNhYjAwMTQyZmNk"},{"color":"red","description":"","name":"AI/RAG","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/OTU3ODM3MDMtNzkwOC00YTgzLWJlZGItNzQ2Njk5ZGJmMDlm"},{"color":"brown","description":"","name":"해설/음성","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/MTI4YThjY2EtZjZiOS00MDA1LThlYmQtMzExNDBhMTk4Y2Y2"},{"color":"orange","description":"","name":"지도/도착감지","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/Y2RjZWI0NDgtMDJkMC00NjYwLThlNWMtY2RmN2EwMTg4Y2Qw"},{"color":"purple","description":"","name":"팀장","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/YjVlNmI5ZDQtZjBmZS00Zjk3LThhNWMtMGQ3YzhhMDJjNzNk"},{"color":"yellow","description":"","name":"SM","url":"collectionPropertyOption://4071e85e-e44d-80b4-aa41-000b955a55b1/PWI6bg/NjM1ZjRmZGYtODQ3Zi00ZDdhLWFmZmMtZWYxMjVhNjNlNDVm"}],"type":"multi_select"},"이름":{"description":"","name":"이름","type":"title"}},"url":"collection://4071e85e-e44d-80b4-aa41-000b955a55b1"}
+</data-source-state>
+
+Here is the SQLite table definition for this data source.
+<sqlite-table>
+CREATE TABLE IF NOT EXISTS "collection://4071e85e-e44d-80b4-aa41-000b955a55b1" (
+	url TEXT UNIQUE,
+	createdTime TEXT, -- ISO-8601 datetime string, automatically set. This is the canonical time for when the page was created.
+	"역할" TEXT, -- JSON array with zero or more of ["도감/통합", "인증/DB", "AI/RAG", "해설/음성", "지도/도착감지", "팀장", "SM"]
+	"github" TEXT,
+	"맡은 작업" TEXT, -- JSON array of page URLs relating to {{collection://d3d92749-b784-4d33-ade2-4f0a19ed5f4e}} data source, you must "view" {{collection://d3d92749-b784-4d33-ade2-4f0a19ed5f4e}} to query this column
+	"이름" TEXT
+)
+</sqlite-table>
+</data-source>
