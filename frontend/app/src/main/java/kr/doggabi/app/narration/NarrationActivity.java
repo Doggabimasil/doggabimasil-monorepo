@@ -1,0 +1,456 @@
+package kr.doggabi.app.narration;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
+
+import java.text.DecimalFormat;
+import java.util.List;
+import java.util.Locale;
+
+import kr.doggabi.app.R;
+import kr.doggabi.app.narration.NarrationViewModel.Mode;
+import kr.doggabi.app.chat.AnswerSource;
+import kr.doggabi.app.chat.AnswerStatus;
+import kr.doggabi.app.chat.QuestionController;
+import kr.doggabi.app.chat.QuestionResult;
+import kr.doggabi.app.site.StoryContent;
+
+/**
+ * 도깨비불: 선택한 장소의 기본 해설 재생과 인물 질문.
+ * Figma 368:17585 기준으로 확장형·미니 플레이어와 질문 시트를 오간다.
+ */
+public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
+
+    private static final long SEEK_STEP_MS = 15_000;
+    private static final float[] SPEEDS = {1f, 1.25f, 1.5f, 0.75f};
+
+    private final DecimalFormat speedFormat = new DecimalFormat("0.0#");
+
+    private NarrationViewModel model;
+    private StoryContent story;
+    private NarrationPlayer player;
+    private QuestionController questions;
+
+    private long positionMs;
+    private long durationMs;
+
+    private View expandedPlayer;
+    private View miniPlayer;
+    private View questionSheet;
+
+    private TextView expandedMeta;
+    private WaveformView waveform;
+    private TextView speedButton;
+    private LinearProgressIndicator expandedProgress;
+    private TextView expandedPosition;
+    private TextView expandedDuration;
+    private TextView narrationStatus;
+    private MaterialButton playButton;
+
+    private LinearProgressIndicator miniProgress;
+    private TextView miniMeta;
+    private MaterialButton miniPlayButton;
+
+    private TextView questionNowPlaying;
+    private NestedScrollView chatScroll;
+    private TextView myQuestion;
+    private View answerRow;
+    private CircularProgressIndicator sendingIndicator;
+    private TextView answerText;
+    private View sourceRow;
+    private LinearLayout sourceList;
+    private MaterialButton retryButton;
+    private EditText questionInput;
+    private View sendButton;
+    private TextView questionError;
+
+    private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            closeQuestion();
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_narration);
+        View root = findViewById(R.id.narration_root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        model = new ViewModelProvider(this).get(NarrationViewModel.class);
+        story = model.story;
+        player = model.player;
+        questions = model.questions;
+        bindViews();
+        bindStory();
+
+        playButton.setOnClickListener(v -> onPlayButton());
+        miniPlayButton.setOnClickListener(v -> onPlayButton());
+        findViewById(R.id.back_15_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
+        findViewById(R.id.forward_15_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
+        speedButton.setOnClickListener(v -> {
+            model.speedIndex = (model.speedIndex + 1) % SPEEDS.length;
+            player.setSpeed(SPEEDS[model.speedIndex]);
+            showSpeed();
+        });
+        findViewById(R.id.minimize_button).setOnClickListener(v -> setMode(Mode.MINI));
+        findViewById(R.id.expand_button).setOnClickListener(v -> setMode(Mode.EXPANDED));
+        findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
+        findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
+        findViewById(R.id.mini_ask_button).setOnClickListener(v -> openQuestion());
+        findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
+        findViewById(R.id.report_button).setOnClickListener(v ->
+                Toast.makeText(this, R.string.answer_report_pending, Toast.LENGTH_SHORT).show());
+        sendButton.setOnClickListener(v -> onSend());
+        questionInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_SEND) return false;
+            onSend();
+            return true;
+        });
+        retryButton.setOnClickListener(v -> {
+            retryButton.setVisibility(View.GONE);
+            questions.retry();
+        });
+        getOnBackPressedDispatcher().addCallback(this, closeQuestionOnBack);
+
+        showSpeed();
+        if (model.myQuestion != null) {
+            myQuestion.setText(model.myQuestion);
+            myQuestion.setVisibility(View.VISIBLE);
+        }
+        setMode(model.mode);
+        model.attach(this);
+    }
+
+    private void bindViews() {
+        expandedPlayer = findViewById(R.id.player_expanded);
+        miniPlayer = findViewById(R.id.player_mini);
+        questionSheet = findViewById(R.id.question_sheet);
+
+        expandedMeta = findViewById(R.id.expanded_meta);
+        waveform = findViewById(R.id.waveform);
+        speedButton = findViewById(R.id.speed_button);
+        expandedProgress = findViewById(R.id.expanded_progress);
+        expandedPosition = findViewById(R.id.expanded_position);
+        expandedDuration = findViewById(R.id.expanded_duration);
+        narrationStatus = findViewById(R.id.narration_status);
+        playButton = findViewById(R.id.play_button);
+
+        miniProgress = findViewById(R.id.mini_progress);
+        miniMeta = findViewById(R.id.mini_meta);
+        miniPlayButton = findViewById(R.id.mini_play_button);
+
+        questionNowPlaying = findViewById(R.id.question_now_playing);
+        chatScroll = findViewById(R.id.chat_scroll);
+        myQuestion = findViewById(R.id.my_question);
+        answerRow = findViewById(R.id.answer_row);
+        sendingIndicator = findViewById(R.id.sending_indicator);
+        answerText = findViewById(R.id.answer_text);
+        sourceRow = findViewById(R.id.source_row);
+        sourceList = findViewById(R.id.source_list);
+        retryButton = findViewById(R.id.retry_button);
+        questionInput = findViewById(R.id.question_input);
+        sendButton = findViewById(R.id.send_button);
+        questionError = findViewById(R.id.question_error);
+    }
+
+    private void bindStory() {
+        String ask = getString(R.string.ask_persona, story.persona);
+        ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
+        ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
+        ((TextView) findViewById(R.id.expanded_title)).setText(story.title);
+        ((TextView) findViewById(R.id.mini_title)).setText(story.title);
+        ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
+        ((MaterialButton) findViewById(R.id.mini_ask_button)).setText(ask);
+        ((TextView) findViewById(R.id.question_title)).setText(ask);
+        ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
+        ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
+        questionInput.setHint(getString(R.string.question_hint, story.persona));
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // 백그라운드·화면 이동 시 일시정지. 복귀해도 자동 재생하지 않는다.
+        // 회전 등으로 화면만 다시 만들어질 때는 재생을 이어간다.
+        if (!isChangingConfigurations()) player.pause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
+        model.detach(this);
+    }
+
+    // --- 화면 모양 ---
+
+    private void setMode(Mode newMode) {
+        model.mode = newMode;
+        expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
+        miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
+        questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
+        closeQuestionOnBack.setEnabled(newMode == Mode.QUESTION);
+    }
+
+    /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
+    private void openQuestion() {
+        setMode(Mode.QUESTION);
+        questionInput.requestFocus();
+    }
+
+    private void closeQuestion() {
+        hideKeyboard();
+        questionInput.clearFocus();
+        // Figma 09: 질문을 닫으면 같은 해설의 미니 플레이어로 돌아간다.
+        setMode(Mode.MINI);
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) imm.hideSoftInputFromWindow(questionInput.getWindowToken(), 0);
+    }
+
+    // --- 해설 재생 ---
+
+    private void onPlayButton() {
+        switch (player.getState()) {
+            case PLAYING:
+                player.pause();
+                break;
+            case ERROR:
+                player.retry();
+                break;
+            case READY:
+            case PAUSED:
+            case COMPLETED:
+                // 최종기획안 C04: 위치 권한·현장 여부와 관계없이 시작 버튼으로 재생한다.
+                player.play();
+                break;
+            default:
+                break;
+        }
+    }
+
+    private void showSpeed() {
+        String speed = speedFormat.format(SPEEDS[model.speedIndex]);
+        speedButton.setText(getString(R.string.narration_speed, speed));
+        speedButton.setContentDescription(getString(R.string.narration_speed_description, speed));
+    }
+
+    @Override
+    public void onStateChanged(NarrationPlayer.State state) {
+        boolean enabled = state != NarrationPlayer.State.LOADING
+                && state != NarrationPlayer.State.IDLE;
+        boolean playing = state == NarrationPlayer.State.PLAYING;
+        @DrawableRes int icon = playing ? R.drawable.ic_pause_large : R.drawable.ic_play_small;
+        @StringRes int description = playing ? R.string.narration_pause
+                : state == NarrationPlayer.State.ERROR ? R.string.narration_retry
+                : R.string.narration_play;
+        for (MaterialButton button : new MaterialButton[]{playButton, miniPlayButton}) {
+            button.setEnabled(enabled);
+            button.setIconResource(icon);
+            button.setContentDescription(getString(description));
+        }
+        waveform.setActive(playing);
+        narrationStatus.setVisibility(state == NarrationPlayer.State.ERROR ? View.VISIBLE : View.GONE);
+        if (state == NarrationPlayer.State.ERROR) {
+            positionMs = 0;
+            durationMs = 0;
+        }
+        showProgress();
+    }
+
+    @Override
+    public void onProgress(long positionMs, long durationMs) {
+        this.positionMs = positionMs;
+        this.durationMs = durationMs;
+        showProgress();
+    }
+
+    private void showProgress() {
+        int max = (int) Math.max(1, durationMs);
+        expandedProgress.setMax(max);
+        expandedProgress.setProgress((int) positionMs);
+        miniProgress.setMax(max);
+        miniProgress.setProgress((int) positionMs);
+
+        String position = formatTime(positionMs);
+        String duration = formatTime(durationMs);
+        String time = getString(R.string.time_progress, position, duration);
+        NarrationPlayer.State state = player == null ? NarrationPlayer.State.IDLE : player.getState();
+        String stateLabel = getString(stateLabel(state));
+        // 확장형은 "해설 재생중"처럼 앞에 '해설'을 붙인다. "해설 종료"는 이미 붙어 있다.
+        String expandedState = state == NarrationPlayer.State.COMPLETED
+                ? stateLabel : getString(R.string.narration_state, stateLabel);
+        expandedPosition.setText(position);
+        expandedDuration.setText(duration);
+        expandedMeta.setText(getString(R.string.expanded_meta, story.persona, expandedState));
+        miniMeta.setText(getString(R.string.mini_meta, story.persona, stateLabel, time));
+        questionNowPlaying.setText(getString(R.string.question_now_playing,
+                story.siteName, story.title, stateLabel, time));
+    }
+
+    @StringRes
+    private static int stateLabel(NarrationPlayer.State state) {
+        switch (state) {
+            case READY:
+                return R.string.state_ready;
+            case PLAYING:
+                return R.string.state_playing;
+            case PAUSED:
+                return R.string.state_paused;
+            case COMPLETED:
+                return R.string.state_completed;
+            case ERROR:
+                return R.string.state_error;
+            default:
+                return R.string.state_loading;
+        }
+    }
+
+    // --- 인물 질문 ---
+
+    private void onSend() {
+        String text = questionInput.getText() == null ? "" : questionInput.getText().toString();
+        showQuestionError(null);
+        switch (questions.submit(text)) {
+            case SENT:
+                model.myQuestion = QuestionController.normalize(text);
+                myQuestion.setText(model.myQuestion);
+                myQuestion.setVisibility(View.VISIBLE);
+                break;
+            case EMPTY:
+                showQuestionError(getString(R.string.question_empty));
+                break;
+            case TOO_LONG:
+                showQuestionError(getString(R.string.question_too_long,
+                        QuestionController.MAX_LENGTH));
+                break;
+            case BUSY:
+                break;
+        }
+    }
+
+    private void showQuestionError(String message) {
+        questionError.setText(message);
+        questionError.setVisibility(message == null ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    public void onSendingChanged(boolean sending) {
+        sendButton.setEnabled(!sending);
+        sendButton.setAlpha(sending ? 0.5f : 1f);
+        if (!sending) return;
+        answerRow.setVisibility(View.VISIBLE);
+        sendingIndicator.setVisibility(View.VISIBLE);
+        answerText.setVisibility(View.GONE);
+        sourceRow.setVisibility(View.GONE);
+        retryButton.setVisibility(View.GONE);
+        scrollChatToBottom();
+    }
+
+    @Override
+    public void onResult(QuestionResult result, boolean canRetry) {
+        sendingIndicator.setVisibility(View.GONE);
+        sourceList.removeAllViews();
+        retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        if (result.status == AnswerStatus.CANCELLED) {
+            answerRow.setVisibility(View.GONE);
+            return;
+        }
+        answerRow.setVisibility(View.VISIBLE);
+        answerText.setVisibility(View.VISIBLE);
+
+        if (result.status.hasAnswer()) {
+            questionInput.setText(null);
+            answerText.setText(result.text);
+            List<AnswerSource> sources = result.sources;
+            for (int i = 0; i < sources.size(); i++) {
+                sourceList.addView(sourceView(i + 1, sources.get(i)));
+            }
+            sourceRow.setVisibility(View.VISIBLE);
+            scrollChatToBottom();
+            return;
+        }
+        sourceRow.setVisibility(View.GONE);
+        switch (result.status) {
+            case INSUFFICIENT_EVIDENCE:
+                answerText.setText(R.string.answer_insufficient);
+                break;
+            case SAFETY_REFUSAL:
+                answerText.setText(R.string.answer_refused);
+                break;
+            case CLARIFICATION:
+                answerText.setText(result.text != null
+                        ? result.text : getString(R.string.answer_clarify));
+                break;
+            case RATE_LIMITED:
+                answerText.setText(R.string.answer_rate_limited);
+                break;
+            case AUTH_REQUIRED:
+                answerText.setText(R.string.answer_auth_required);
+                break;
+            default:
+                answerText.setText(canRetry ? R.string.answer_failed : R.string.answer_failed_final);
+                break;
+        }
+        scrollChatToBottom();
+    }
+
+    private View sourceView(int number, AnswerSource source) {
+        View view = LayoutInflater.from(this).inflate(R.layout.item_source, sourceList, false);
+        ((TextView) view.findViewById(R.id.source_title)).setText(
+                getString(R.string.source_chip, number, source.publisher, source.title));
+        view.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(source.url)));
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, R.string.source_open_failed, Toast.LENGTH_SHORT).show();
+            }
+        });
+        return view;
+    }
+
+    private void scrollChatToBottom() {
+        chatScroll.post(() -> chatScroll.smoothScrollTo(0, chatScroll.getChildAt(0).getHeight()));
+    }
+
+    private static String formatTime(long ms) {
+        long seconds = Math.max(0, ms) / 1000;
+        return String.format(Locale.KOREA, "%d:%02d", seconds / 60, seconds % 60);
+    }
+}

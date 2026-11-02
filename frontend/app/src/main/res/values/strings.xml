@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">도깨비마실</string>
+
+    <string name="map_placeholder">지도 화면 연결 전 임시 배경</string>
+
+    <!-- 해설 상태: 인물 · 상태 · 시간 -->
+    <string name="state_loading">불러오는 중</string>
+    <string name="state_ready">재생 전</string>
+    <string name="state_playing">재생중</string>
+    <string name="state_paused">일시정지</string>
+    <string name="state_completed">해설 종료</string>
+    <string name="state_error">불러오기 실패</string>
+    <string name="narration_state">해설 %1$s</string>
+    <string name="expanded_meta">%1$s · %2$s · AI 합성 목소리</string>
+    <string name="mini_meta">%1$s · %2$s · %3$s</string>
+    <string name="time_progress">%1$s / %2$s</string>
+    <string name="question_now_playing">%1$s · %2$s · %3$s %4$s</string>
+
+    <string name="narration_minimize">최소화</string>
+    <string name="narration_expand">펼치기</string>
+    <string name="narration_back_15">15초 뒤로</string>
+    <string name="narration_forward_15">15초 앞으로</string>
+    <string name="narration_play">재생</string>
+    <string name="narration_pause">일시정지</string>
+    <string name="narration_retry">다시 시도</string>
+    <string name="narration_speed">%1$s×</string>
+    <string name="narration_speed_description">재생 속도 %1$s배</string>
+    <string name="narration_error">해설을 불러오지 못했어요. 재생 버튼을 눌러 다시 시도해 주세요.</string>
+
+    <string name="ask_persona">%1$s에게 질문하기</string>
+    <string name="question_hint">%1$s에게 글자로 물어보기</string>
+    <string name="question_send">보내기</string>
+    <string name="question_close">질문 닫기</string>
+    <string name="question_empty">질문을 입력해 주세요.</string>
+    <string name="question_too_long">질문은 %1$d자 이내로 적어 주세요.</string>
+    <string name="synthetic_voice_chip">AI 합성 목소리</string>
+
+    <string name="answer_insufficient">검수된 자료에서 근거를 찾지 못해 답변을 보류했어요. 다른 질문을 해 보세요.</string>
+    <string name="answer_refused">이 질문에는 답할 수 없어요.</string>
+    <string name="answer_clarify">질문을 조금 더 구체적으로 적어 주세요.</string>
+    <string name="answer_rate_limited">오늘 질문 가능 횟수를 모두 사용했어요. 해설과 도감은 계속 이용할 수 있어요.</string>
+    <string name="answer_auth_required">질문하려면 로그인이 필요해요.</string>
+    <string name="answer_failed">답변을 받지 못했어요. 한 번 다시 시도할 수 있어요.</string>
+    <string name="answer_failed_final">지금은 답변을 받을 수 없어요. 질문을 고치거나 잠시 후 새로 보내 주세요.</string>
+    <string name="answer_retry">다시 시도</string>
+    <string name="answer_report">답변 신고</string>
+    <string name="answer_report_pending">답변 신고는 서버 연결 후 사용할 수 있어요.</string>
+    <string name="source_chip">출처 %1$d · %2$s 「%3$s」</string>
+    <string name="source_open_failed">링크를 열 수 없어요.</string>
+</resources>
