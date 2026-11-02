@@ -101,6 +101,14 @@ def main():
         check("duplicate request reuses operation",status==202 and same["requestId"]==first["requestId"])
         for _ in range(2):status,done=call("POST","/questions/"+first["requestId"]+"/receipts",{"deliveryId":first["deliveryId"]})
         check("receipt is idempotent",status==200 and done["questionCharge"]=="CHARGED")
+        client_run=subprocess.run([shutil.which("python3"),str(Path(__file__).with_name("ai_api_client.py")),
+            "--base-url",f"http://127.0.0.1:{port}"],input=json.dumps(first_body),text=True,
+            capture_output=True,env={**os.environ,"AI_API_TOKEN":token},timeout=5)
+        client_result=json.loads(client_run.stdout)
+        check("handoff CLI reuses completed request",client_run.returncode==0
+              and client_result["response"]["requestId"]==first["requestId"]
+              and client_result["response"]["questionCharge"]=="CHARGED")
+        check("handoff CLI never prints authentication token",token not in client_run.stdout+client_run.stderr)
         changed={**first_body,"question":"different-question"}
         check("same request id cannot change question",call("POST","/questions",changed)[0]==409)
         status,second=call("POST","/questions",question("fixture:abstain"));check("abstention accepted",status==202)

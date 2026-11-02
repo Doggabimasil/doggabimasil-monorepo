@@ -66,6 +66,17 @@ def factory(): return Engine()
         self.assertEqual(r["error"], "AI_CONTEXT_UNAVAILABLE")
         self.assertIsNone(r["result"])
 
+    def test_supported_context_is_forwarded_without_rewriting_original_question(self):
+        source = self.module.read_text().replace('def answer(self,question):',
+            'def answer(self,question,recent_turns):\n'
+            '        assert question == "질문"\n'
+            '        assert recent_turns == [{"answerId":"old","question":"이전 질문","answer":"이전 답변"}]')
+        self.module.write_text(source)
+        self.request["recentTurns"] = [{"answerId":"old","question":"이전 질문","answer":"이전 답변"}]
+        result = self.call()
+        self.assertIsNone(result["error"])
+        self.assertFalse(list(self.root.glob("*.json")))
+
     def test_other_site_or_unexpected_private_fields_are_not_forwarded(self):
         self.request["siteId"] = "UIREUNG"
         self.assertEqual(self.call()["error"], "AI_PROVIDER_FAILED")

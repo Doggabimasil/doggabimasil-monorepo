@@ -4,6 +4,8 @@
 
 **현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 실제 Firebase 인증 어댑터·현장 실측 데이터·배포 주소는 연결 전이다. 클로드가 담당하는 RAG 추론/평가 코드는 별도이며 이 구현이 답변 품질·의릉/심우장·출시 준비 완료를 보장하지 않는다.
 
+[원섭 인수 순서·직접 호출 예제](HANDOFF.md)를 먼저 참고한다.
+
 기계 판독 명세: [OpenAPI JSON](src/main/resources/static/openapi/ai-api.json). 서버 실행 시 `GET /openapi/ai-api.json`에서도 읽을 수 있다.
 
 ## 앱 호출 순서

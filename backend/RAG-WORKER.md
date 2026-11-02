@@ -79,3 +79,22 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 현재 실험용 EmbeddingCache의 directory/write_json 인터페이스를 사용하는 런타임에서는 해당 프로세스 안에서만 영구 쿼리 캐시 쓰기를 비활성화한다. RAG 소스 파일·기존 평가 캐시는 수정하지 않으며 거절 후보 원문 저장도 끈다. 다른 캐시 구현은 API용 메모리 캐시 어댑터를 먼저 제공해야 한다. 런타임 내부의 추가 로그/파일 쓰기는 해당 RAG 모듈에서도 금지해야 한다.
 
 참고 어댑터는 현재 정릉 실험 런타임 연결용이다. 코드/manifest/worker protocol의 호환성과 최근 대화 지원은 클로드 쪽 최종 RAG 결과와 대조한다. 이 파일로 RAG 모델·프롬프트·Top4·자료 평가 규칙을 변경하지 않는다.
+
+## 콘텐츠 묶음 생성·검사
+
+`integrations/content_package.py`는 정규화한 corpus JSON·검수 anchor catalog·실험 SQLite를 읽기 전용으로 대조해 API용 evidence.json과 validation.json을 만든다. RAG 품질 개선이나 임베딩 재생성은 하지 않는다. 기존 문서/source/chunk/anchor ID를 유지하고 입력 자료·DB를 수정하지 않는다.
+
+```sh
+python3 integrations/content_package.py \
+  --corpus /absolute/path/corpus.json \
+  --catalog /absolute/path/evidence-catalog.json \
+  --index /absolute/path/index.sqlite3 \
+  --story-map /absolute/path/story-map.json \
+  --output-dir /absolute/path/new-content-package
+```
+
+story-map은 `{"JEONGNEUNG":"confirmed-story-id"}`처럼 선택한 장소의 **명시적** 이야기 ID를 지정한다. 장소 이름에서 실제 stories ID를 추측하지 않는다. 데모 검사는 demo-jeongneung-story를 쓰며 실제 DB 시드로 승격하지 않는다. 의릉/심우장은 해당 검수 corpus/catalog/index가 준비된 후 별도 매핑한다.
+
+검사 대상은 corpus/index 버전, 문서 본문 SHA-256, 장소 일치, chunk 본문/검수 시각, 768차원 little-endian float32의 유효성, 단일 임베딩 모델/버전, 직접 열어 확인한 출처 URL과 메타데이터, anchor/source 연결이다. catalog의 locator anchor는 별도 검수한 배경 근거이며 chunk 본문의 직접 인용으로 취급하지 않는다. 이 도구는 기존 검수 기록을 대조할 뿐 원문을 새로 열어 사실·사용 조건을 재검증하지 않는다.
+
+결과는 항상 approvedForProduction=false다. 기술 정합성 통과는 콘텐츠 사용 승인이나 RAG 품질 통과가 아니다. 실제 콘텐츠의 공개 범위·사용 조건·검수 담당 승인과 실제 stories 관계를 별도로 확인해야 한다. 신규 출력 폴더만 허용해 과거 검수 결과를 덮어쓰지 않는다. 수령 자료/평가 정답/검수 결과/실제 manifest는 개인 폴더에서 관리하고 필요 범위를 확인하기 전 Git에 올리지 않는다.
