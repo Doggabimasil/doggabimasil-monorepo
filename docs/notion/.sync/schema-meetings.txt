@@ -1,0 +1,26 @@
+<data-source url="{{collection://4071e85e-e44d-80f4-8c47-000b44ba960d}}">
+The title of this Data Source is: 회의록
+
+Here is the database's configurable state:
+Properties with `readOnly: true` are synced or system-managed. Do not try to update their values with page update tools.
+<data-source-state>
+{"name":"회의록","page_templates":[{"name":"00주차 회의록","url":"https://app.notion.com/p/4071e85ee44d806fa5b6e3fe7b4f2ee2"}],"schema":{"관련된 회고록":{"dataSourceUrl":"collection://4071e85e-e44d-80f4-8c47-000b44ba960d","description":"","name":"관련된 회고록","propertyUrl":"collectionProperty://4071e85e-e44d-80f4-8c47-000b44ba960d/S2h7Qw","type":"relation"},"날짜":{"description":"","name":"날짜","querySqlColumns":{"columns":[{"name":"date:날짜:start","sqlType":"TEXT"},{"name":"date:날짜:end","sqlType":"TEXT"},{"name":"date:날짜:is_datetime","sqlType":"INTEGER"}],"usage":"For connections.notion.querySql. Main schema name not queryable."},"type":"date"},"액션 아이템":{"description":"","name":"액션 아이템","type":"text"},"장소":{"description":"","name":"장소","type":"text"},"주요 결정사항":{"description":"","name":"주요 결정사항","type":"text"},"참석자":{"description":"","name":"참석자","type":"person"},"회의 제목":{"description":"","name":"회의 제목","type":"title"}},"url":"collection://4071e85e-e44d-80f4-8c47-000b44ba960d"}
+</data-source-state>
+
+Here is the SQLite table definition for this data source.
+<sqlite-table>
+CREATE TABLE IF NOT EXISTS "collection://4071e85e-e44d-80f4-8c47-000b44ba960d" (
+	url TEXT UNIQUE,
+	createdTime TEXT, -- ISO-8601 datetime string, automatically set. This is the canonical time for when the page was created.
+	"관련된 회고록" TEXT, -- JSON array of page URLs relating to {{collection://4071e85e-e44d-80f4-8c47-000b44ba960d}} data source, you must "view" {{collection://4071e85e-e44d-80f4-8c47-000b44ba960d}} to query this column
+	"date:날짜:start" TEXT, -- ISO-8601 date or datetime string. Use the expanded property (date:<column_name>:start) to set this value.
+	"date:날짜:end" TEXT, -- ISO-8601 date or datetime string, can be empty. Must be NULL if the date is a single date, and must be present if the date is a range. Use the expanded property (date:<column_name>:end) to set this value.
+	"date:날짜:is_datetime" INTEGER, -- 1 if the date is a datetime, 0 if it is a date, NULL defaults to 0. Use the expanded property (date:<column_name>:is_datetime) to set this value.
+	"참석자" TEXT, -- JSON array of zero or more user IDs
+	"장소" TEXT,
+	"회의 제목" TEXT,
+	"액션 아이템" TEXT,
+	"주요 결정사항" TEXT
+)
+</sqlite-table>
+</data-source>
