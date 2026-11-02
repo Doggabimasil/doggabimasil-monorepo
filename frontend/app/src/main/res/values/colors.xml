@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 디자인 변수 (도깨비마실 로그인 · 디자인 시스템) -->
+<resources>
+    <color name="bg_base">#0B132B</color>
+    <color name="bg_sheet">#111B33</color>
+    <color name="bg_surface">#1C2A44</color>
+    <color name="bg_field">#142039</color>
+    <color name="border_default">#33446A</color>
+
+    <color name="text_primary">#F2E8D5</color>
+    <color name="text_soft">#ADBAD0</color>
+    <color name="text_muted">#8F99B0</color>
+
+    <color name="accent_dokkaebi">#70D6C7</color>
+    <color name="accent_dokkaebi_soft">#173D45</color>
+    <color name="accent_seal">#C84A3D</color>
+
+    <color name="state_error">#FFB4A8</color>
+    <color name="state_disabled">#26334A</color>
+
+    <!-- Google 로그인 버튼 다크 테마 (제공사 가이드) -->
+    <color name="provider_google_dark">#131314</color>
+    <color name="provider_google_line">#8E918F</color>
+    <color name="provider_google_text">#E3E3E3</color>
+
+    <color name="scrim">#AD0B132B</color>
+</resources>

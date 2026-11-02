@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+### Firebase 앱 설정 - 팀원 각자 Firebase 콘솔에서 내려받아 app/에 둔다 ###
+google-services.json
