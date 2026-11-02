@@ -1,0 +1,125 @@
+# AI 질문 API 연결
+
+계약 v0.1.0 · 요구사항 CHAT01·CHAT02·CHAT04, D01·D05·D10. 민섭의 질문/글자/출처 API와 원섭의 음성 생성·재생을 분리한다. 이 API는 음성 파일·공급자 키를 반환하지 않는다.
+
+**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 실제 Firebase 인증 어댑터·현장 실측 데이터·배포 주소는 연결 전이다. 클로드가 담당하는 RAG 추론/평가 코드는 별도이며 이 구현이 답변 품질·의릉/심우장·출시 준비 완료를 보장하지 않는다.
+
+기계 판독 명세: [OpenAPI JSON](src/main/resources/static/openapi/ai-api.json). 서버 실행 시 `GET /openapi/ai-api.json`에서도 읽을 수 있다.
+
+## 앱 호출 순서
+
+| 메서드 | 경로 | 용도 |
+|---|---|---|
+| POST | /api/v1/ai/questions | 새 질문 또는 동일 요청의 재전송. 202 |
+| GET | /api/v1/ai/questions/{requestId} | 처리 중·결과·실패 조회 |
+| POST | /api/v1/ai/questions/{requestId}/receipts | 앱이 기한 내 수신해 표시할 수 있을 때 완료·차감 확정 |
+| POST | /api/v1/ai/questions/{requestId}/cancel | 완료 전 취소. 본문 없음 |
+| POST | /api/v1/ai/sessions/{chatSessionId}/close | 이야기·계정 전환 전에 세션 원문 폐기. 본문 없음·반복 가능 |
+
+모든 요청은 `Authorization: Bearer <Firebase ID token>`을 사용한다. UID는 요청에 넣지 않는다. Firebase 토큰 검증 후 users의 active·회원 등록·나이 확인 상태를 검사한다. 토큰의 이메일 인증도 필요하다.
+
+1. 새 질문은 현재 장소·이야기·세션·contextId를 고정해 보낸다. 수동 재시도와 응답 유실 재전송을 구분한다.
+2. GET을 짧게 폴링한다. 500ms는 초기 실험값이며 앱은 최초 전송부터 15초를 넘겨 기다리지 않는다.
+3. 현재 문맥과 일치하는 DELIVERY_PENDING 결과를 글자·출처로 표시할 수 있게 된 뒤 deliveryId로 receipt를 보낸다.
+4. 수신 확인이 유실되면 같은 receipt를 다시 보낸다. 음성 성공·실패와 질문 차감은 분리한다.
+5. 취소·시간 초과·이전 문맥의 늦은 답변은 표시/재생하지 않는다. 앱의 15초는 서버 deadlineAt 때문에 연장되지 않는다.
+6. 이야기·계정 전환 전 세션 close를 호출하고 앱의 원문도 폐기한다. 앱 강제 종료처럼 알림이 도착하지 않으면 서버는 30분 미사용 만료를 적용한다. 탭/백그라운드만으로 세션 close를 호출하지 않는다.
+
+## 질문 예시
+
+아래 위치·이야기는 **ai-demo 전용 합성 값**이다. 실제 정릉 관람 허용 지점이나 실제 이야기 ID가 아니다. measuredAt은 호출 때의 UTC 시각으로 바꾼다.
+
+```json
+{
+  "clientRequestId":"11111111-1111-4111-8111-111111111111",
+  "contextId":"22222222-2222-4222-8222-222222222222",
+  "chatSessionId":"33333333-3333-4333-8333-333333333333",
+  "siteId":"JEONGNEUNG",
+  "storyId":"demo-jeongneung-story",
+  "question":"연동 확인 질문",
+  "presence":{"latitude":37.0,"longitude":127.0,"accuracyMeters":10,"measuredAt":"2026-11-03T00:00:00Z"},
+  "recentTurns":[]
+}
+```
+
+- 질문은 Unicode 공백을 한 칸으로 정리하고 앞뒤를 제거한 뒤 1~500 코드 포인트다. 이모지 하나도 한 코드 포인트로 센다. HTTP 본문 상한은 16KiB다.
+- clientRequestId는 UUID이며 재전송할 때 유지한다. 같은 UID·같은 ID·같은 의미 입력은 같은 작업이다. 질문·문맥·retryOfRequestId가 달라지면 409다. 현장 위치는 fingerprint에 포함하지 않는다. 새 작업만 위치를 검사하며, 동일 작업 재전송에 새 위치는 필요하지 않다.
+- recentTurns는 최대 3개의 `{"answerId":"..."}`만 받는다. 서버가 본인·같은 이야기/세션/문맥의 수신 완료 답변을 조회한다. 클라이언트의 질문/답변 원문은 받지 않는다. 최근 사용자 질문 합계 1,500자까지가 초기 기술 설정이다.
+- 현재 참고 Python RAG 엔진은 최근 대화 인자를 지원하기 전까지 단일 질문만 연결한다. process 모드의 context-supported 기본값은 false다. 지원하지 않는 문맥은 생성 전에 AI_CONTEXT_UNAVAILABLE로 차단하며 조용히 무시하지 않는다.
+- 새 질문의 위치는 거리·신선도·정확도 검사에만 일시 사용한다. 요청 상태·로그·RAG 입력에 저장/전달하지 않는다.
+- 실제 관람 허용 지점은 별도 승인 설정으로 주입한다. sites의 임시 중심 좌표를 실제 허용 지점으로 사용하지 않는다. 예림·원섭의 현장 데이터가 준비되기 전 실제 현장 판정 완료로 표시하지 않는다.
+
+## 응답·차감·음성
+
+항상 requestId·contextId·chatSessionId·siteId·storyId·state·result·deliveryId·questionCharge·deadlineAt·error를 반환한다. 작업 생성 전 거절은 HTTP 오류와 `{"requestId":null,"error":{...}}`를 반환한다.
+
+- state: PROCESSING → DELIVERY_PENDING → receipt 후 COMPLETED. 실패/종료는 FAILED·CANCELLED·TIMED_OUT·RESULT_UNAVAILABLE.
+- result: answerId·status·text·sources·voiceEligible·summaryEligible·contentVersion.
+- sources: sourceId·chunkIds·title·publisher·url·evidence. 현재 검색된 최대4개 chunk의 anchor만 수용한다. 제목·기관·URL·근거 구절은 서버의 검수 manifest에서 채운다. 형식/ID 검증은 문장 의미·역사 정확성 평가를 대신하지 않는다.
+- questionCharge: PENDING·CHARGED·NOT_CHARGED. 생성만 성공하면 PENDING이며 원문을 앱이 표시할 수 있게 수신한 뒤에만 확정한다.
+
+| result.status | receipt 후 질문 차감 | 음성/요약 후보 |
+|---|---|---|
+| ANSWERED·PARTIAL | 1회 | true |
+| INSUFFICIENT_EVIDENCE | 1회 | false |
+| REFUSED·NEEDS_CLARIFICATION | 0회 | false |
+
+PARTIAL의 미지원 부분과 근거 부족은 검수 자료의 범위를 밝히는 고정 안내로 표시한다. 안전 거절·명확화 안내는 서로 구분한다. 요약은 별도 후속 API이며 PARTIAL 전체 text를 그대로 사실 요약에 넣으면 안 된다.
+
+voiceEligible은 음성 후보 표시다. 원섭은 실제 음성 시작·재개 때 현장·전면 화면·현재 이야기·단일 재생 조건을 다시 검사한다. 글자 표시는 음성을 기다리지 않는다. 20초 음성 실패 대체·STT·기본 해설·음성 공급자 키는 원섭 쪽 계약에 연결한다.
+
+처리 실패·취소·시간 초과는 result=null·미차감이다. 동일 작업 재전송·receipt 재전송은 재생성/중복 차감하지 않는다. 수동 재시도는 새 clientRequestId와 최초 실패 작업의 retryOfRequestId로 연결하며 같은 의미 입력으로 1회만 가능하다. 재시도의 재시도는 허용하지 않는다.
+
+## 원문 수명·한도·재시작
+
+- 대화/결과/문맥은 메모리에만 두고 30분 미사용·세션 close·프로세스 종료 시 폐기한다. 신고 접수 성공 뒤 `excludeReportedAnswer(uid,answerId)` 연결부를 호출하면 이후 문맥에서 제외한다. 신고 HTTP·요약·도감 저장은 이 PR 범위 밖이다.
+- 사용자 승인으로 요청 ID·상태·차감·시도 metadata는 최초 접수부터24시간 뒤 삭제한다. 원문·좌표·토큰·임베딩은 이 테이블에 넣지 않는다. 입력 비교는 서버 비밀키 기반 HMAC이며 위치·토큰은 제외한다.
+- 24시간 이후에는 예전 ID의 중복 보장을 제공하지 않는다. 앱은 기한이 지난 작업을 자동 재전송하지 않는다.
+- 수신 확인 전 재시작으로 결과를 잃으면 RESULT_UNAVAILABLE·미차감이다. 수신 확인이 이미 끝난 작업은 COMPLETED·기존 차감을 유지한다. 세션 원문이 없으면 result=null, AI_COMPLETED_RESULT_EXPIRED를 반환하며 다시 생성하지 않는다. 이는 미수신 결과 유실과 구분한다.
+- 계정별 질문20회/일·생성 요청3회/분·동시 생성1개. 일 한도는 KST0시 기준으로 접수일에 예약하고 미완료 시 해제한다. 월 비용 발생 작업 시도1000회(재시도 포함)를 예약한다. 외부 호출0이 확인되면 월 예약을 돌려주고, 사용량 불명은0으로 기록하지 않는다. 실제 모델/임베딩 호출·토큰은 별도 시도 기록이다.
+- 일 합계는 현재 KST 날짜만, 월 전체 비용 시도 합계는 현재 월만 유지한다. 향후 요약은 동일 월 한도 저장소와 조율해야 한다.
+- 앱 취소/타임아웃과 실제 외부 작업 종료를 구분한다. 외부 작업이 끝나기 전 동시 생성 잠금을 먼저 해제하지 않는다.
+- 단일 VM·단일 API 프로세스와 SQLite를 전제한다. DB별 파일 잠금으로 다른 JVM의 중복 복구를 차단한다. 다중 서버 확장은 별도 설계가 필요하다.
+- V1/V2를 수정하지 않고 V3로 4개 테이블을 추가한다. 연주의 다른 V3가 먼저 들어오면 병합 전에 migration 번호와 내용을 조율한다.
+
+## 로컬 시작·검증
+
+JDK17·기존 Gradle wrapper를 사용한다. 기본 프로필에서는 공통 인증 미연결 상태로 차단하며 가짜 인증을 사용하지 않는다.
+
+```sh
+cd backend
+./gradlew test bootJar
+python3 -m unittest discover -s integrations -p 'test_*.py' -q
+python3 scripts/smoke-ai-api.py --output-dir /tmp/doggabi-api-smoke-new
+```
+
+마지막 명령은 임의의 loopback 포트·합성 DB·메모리의 임의 토큰/HMAC으로 jar를 실행해 HTTP 검증 후 종료한다. Gemini를 호출하지 않는다. 결과/로그 경로는 출력하지만 토큰은 출력하지 않는다. 출력 폴더는 새 경로여야 한다.
+
+앱 UI 개발용 서버를 계속 실행하려면 로컬 환경에 아래 값을 설정하고 실행한다. 비밀값을 Git이나 호출 예시 파일에 넣지 않는다.
+
+- AI_DEMO_ENABLED=true
+- AI_DEMO_TOKEN: 로컬에서 만든24자 이상 테스트 토큰
+- AI_REQUEST_HMAC_KEY: 서버용32자 이상 임의 값. 중복 확인 기간에 안정적으로 유지한다.
+- AI_DEMO_DB_PATH: 데모 전용 DB 경로(기본 ./data/ai-demo.db)
+
+```sh
+./gradlew bootRun --args='--spring.profiles.active=local,ai-demo'
+```
+
+ai-demo는 127.0.0.1/::1 바인딩만 허용하고 공개 바인딩은 시작 실패한다. 일반 local 프로필만으로는 가짜 인증이 켜지지 않는다. 데모의 storyId는 demo-jeongneung-story, 위치는37.0/127.0, measuredAt은현재UTC다.
+
+fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixture:partial·fixture:bad-source·fixture:timeout으로 화면 분기를 테스트한다. 다른 질문은 합성 답변이다. 이 fixture 단어를 실제 RAG의 답변 규칙에 넣지 않는다.
+
+원섭은 우선 자기 개발 컴퓨터에서 데모를 실행해 연결할 수 있다. 다른 컴퓨터/실기기의 네트워크 연결·HTTPS·실제 로그인 검증은 팀 배포 환경과 앱 디버그 설정에 맞춰 별도로 확인한다. 지금 유료 서버나 음성 서비스를 결제할 필요는 없다.
+
+## 실제 RAG·공통 인증 연결
+
+실제 운영 연결 조건:
+
+1. 연주의 Firebase 토큰 검증을 `AiMemberVerifier` bean으로 주입한다. invalid token은 null, 유효 토큰은 검증된 UID/emailVerified, 인증 서비스 장애는 VerificationUnavailable로 구분한다. 클라이언트 UID·자체 회원 저장소를 만들지 않는다.
+2. 실제 stories ID, 승인된 관람 지점/정확도·신선도 설정, 사용 조건을 통과한 콘텐츠 manifest를 준비한다.
+3. AI_RAG_MODE=process, AI_RAG_PYTHON/AI_RAG_WORKER/AI_CONTENT_MANIFEST를 절대 경로로 지정한다. production에서는 manifest의 approvedForProduction=true가 필요하다.
+4. AI_PRESENCE_CONFIG는 approved=true와 실제 sites별 관람 허용 지점 목록·반경·maxAgeSeconds·maxAccuracyMeters·maxFutureSkewSeconds를 제공한다. 추천 수치를 실측 완료 값으로 취급하지 않는다.
+5. 배포 주소·TLS·영구 DB/콘텐츠 위치·키 보관을 설정하고 실제 앱에서 호출·수신·음성 연계를 검증한다. 배포 업체/결제는 아직 선택하지 않았다.
+
+RAG 프로세스 규격과 참고 어댑터는 [RAG-WORKER.md](RAG-WORKER.md)에 있다. 모델·검색 설정을 변경하지 않고 RAG 개선과 API 개발을 독립 진행한다.
