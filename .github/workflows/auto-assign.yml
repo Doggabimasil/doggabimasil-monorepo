@@ -3,7 +3,7 @@ on:
   issues:
     types: [opened]
   pull_request:
-    types: [opened]
+    types: [opened, reopened, synchronize]
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -11,9 +11,16 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-    - name: 'Auto-assign issue'
-      uses: pozil/auto-assign-issue@v1
-      with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          assignees: seopseopi
-          numOfAssignee: 1
+      - name: Assign issue or pull request
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const item = context.payload.issue ?? context.payload.pull_request;
+            if (!item) {
+              throw new Error('Expected an issue or pull request opened event');
+            }
+            await github.rest.issues.addAssignees({
+              ...context.repo,
+              issue_number: item.number,
+              assignees: ['seopseopi'],
+            });
