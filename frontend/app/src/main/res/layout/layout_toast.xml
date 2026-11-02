@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Login/Toast: 비난 없는 안내, 화면 상단에 표시 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/toastRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="top"
+    android:layout_marginHorizontal="20dp"
+    android:layout_marginTop="52dp"
+    android:accessibilityLiveRegion="polite"
+    android:background="@drawable/bg_toast"
+    android:elevation="8dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="14dp"
+    android:visibility="gone">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_toast_info" />
+
+    <TextView
+        android:id="@+id/toastText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:fontFamily="sans-serif"
+        android:letterSpacing="-0.01"
+        android:lineHeight="21sp"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp" />
+</LinearLayout>
