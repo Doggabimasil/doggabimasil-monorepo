@@ -1,6 +1,9 @@
 package kr.doggabi.app.narration;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -32,6 +35,15 @@ public final class NarrationPlayer {
     private final AudioManager audioManager;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AudioFocusRequest focusRequest;
+    private boolean noisyReceiverRegistered;
+
+    // 이어폰·블루투스 연결이 끊겨 출력이 스피커로 바뀌면 멈춘다. 자동 재개하지 않는다.
+    private final BroadcastReceiver becomingNoisy = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent intent) {
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) pause();
+        }
+    };
 
     private MediaPlayer player;
     private State state = State.IDLE;
@@ -87,6 +99,7 @@ public final class NarrationPlayer {
         });
         mp.setOnCompletionListener(p -> {
             if (player != p) return;
+            unregisterNoisyReceiver();
             abandonFocus();
             setState(State.COMPLETED);
             publishProgress();
@@ -124,6 +137,7 @@ public final class NarrationPlayer {
         }
         player.start();
         applySpeed();
+        registerNoisyReceiver();
         setState(State.PLAYING);
         handler.post(progressTick);
     }
@@ -157,6 +171,7 @@ public final class NarrationPlayer {
         if (state != State.PLAYING || player == null) return;
         player.pause();
         handler.removeCallbacks(progressTick);
+        unregisterNoisyReceiver();
         abandonFocus();
         setState(State.PAUSED);
         publishProgress();
@@ -175,6 +190,7 @@ public final class NarrationPlayer {
 
     private void releasePlayer() {
         handler.removeCallbacks(progressTick);
+        unregisterNoisyReceiver();
         abandonFocus();
         if (player != null) {
             MediaPlayer old = player;
@@ -189,6 +205,19 @@ public final class NarrationPlayer {
         } catch (IllegalArgumentException | IllegalStateException e) {
             // 기기가 지원하지 않는 배속이면 기존 속도를 유지한다.
         }
+    }
+
+    private void registerNoisyReceiver() {
+        if (noisyReceiverRegistered) return;
+        context.registerReceiver(becomingNoisy,
+                new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        noisyReceiverRegistered = true;
+    }
+
+    private void unregisterNoisyReceiver() {
+        if (!noisyReceiverRegistered) return;
+        context.unregisterReceiver(becomingNoisy);
+        noisyReceiverRegistered = false;
     }
 
     private void abandonFocus() {

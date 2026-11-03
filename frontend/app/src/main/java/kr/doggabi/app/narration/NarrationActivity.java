@@ -2,6 +2,7 @@ package kr.doggabi.app.narration;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -102,6 +103,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_narration);
+        // 해설이 멈춰 있을 때도 볼륨 키가 벨소리가 아닌 미디어 볼륨을 조절하게 한다.
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
         View root = findViewById(R.id.narration_root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(
