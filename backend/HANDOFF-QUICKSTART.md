@@ -2,15 +2,24 @@
 
 수요일 내부 연결용이다. 실행 코드와 정릉 자료·색인·경로 설정 도구를 저장소에서 함께 받는다. 원섭은 추가 자료 파일을 민섭에게 요청하지 않고 아래 순서로 시작할 수 있다. 서버용 Gemini 키는 Git이나 앱에 포함하지 않고 서버 환경으로 주입한다.
 
-## 1. 기존 앱 작업을 보존하고 서버 폴더 따로 받기
+## 1. 앱 통합 기준과 서버 받기
 
-기존 `feature/front/narration-wonseop`의 UI·커밋을 보존한다. 공통 앱 기반·Gradle을 확인하고 `front-develop` 대상 UI PR을 리뷰·승인·병합한 뒤 API 앱 연결용 새 브랜치를 만든다. 서버를 받기 위해 기존 앱 폴더를 초기화하거나 브랜치를 바꾸지 않는다.
+2026-11-04 기준 로그인·해설·질문 통합은 [PR #21](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/21)이 병합된 **front-develop**이다. main에는 아직 앱이 없어 `git pull origin main`만으로 통합 앱을 받을 수 없다. 앱 작업 폴더에서 미커밋 변경을 보존·정리한 뒤 다음 순서로 개인 작업 브랜치를 만든다.
 
-서버는 새 폴더로 저장소를 clone하고 이 변경이 포함된 AI 작업 브랜치를 받는다. AI 파트 병합 후에는 최신 `ai-develop`을 사용한다. 문서는 GitHub로 읽는다.
+```sh
+git fetch origin
+git switch front-develop
+git pull --ff-only origin front-develop
+git switch -c feature/front/voice-integration-wonseop
+```
+
+기존 작업 브랜치의 미반영 커밋은 삭제하지 않고 필요한 변경만 확인해 가져온다. `kr.doggabi.masil` 패키지·연주 앱의 Groovy Gradle 설정을 유지하며 별도 앱 프로젝트를 다시 만들지 않는다. Firebase 앱 설정은 `frontend/app/google-services.json`에 로컬 배치하고 커밋하지 않는다.
+
+서버는 별도 clone의 최신 ai-develop을 받는다. 앱 폴더에서 AI 브랜치로 바꾸거나 서버를 받기 위해 앱 작업을 초기화하지 않는다. 이 실행 도구가 포함된 서버 브랜치와 앱 브랜치를 구분한다. 서버·AI 호출을 고치는 작업과 연주의 로그인 백 연결·원섭의 인물 음성 합성을 한 브랜치에서 동시에 변경하지 않는다.
 
 ## 2. 원섭 Windows 준비(WSL2)
 
-앱은 기존 Windows Android Studio에서 계속 개발하고, 서버만 WSL2의 Ubuntu에서 실행한다. 이 실행기를 Windows PowerShell/Python에서 직접 돌리는 방식은 지원하지 않는다.
+앱은 기존 Windows Android Studio에서 계속 개발하고, 서버만 WSL2의 Ubuntu에서 실행한다. 서버 실행기(start_ai_handoff.py)는 Windows PowerShell/Python에서 직접 돌리지 않는다. Android 설정 주입은 아래 Windows 방법을 사용한다.
 
 1. 관리자 PowerShell에서 `wsl --install -d Ubuntu`를 실행하고 안내에 따라 재부팅한다. Ubuntu를 처음 열어 Linux 사용자/암호를 만든다. `wsl -l -v`에서 Ubuntu가 VERSION 2인지 확인한다. 자세한 설치 조건은 [Microsoft WSL 설치 안내](https://learn.microsoft.com/ko-kr/windows/wsl/install)를 따른다.
 2. **Ubuntu 터미널**에서 의존성을 설치한다.
@@ -49,19 +58,34 @@ python3 backend/scripts/start_ai_handoff.py --check-only
 
 종료는 실행 터미널에서 Ctrl+C다. 재시작은 같은 명령을 사용하고 수신 확인 완료 여부와 결과 수명을 기존 API 계약에 맞춰 처리한다.
 
-## 4. Android에서 PC 서버에 연결하기
+## 4. Android 앱에 실제 서버 설정 넣기
 
-서버는 PC의 loopback에서만 열린다. 다른 컴퓨터가 인터넷 주소처럼 접근하는 서버가 아니다. USB 디버깅 기기를 PC에 연결하고 Android SDK의 adb로 터널을 연다.
+서버 프로세스를 계속 실행한 상태에서, 통합 앱의 **debug APK**를 설치한다. `adb reverse`만 열어서는 부족하며 서버가 만든 `app-development.json`도 앱 내부에 넣어야 한다. 설정이 없으면 앱에 **모의 응답 · 질문 서버 미연결**이 표시된다. 이는 API 코드가 없는 뜻이 아니라 현재 실행 설정이 없다는 뜻이다.
+
+macOS/Linux에서 서버 저장소 루트의 별도 터미널로 실행한다. `adb`는 PATH 또는 `ANDROID_HOME`/`ANDROID_SDK_ROOT`에서 찾는다.
 
 ```sh
-adb reverse tcp:8080 tcp:8080
+python3 backend/scripts/connect_android.py
 ```
 
-그 기기의 디버그 앱 base URL을 `http://127.0.0.1:8080`으로 지정한다. 여러 기기가 연결됐으면 adb의 `-s`로 대상 기기를 선택한다. 앱에는 INTERNET 권한과 **디버그용 localhost HTTP 허용**이 필요하다. 정식 앱에 개발 토큰·합성 현장값·HTTP 예외를 넣지 않는다. 포트를 변경했다면 터널과 앱 주소도 같은 값으로 맞춘다.
+이 명령은 서버 토큰 연결을 생성 호출 없이 검사하고, `kr.doggabi.masil`의 debug 권한 확인 → 포트 연결 → 앱 종료 → stdin으로 비공개 설정 주입 → 재실행 순서로 처리한다. 키·토큰을 명령 인자·공용 임시 파일·APK에 쓰지 않는다. 서버 키는 앱에 전달하지 않는다.
 
-Windows에서는 먼저 Windows 브라우저로 `http://127.0.0.1:8080/openapi/ai-api.json`이 열리는지 확인한다. 그다음 **Windows의 Android SDK adb**로 위 reverse 명령을 실행한다. [Microsoft의 WSL localhost 안내](https://learn.microsoft.com/ko-kr/windows/wsl/networking)에 따른 경로이며 해당 PC에서 확인이 필요하다. 서버의 loopback 바인딩을 풀어서 우회하지 않는다.
+- 여러 기기는 `--device SERIAL`, adb 위치는 `--adb EXECUTABLE`로 지정한다.
+- 별도 설정 파일은 `--config PATH`, PC 중계 포트는 `--host-port PORT`를 사용한다. 기기 쪽 URL/포트는 서버 설정을 그대로 유지한다.
+- `run-as`가 실패하면 패키지 `kr.doggabi.masil`의 debug 앱인지 확인한다. release 앱의 보안을 풀어서 우회하지 않는다.
+- 앱 업데이트는 설정을 보존할 수 있지만 앱 삭제·데이터 초기화·다른 패키지 설치 후에는 다시 연결한다. 점검이 끝났다는 이유로 설정 파일만 지워 실제 연결을 모의 응답으로 되돌리지 않는다.
 
-실제 기기 시험은 원섭 앱을 받아 수행해야 하므로 서버 실행 성공과 구분한다. [Android의 로컬 서버 접근 안내](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)·[네트워크 보안 설정](https://developer.android.com/privacy-and-security/security-config)을 참고한다.
+Windows 앱과 WSL 서버를 사용하는 경우, **Windows PowerShell의 앱 저장소**에서 기존 주입 도구를 사용한다. ServerRepo에는 WSL 안의 서버 저장소 경로를 지정한다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File frontend/scripts/push-ai-dev-config.ps1 -ServerRepo '<WSL 안의 서버 저장소 경로>'
+```
+
+WSL의 서버 포트가 Windows localhost에 전달되지 않으면 PC의 loopback 중계 포트를 별도로 확인하고 `-HostPort`로 전달한다. 서버의 loopback 바인딩을 풀지 않는다. 새로운 Python 연결 도구도 Windows Python에서 접근 가능한 설정 파일·Windows adb·PC 중계 포트를 명시하면 사용할 수 있으나 Windows/WSL 직접 검증은 아직 미완료다.
+
+실행 후 시작 화면 → 둘러보기 또는 로그인 → 정릉 해설 열기 → 질문을 연다. 연결 표시는 **내부 테스트 · 개발용 인증·합성 위치**여야 한다. 이 표시는 실제 모델을 쓴다는 뜻과 실제 Firebase/현장 검증 완료라는 뜻을 구분한다. 서버 응답이 늦으면 15초 안에 실패 안내로 끝내며 제한을 늘리거나 모의 응답으로 대체해 성공 처리하지 않는다.
+
+[Android 로컬 서버 접근](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server)·[네트워크 보안 설정](https://developer.android.com/privacy-and-security/security-config)을 참고한다.
 
 ## 5. 무엇이 실제이고 무엇이 개발용인가
 
@@ -92,3 +116,15 @@ API 공개 필드·오류는 [API.md](API.md), 상세 수신/재시도/음성 �
 - 첫 새 clone 검사에서 JDK 속성의 “OpenJDK 64-Bit”를 Java 버전으로 읽는 실행기 오류를 발견했다. java.specification.version만 판정하도록 고치고 회귀 검사를 추가했으며 초기 실패 기록을 보존했다.
 - 정릉 본문·ID·벡터·anchor는 기존 기준본과 대조했고 공개 승인 false를 유지했다. 개인 경로·불필요 검수 기록·평가 문항·정답·키는 선별 콘텐츠에서 제외했다.
 - 실제 Gemini 공급자 상태·답변 품질을 새로 평가한 결과가 아니다. Windows/WSL2와 원섭 앱·음성·USB 기기는 아직 직접 검증하지 않았다.
+
+## 8. 통합 앱 실제 모델 연결 확인(2026-11-04)
+
+macOS·Android 35 에뮬레이터의 통합 debug 앱과 이 Spring 서버·설치형 worker를 연결했다. 생성 모델·색인·프롬프트·Top 4·15초를 바꾸지 않았다.
+
+| 경우 | 실제 관찰 |
+|---|---|
+| 신덕왕후 사망 시기 질문 | 실제 Gemini 답변·실록 출처 표시, 앱 receipt 후 COMPLETED/CHARGED. 전송부터 상태 관찰까지 약 6.1초인 단일 실행 |
+| 정릉 주변 음식점 추천 | 실제 Gemini 근거 부족 결과를 글자로 표시, 출처/답변 음성 버튼 없음, receipt 후 COMPLETED/CHARGED. 지연값은 별도 신뢰 측정하지 않음 |
+| 새 Android 연결 도구 | 기존 설정/서버 확인·앱 비공개 주입·재실행을 에뮬레이터에서 수행. 단위 검사 7개 통과 |
+
+이 결과는 두 질문의 연결 확인이며 새 전체 품질 평가·p95·장기 가용성 보장이 아니다. 실제 로그인·익명 Firebase 검증과 현장 판정은 개발 토큰/합성 값이며, 답변 음성은 기존 기기 TTS다. 인물 목소리·말투 합성은 원섭의 후속 작업이다. 서버를 종료하면 앱도 실제 답변을 받을 수 없으므로 내부 점검 때 서버 실행 상태를 함께 확인한다.
