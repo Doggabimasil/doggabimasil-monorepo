@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 에셋에서 변환 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:pathData="M5 7.5L10 12.5L15 7.5"
+        android:strokeColor="#F2E8D5"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+</vector>

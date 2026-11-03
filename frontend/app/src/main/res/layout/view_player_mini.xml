@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma Won/Audio/Mini (368:17646 · 17685 · 17949 · 17988) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_mini_player"
+        android:clipToOutline="true"
+        android:orientation="vertical">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/mini_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:indicatorColor="@color/accent_dokkaebi"
+            app:trackColor="@color/border_default"
+            app:trackCornerRadius="0dp"
+            app:trackThickness="3dp" />
+
+        <LinearLayout
+            android:id="@+id/mini_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_thumb_lantern">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_moon" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/mini_title"
+                    style="@style/Doggabi.Text.Title14Bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    tools:text="도성 밖으로 옮겨진 능" />
+
+                <TextView
+                    android:id="@+id/mini_meta"
+                    style="@style/Doggabi.Text.Caption11"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    tools:text="신덕왕후 · 재생중 · 0:00 / 3:20" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/mini_play_button"
+                style="@style/Doggabi.Button.Circle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/narration_play"
+                android:enabled="false"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_play_small"
+                app:iconSize="20dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mini_ask_button"
+            style="@style/Doggabi.Button"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_weight="1"
+            tools:text="신덕왕후에게 질문하기" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/expand_button"
+            style="@style/Doggabi.Button"
+            android:layout_width="74dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:text="@string/narration_expand" />
+    </LinearLayout>
+</LinearLayout>

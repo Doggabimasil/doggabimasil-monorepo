@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 에셋에서 변환 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="12dp"
+    android:height="12dp"
+    android:viewportWidth="12"
+    android:viewportHeight="12">
+    <path
+        android:pathData="M2 2.75C2 2.55109 2.07902 2.36032 2.21967 2.21967C2.36032 2.07902 2.55109 2 2.75 2H5.5V9.75H2.75C2.55109 9.75 2.36032 9.67098 2.21967 9.53033C2.07902 9.38968 2 9.19891 2 9V2.75ZM10 2.75C10 2.55109 9.92098 2.36032 9.78033 2.21967C9.63968 2.07902 9.44891 2 9.25 2H6.5V9.75H9.25C9.44891 9.75 9.63968 9.67098 9.78033 9.53033C9.92098 9.38968 10 9.19891 10 9V2.75Z"
+        android:strokeColor="#70D6C7"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
