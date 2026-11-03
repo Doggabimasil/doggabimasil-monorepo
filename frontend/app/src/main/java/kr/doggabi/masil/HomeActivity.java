@@ -8,7 +8,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseUser;
 
 import kr.doggabi.masil.auth.AuthSession;
-import kr.doggabi.masil.auth.MemberStore;
 import kr.doggabi.masil.auth.StartActivity;
 import kr.doggabi.masil.databinding.ActivityHomeBinding;
 import kr.doggabi.masil.ui.SystemInsets;
@@ -18,6 +17,8 @@ import kr.doggabi.masil.narration.NarrationActivity;
 public class HomeActivity extends AppCompatActivity {
 
 	public static final String EXTRA_GUEST = "guest";
+	/** 서버 회원 정보의 닉네임 (없으면 Firebase 표시 이름) */
+	public static final String EXTRA_NICKNAME = "nickname";
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -42,7 +43,7 @@ public class HomeActivity extends AppCompatActivity {
 			return;
 		}
 
-		String nickname = MemberStore.nickname(this, user.getUid());
+		String nickname = getIntent().getStringExtra(EXTRA_NICKNAME);
 		if (nickname == null) {
 			nickname = user.getDisplayName() != null ? user.getDisplayName() : getString(R.string.default_nickname);
 		}

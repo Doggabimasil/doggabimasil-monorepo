@@ -17,6 +17,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserInfo;
 
 import kr.doggabi.masil.HomeActivity;
+import kr.doggabi.masil.R;
 
 /** Firebase 로그인 상태 확인, 로그인 뒤 이동할 화면 결정, 로그아웃. */
 public final class AuthSession {
@@ -48,11 +49,16 @@ public final class AuthSession {
 
 	/** 이메일 가입자는 인증 메일 확인 전까지 메일 인증 대기 화면, 그 외에는 홈으로 보낸다. */
 	public static void routeSignedIn(Activity activity, FirebaseUser user) {
+		routeSignedIn(activity, user, null);
+	}
+
+	/** @param nickname 서버 회원 정보의 닉네임 (모르면 null → 홈에서 Firebase 표시 이름을 쓴다) */
+	public static void routeSignedIn(Activity activity, FirebaseUser user, @Nullable String nickname) {
 		Intent next;
 		if (isEmailUser(user) && !user.isEmailVerified()) {
 			next = new Intent(activity, EmailVerifyActivity.class);
 		} else {
-			next = new Intent(activity, HomeActivity.class);
+			next = new Intent(activity, HomeActivity.class).putExtra(HomeActivity.EXTRA_NICKNAME, nickname);
 		}
 		next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(next);
@@ -77,6 +83,30 @@ public final class AuthSession {
 					public void onError(ClearCredentialException e) {
 					}
 				});
+	}
+
+	/** 회원 API 실패를 사용자 안내 문구로 바꾼다. */
+	public static int memberMessage(MemberApi.Outcome outcome) {
+		switch (outcome) {
+			case ACCOUNT_DELETING:
+				return R.string.member_deleting;
+			case TERMS_OUTDATED:
+				return R.string.member_terms_outdated;
+			case PROVIDER_UNSUPPORTED:
+				return R.string.member_provider_unsupported;
+			case NOT_CONFIGURED:
+				return R.string.member_server_missing;
+			case NETWORK:
+				return R.string.network_error;
+			default:
+				return R.string.member_failed;
+		}
+	}
+
+	/** 이메일 가입자의 닉네임: 가입 때 Firebase 표시 이름으로 저장한 값(서버 규칙 1~12자), 없으면 기본 닉네임. */
+	public static String signUpNickname(Context context, FirebaseUser user) {
+		String name = user.getDisplayName() == null ? "" : user.getDisplayName().strip();
+		return name.isEmpty() ? context.getString(R.string.default_nickname) : NicknameRules.truncate(name);
 	}
 
 	/** 로그아웃 후 시작 화면으로 돌아간다. */
