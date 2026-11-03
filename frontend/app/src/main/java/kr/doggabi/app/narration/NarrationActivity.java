@@ -541,7 +541,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                         + getString(R.string.answer_failed) : getString(R.string.answer_failed_final));
                 break;
             case RATE_LIMITED:
-                answerText.setText(R.string.answer_rate_limited);
+                // 429는 분당·일·월 한도를 서버 오류 코드로 구분한다.
+                answerText.setText("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
+                        : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited
+                        : R.string.answer_too_fast);
                 break;
             case AUTH_REQUIRED:
                 answerText.setText(R.string.answer_auth_required);

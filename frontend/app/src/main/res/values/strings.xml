@@ -44,6 +44,8 @@
     <string name="answer_refused">이 질문에는 답할 수 없어요.</string>
     <string name="answer_clarify">질문을 조금 더 구체적으로 적어 주세요.</string>
     <string name="answer_rate_limited">오늘 질문 가능 횟수를 모두 사용했어요. 해설과 도감은 계속 이용할 수 있어요.</string>
+    <string name="answer_too_fast">질문을 너무 빠르게 보냈어요. 1분쯤 뒤에 다시 보내 주세요.</string>
+    <string name="answer_monthly_limited">이번 달 질문 서비스 이용 한도에 도달했어요. 해설과 도감은 계속 이용할 수 있어요.</string>
     <string name="answer_auth_required">질문하려면 로그인이 필요해요.</string>
     <string name="answer_failed">답변을 받지 못했어요. 한 번 다시 시도할 수 있어요.</string>
     <string name="answer_failed_final">지금은 답변을 받을 수 없어요. 질문을 고치거나 잠시 후 새로 보내 주세요.</string>
