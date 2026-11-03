@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="100dp" android:layout_marginBottom="12dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/site_list_background" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+    <com.google.android.material.imageview.ShapeableImageView android:id="@+id/photo" android:layout_width="72dp" android:layout_height="72dp" android:scaleType="centerCrop" android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/SitePhotoShape" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="17sp" android:textStyle="bold" android:textColor="@color/text_primary" />
+        <TextView android:id="@+id/persona" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/text_muted" />
+        <TextView android:id="@+id/category" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="11sp" android:textColor="@color/text_muted" />
+    </LinearLayout>
+</LinearLayout>

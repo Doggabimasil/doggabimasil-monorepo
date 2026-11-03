@@ -1,0 +1,441 @@
+package kr.doggabi.masil.map;
+
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.text.Html;
+import android.text.method.LinkMovementMethod;
+import android.view.inputmethod.InputMethodManager;
+import android.content.Context;
+import android.content.res.Configuration;
+import androidx.activity.OnBackPressedCallback;
+import androidx.lifecycle.ViewModelProvider;
+import com.naver.maps.geometry.LatLngBounds;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import kr.doggabi.masil.site.Site;
+import kr.doggabi.masil.site.SiteRepository;
+import kr.doggabi.masil.databinding.ItemSiteFallbackBinding;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+import com.naver.maps.geometry.LatLng;
+import com.naver.maps.map.CameraPosition;
+import com.naver.maps.map.CameraUpdate;
+import com.naver.maps.map.MapFragment;
+import com.naver.maps.map.NaverMap;
+import com.naver.maps.map.NaverMapOptions;
+import com.naver.maps.map.NaverMapSdk;
+
+import kr.doggabi.masil.HomeActivity;
+import kr.doggabi.masil.R;
+import kr.doggabi.masil.auth.AuthSession;
+import kr.doggabi.masil.auth.StartActivity;
+import kr.doggabi.masil.narration.NarrationActivity;
+import kr.doggabi.masil.databinding.FragmentHeritageMapBinding;
+
+/** Map and public place data have independent lifecycles and failure states. */
+public class HeritageMapFragment extends Fragment {
+    private static final String STATE_CATEGORY = "map.category";
+    // Display viewport only; never used as a heritage marker, entrance, or AI location.
+    private static final CameraPosition INITIAL_CAMERA =
+            new CameraPosition(new LatLng(37.60, 127.02), 12);
+    // Initial UX threshold only, separate from GPS and HTTP timeouts.
+    private static final long MAP_WAIT_MS = 10_000L;
+
+    private FragmentHeritageMapBinding binding;
+    private NaverMap map;
+    private NaverMapSdk sdk;
+    private NaverMapSdk.OnAuthFailedListener authListener;
+    private NaverMap.OnLoadListener loadListener;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int generation;
+    private MapViewModel model;
+    private SiteMarkerRenderer markers;
+    private SiteRepository.State data;
+    private List<Site> visibleSites = Collections.emptyList();
+    private CameraPosition restoredCamera;
+    private boolean mapProblem, initialFitScheduled;
+    private OnBackPressedCallback previewBack;
+    private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
+    private boolean authFailed;
+
+    @Nullable @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentHeritageMapBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        model = new ViewModelProvider(this).get(MapViewModel.class);
+        markers = new SiteMarkerRenderer(requireContext());
+        if (savedInstanceState != null) {
+            model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
+            model.selection.query = savedInstanceState.getString("query", "");
+            model.selection.candidateSiteId = savedInstanceState.getString("candidate");
+            model.selection.listMode = savedInstanceState.getBoolean("listMode");
+            model.selection.cameraFitted = savedInstanceState.getBoolean("cameraFitted");
+            double[] camera = savedInstanceState.getDoubleArray("camera");
+            if (camera != null && camera.length == 5) restoredCamera = new CameraPosition(new LatLng(camera[0], camera[1]), camera[2], camera[3], camera[4]);
+        }
+        selectCategory(model.selection.category, false);
+        binding.getRoot().setFocusableInTouchMode(true);
+        binding.getRoot().requestFocus();
+        binding.searchInput.setText(model.selection.query);
+        binding.searchInput.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                model.selection.query = s.toString(); renderData();
+            }
+            public void afterTextChanged(Editable text) { }
+        });
+        binding.searchInput.setOnEditorActionListener((v, action, event) -> { hideKeyboard(); return true; });
+        binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
+        binding.toggleList.setOnClickListener(v -> { model.selection.listMode = !model.selection.listMode; hideKeyboard(); renderData(); });
+        binding.refreshSites.setOnClickListener(v -> { if (!model.refresh()) notice(R.string.site_refresh_pending); });
+        binding.preview.close.setOnClickListener(v -> { model.selection.candidateSiteId = null; renderData(); });
+        previewBack = new OnBackPressedCallback(false) {
+            @Override public void handleOnBackPressed() { model.selection.candidateSiteId = null; renderData(); }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), previewBack);
+        model.state().observe(getViewLifecycleOwner(), state -> { data = state; renderData(); });
+        binding.categoryAll.setOnClickListener(v -> selectCategory(0, true));
+        binding.categoryTombs.setOnClickListener(v -> selectCategory(1, true));
+        binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
+        binding.accountButton.setOnClickListener(v -> showAccount());
+        binding.mapTab.setSelected(true);
+        binding.fireTab.setOnClickListener(v -> openNarration(model.selection.candidateSiteId));
+        binding.collectionTab.setOnClickListener(v -> notice(R.string.map_collection_pending));
+        binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
+        binding.zoomIn.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
+        binding.zoomOut.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
+        binding.north.setOnClickListener(v -> {
+            if (map != null) {
+                CameraPosition camera = map.getCameraPosition();
+                map.moveCamera(CameraUpdate.toCameraPosition(
+                        new CameraPosition(camera.target, camera.zoom, 0, 0)));
+            }
+        });
+        binding.retryMap.setOnClickListener(v -> connectMap(true));
+        connectMap(false);
+    }
+
+    private void selectCategory(int next, boolean announce) {
+        model.selection.category = next;
+        TextView[] chips = {binding.categoryAll, binding.categoryTombs, binding.categoryHistoric};
+        for (int i = 0; i < chips.length; i++) {
+            chips[i].setSelected(i == next);
+            chips[i].setTypeface(null, i == next ? Typeface.BOLD : Typeface.NORMAL);
+        }
+        if (announce) { hideKeyboard(); renderData(); }
+    }
+
+    private void showAccount() {
+        com.google.firebase.auth.FirebaseUser user = AuthSession.currentUser(requireContext());
+        boolean guest = user == null || user.isAnonymous()
+                || requireActivity().getIntent().getBooleanExtra(HomeActivity.EXTRA_GUEST, false);
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.map_account_label).setMessage(R.string.map_account_pending)
+                .setNegativeButton(R.string.map_close, null);
+        if (guest) {
+            dialog.setPositiveButton(R.string.go_login, (d, which) -> {
+                startActivity(new Intent(requireContext(), StartActivity.class));
+                requireActivity().finish();
+            });
+        } else {
+            dialog.setPositiveButton(R.string.logout, (d, which) -> {
+                AuthSession.signOutToStart(requireActivity());
+                requireActivity().finish();
+            });
+        }
+        dialog.show();
+    }
+
+    private void connectMap(boolean retry) {
+        if (binding == null || getChildFragmentManager().isStateSaved()) return;
+        releaseListeners();
+        markers.clear();
+        mapProblem = false;
+        paddingTop = paddingRight = paddingBottom = -1;
+        final int request = ++generation;
+        authFailed = false;
+        controlsEnabled(false);
+        if (getString(R.string.naver_map_key_id).trim().isEmpty()) {
+            // Do not instantiate the SDK without a key, including after view recreation.
+            showStatus(R.string.map_setup_title, R.string.map_setup_body, false);
+            mapProblem = true; renderData();
+            return;
+        }
+        showStatus(R.string.map_loading_title, R.string.map_loading_body, false);
+        sdk = NaverMapSdk.getInstance(requireContext());
+        authListener = error -> handler.post(() -> {
+            if (!current(request)) return;
+            authFailed = true;
+            mapProblem = true;
+            handler.removeCallbacksAndMessages(null);
+            controlsEnabled(false);
+            showStatus(R.string.map_error_title, R.string.map_error_body, true);
+            renderData();
+        });
+        sdk.setOnAuthFailedListener(authListener);
+        FragmentManager fm = getChildFragmentManager();
+        MapFragment child = (MapFragment) fm.findFragmentById(R.id.naverMapHost);
+        CameraPosition previousCamera = map == null ? restoredCamera : map.getCameraPosition();
+        map = null;
+        if (retry && child != null) {
+            fm.beginTransaction().remove(child).commitNow();
+            child = null;
+        }
+        if (child == null) {
+            NaverMapOptions options = new NaverMapOptions()
+                    .camera(previousCamera == null ? INITIAL_CAMERA : previousCamera);
+            child = MapFragment.newInstance(options);
+            fm.beginTransaction().add(R.id.naverMapHost, child).commitNow();
+        }
+        child.getMapAsync(ready -> {
+            if (!current(request) || authFailed) return;
+            map = ready;
+            ready.setMapType(NaverMap.MapType.Navi);
+            ready.setNightModeEnabled(true);
+            ready.getUiSettings().setZoomControlEnabled(false);
+            ready.getUiSettings().setCompassEnabled(false);
+            ready.getUiSettings().setLocationButtonEnabled(false);
+            // Retain the provider logo; pad it away from the raised center navigation.
+            ready.setContentPadding(0, dp(180), 0, dp(45));
+            if (restoredCamera != null) {
+                ready.moveCamera(CameraUpdate.toCameraPosition(restoredCamera)); restoredCamera = null;
+            }
+            ready.setOnMapClickListener((point, position) -> { model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
+            renderData();
+            controlsEnabled(true);
+            loadListener = () -> {
+                if (current(request) && !authFailed) {
+                    handler.removeCallbacksAndMessages(null);
+                    mapProblem = false;
+                    binding.mapStatus.setVisibility(View.GONE);
+                    renderData();
+                }
+            };
+            ready.addOnLoadListener(loadListener);
+            if (ready.isLoaded()) loadListener.onLoad();
+        });
+        handler.postDelayed(() -> {
+            if (current(request) && !authFailed && (map == null || !map.isLoaded())) {
+                mapProblem = true;
+                showStatus(R.string.map_slow_title, R.string.map_error_body, true);
+                renderData();
+            }
+        }, MAP_WAIT_MS);
+    }
+
+    private void hideKeyboard() {
+        if (binding == null) return;
+        ((InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE))
+                .hideSoftInputFromWindow(binding.searchInput.getWindowToken(), 0);
+        binding.searchInput.clearFocus();
+    }
+
+    private void renderData() {
+        if (binding == null || model == null) return;
+        List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
+        if (data != null && data.response != null) model.selection.reconcile(all);
+        visibleSites = model.selection.filter(all);
+        binding.clearSearch.setVisibility(model.selection.query.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.resultCount.setText(data == null || (data.loading && data.response == null)
+                ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
+        binding.refreshSites.setEnabled(data != null && !data.loading);
+        binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
+        List<String> notices = new ArrayList<>();
+        if (model.fixture) notices.add(getString(R.string.site_dev));
+        else if (all.stream().anyMatch(Site::provisional)) notices.add(getString(R.string.site_provisional));
+        if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
+        if (data != null && data.error != null) notices.add(errorMessage(data));
+        if (data != null && data.cacheWriteFailed) notices.add(getString(R.string.site_cache_failed));
+        binding.dataNotice.setText(android.text.TextUtils.join("\n", notices));
+        binding.dataNotice.setVisibility(notices.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.siteListScroll.setVisibility(model.selection.listMode ? View.VISIBLE : View.GONE);
+        binding.naverMapHost.setVisibility(model.selection.listMode ? View.INVISIBLE : View.VISIBLE);
+        binding.mapControls.setVisibility(model.selection.listMode ? View.GONE : View.VISIBLE);
+        if (model.selection.listMode) binding.mapStatus.setVisibility(View.GONE);
+        else if (mapProblem) binding.mapStatus.setVisibility(View.VISIBLE);
+        else if (map != null && map.isLoaded()) binding.mapStatus.setVisibility(View.GONE);
+        binding.siteList.removeAllViews();
+        if (model.selection.listMode) for (Site site : visibleSites) {
+            ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
+            row.name.setText(site.name); row.persona.setText(getString(R.string.site_storyteller, site.persona));
+            row.category.setText(site.categoryLabel()); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
+            row.getRoot().setContentDescription(site.name + ", " + site.categoryLabel() + ", " + site.persona);
+            row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
+            binding.siteList.addView(row.getRoot());
+        }
+        boolean empty = data != null && !data.loading && visibleSites.isEmpty();
+        binding.dataEmpty.setVisibility(empty && (model.selection.listMode || !mapProblem) ? View.VISIBLE : View.GONE);
+        if (empty) binding.dataEmpty.setText(data.response == null ? errorMessage(data)
+                : getString(all.isEmpty() ? R.string.site_empty : R.string.site_no_results));
+        Site selected = MapSelection.find(visibleSites, model.selection.candidateSiteId);
+        binding.previewScroll.setVisibility(selected == null ? View.GONE : View.VISIBLE);
+        if (previewBack != null) previewBack.setEnabled(selected != null);
+        if (selected != null) bindPreview(selected);
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (landscape && selected != null) binding.mapControls.setVisibility(View.GONE);
+        if (map != null && !authFailed) {
+            markers.render(map, visibleSites, model.selection.candidateSiteId, this::onSitePreviewSelected);
+            int request = generation;
+            binding.naverMapHost.post(() -> { if (current(request)) updateMapPadding(); });
+            if (!all.isEmpty() && !model.selection.cameraFitted && !initialFitScheduled) {
+                initialFitScheduled = true;
+                binding.naverMapHost.post(() -> {
+                    initialFitScheduled = false;
+                    if (!current(request) || map == null || model.selection.cameraFitted) return;
+                    List<LatLng> positions = new ArrayList<>();
+                    for (Site site : all) positions.add(new LatLng(site.lat, site.lng));
+                    if (positions.size() == 1) map.moveCamera(CameraUpdate.scrollAndZoomTo(positions.get(0), 15));
+                    else map.moveCamera(CameraUpdate.fitBounds(LatLngBounds.from(positions), dp(44)));
+                    model.selection.cameraFitted = true;
+                });
+            }
+        }
+    }
+
+    private int paddingTop = -1, paddingRight = -1, paddingBottom = -1;
+    private void updateMapPadding() {
+        if (binding == null || map == null) return;
+        boolean selected = binding.previewScroll.getVisibility() == View.VISIBLE;
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        int top = binding.resultBar.getBottom();
+        int right = selected && landscape ? dp(320) : dp(landscape ? 120 : 84);
+        int bottom = selected && !landscape ? binding.previewScroll.getHeight() + dp(45) : dp(45);
+        bottom = Math.min(bottom, Math.max(0, binding.naverMapHost.getHeight() - top - dp(80)));
+        top = Math.min(top, Math.max(0, binding.naverMapHost.getHeight() - bottom - dp(80)));
+        if (top != paddingTop || right != paddingRight || bottom != paddingBottom) {
+            paddingTop = top; paddingRight = right; paddingBottom = bottom;
+            map.setContentPadding(0, top, right, bottom);
+        }
+    }
+
+    private String errorMessage(SiteRepository.State state) {
+        if (state == null) return getString(R.string.site_error);
+        if (state.retryAtMillis > System.currentTimeMillis()) return getString(R.string.site_rate_limited, dateFormat.format(java.time.Instant.ofEpochMilli(state.retryAtMillis)));
+        if ("INVALID_RESPONSE".equals(state.error)) return getString(R.string.site_invalid);
+        if ("NOT_CONFIGURED".equals(state.error) || "CONFIGURATION_ERROR".equals(state.error)) return getString(R.string.site_not_ready);
+        return getString(R.string.site_error);
+    }
+
+    private void onSitePreviewSelected(String id) {
+        model.selection.select(visibleSites, id);
+        hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
+    }
+
+    private void bindPreview(Site site) {
+        binding.preview.name.setText(site.name); binding.preview.category.setText(site.categoryLabel());
+        binding.preview.persona.setText(getString(R.string.site_storyteller, site.persona));
+        binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
+        binding.preview.personaPhoto.setImageResource(SiteArtwork.persona(site.siteId));
+        View[] actions = {binding.preview.narrate, binding.preview.save, binding.preview.details, binding.preview.directions};
+        int[] labels = {R.string.site_narrate, R.string.site_save, R.string.site_details, R.string.site_directions};
+        for (int i = 0; i < actions.length; i++) {
+            final int label = labels[i];
+            actions[i].setOnClickListener(v -> Snackbar.make(binding.getRoot(),
+                    getString(R.string.site_action_pending, site.name, getString(label)), Snackbar.LENGTH_SHORT).setAnchorView(binding.bottomNav).show());
+        }
+        binding.preview.narrate.setOnClickListener(v -> openNarration(site.siteId));
+        binding.preview.photoCredit.setOnClickListener(v -> {
+            TextView credit = new TextView(requireContext()); credit.setPadding(dp(24), dp(12), dp(24), dp(12));
+            credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
+            credit.setMovementMethod(LinkMovementMethod.getInstance());
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_photo_credit).setView(credit)
+                    .setPositiveButton(R.string.map_close, null).show();
+        });
+    }
+
+    /** Candidate selection alone never starts playback or supplies AI location proof. */
+    private void openNarration(String siteId) {
+        if (siteId == null) {
+            notice(R.string.map_select_for_narration);
+        } else if (!"JEONGNEUNG".equals(siteId)) {
+            notice(R.string.map_narration_not_ready);
+        } else {
+            hideKeyboard();
+            startActivity(new Intent(requireContext(), NarrationActivity.class));
+        }
+    }
+
+    private boolean current(int request) { return binding != null && request == generation; }
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private void controlsEnabled(boolean enabled) {
+        View[] controls = {binding.zoomIn, binding.zoomOut, binding.north};
+        for (View control : controls) {
+            control.setEnabled(enabled);
+            control.setAlpha(enabled ? 1f : .45f);
+        }
+    }
+
+    private void showStatus(int title, int body, boolean retry) {
+        binding.mapStatus.setVisibility(View.VISIBLE);
+        binding.statusTitle.setText(title);
+        binding.statusBody.setText(body);
+        binding.retryMap.setVisibility(retry ? View.VISIBLE : View.GONE);
+    }
+
+    private void notice(int message) {
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.bottomNav).show();
+    }
+
+    private void releaseListeners() {
+        handler.removeCallbacksAndMessages(null);
+        if (map != null) {
+            if (loadListener != null) map.removeOnLoadListener(loadListener);
+            map.setOnMapClickListener(null);
+        }
+        if (sdk != null && sdk.getOnAuthFailedListener() == authListener) sdk.setOnAuthFailedListener(null);
+        loadListener = null;
+        authListener = null;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putInt(STATE_CATEGORY, model.selection.category);
+        outState.putString("query", model.selection.query);
+        outState.putString("candidate", model.selection.candidateSiteId);
+        outState.putBoolean("listMode", model.selection.listMode);
+        outState.putBoolean("cameraFitted", model.selection.cameraFitted);
+        CameraPosition camera = map == null ? restoredCamera : map.getCameraPosition();
+        if (camera != null) outState.putDoubleArray("camera", new double[]{camera.target.latitude, camera.target.longitude, camera.zoom, camera.tilt, camera.bearing});
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    public void onDestroyView() {
+        generation++;
+        initialFitScheduled = false;
+        if (map != null) restoredCamera = map.getCameraPosition();
+        if (markers != null) markers.clear();
+        markers = null;
+        releaseListeners();
+        map = null;
+        sdk = null;
+        binding = null;
+        super.onDestroyView();
+    }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_select_for_narration">먼저 지도나 목록에서 장소를 선택해 주세요.</string>
+    <string name="map_narration_not_ready">이 장소의 해설·질문은 준비 중이에요. 현재는 정릉을 이용할 수 있어요.</string>
+</resources>
