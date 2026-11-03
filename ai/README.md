@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 지원 범위 | 정릉(`JEONGNEUNG`), 설정한 실제 이야기 1개 |
+| 지원 범위 | 정릉(`JEONGNEUNG`), 설정한 이야기 1개(내부 연결/운영 매핑 구분) |
 | 프롬프트 | `jeongneung-grounded-v4.11-expanded-v3-reader-fix` |
 | 생성 | `gemini-3.5-flash-lite`, 질문 정리 1회 + 답변 최대 1회, temperature 0 |
 | 검색 | `gemini-embedding-2`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
@@ -39,7 +39,11 @@ ai/
     _index.py         # SQLite 읽기 전용 검색
 ```
 
-실제 콘텐츠는 공개 범위·이용 조건을 확인한 별도 묶음으로 공급한다. 실행 코드와 콘텐츠 버전을 함께 관리한다.
+정릉 내부 연결용 선별 콘텐츠를 저장소에 포함한다. 실행 코드와 콘텐츠 버전을 함께 관리하고, 운영에 사용할 콘텐츠는 공개 범위·이용 조건과 승인을 별도로 확인한다.
+
+## 수요일 내부 앱 연결
+
+정릉 선별 자료·색인은 [content/jeongneung/](content/jeongneung/)에 있다. 자료 수집·보강은 민섭·예림이며 내부 연결 전용이다. [원섭 빠른 시작](../backend/HANDOFF-QUICKSTART.md)의 실행 도구가 전용 DB·경로·개발 설정을 준비한다. 실제 자료 사용 범위와 운영 승인은 구분하며 비밀키는 서버 환경에만 주입한다.
 
 ## 설치와 설정
 
@@ -54,7 +58,7 @@ python3 -m venv .venv
 
 패키지 설치 뒤 서버의 환경변수로 [.env.example](.env.example)의 항목을 설정한다. Python과 Spring이 `.env` 파일을 자동으로 읽는 구성은 아니다. 실제 값은 서버의 비밀설정·프로세스 환경으로 전달한다. 키를 셸 명령 인자·Git·앱 설정에 넣지 않는다. 파일로 키를 주입하면 모든 Git 저장소 밖의 일반 파일이어야 하며 서비스 사용자 소유·권한 0600·비심볼릭 링크 조건을 충족해야 한다. 파일 대신 `GEMINI_API_KEY` 직접 주입도 지원한다.
 
-필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·실제 이야기 ID를 모두 명시하며 개인 컴퓨터 경로나 합성 이야기로 대체하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
+필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·이야기 ID를 명시한다. 운영 연결에는 실제 DB의 이야기 ID를 쓰며 합성 이야기로 대체하지 않는다. 수요일 내부 연결 도구는 전용 개발 DB와 명시적인 integration-jeongneung-01 합성 매핑만 사용하며 실제 운영 ID로 취급하지 않는다. 개인 컴퓨터 경로를 코드에 고정하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
 
 현재 실험 색인의 `execution_scope=local_experiment_only`와 미승인 상태를 유지한다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 내부 개발용으로만 명시하는 선택이며 콘텐츠 공개 승인이 아니다. 기본값은 false다. 사용 조건·검수·승인 상태가 준비되지 않은 현재 데이터를 운영 준비 완료로 취급하지 않는다.
 

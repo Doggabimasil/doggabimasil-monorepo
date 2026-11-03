@@ -2,6 +2,8 @@
 
 2026-11-03 · 질문 API 계약 v0.1.0 · 구현 [PR #12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)는 `ai-develop`에 병합됐다(`ac01413`). `main` 반영·배포·실제 앱 인수 완료는 아니다. [API 계약](API.md) · [OpenAPI](src/main/resources/static/openapi/ai-api.json) · [RAG 연결](RAG-WORKER.md).
 
+먼저 [원섭 빠른 시작](HANDOFF-QUICKSTART.md)을 따른다. 정릉 선별 자료·색인과 실행 도구는 저장소에 포함되어 있으며 경로·전용 DB·개발 설정은 자동 준비한다. 공급자 키는 서버 환경으로만 주입한다.
+
 ## 지금 연결할 범위
 
 민섭은 RAG 자료·답변 근거 검증, 질문/출처/상태 API·콘텐츠 연결 도구·오류 예시를 제공한다. 원섭은 자기 개발 환경에서 loopback 데모를 실행하고 질문 입력 → 답변/출처 표시 → 음성 후보 분기를 연결한다. 실제 인증·다른 기기의 네트워크·배포는 후속 통합이다. 이 안내는 원섭에게 전달 가능한 문서이며 메시지 전송·실제 인수 완료를 뜻하지 않는다.
@@ -31,7 +33,7 @@
 3. 기존 브랜치를 push하고 `front-develop` 대상 UI PR로 리뷰한다. 푸시·PR 생성은 머지 허가가 아니며 리뷰·검증과 명시적 병합 승인을 거친다.
 4. UI가 승인·병합된 뒤 갱신된 `front-develop`에서 새 API 연결 작업 브랜치를 만든다. 서버는 앱 브랜치와 별도 작업 폴더의 `ai-develop` 기준으로 실행한다. 서버 코드를 받기 위해 앱 작업 폴더의 브랜치를 바꿔 기존 UI를 잃지 않는다.
 
-## 로컬 서버 인수 순서
+## 별도 합성 API 계약 검사(실제 RAG 답변 아님)
 
 1. 앱과 별도 작업 폴더에 받은 `ai-develop`의 `backend` 디렉터리에서 JDK17로 빌드한다. `./gradlew test bootJar`.
 2. `python3 -m unittest discover -s integrations -p 'test_*.py' -q`로 연결 도구를 검사한다.
@@ -55,7 +57,7 @@ python3 scripts/ai_api_client.py --base-url http://127.0.0.1:8080 --acknowledge 
 
 같은 요청 확인은 기존 clientRequestId를 유지한다. CLI 통신 실패 후 새 UUID로 무조건 재전송하지 않는다. 이 도구는 답변을 stdout에 표시하므로 개인 테스트 결과로 취급하고 실제 대화를 공용 로그로 업로드하지 않는다. 실제 API 토큰은 HTTPS에서만 보내며 loopback 개발만 HTTP를 허용한다. CLI는 인증 헤더가 다른 호스트로 전달되지 않도록 리다이렉트를 따르지 않는다.
 
-## 앱 분기 확인표
+## 합성 fixture의 앱 분기 확인표
 
 | 경우 | 호출/상태 | 표시·후속 동작 |
 |---|---|---|
