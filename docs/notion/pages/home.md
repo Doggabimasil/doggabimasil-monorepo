@@ -19,6 +19,10 @@
 <mention url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" type="database">주간 회고록</mention>
 </callout>
 </callout>
+
+<database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
+주간 회고록
+</database>
 </column>
 <column ratio="50">
 <callout>
@@ -45,7 +49,7 @@ RULES
 
 <callout>
 <database url="https://app.notion.com/p/4071e85ee44d80308a68fe870f6eb3ef" data-source-url="collection://4071e85e-e44d-80b4-aa41-000b955a55b1" inline="true">
-팀원 정보
+팀원
 </database>
 </callout>
 
@@ -68,7 +72,3 @@ RULES
 </page>
 
 <p />
-
-<database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
-주간 회고록
-</database>
