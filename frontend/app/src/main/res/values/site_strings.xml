@@ -1,0 +1,13 @@
+<resources>
+    <string name="site_narrate">해설 시작하기</string><string name="site_save">저장</string><string name="site_details">자세히 보기</string><string name="site_directions">길찾기</string>
+    <string name="site_action_pending">%1$s의 %2$s 기능은 연결 준비 중이에요.</string>
+    <string name="site_count">유적지 %1$d곳</string><string name="site_list_mode">목록 보기</string><string name="site_map_mode">지도 보기</string>
+    <string name="site_loading">장소를 불러오고 있어요.</string><string name="site_empty">표시할 장소가 없어요.</string><string name="site_no_results">조건에 맞는 유적지가 없어요.\n검색어나 분류를 바꿔 주세요.</string>
+    <string name="site_retry">목록 새로고침</string><string name="site_error">장소를 불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.</string>
+    <string name="site_invalid">장소 정보의 형식을 확인할 수 없어요. 다시 시도해 주세요.</string><string name="site_not_ready">장소 정보 연결을 준비하고 있어요.</string>
+    <string name="site_dev">개발용 데이터 · 임시 위치</string><string name="site_provisional">개발용 임시 위치</string>
+    <string name="site_stale">이전 정보 · 조회 %1$s</string><string name="site_cache_failed">현재 정보는 표시했지만 기기에 보관하지 못했어요.</string>
+    <string name="site_rate_limited">요청이 많아요. %1$s 이후 다시 시도해 주세요.</string><string name="site_refresh_pending">장소를 확인 중이거나 재시도 대기 중이에요.</string>
+    <string name="site_storyteller">이야기꾼 · %1$s</string><string name="site_photo_credit">사진 출처 · 이용 조건</string><string name="site_clear_search">검색어 지우기</string>
+    <string name="site_count_unavailable">장소 조회 실패</string>
+</resources>
