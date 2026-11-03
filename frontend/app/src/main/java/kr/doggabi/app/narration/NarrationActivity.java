@@ -1,9 +1,12 @@
 package kr.doggabi.app.narration;
 
 import android.content.ActivityNotFoundException;
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +20,8 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
@@ -90,6 +95,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private EditText questionInput;
     private View sendButton;
     private TextView questionError;
+
+    // 재생 알림 권한. 거부해도 해설은 재생되며 알림만 보이지 않는다.
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
 
     private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
         @Override
@@ -205,14 +214,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @Override
-    protected void onStop() {
-        super.onStop();
-        // 백그라운드·화면 이동 시 일시정지. 복귀해도 자동 재생하지 않는다.
-        // 회전 등으로 화면만 다시 만들어질 때는 재생을 이어간다.
-        if (!isChangingConfigurations()) player.pause();
-    }
-
-    @Override
     protected void onDestroy() {
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
@@ -250,6 +251,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 해설 재생 ---
 
     private void onPlayButton() {
+        if (player.getState() != NarrationPlayer.State.PLAYING) askNotificationPermissionOnce();
         switch (player.getState()) {
             case PLAYING:
                 player.pause();
@@ -265,6 +267,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 break;
             default:
                 break;
+        }
+    }
+
+    /** 화면 밖 재생 알림을 보여주기 위해 Android 13 이상에서 처음 한 번 묻는다. */
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || model.notificationPermissionAsked) return;
+        model.notificationPermissionAsked = true;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 

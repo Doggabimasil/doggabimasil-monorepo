@@ -26,6 +26,8 @@
     <string name="narration_retry">다시 시도</string>
     <string name="narration_speed">%1$s×</string>
     <string name="narration_speed_description">재생 속도 %1$s배</string>
+    <string name="narration_channel">해설 재생</string>
+    <string name="narration_notification_playing">해설 재생 중 · 알림을 눌러 돌아가기</string>
     <string name="narration_error">해설을 불러오지 못했어요. 재생 버튼을 눌러 다시 시도해 주세요.</string>
 
     <string name="ask_persona">%1$s에게 질문하기</string>

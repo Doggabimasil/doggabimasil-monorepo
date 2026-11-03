@@ -32,6 +32,7 @@ public class NarrationViewModel extends AndroidViewModel
     // 화면을 다시 만들 때 되살릴 상태
     public Mode mode = Mode.EXPANDED;
     public int speedIndex;
+    public boolean notificationPermissionAsked;
     public String myQuestion;
     private long positionMs;
     private long durationMs;
@@ -47,7 +48,7 @@ public class NarrationViewModel extends AndroidViewModel
         questions = new QuestionController(new MockQuestionApi(scheduler), scheduler, this,
                 story.siteId, story.storyId);
         player = new NarrationPlayer(application, this);
-        player.load(story.audioAsset);
+        player.load(story.audioAsset, story.siteName + " · " + story.title);
     }
 
     /** 새 화면을 연결하고 지금까지의 상태를 한 번에 보낸다. */

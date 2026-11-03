@@ -48,6 +48,7 @@ public final class NarrationPlayer {
     private MediaPlayer player;
     private State state = State.IDLE;
     private String assetPath;
+    private String title;
     private float speed = 1f;
 
     private final Runnable progressTick = new Runnable() {
@@ -80,9 +81,10 @@ public final class NarrationPlayer {
         return state;
     }
 
-    /** 해설 파일을 준비한다. 준비가 끝나도 재생은 시작하지 않는다. */
-    public void load(String assetPath) {
+    /** 해설 파일을 준비한다. 준비가 끝나도 재생은 시작하지 않는다. title은 재생 알림에 쓴다. */
+    public void load(String assetPath, String title) {
         this.assetPath = assetPath;
+        this.title = title;
         releasePlayer();
         setState(State.LOADING);
 
@@ -122,7 +124,7 @@ public final class NarrationPlayer {
 
     /** 실패 후 같은 파일을 다시 불러온다. */
     public void retry() {
-        if (assetPath != null) load(assetPath);
+        if (assetPath != null) load(assetPath, title);
     }
 
     /** 시작·이어 듣기. 처음 시작과 일시정지 후 재개 모두 사용자 동작에서만 부른다. */
@@ -234,6 +236,12 @@ public final class NarrationPlayer {
     private void setState(State newState) {
         if (state == newState) return;
         state = newState;
+        // 재생 중에만 포그라운드 서비스로 유지해 화면을 벗어나도 이어서 들리게 한다.
+        if (newState == State.PLAYING) {
+            NarrationPlaybackService.start(context, this, title);
+        } else {
+            NarrationPlaybackService.stop(context, this);
+        }
         listener.onStateChanged(newState);
     }
 }
