@@ -12,9 +12,13 @@
 <link-preview url="https://app.notion.com/p/4071e85ee44d805ba5aafd6098e0b2e1#4071e85ee44d805f9be6f8e4e68b38d7" source="https://www.figma.com/design/SkAHP6SvNUHzaOEmErJC7Y/%EB%8F%84%EA%B9%A8%EB%B9%84%EB%A7%88%EC%8B%A4?node-id=0-1&amp;t=0D5Ps4ihW554bxiD-1" />
 
 [Doggabimasil](https://github.com/Doggabimasil)
-</callout>
 
-<p />
+<callout icon="📝" color="blue_bg">
+<b>주간 회고록 바로가기</b>
+
+<mention url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" type="database">주간 회고록</mention>
+</callout>
+</callout>
 </column>
 <column ratio="50">
 <callout>
@@ -64,3 +68,7 @@ RULES
 </page>
 
 <p />
+
+<database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
+주간 회고록
+</database>
