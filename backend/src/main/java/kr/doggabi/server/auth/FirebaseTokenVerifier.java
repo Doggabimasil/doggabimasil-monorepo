@@ -6,6 +6,8 @@ import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseToken;
+import com.google.firebase.auth.AuthErrorCode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -18,13 +20,14 @@ import java.util.Map;
 
 /**
  * Firebase Admin SDK로 ID 토큰을 검증한다. 서비스 계정 키는 서버 시작 시 읽으므로 경로가 틀리면 바로 실패한다.
- * 탈퇴(삭제 대기)는 서버 회원 상태로 막으므로 토큰 폐기 여부(checkRevoked)는 매 요청 조회하지 않는다.
+ * Firebase 토큰 폐기·계정 정지와 서비스의 삭제 대기 상태를 각각 확인한다.
  */
 @Component
 public class FirebaseTokenVerifier implements TokenVerifier {
 
 	private final FirebaseAuth auth;
 
+	@Autowired
 	public FirebaseTokenVerifier(@Value("${doggabi.firebase.credentials}") String credentialsPath) {
 		FirebaseApp app;
 		try (InputStream in = Files.newInputStream(Path.of(credentialsPath))) {
@@ -38,13 +41,26 @@ public class FirebaseTokenVerifier implements TokenVerifier {
 		this.auth = FirebaseAuth.getInstance(app);
 	}
 
+	/** SDK 경계 단위 테스트용. 실제 키·계정·네트워크를 사용하지 않는다. */
+	FirebaseTokenVerifier(FirebaseAuth auth) {
+		this.auth = auth;
+	}
+
 	@Override
 	public VerifiedToken verify(String idToken) {
 		try {
-			FirebaseToken token = auth.verifyIdToken(idToken);
+			FirebaseToken token = auth.verifyIdToken(idToken, true);
 			return new VerifiedToken(token.getUid(), token.getEmail(), token.isEmailVerified(),
 					provider(token.getClaims()), token.getName());
-		} catch (FirebaseAuthException | IllegalArgumentException e) {
+		} catch (FirebaseAuthException e) {
+			AuthErrorCode code = e.getAuthErrorCode();
+			if (code == AuthErrorCode.INVALID_ID_TOKEN || code == AuthErrorCode.EXPIRED_ID_TOKEN
+					|| code == AuthErrorCode.REVOKED_ID_TOKEN || code == AuthErrorCode.USER_DISABLED
+					|| code == AuthErrorCode.USER_NOT_FOUND || code == AuthErrorCode.TENANT_ID_MISMATCH) {
+				throw new InvalidTokenException("Firebase ID token rejected", e);
+			}
+			throw new VerificationUnavailableException(e);
+		} catch (IllegalArgumentException e) {
 			throw new InvalidTokenException("Firebase ID token rejected", e);
 		}
 	}

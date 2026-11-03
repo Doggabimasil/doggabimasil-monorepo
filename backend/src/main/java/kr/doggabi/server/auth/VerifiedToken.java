@@ -14,4 +14,8 @@ public record VerifiedToken(String uid, String email, boolean emailVerified, Str
 	public boolean isEmailProvider() {
 		return PROVIDER_EMAIL.equals(provider);
 	}
+
+	public boolean isMembershipProvider() {
+		return PROVIDER_GOOGLE.equals(provider) || PROVIDER_EMAIL.equals(provider);
+	}
 }

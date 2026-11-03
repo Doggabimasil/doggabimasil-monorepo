@@ -36,7 +36,7 @@ public class MemberService {
 	 * 같은 UID로 다시 요청하면 기존 회원을 그대로 돌려주고 동의·닉네임을 바꾸지 않는다.
 	 */
 	public Registration register(VerifiedToken token, MemberRegistrationRequest request) {
-		if (token.provider() == null) {
+		if (!token.isMembershipProvider()) {
 			throw AuthErrors.providerUnsupported();
 		}
 		Member existing = members.findByUid(token.uid()).orElse(null);
@@ -61,6 +61,9 @@ public class MemberService {
 
 	/** 내 회원 정보. 미등록이면 AUTH_REGISTRATION_REQUIRED로 앱이 동의 화면을 띄운다. 메일 미인증이어도 조회는 된다. */
 	public Member me(VerifiedToken token) {
+		if (!token.isMembershipProvider()) {
+			throw AuthErrors.providerUnsupported();
+		}
 		return checkUsable(members.findByUid(token.uid()).orElseThrow(AuthErrors::registrationRequired));
 	}
 

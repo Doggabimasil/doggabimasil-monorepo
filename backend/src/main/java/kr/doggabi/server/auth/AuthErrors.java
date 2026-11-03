@@ -9,6 +9,11 @@ public final class AuthErrors {
 	private AuthErrors() {
 	}
 
+	public static ApiException verificationUnavailable() {
+		return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AUTH_VERIFICATION_UNAVAILABLE",
+				"인증 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.", true);
+	}
+
 	/** 토큰 없음·만료·변조 → 로그인 필요 상태로 이동 */
 	public static ApiException required() {
 		return new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_REQUIRED", "로그인이 필요해요.");

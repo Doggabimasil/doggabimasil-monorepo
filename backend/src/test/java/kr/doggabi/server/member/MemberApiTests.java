@@ -102,6 +102,29 @@ class MemberApiTests {
 	}
 
 	@Test
+	void previousAnonymousTokenCannotUseMemberPrivilegesAfterRegistration() throws Exception {
+		token("member", googleUser("same-user", "마실"));
+		register("member", body(null, true, true, true, false, false, TERMS)).andExpect(status().isCreated());
+		token("old-anonymous", new VerifiedToken("same-user", null, false, null, null));
+		mvc.perform(get("/api/v1/test/personal").header("Authorization", "Bearer old-anonymous"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_PROVIDER_UNSUPPORTED"));
+		me("old-anonymous").andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("AUTH_PROVIDER_UNSUPPORTED"));
+		me("member").andExpect(status().isOk());
+	}
+
+	@Test
+	void verificationOutageIsRetryableAndDoesNotCreateMember() throws Exception {
+		org.mockito.BDDMockito.willThrow(new TokenVerifier.VerificationUnavailableException(null))
+				.given(tokenVerifier).verify("outage");
+		register("outage", body("마실", true, true, true, false, false, TERMS))
+				.andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.code").value("AUTH_VERIFICATION_UNAVAILABLE"))
+				.andExpect(jsonPath("$.retryable").value(true));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isZero();
+	}
+
+	@Test
 	void requestsWithoutValidTokenAreRejected() throws Exception {
 		mvc.perform(get("/api/v1/members/me"))
 				.andExpect(status().isUnauthorized())

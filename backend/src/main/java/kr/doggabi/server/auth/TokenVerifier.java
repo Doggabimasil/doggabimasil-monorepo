@@ -8,6 +8,12 @@ public interface TokenVerifier {
 	 */
 	VerifiedToken verify(String idToken);
 
+	class VerificationUnavailableException extends RuntimeException {
+		public VerificationUnavailableException(Throwable cause) {
+			super("Firebase verification temporarily unavailable", cause);
+		}
+	}
+
 	class InvalidTokenException extends RuntimeException {
 		public InvalidTokenException(String message, Throwable cause) {
 			super(message, cause);

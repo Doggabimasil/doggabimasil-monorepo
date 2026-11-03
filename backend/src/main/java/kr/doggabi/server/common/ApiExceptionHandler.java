@@ -34,7 +34,8 @@ public class ApiExceptionHandler {
 			return ResponseEntity.status(standard.getStatusCode())
 					.body(new ErrorResponse("REQUEST_FAILED", "요청을 처리할 수 없어요.", false, null));
 		}
-		log.error("Unhandled API error: {}", e.getClass().getName(), e);
+		// 원인 예외·SQL·SDK 메시지에는 입력/인증 값이 섞일 수 있으므로 출력하지 않는다.
+		log.error("Unhandled API error type: {}", e.getClass().getName());
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 				.body(new ErrorResponse("SERVER_ERROR", "잠시 후 다시 시도해 주세요.", true, null));
 	}

@@ -17,7 +17,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
  *   <li>{@code VerifiedToken} — 유효한 Firebase ID 토큰만 필요 (회원 등록·내 정보 조회)</li>
  *   <li>{@code @CurrentMember Member} — 개인 기능: 등록 회원·삭제 대기 아님·메일 인증 완료</li>
  * </ul>
- * 비로그인도 쓰는 기능(AI 질문·신고)은 이 판정을 쓰지 않거나, 토큰이 있을 때만 {@link #optionalToken}으로 확인한다.
+ * 비회원 AI는 별도 익명 주체·한도 계약을 따른다. optionalToken의 null을 AI 이용 허가로 사용하지 않는다.
  */
 @Component
 public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
@@ -65,10 +65,15 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 			return tokenVerifier.verify(header.substring(BEARER.length()).trim());
 		} catch (TokenVerifier.InvalidTokenException e) {
 			throw AuthErrors.required();
+		} catch (TokenVerifier.VerificationUnavailableException e) {
+			throw AuthErrors.verificationUnavailable();
 		}
 	}
 
 	private Member requireMember(VerifiedToken token) {
+		if (!token.isMembershipProvider()) {
+			throw AuthErrors.providerUnsupported();
+		}
 		Member member = members.findByUid(token.uid()).orElseThrow(AuthErrors::registrationRequired);
 		if (member.isDeletionPending()) {
 			throw AuthErrors.accountDeleting();
