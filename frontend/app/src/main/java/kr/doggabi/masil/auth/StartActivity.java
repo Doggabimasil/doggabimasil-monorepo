@@ -173,7 +173,7 @@ public class StartActivity extends AppCompatActivity {
 						if (e instanceof GetCredentialCancellationException) {
 							toast.show(R.string.google_cancelled);
 						} else {
-							Log.w(TAG, "Google 자격 증명 요청 실패: " + e.getType());
+							Log.w(TAG, "Google 자격 증명 요청 실패: " + e.getClass().getSimpleName());
 							toast.show(R.string.google_failed);
 						}
 					}

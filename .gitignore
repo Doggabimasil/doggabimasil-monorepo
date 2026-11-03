@@ -1,3 +1,6 @@
 # Firebase 관리자 키 (절대 커밋 금지)
 *firebase-key*.json
 *-firebase-adminsdk-*.json
+
+# Firebase Android 앱 설정은 각 개발 환경에서 배치
+/frontend/app/google-services.json

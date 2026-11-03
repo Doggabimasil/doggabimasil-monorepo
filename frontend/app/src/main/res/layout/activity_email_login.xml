@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 06~09 이메일 로그인 (Figma 26:436 · 26:485 · 26:535 · 26:587) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_base">
@@ -98,7 +99,7 @@
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/show_password"
                         android:src="@drawable/ic_eye"
-                        android:tint="@color/text_soft" />
+                        app:tint="@color/text_soft" />
                 </FrameLayout>
 
                 <LinearLayout

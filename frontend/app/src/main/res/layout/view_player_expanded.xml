@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma Won/Audio/Expanded (368:17750) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/narration_bg_sheet"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="14dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_handle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/expanded_photo"
+            android:layout_width="80dp"
+            android:layout_height="70dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/Doggabi.Shape.Photo"
+            tools:src="@drawable/photo_jeongneung" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/expanded_site"
+                style="@style/Doggabi.Text.Heading17"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                tools:text="정릉" />
+
+            <TextView
+                android:id="@+id/expanded_title"
+                style="@style/Doggabi.Text.Title14Bold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                tools:text="도성 밖으로 옮겨진 능" />
+
+            <TextView
+                android:id="@+id/expanded_meta"
+                style="@style/Doggabi.Text.Caption11"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/narration_accent_dokkaebi"
+                tools:text="신덕왕후 · 해설 재생중 · AI 합성 목소리" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/minimize_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_down" />
+
+            <TextView
+                style="@style/Doggabi.Text.Caption11"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/narration_minimize" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <kr.doggabi.masil.narration.WaveformView
+            android:id="@+id/waveform"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/speed_button"
+            style="@style/Doggabi.Text.Label12Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_speed"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            tools:text="1.0×" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/expanded_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:indicatorColor="@color/narration_accent_dokkaebi"
+        app:trackColor="@color/narration_border_default"
+        app:trackCornerRadius="3dp"
+        app:trackThickness="6dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/expanded_position"
+            style="@style/Doggabi.Text.Caption12"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/narration_accent_dokkaebi"
+            tools:text="1:12" />
+
+        <TextView
+            android:id="@+id/expanded_duration"
+            style="@style/Doggabi.Text.Caption12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="3:20" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/narration_status"
+        style="@style/Doggabi.Text.Caption12"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/narration_error"
+        android:textColor="@color/error"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/back_15_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_rotate_ccw" />
+
+            <TextView
+                style="@style/Doggabi.Text.Caption11"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/narration_back_15" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/play_button"
+            style="@style/Doggabi.Button.Circle"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="36dp"
+            android:contentDescription="@string/narration_play"
+            android:enabled="false"
+            app:icon="@drawable/ic_play_small"
+            app:iconSize="24dp" />
+
+        <LinearLayout
+            android:id="@+id/forward_15_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_rotate_cw" />
+
+            <TextView
+                style="@style/Doggabi.Text.Caption11"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/narration_forward_15" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/expanded_ask_button"
+        style="@style/Doggabi.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="12dp"
+        app:icon="@drawable/ic_headphone"
+        tools:text="신덕왕후에게 질문하기" />
+</LinearLayout>

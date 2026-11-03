@@ -3,8 +3,10 @@ build/
 local.properties
 .idea/
 *.iml
-.DS_Store
+.kotlin/
 captures/
+
+.DS_Store
 .externalNativeBuild/
 .cxx/
 
