@@ -1,0 +1,55 @@
+package kr.doggabi.server.ai;
+
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.json.JsonMapper;
+import static org.assertj.core.api.Assertions.*;
+
+class ProcessRagGatewayTests {
+    @TempDir Path dir;
+    final JsonMapper mapper=JsonMapper.builder().build();
+    private ProcessRagGateway worker(String body) throws Exception {
+        Path source=dir.resolve("Worker.java");
+        Files.writeString(source,"class Worker { public static void main(String[] args) throws Exception { "+body+" } }");
+        return new ProcessRagGateway(Path.of(System.getProperty("java.home"),"bin","java").toString(),source.toString(),mapper);
+    }
+    private RagGateway.Input input(Instant deadline) {
+        return new RagGateway.Input(UUID.randomUUID().toString(),"JEONGNEUNG","test-story","질문",
+                List.of(new AiTypes.Turn("answer","이전 질문","검수 답변")),deadline);
+    }
+    @Test void sendsBoundedSemanticInputOnlyAndSeparatesUsageFromPublicAnswer() throws Exception {
+        String json="{\"protocolVersion\":1,\"result\":{\"status\":\"INSUFFICIENT_EVIDENCE\",\"contentVersion\":\"test\",\"sentences\":[{\"kind\":\"limitation\",\"text\":\"확인할 수 없어요.\"}]},\"usage\":{\"generationCalls\":2,\"embeddingCalls\":1,\"totalTokens\":42}}";
+        String output=mapper.writeValueAsString(json);
+        var gateway=worker("String in=new String(System.in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);"
+                +"if(in.contains(\"latitude\")||in.contains(\"Authorization\")||in.contains(\"uid\"))System.exit(7);"
+                +"if(!in.contains(\"recentTurns\"))System.exit(8);System.out.print("+output+");");
+        var result=gateway.execute(input(Instant.now().plusSeconds(15)));
+        assertThat(result.generationCalls()).isEqualTo(2);
+        assertThat(result.embeddingCalls()).isEqualTo(1);
+        assertThat(result.totalTokens()).isEqualTo(42);
+        assertThat(result.answer().path("status").asString()).isEqualTo("INSUFFICIENT_EVIDENCE");
+    }
+    @Test void deadlineStopsTheLocalWorkerWithoutRetry() throws Exception {
+        var gateway=worker("Thread.sleep(10000);");
+        long start=System.nanoTime();
+        assertThatThrownBy(()->gateway.execute(input(Instant.now().plusMillis(150))))
+                .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_TIMEOUT"));
+        assertThat(Duration.ofNanos(System.nanoTime()-start)).isLessThan(Duration.ofSeconds(3));
+    }
+    @Test void rejectsTrailingJsonAndDoesNotExposeWorkerErrors() throws Exception {
+        var gateway=worker("System.err.println(\"synthetic-secret-never-return-this\");System.out.print(\"{} {}\");");
+        assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15))))
+                .isInstanceOfSatisfying(AiException.class,e->{
+                    assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED");
+                    assertThat(e.getMessage()).doesNotContain("synthetic-secret");
+                });
+    }
+    @Test void rejectsOversizedOutputAndMissingAbsolutePaths() throws Exception {
+        var gateway=worker("System.out.print(\"x\".repeat(140000));");
+        assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15)))).isInstanceOf(Exception.class);
+        assertThatThrownBy(()->new ProcessRagGateway("relative-python","relative-worker",mapper)).isInstanceOf(IllegalStateException.class);
+    }
+}

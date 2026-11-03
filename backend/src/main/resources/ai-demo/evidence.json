@@ -1,0 +1,17 @@
+{
+  "version": "synthetic-fixture-v1",
+  "approvedForProduction": false,
+  "stories": {"demo-jeongneung-story": "JEONGNEUNG"},
+  "sources": {
+    "fixture-source-1": {"title":"합성 테스트 자료","publisher":"테스트","url":"https://example.org/fixture"}
+  },
+  "chunks": {
+    "fixture-chunk-1": {
+      "siteId":"JEONGNEUNG",
+      "storyId":"demo-jeongneung-story",
+      "anchors": {
+        "fixture-anchor-1": {"text":"연동 확인용 합성 답변이에요.","sourceIds":["fixture-source-1"]}
+      }
+    }
+  }
+}
