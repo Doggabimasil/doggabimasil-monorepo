@@ -7,7 +7,7 @@
 | 항목 | 값 |
 |---|---|
 | 지원 범위 | 정릉(`JEONGNEUNG`), 설정한 이야기 1개(내부 연결/운영 매핑 구분) |
-| 프롬프트 | `jeongneung-grounded-v4.11-expanded-v3-reader-fix` |
+| 프롬프트 | `jeongneung-grounded-v4.12-persona-sageuk` (v4.11 구조 유지, 답변 문체만 신덕왕후 1인칭 사극체) |
 | 생성 | `gemini-3.5-flash-lite`, 질문 정리 1회 + 답변 최대 1회, temperature 0 |
 | 검색 | `gemini-embedding-2`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
 | 질의 형식 | `task: question answering \| query: …` |
