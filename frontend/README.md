@@ -12,6 +12,10 @@ Android Java/XML · minSdk 29 · targetSdk 36 · 패키지 `kr.doggabi.masil`
    - 확인: `./gradlew :app:signingReport`
    - Play로 배포한 빌드는 Play Console의 앱 서명 키 SHA도 등록해야 한다.
 4. Firebase 콘솔 → Authentication → 로그인 방법에서 Google과 이메일/비밀번호가 켜져 있어야 한다.
+5. 로그인·가입은 서버 회원 API(`/api/v1/members`)를 부른다.
+   - 디버그 빌드 기본 주소: `http://127.0.0.1:8080` → PC에서 `cd backend && ./gradlew bootRun` 후 `adb reverse tcp:8080 tcp:8080`
+   - 다른 주소: `./gradlew assembleDebug -PdoggabiApiBaseUrl=https://...` 또는 `gradle.properties`에 `doggabiApiBaseUrl=`
+   - 릴리스 빌드는 주소를 지정해야 한다. 지정하지 않으면 로그인 시 "서버 주소가 설정되지 않아…" 안내가 나온다.
 
 ## 로그인 화면 구성
 
@@ -26,10 +30,14 @@ Figma "민섭 파트 — 스플래시 & 로그인" 기준.
 | 12 메일 인증 대기 | `auth.EmailVerifyActivity` | 26:796 |
 | 임시 홈 (지도 연결 전) | `HomeActivity` | - |
 
-아직 연결하지 않은 것:
+서버 회원 확인 흐름 (`auth.MemberApi`):
 
-- 서버 회원 등록 API(토큰 검증 + users 저장). 동의·닉네임은 `MemberStore`에 임시 보관한다.
-- 비밀번호 찾기(13), 약관 본문, 지도 화면.
+- 앱 시작(세션 있음)·Google 로그인·이메일 로그인 뒤 `GET /api/v1/members/me`로 회원 여부를 확인한다.
+  - 회원 → 홈(이메일 미인증이면 12 메일 인증 대기), 미등록 → 동의 시트, 삭제 대기 등 → 로그아웃 후 안내
+  - 앱 시작 때 서버에 닿지 못하면 그대로 들어가고, 개인 기능 요청 때 서버가 다시 판정한다.
+- 동의는 `POST /api/v1/members`로 서버에 저장한다(05 시트·11 화면). 이메일 가입은 계정 생성 뒤 서버 등록이 실패하면 같은 화면에서 등록만 다시 시도한다.
+
+아직 연결하지 않은 것: 비밀번호 찾기(13), 약관 본문, 지도 화면.
 
 ## 글꼴
 
@@ -45,7 +53,7 @@ Figma "민섭 파트 — 스플래시 & 로그인" 기준.
 해설 화면은 `Theme.Narration`과 별도 리소스로 기존 표현을 유지한다.
 
 - 시작 화면 → 로그인 또는 로그인 없이 둘러보기 → 임시 홈 → **정릉 해설 열기**.
-- 지도·도감·서버 회원 등록은 아직 이 통합의 완료 범위가 아니다.
+- 지도·도감은 아직 이 통합의 완료 범위가 아니다.
 - 기본 해설은 수동 재생한다. 질문 입력 시 해설 정지, 답변 뒤 자동 재개하지 않는다.
 - 실제 로그인은 위 Firebase 설정과 PC의 서명 지문 등록이 필요하다.
 - Firebase 로그인과 질문 서버의 개발용 인증은 아직 별도다. 개발 토큰을 Firebase 인증 완료로 해석하지 않는다.
