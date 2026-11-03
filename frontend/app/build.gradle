@@ -20,9 +20,18 @@ android {
 		targetSdk 36
 		versionCode 1
 		versionName '0.1.0'
+
+		// 회원 API 서버 주소. -PdoggabiApiBaseUrl=... 또는 gradle.properties로 지정한다.
+		buildConfigField 'String', 'API_BASE_URL', "\"${project.findProperty('doggabiApiBaseUrl') ?: ''}\""
 	}
 
 	buildTypes {
+		debug {
+			// 디버그 기본값: PC에서 backend bootRun(8080) + adb reverse tcp:8080 tcp:8080
+			if (!project.hasProperty('doggabiApiBaseUrl')) {
+				buildConfigField 'String', 'API_BASE_URL', '"http://127.0.0.1:8080"'
+			}
+		}
 		release {
 			minifyEnabled false
 		}
