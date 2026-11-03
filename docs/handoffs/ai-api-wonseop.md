@@ -2,7 +2,7 @@
 
 [제품 PRD](../prd/04-ai-rag.md) · [상세 계약 SPEC](../spec/04-ai-rag.md) · [이번 주 계획](../planning/ai-development-plan.md) · [검증 상태](../qa/ai-api-validation.md)
 
-문서 v0.6 · 2026-11-03 · 상태: 서버 코드·계약은 PR [#12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)로 `ai-develop`에 병합됐다(`ac0141309071c31c980bb51e1501a8fe47a0078d`). 자료·설정 도구를 포함한 새 내부 인수 묶음은 `feat/ai/wonseop-ready-handoff-minseop`의 `84d2714`와 JDK 판정 수정 `0237b31` 기준으로 설치·합성 공급자 연결을 검증했다. 실제 앱 인수·Windows/WSL2·운영 배포·`main` 반영은 아직 완료가 아니다.
+문서 v0.7 · 2026-11-03 · 상태: 서버 코드·계약은 PR [#12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)로 `ai-develop`에 병합됐다(`ac0141309071c31c980bb51e1501a8fe47a0078d`). 자료·설정 도구를 포함한 새 내부 인수 묶음은 `ai-develop`의 `84d2714`와 JDK 판정 수정 `0237b31` 기준으로 설치·합성 공급자 연결을 검증했다. 실제 앱 인수·Windows/WSL2·운영 배포·`main` 반영은 아직 완료가 아니다.
 
 ## 1. 수요일 11월 4일 목표
 
@@ -18,7 +18,7 @@
 
 | 구분 | 확인된 상태 | 다음 연결 조건 |
 |---|---|---|
-| 서버·RAG 코드 | 설치형 `ai/` 16파일과 Spring 질문 API가 PR #12로 `ai-develop`에 병합. 새 내부 인수 묶음의 설치·서버 연결 검증 완료 | 코드·자료·실행 도구를 같은 AI 작업 브랜치로 받음. AI 파트 병합 후에는 최신 `ai-develop` 사용 |
+| 서버·RAG 코드 | 설치형 `ai/` 16파일과 Spring 질문 API가 PR #12로 `ai-develop`에 병합. 새 내부 인수 묶음의 설치·서버 연결 검증 완료 | 코드·자료·실행 도구를 최신 `ai-develop`에서 함께 받음 |
 | 실행용 API | 앱용 API v0.1.0, worker protocol v1. 상세 문서 버전과 API 버전은 별개 | [API 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/API.md)·[OpenAPI](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/src/main/resources/static/openapi/ai-api.json)·SPEC을 같은 기준으로 사용 |
 | 검증 | 원본 RAG 평가, 설치본·합성 환경의 HTTP 4가지, 실제 모델 worker 질문 1건을 구분해 확인 | 결과·제한은 QA 문서에서 관리. 실제 앱·Firebase·현장·음성 검증으로 확대하지 않음 |
 | 새 인수 도구 검증 | macOS의 깨끗한 로컬 clone(공백 포함 경로)에서 helper 30/30, 설치·서버 연결 검사 29 assertions 통과 | 고정 버전 worker·가짜 공급자로 확인. 이 검증의 실제 키 접근·실제 모델 호출은 0회이며 품질 재평가가 아님 |
@@ -41,9 +41,9 @@
 | 운영 현장 설정 후속 | 예림·원섭의 관람 허용 지점 자료를 확인하고 민섭이 서버 설정에 연결 | 내부 합성 위치를 실제 방문 인증으로 쓰지 않음. 임시 sites 중심 좌표와 별도로 실측 지점·반경·정확도·신선도 확인 |
 | 앱·답변 음성 | 원섭 | 글자·출처·상태·receipt 연결 후 정상·부분 답변의 음성 생성·재생. 공급자 키·비용·인증은 공통 서버 체계와 조율 |
 
-먼저 [원섭 빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/HANDOFF-QUICKSTART.md), 다음 [서버 인수 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/HANDOFF.md), 마지막으로 [API 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/API.md)를 읽는다. [실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/scripts/start_ai_handoff.py)가 경로·전용 DB·개발 설정을 만들므로 수요일 내부 연결용 자료 파일을 민섭에게 따로 받아 기다리는 단계는 두지 않는다. 비공개 저장소 접근 권한과 초기 서버 키는 필요하다.
+먼저 [원섭 빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/HANDOFF-QUICKSTART.md), 다음 [서버 인수 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/HANDOFF.md), 마지막으로 [API 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/API.md)를 읽는다. [실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/scripts/start_ai_handoff.py)가 경로·전용 DB·개발 설정을 만들므로 수요일 내부 연결용 자료 파일을 민섭에게 따로 받아 기다리는 단계는 두지 않는다. 비공개 저장소 접근 권한과 초기 서버 키는 필요하다.
 
-`docs`는 공유 문서, AI 작업 브랜치는 실행 코드·선별 콘텐츠의 기준이다. AI PR 병합 후 코드 링크와 실행 기준을 `ai-develop`으로 갱신한다. 설치형 worker와 이전 factory 어댑터 설정을 혼용하지 않으며 개인 실험 코드·경로·프로필·평가 정답을 복사하지 않는다. 저장소가 비공개라는 사실은 자료의 운영·공개 사용 승인을 뜻하지 않는다.
+`docs`는 공유 문서, `ai-develop`은 실행 코드·선별 콘텐츠의 기준이다. 내부 인수 묶음은 PR #15로 `ai-develop`에 병합됐으며 코드 링크는 이 공유 브랜치를 따른다. 설치형 worker와 이전 factory 어댑터 설정을 혼용하지 않으며 개인 실험 코드·경로·프로필·평가 정답을 복사하지 않는다. 저장소가 비공개라는 사실은 자료의 운영·공개 사용 승인을 뜻하지 않는다.
 
 민섭은 RAG 자료 채택·답변 근거·API 검증을 담당하고 원섭은 기본 해설 대본을 검수한다. 같은 근거의 사실 정정은 양쪽 콘텐츠에 반영한다.
 
@@ -70,7 +70,7 @@
 
 - 원섭의 기존 로컬 해설 브랜치를 보존하고 원격에 push → `front-develop` 대상 PR → 리뷰·사용자의 머지 승인 순서로 진행한다. 이미 작성한 화면을 다시 만들거나 브랜치를 초기화하지 않는다.
 - 연주의 `feat/front/login-yeon`에 있는 실제 Android 소스와 프로젝트 루트·Gradle 설정·앱 모듈 기준을 맞춘다. 원격 `front-develop`의 `.gitkeep`만 보고 앱 코드가 어디에도 없다고 판단하지 않는다.
-- UI PR이 승인·병합된 뒤 갱신한 `front-develop`에서 새 API 연동 작업 브랜치를 만든다. 서버는 앱과 별도 폴더에서 현재 AI 작업 브랜치를 받고 AI 파트 병합 뒤 최신 `ai-develop`을 사용한다. 파트 브랜치끼리 무조건 연쇄 머지하거나 `main`으로 승격하지 않는다.
+- UI PR이 승인·병합된 뒤 갱신한 `front-develop`에서 새 API 연동 작업 브랜치를 만든다. 서버는 앱과 별도 폴더에서 최신 `ai-develop`을 받는다. 파트 브랜치끼리 무조건 연쇄 머지하거나 `main`으로 승격하지 않는다.
 - 원섭의 Windows 앱 개발은 기존 Android Studio에서 유지하고 서버만 WSL2 Ubuntu의 별도 Linux 폴더에서 실행한다. 설치·Windows localhost·Android USB 연결은 빠른 시작의 Microsoft/Android 공식 안내 순서로 확인한다. 현재 실행 검증은 macOS 기준이며 Windows/WSL2와 실기기 연결은 미검증이다.
 - 빠른 시작의 실행 도구는 실제 Gemini RAG와 loopback 전용 합성 인증·위치·이야기를 조합한다. USB Android는 `adb reverse`와 디버그용 localhost HTTP 설정으로 연결하며 실제 기기 성공을 따로 확인한다. 배포 서버 주소·TLS·운영 Firebase·현장 인증 완료로 확대하지 않는다.
 
@@ -89,3 +89,5 @@
 |---|---|
 | v0.6 · 2026-11-03 | 새 묶음·JDK 수정 기준의 helper/깨끗한 clone 합성 공급자 검증 반영. 초기 실패 보존·실제 모델 0회·Windows WSL2 경로와 미검증 범위 명시 |
 | v0.5 · 2026-11-03 | 코드·정릉 선별 콘텐츠·자동 설정 도구를 함께 받는 내부 인수 경로와 초기 서버 키 조건 반영. 운영 의존성·새 실행 검증·실제 앱 완료는 분리 |
+
+- 2026-11-03: 내부 인수 묶음 PR #15의 ai-develop 병합을 반영하고, 작업 브랜치 정리 후에도 열리도록 코드·자료·실행 안내 링크를 ai-develop으로 고정했다.

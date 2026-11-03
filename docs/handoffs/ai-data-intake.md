@@ -2,7 +2,7 @@
 
 [AI PRD](../prd/04-ai-rag.md) · [처리 SPEC](../spec/04-ai-rag.md) · [개발 계획](../planning/ai-development-plan.md)
 
-v1.3 · 2026-11-03. 현재 정릉 내부 연결용 자료 수집·보강은 민섭·예림 공동 기여다. 예림은 역사 자료·출처·평가 초안·해설 구성안을 준비하고 민섭은 RAG 자료의 채택·정규화·답변 근거 검증·평가를 담당한다. 원섭은 기본 해설 완성 대본의 작성·사실/출처 검수·음성 제작을 담당한다. 자료 수령·기술 검사·공개 사용 승인은 별도로 판정한다.
+v1.4 · 2026-11-03. 현재 정릉 내부 연결용 자료 수집·보강은 민섭·예림 공동 기여다. 예림은 역사 자료·출처·평가 초안·해설 구성안을 준비하고 민섭은 RAG 자료의 채택·정규화·답변 근거 검증·평가를 담당한다. 원섭은 기본 해설 완성 대본의 작성·사실/출처 검수·음성 제작을 담당한다. 자료 수령·기술 검사·공개 사용 승인은 별도로 판정한다.
 
 ## 1. 전달 형식과 범위
 
@@ -64,12 +64,12 @@ expected_behavior는 answer / abstain으로 구분한다. 교정 근거가 있�
 
 ## 5. 팀에 넘길 범위
 
-이번 정릉 내부 연결은 비공개 GitHub 저장소의 `feat/ai/wonseop-ready-handoff-minseop`에서 코드와 선별 콘텐츠를 함께 받는다. 새 묶음 `84d2714`와 JDK 수정 `0237b31` 기준으로 macOS의 깨끗한 clone에서 설치·합성 공급자 서버 연결을 검증했다. 원섭이 민섭에게 실행 자료·컴퓨터별 경로 설정 파일을 따로 요청해 기다리는 단계는 두지 않는다. AI 파트 PR 병합 후 실행 기준은 최신 `ai-develop`으로 갱신하고 공유 문서는 `docs`에서 관리한다.
+이번 정릉 내부 연결은 비공개 GitHub 저장소의 `ai-develop`에서 코드와 선별 콘텐츠를 함께 받는다. 새 묶음 `84d2714`와 JDK 수정 `0237b31` 기준으로 macOS의 깨끗한 clone에서 설치·합성 공급자 서버 연결을 검증했다. 원섭이 민섭에게 실행 자료·컴퓨터별 경로 설정 파일을 따로 요청해 기다리는 단계는 두지 않는다. 실행 기준은 최신 `ai-develop`, 공유 문서는 `docs`에서 관리한다.
 
 | 전달물 | 범위와 사용 조건 |
 |---|---|
-| [정릉 선별 콘텐츠](https://github.com/Doggabimasil/doggabimasil-monorepo/tree/feat/ai/wonseop-ready-handoff-minseop/ai/content/jeongneung) | index/corpus/catalog/manifest 4 payload와 `content-info.json`. 37문서·27출처·106 anchor, 본문·ID·근거·벡터·버전·미승인 상태 보존. 자료 수집·보강은 민섭·예림 공동 |
-| [빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/HANDOFF-QUICKSTART.md)·[실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/scripts/start_ai_handoff.py) | 코드·자료를 대조해 환경별 경로·전용 DB·`JEONGNEUNG / integration-jeongneung-01` 합성 이야기·loopback 개발 인증/위치 설정 준비. 설치·합성 공급자 서버 검증 완료, 실제 키 접근·모델 호출은 0회. [짧은 검증 기록](ai-api-wonseop.md)·QA 참조 |
+| [정릉 선별 콘텐츠](https://github.com/Doggabimasil/doggabimasil-monorepo/tree/ai-develop/ai/content/jeongneung) | index/corpus/catalog/manifest 4 payload와 `content-info.json`. 37문서·27출처·106 anchor, 본문·ID·근거·벡터·버전·미승인 상태 보존. 자료 수집·보강은 민섭·예림 공동 |
+| [빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/HANDOFF-QUICKSTART.md)·[실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/scripts/start_ai_handoff.py) | 코드·자료를 대조해 환경별 경로·전용 DB·`JEONGNEUNG / integration-jeongneung-01` 합성 이야기·loopback 개발 인증/위치 설정 준비. 설치·합성 공급자 서버 검증 완료, 실제 키 접근·모델 호출은 0회. [짧은 검증 기록](ai-api-wonseop.md)·QA 참조 |
 | 초기 서버 비밀설정 | Gemini 키는 첫 서버 실행 전 환경에 주입. `GEMINI_API_KEY` 또는 저장소 밖 보안 키 파일을 가리키는 `GEMINI_API_KEY_FILE` 사용. 키는 전달 콘텐츠·Git·채팅·앱에 포함하지 않음 |
 
 원섭의 Windows 환경에서는 앱은 기존 Windows Android Studio에서 유지하고 서버만 WSL2 Ubuntu에서 실행한다. WSL2 설치·Windows localhost·Android 실기기 연결은 빠른 시작 순서로 별도 확인하며 현재 미검증이다. 위 설치 검증은 자료의 새 품질 평가나 운영 권리 승인이 아니다.
@@ -84,3 +84,5 @@ expected_behavior는 answer / abstain으로 구분한다. 교정 근거가 있�
 |---|---|
 | v1.3 · 2026-11-03 | 새 묶음·JDK 수정 기준 설치·합성 공급자 서버 검증 완료와 실제 모델 0회 반영. Windows 앱/WSL2 서버 경로·기기 미검증 범위 명시 |
 | v1.2 · 2026-11-03 | 민섭·예림 자료 수집·보강 기여와 코드 동봉 정릉 콘텐츠 5파일·자동 설정 도구 반영. 내부 합성 매핑·초기 서버 키·운영 권리 승인 경계 명시 |
+
+- 2026-11-03: 내부 인수 묶음 PR #15의 ai-develop 병합을 반영하고, 작업 브랜치 정리 후에도 열리도록 코드·자료·실행 안내 링크를 ai-develop으로 고정했다.

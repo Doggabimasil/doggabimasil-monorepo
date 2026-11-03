@@ -2,7 +2,7 @@
 
 [제품 PRD](../prd/04-ai-rag.md) · [상세 계약 SPEC](../spec/04-ai-rag.md) · [자료 인수](../handoffs/ai-data-intake.md) · [원섭 연결 안내](../handoffs/ai-api-wonseop.md) · [검증 상태](../qa/ai-api-validation.md)
 
-문서 v0.6 · 2026-11-03 · 상태: 서버/RAG 코드는 PR [#12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)로 `ai-develop`의 `ac0141309071c31c980bb51e1501a8fe47a0078d`에 병합됐다. 코드·선별 콘텐츠·자동 설정을 포함한 내부 인수 묶음은 `feat/ai/wonseop-ready-handoff-minseop`의 `84d2714`와 JDK 수정 `0237b31` 기준으로 macOS의 깨끗한 clone에서 설치·합성 공급자 서버 연결을 검증했다. Windows/WSL2·실제 앱 연동·팀 인수·`main` 승격·출시 완료는 아직 아니다.
+문서 v0.7 · 2026-11-03 · 상태: 서버/RAG 코드는 PR [#12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)로 `ai-develop`의 `ac0141309071c31c980bb51e1501a8fe47a0078d`에 병합됐다. 코드·선별 콘텐츠·자동 설정을 포함한 내부 인수 묶음은 `ai-develop`의 `84d2714`와 JDK 수정 `0237b31` 기준으로 macOS의 깨끗한 clone에서 설치·합성 공급자 서버 연결을 검증했다. Windows/WSL2·실제 앱 연동·팀 인수·`main` 승격·출시 완료는 아직 아니다.
 
 PRD는 제품 정책, SPEC은 요청·응답과 상태 계약, 이 문서는 이번 주 순서·담당·의존성, QA는 실행한 검증과 제한을 관리한다. 서버 실행법·API 필드를 이 계획에 중복 복제하지 않는다.
 
@@ -26,7 +26,7 @@ PRD는 제품 정책, SPEC은 요청·응답과 상태 계약, 이 문서는 이
 |---|---|---|
 | 기획안 | 사용자 완료 확인 | 재작업 대상에서 제외 |
 | 역사 자료 | 민섭·예림이 수집·보강한 정릉 37문서·27출처·106 anchor의 내부 연결용 파생본 포함 | 코드와 함께 4 payload(index/corpus/catalog/manifest)와 `content-info.json` 5파일 받음. 운영 사용 조건·권리 승인은 별도 |
-| RAG·질문 서버 | 기존 코드 `ai-develop` 병합. 새 AI 작업 브랜치의 선별 콘텐츠·실행 도구·빠른 시작 안내로 설치·합성 공급자 서버 연결 검증 완료 | 초기 서버 Gemini 키를 안전하게 주입하고 원섭 WSL2·실제 앱 연결 확인. 운영 주소·실제 이야기·Firebase·현장은 후속. 결과는 QA 참조 |
+| RAG·질문 서버 | 기존 코드 `ai-develop` 병합. PR #15로 병합된 선별 콘텐츠·실행 도구·빠른 시작 안내로 설치·합성 공급자 서버 연결 검증 완료 | 초기 서버 Gemini 키를 안전하게 주입하고 원섭 WSL2·실제 앱 연결 확인. 운영 주소·실제 이야기·Firebase·현장은 후속. 결과는 QA 참조 |
 | 원섭 해설 UI | 사용자 보고상 로컬 `feature/front/narration-wonseop`에 확장/미니 플레이어·캐릭터 질문 시트·NarrationViewModel·테스트가 있음. 지도 연결·위치 유도는 없다고 보고됨 | 원격 브랜치 없음. 기존 로컬 작업을 보존해 push·PR 준비. 코드 리뷰·앱 빌드·테스트 통과는 미확인 |
 | 앱 기준 코드 | 원격 `front-develop`은 `.gitkeep` 상태지만 연주의 `feat/front/login-yeon`에 실제 Android 소스가 있음 | 원섭과 연주가 프로젝트 루트·Gradle·앱 모듈 기준을 맞춤. ‘앱 코드가 없음’으로 단정하거나 기존 작업을 다시 만들지 않음 |
 | 기본 해설 대본·음원 | 사용자 결정: 원섭이 초안 작성·사실/출처 검수·음성 제작 담당 | 예림의 원자료·출처·해설 구성안과 완성 대본을 구분. 최종 대본·음원·실제 재생 증거는 아직 미공급 |
@@ -68,8 +68,8 @@ PRD는 제품 정책, SPEC은 요청·응답과 상태 계약, 이 문서는 이
 
 1. 원섭은 기존 로컬 `feature/front/narration-wonseop`을 보존한다. 연주의 `feat/front/login-yeon`과 Android 프로젝트 루트·Gradle 설정·앱 모듈의 기준을 먼저 맞추고 기존 작업을 원격 push → `front-develop` 대상 UI PR로 올린다. 로컬 사용자 보고를 원격 코드 리뷰·빌드 통과로 바꾸어 기록하지 않는다.
 2. UI PR의 리뷰와 사용자 머지 승인을 거쳐 `front-develop`에 반영한 뒤, 갱신한 `front-develop`에서 새 API 앱 연동 작업 브랜치를 만든다. 기존 UI를 다시 만들거나 브랜치를 임의로 초기화·삭제하지 않는다.
-3. 서버는 앱 작업과 별도 폴더에 `feat/ai/wonseop-ready-handoff-minseop`을 받아 [빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/HANDOFF-QUICKSTART.md) → [서버 인수 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/HANDOFF.md) → [API 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/API.md) 순서로 읽는다. `docs`는 공유 문서 기준이다. AI PR 병합 뒤 서버 기준은 최신 `ai-develop`으로 갱신하며 개인 실험 폴더·계정 프로필·평가 정답을 복사하지 않는다.
-4. 원섭은 앱 개발을 Windows Android Studio에서 유지하고 서버만 WSL2 Ubuntu의 별도 Linux 폴더에서 실행한다. 빠른 시작의 Microsoft 공식 설치·네트워크 안내를 따르고 서버 Gemini 키를 안전하게 주입한다. [실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/feat/ai/wonseop-ready-handoff-minseop/backend/scripts/start_ai_handoff.py)로 내부 DB·합성 인증/위치·실제 Gemini RAG를 준비한다. Windows localhost·Android USB 터널·디버그 네트워크·실기기는 별도 확인한다. 현재 macOS 검증을 WSL2 성공으로, 합성 응답을 실제 모델 성공으로 표시하지 않는다.
+3. 서버는 앱 작업과 별도 폴더에 `ai-develop`을 받아 [빠른 시작](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/HANDOFF-QUICKSTART.md) → [서버 인수 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/HANDOFF.md) → [API 안내](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/API.md) 순서로 읽는다. `docs`는 공유 문서 기준이다. 서버 기준은 최신 `ai-develop`이며 개인 실험 폴더·계정 프로필·평가 정답을 복사하지 않는다.
+4. 원섭은 앱 개발을 Windows Android Studio에서 유지하고 서버만 WSL2 Ubuntu의 별도 Linux 폴더에서 실행한다. 빠른 시작의 Microsoft 공식 설치·네트워크 안내를 따르고 서버 Gemini 키를 안전하게 주입한다. [실행 도구](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ai-develop/backend/scripts/start_ai_handoff.py)로 내부 DB·합성 인증/위치·실제 Gemini RAG를 준비한다. Windows localhost·Android USB 터널·디버그 네트워크·실기기는 별도 확인한다. 현재 macOS 검증을 WSL2 성공으로, 합성 응답을 실제 모델 성공으로 표시하지 않는다.
 5. 코드·문서 검증 후 각 파트의 PR 흐름을 지킨다. PR #12 병합은 `ai-develop` 반영이며 `main` 승격 허가가 아니다. 파트 브랜치를 무조건 연쇄 머지하지 않는다. 상세 API 계약 변경 시 SPEC·OpenAPI·연동 안내·QA의 기준을 함께 맞춘다.
 
 ## 6. 요청·지연 처리와 회의 보고
@@ -91,3 +91,5 @@ PRD는 제품 정책, SPEC은 요청·응답과 상태 계약, 이 문서는 이
 |---|---|
 | v0.6 · 2026-11-03 | 새 소스·JDK 수정 기준의 설치·합성 공급자 서버 검증 완료 반영. 실제 모델 품질 재평가와 분리하고 Windows 앱/WSL2 서버 실행 경로 명시 |
 | v0.5 · 2026-11-03 | 코드·정릉 5파일·자동 설정 도구를 함께 받는 내부 연결 계획 반영. 민섭·예림 자료 기여와 초기 서버 키 조건 명시, 운영 후속·실행 검증 구분 |
+
+- 2026-11-03: 내부 인수 묶음 PR #15의 ai-develop 병합을 반영하고, 작업 브랜치 정리 후에도 열리도록 코드·자료·실행 안내 링크를 ai-develop으로 고정했다.
