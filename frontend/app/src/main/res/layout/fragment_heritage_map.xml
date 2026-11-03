@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_base">
+    <!-- Native map; provisional debug data is explicitly labelled. -->
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/naverMapHost"
+        android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout android:id="@+id/mapHeader" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingTop="12dp" android:paddingBottom="12dp"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/searchButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+                android:background="@drawable/map_search_background"
+                >
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/map_search" android:importantForAccessibility="no" />
+                <EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="12dp"
+                    android:hint="@string/map_search_hint" android:textColorHint="@color/text_muted" android:textColor="@color/text_primary" android:textSize="14sp"
+                    android:singleLine="true" android:inputType="text" android:imeOptions="actionSearch" android:background="@null" android:padding="0dp" android:importantForAutofill="no" android:saveEnabled="false" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/clearSearch" style="@style/Widget.Masil.Button.Ghost" android:layout_width="36dp" android:layout_height="44dp" android:minWidth="0dp" android:padding="0dp" android:text="×" android:textSize="24sp" android:contentDescription="@string/site_clear_search" android:visibility="gone" />
+            </LinearLayout>
+            <ImageButton android:id="@+id/accountButton" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="10dp"
+                android:background="@drawable/map_account_background" android:padding="10dp" android:src="@drawable/map_account"
+                android:contentDescription="@string/map_account_label" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:scrollbars="none">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/categoryAll" style="@style/MapChip" android:layout_width="wrap_content" android:minWidth="60dp" android:text="@string/map_all" />
+                <TextView android:id="@+id/categoryTombs" style="@style/MapChip" android:layout_width="wrap_content" android:minWidth="60dp" android:layout_marginStart="8dp" android:text="@string/map_tombs" />
+                <TextView android:id="@+id/categoryHistoric" style="@style/MapChip" android:layout_width="wrap_content" android:minWidth="100dp" android:layout_marginStart="8dp" android:text="@string/map_historic" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/mapControls" android:layout_width="44dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:saveEnabled="false" android:layout_marginEnd="20dp" android:layout_marginTop="8dp"
+        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintEnd_toEndOf="parent">
+        <ImageButton android:id="@+id/zoomIn" style="@style/MapControl" android:src="@drawable/map_plus" android:contentDescription="@string/map_zoom_in" />
+        <ImageButton android:id="@+id/zoomOut" style="@style/MapControl" android:src="@drawable/map_minus" android:contentDescription="@string/map_zoom_out" />
+        <ImageButton android:id="@+id/myLocation" style="@style/MapControl" android:src="@drawable/map_location" android:contentDescription="@string/map_my_location" />
+        <ImageButton android:id="@+id/north" style="@style/MapControl" android:src="@drawable/map_compass" android:contentDescription="@string/map_north" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/mapStatus" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center" android:padding="20dp" android:background="@color/bg_base"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/mapControls"
+        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintBottom_toTopOf="@id/bottomNav">
+        <TextView android:id="@+id/statusTitle" style="@style/Text.Headline" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="20sp" android:text="@string/map_setup_title" />
+        <TextView android:id="@+id/statusBody" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center" android:textSize="13sp" android:text="@string/map_setup_body" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/retryMap" style="@style/Widget.Masil.Button.Ghost"
+            android:layout_width="wrap_content" android:layout_marginTop="12dp" android:text="@string/map_retry" android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/resultBar" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:background="@color/bg_base"
+        app:layout_constraintTop_toBottomOf="@id/mapHeader" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/resultCount" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/refreshSites" style="@style/Widget.Masil.Button.Ghost" android:layout_width="wrap_content" android:layout_height="40dp" android:minWidth="0dp" android:textSize="12sp" android:text="@string/site_retry" android:paddingStart="8dp" android:paddingEnd="8dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/toggleList" style="@style/Widget.Masil.Button.Ghost" android:layout_width="wrap_content" android:layout_height="40dp" android:minWidth="0dp" android:textSize="13sp" android:text="@string/site_list_mode" android:textColor="@color/accent_dokkaebi" android:paddingStart="8dp" android:paddingEnd="8dp" />
+        </LinearLayout>
+        <TextView android:id="@+id/dataNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="8dp" android:textSize="12sp" android:textColor="@color/text_muted" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView android:id="@+id/siteListScroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true" android:background="@color/bg_base" android:visibility="gone" android:layout_marginBottom="45dp"
+        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout android:id="@+id/siteList" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="20dp" android:orientation="vertical" />
+    </androidx.core.widget.NestedScrollView>
+    <TextView android:id="@+id/dataEmpty" style="@style/Text.Body" android:layout_width="0dp" android:layout_height="wrap_content" android:padding="20dp" android:gravity="center" android:background="@color/bg_sheet" android:visibility="gone" android:layout_margin="20dp"
+        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+    <androidx.core.widget.NestedScrollView android:id="@+id/previewScroll" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginBottom="45dp" android:visibility="gone" android:fillViewport="false"
+        app:layout_constrainedHeight="true" app:layout_constraintVertical_bias="1"
+        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <include android:id="@+id/preview" layout="@layout/item_site_preview" />
+    </androidx.core.widget.NestedScrollView>
+
+    <FrameLayout android:id="@+id/bottomNav" android:layout_width="0dp" android:layout_height="66dp" android:background="@color/bg_surface"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border_default" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+            <LinearLayout android:id="@+id/mapTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:contentDescription="@string/map_tab" android:focusable="true">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_nav" android:importantForAccessibility="no" />
+                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_tab" android:textStyle="bold" android:textColor="@color/accent_dokkaebi" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <Space android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" />
+            <LinearLayout android:id="@+id/collectionTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:clickable="true" android:focusable="true"
+                android:foreground="?attr/selectableItemBackground" android:contentDescription="@string/map_collection_tab">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_book" android:importantForAccessibility="no" />
+                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_collection_tab" android:importantForAccessibility="no" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+    <FrameLayout android:id="@+id/fireTab" android:layout_width="130dp" android:layout_height="111dp"
+        android:clickable="true" android:focusable="true" android:contentDescription="@string/map_fire_tab"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <ImageView android:layout_width="108dp" android:layout_height="108dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_glow" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="60dp" android:layout_height="60dp" android:layout_marginTop="24dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire_ring" android:importantForAccessibility="no" />
+        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_marginTop="39dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire" android:importantForAccessibility="no" />
+        <TextView style="@style/MapTabLabel" android:layout_marginTop="94dp" android:layout_gravity="top|center_horizontal" android:text="@string/map_fire_tab" android:importantForAccessibility="no" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

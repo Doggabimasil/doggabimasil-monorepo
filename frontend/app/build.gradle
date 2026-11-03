@@ -10,6 +10,18 @@ if (file('google-services.json').exists()) {
 	logger.warn('app/google-services.json not found: building without Firebase (login disabled).')
 }
 
+// Optional local key: never commit local.properties or print the value.
+def mapLocalProperties = new Properties()
+def mapLocalFile = rootProject.file('local.properties')
+if (mapLocalFile.exists()) {
+    mapLocalFile.withInputStream { mapLocalProperties.load(it) }
+}
+def naverMapKey = (providers.environmentVariable('NAVER_MAP_KEY_ID').orNull
+        ?: mapLocalProperties.getProperty('NAVER_MAP_KEY_ID', '')).trim()
+
+def siteApiBaseUrl = (providers.environmentVariable('SITE_API_BASE_URL').orNull
+        ?: mapLocalProperties.getProperty('SITE_API_BASE_URL', '')).trim()
+// BuildConfig literals are escaped by Groovy's JSON encoder, not shell interpolation.
 android {
 	namespace 'kr.doggabi.masil'
 	compileSdk 36
@@ -20,6 +32,9 @@ android {
 		targetSdk 36
 		versionCode 1
 		versionName '0.1.0'
+        buildConfigField 'String', 'SITE_API_BASE_URL', groovy.json.JsonOutput.toJson(siteApiBaseUrl)
+		resValue 'string', 'naver_map_key_id', naverMapKey
+		manifestPlaceholders = [naverMapKeyId: naverMapKey]
 	}
 
 	buildTypes {
@@ -35,10 +50,18 @@ android {
 
 	buildFeatures {
 		viewBinding true
+        buildConfig true
 	}
 }
 
 dependencies {
+	implementation 'com.naver.maps:map-sdk:3.24.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 	implementation 'androidx.appcompat:appcompat:1.7.1'
 	implementation 'androidx.activity:activity:1.10.1'
 	implementation 'androidx.core:core-splashscreen:1.0.1'
