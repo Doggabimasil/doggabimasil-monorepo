@@ -51,6 +51,8 @@ stdout은 최대 128KiB의 JSON 한 개다. 성공 시 `result`에는 `status`, 
 
 ## 4. 앱 호출과 수신 확인
 
+내부 통합은 `front-develop`의 `kr.doggabi.masil` debug 앱을 사용한다. 실제 RAG 서버를 실행한 뒤 `python3 backend/scripts/connect_android.py`로 설정과 포트를 함께 연결한다. Windows/WSL과 재연결 안내는 [빠른 시작](../backend/HANDOFF-QUICKSTART.md#4-android-앱에-실제-서버-설정-넣기)을 따른다. 모의 응답 표시는 서버 개발 설정이 없음을 뜻하며 실제 답변 성공으로 기록하지 않는다.
+
 공개 API 명세는 서버 코드와 함께 제공하는 OpenAPI를 기준으로 한다. 앱은 Python protocol을 직접 사용하지 않는다.
 
 | 순서 | API | 앱의 처리 |
