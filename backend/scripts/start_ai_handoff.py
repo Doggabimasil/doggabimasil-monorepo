@@ -97,7 +97,7 @@ def tools(environ):
     except (OSError, subprocess.SubprocessError):
         raise HandoffError("JDK 17 could not be checked.") from None
     output = checked.stdout + checked.stderr
-    version = re.search(r'(?:openjdk|java) (?:version )?"?(\d+)', output, re.I)
+    version = re.search(r"^\s*java\.specification\.version\s*=\s*(\d+)\s*$", output, re.M)
     if checked.returncode or version is None or version.group(1) != "17":
         raise HandoffError("JDK 17 is required; select it with JAVA_HOME.")
     home = re.search(r"^\s*java\.home\s*=\s*(.+)$", output, re.M)

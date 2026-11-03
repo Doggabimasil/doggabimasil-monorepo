@@ -201,13 +201,31 @@ class HandoffLauncherTests(unittest.TestCase):
         for name in ("java", "javac"):
             path = home / "bin" / name;path.write_text("fixture");path.chmod(0o700)
         env = {"JAVA_HOME": str(home), "PATH": "/fixture", "GEMINI_API_KEY": self.fake_key}
-        result = SimpleNamespace(returncode=0, stdout="", stderr=f'    java.home = {home}\nopenjdk version "17.0.21"\n')
+        result = SimpleNamespace(returncode=0, stdout="", stderr=f'    java.home = {home}\n    java.specification.version = 17\nopenjdk version "17.0.21"\n')
         with patch.object(launcher.shutil, "which", return_value="/fixture/curl"), \
                 patch.object(launcher.subprocess, "run", return_value=result) as run:
             self.assertEqual(launcher.tools(env), home.resolve() / "bin/java")
             self.assertNotIn("GEMINI_API_KEY", run.call_args.kwargs["env"])
-            result.stderr = f'    java.home = {home}\nopenjdk version "11.0.1"\n'
+            result.stderr = f'    java.home = {home}\n    java.specification.version = 11\nopenjdk version "11.0.1"\n'
             with self.assertRaises(launcher.HandoffError):launcher.tools(env)
+
+    def test_full_jdk_properties_do_not_confuse_vm_bitness_with_java_major(self):
+        home = Path(self.temp.name) / "jdk-properties"
+        (home / "bin").mkdir(parents=True)
+        for name in ("java", "javac"):
+            path = home / "bin" / name;path.write_text("fixture");path.chmod(0o700)
+        properties = (f"Property settings:\n    java.home = {home}\n"
+                      "    java.runtime.version = 17.0.21+9\n"
+                      "    java.vm.name = OpenJDK 64-Bit Server VM\n"
+                      "    java.vm.specification.version = 17\n"
+                      "    java.specification.version = 17\n"
+                      "    sun.arch.data.model = 64\n"
+                      'openjdk version "17.0.21" 2026-10-20\n'
+                      "OpenJDK 64-Bit Server VM Temurin-17.0.21+9\n")
+        result = SimpleNamespace(returncode=0, stdout=properties, stderr="")
+        with patch.object(launcher.shutil, "which", return_value="/fixture/curl"), \
+                patch.object(launcher.subprocess, "run", return_value=result):
+            self.assertEqual(launcher.tools({"JAVA_HOME": str(home), "PATH": "/fixture"}), home.resolve() / "bin/java")
 
     def test_missing_credentials_stop_startup_before_state_install_or_process(self):
         with patch.object(launcher, "ROOT", self.root), patch.dict(os.environ, {}, clear=True), \
