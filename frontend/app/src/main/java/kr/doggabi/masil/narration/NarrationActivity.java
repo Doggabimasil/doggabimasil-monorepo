@@ -478,8 +478,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case NOT_ON_SITE:
                 noteText = R.string.voice_not_on_site;
                 break;
-            case TOO_LATE:
-                noteText = R.string.voice_too_late;
+            case DEVICE_VOICE:
+                noteText = R.string.voice_device_fallback;
                 break;
             case FAILED:
                 noteText = R.string.voice_failed;

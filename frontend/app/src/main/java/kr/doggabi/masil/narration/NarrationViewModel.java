@@ -18,6 +18,7 @@ import kr.doggabi.masil.chat.Scheduler;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
 import kr.doggabi.masil.voice.AnswerVoice;
+import kr.doggabi.masil.voice.ServerPersonaVoice;
 
 /**
  * 화면 회전·다크 모드·시스템 테마 변경으로 Activity가 다시 만들어져도
@@ -27,13 +28,13 @@ import kr.doggabi.masil.voice.AnswerVoice;
 public class NarrationViewModel extends AndroidViewModel
         implements NarrationPlayer.Listener, QuestionController.Listener, AnswerVoice.Listener {
 
-    /** 질문 전송부터 첫 답변 음성까지 기다리는 한도. 넘기면 글자·출처만 둔다. */
+    /** 질문 전송부터 첫 답변 음성까지 기다리는 한도. 인물 목소리가 그때까지 준비되지 않으면 기기 목소리로 읽는다. */
     public static final long FIRST_VOICE_LIMIT_MS = 20_000;
 
     public enum Mode { EXPANDED, MINI, QUESTION }
 
     /** 답변 음성을 낼 수 없을 때 글자 아래에 보여줄 이유. */
-    public enum VoiceNote { NONE, NOT_ON_SITE, TOO_LATE, FAILED }
+    public enum VoiceNote { NONE, NOT_ON_SITE, DEVICE_VOICE, FAILED }
 
     /** 화면이 받는 재생·질문 이벤트. */
     public interface Host extends NarrationPlayer.Listener, QuestionController.Listener {
@@ -63,9 +64,7 @@ public class NarrationViewModel extends AndroidViewModel
     private final AnswerVoice voice;
     private boolean foreground;
     private long sentAtMs;
-    private boolean speaking;
     private VoiceNote voiceNote = VoiceNote.NONE;
-    private Scheduler.Task firstVoiceDeadline;
 
     private Host host;
 
@@ -80,7 +79,8 @@ public class NarrationViewModel extends AndroidViewModel
         questions = new QuestionController(api, scheduler, this,
                 usingServer ? config.siteId : story.siteId,
                 usingServer ? config.storyId : story.storyId);
-        voice = new AnswerVoice(application, this);
+        // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
+        voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         player = new NarrationPlayer(application, this);
         player.load(story.audioAsset, story.siteName + " · " + story.title);
     }
@@ -106,7 +106,6 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     protected void onCleared() {
-        cancelFirstVoiceDeadline();
         questions.close();
         voice.release();
         player.release();
@@ -151,7 +150,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 답변 듣기/멈추기 버튼. */
     public void toggleAnswerVoice() {
-        if (speaking) {
+        if (voice.isActive()) {
             voice.stop();
         } else {
             speakIfAllowed(lastResult, false);
@@ -192,7 +191,6 @@ public class NarrationViewModel extends AndroidViewModel
             slow = false;
             sentAtMs = SystemClock.elapsedRealtime();
             voiceNote = VoiceNote.NONE;
-            cancelFirstVoiceDeadline();
             notifyVoice();
         }
         if (host != null) host.onSendingChanged(sending);
@@ -218,8 +216,8 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     /**
-     * 정상·부분 답변만 음성으로 낸다. 전면 화면·현재 질문·현장 확인을 다시 확인하고,
-     * 첫 음성은 질문 전송 후 20초 안에 시작하지 못하면 글자·출처만 남긴다.
+     * 정상·부분 답변만 음성으로 낸다. 전면 화면·현재 질문·현장 확인을 다시 확인한다.
+     * 인물 목소리는 질문 전송 후 20초까지만 기다리고, 넘거나 실패하면 기기 목소리로 대신 읽는다(AUDIO03).
      */
     private void speakIfAllowed(QuestionResult result, boolean firstDelivery) {
         if (result == null || result != lastResult || !result.voiceEligible
@@ -230,49 +228,31 @@ public class NarrationViewModel extends AndroidViewModel
             notifyVoice();
             return;
         }
-        long remaining = FIRST_VOICE_LIMIT_MS - (SystemClock.elapsedRealtime() - sentAtMs);
-        if (firstDelivery && remaining <= 0) {
-            voiceNote = VoiceNote.TOO_LATE;
-            notifyVoice();
-            return;
-        }
+        // 다시 듣기는 새로 20초를 기다린다. 첫 음성 기한이 이미 지났으면 바로 기기 목소리로 읽는다.
+        long personaWait = firstDelivery
+                ? FIRST_VOICE_LIMIT_MS - (SystemClock.elapsedRealtime() - sentAtMs)
+                : FIRST_VOICE_LIMIT_MS;
         voiceNote = VoiceNote.NONE;
         player.pause();
-        voice.speak(result.text, result.clientRequestId);
-        if (firstDelivery) {
-            cancelFirstVoiceDeadline();
-            firstVoiceDeadline = scheduler.schedule(() -> {
-                firstVoiceDeadline = null;
-                if (speaking) return;
-                voice.stop();
-                voiceNote = VoiceNote.TOO_LATE;
-                notifyVoice();
-            }, remaining);
-        }
-    }
-
-    private void cancelFirstVoiceDeadline() {
-        if (firstVoiceDeadline != null) firstVoiceDeadline.cancel();
-        firstVoiceDeadline = null;
+        voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
+        notifyVoice();
     }
 
     @Override
-    public void onVoiceStarted(String utteranceId) {
-        cancelFirstVoiceDeadline();
-        speaking = true;
+    public void onVoiceStarted(String utteranceId, AnswerVoice.Kind kind) {
+        // 인물 목소리를 쓸 수 있는 빌드에서 기기 목소리로 대신 읽으면 목소리가 다름을 알린다.
+        voiceNote = kind == AnswerVoice.Kind.DEVICE && voice.hasPersonaVoice()
+                ? VoiceNote.DEVICE_VOICE : VoiceNote.NONE;
         notifyVoice();
     }
 
     @Override
     public void onVoiceFinished(String utteranceId) {
-        speaking = false;
         notifyVoice();
     }
 
     @Override
     public void onVoiceFailed(String utteranceId) {
-        cancelFirstVoiceDeadline();
-        speaking = false;
         voiceNote = VoiceNote.FAILED;
         notifyVoice();
     }
@@ -280,6 +260,6 @@ public class NarrationViewModel extends AndroidViewModel
     private void notifyVoice() {
         if (host == null) return;
         boolean available = lastResult != null && lastResult.voiceEligible && lastResult.status.hasAnswer();
-        host.onVoiceChanged(available, speaking, voiceNote);
+        host.onVoiceChanged(available, voice.isActive(), voiceNote);
     }
 }

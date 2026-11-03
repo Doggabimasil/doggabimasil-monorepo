@@ -2,8 +2,10 @@
 
 - 작성·검수: 원섭 (2026-11-03, 내부 시연용 v1)
 - 근거 자료: `ai-develop`의 `ai/content/jeongneung/corpus.json` (contentVersion `jeongneung-expanded-v3-b936cc946802bd8a`, 민섭·예림 수집·보강). 공개 승인(`approvedForProduction`)은 false이며 이 대본도 내부 시연용이다.
-- 대본 원문: [jeongneung_01.txt](jeongneung_01.txt) · 음원: `app/src/main/assets/narration/jeongneung_01.wav` (2분 59초, 16kHz 모노)
-- 음성: Windows 기본 한국어 합성 음성(Microsoft Heami), [make_narration_audio.ps1](make_narration_audio.ps1)로 생성. 인물 목소리·Gemini TTS 확정 전 임시 음성이며 같은 대본으로 다시 만든다.
+- 대본 원문: [jeongneung_01.txt](jeongneung_01.txt) · 음원: `app/src/main/assets/narration/jeongneung_01.wav` (2분 44초, 24kHz 모노)
+- 음성: 서버 인물 목소리 API와 같은 Gemini TTS(`gemini-3.8-flash-tts`, 신덕왕후 목소리 `Kore`)로 [make_narration_audio.py](make_narration_audio.py)를 써서 생성(2026-11-04). 목소리는 팀 확정 전 기본값이다.
+- 말투: 현재 TTS 모델은 말투 지시를 그대로 소리 내어 읽어서 지시문 없이 대본만 읽혔다. 대본 문장은 바꾸지 않았다.
+- 음원 검수(받아쓰기 대조): 대본과 98% 일치, 누락 문장 없음. 단 "태조는 1408년 건원릉에 묻혔고"가 받아쓰기에서 두 번 모두 "태종은"으로 들렸다. 약 1:09 부근을 사람이 직접 듣고 확인해야 하며, 틀리게 들리면 같은 스크립트로 다시 생성한다. '사을한'·'살한이'·'무석인'은 발음 확인 대상.
 
 ## 작성 원칙
 

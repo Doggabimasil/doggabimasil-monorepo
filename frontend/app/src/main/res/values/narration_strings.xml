@@ -58,7 +58,7 @@
     <string name="answer_voice_play">답변 듣기</string>
     <string name="answer_voice_stop">음성 멈추기</string>
     <string name="voice_not_on_site">현장 확인 후 음성으로 들을 수 있어요.</string>
-    <string name="voice_too_late">음성 준비가 늦어 글자로만 보여드려요.</string>
+    <string name="voice_device_fallback">인물 목소리를 준비하지 못해 기기 목소리로 읽어요.</string>
     <string name="voice_failed">음성을 재생하지 못했어요. 글자와 출처는 그대로 볼 수 있어요.</string>
     <string name="connection_internal_test">내부 테스트 · 개발용 인증·합성 위치</string>
     <string name="connection_mock">모의 응답 · 질문 서버 미연결</string>
