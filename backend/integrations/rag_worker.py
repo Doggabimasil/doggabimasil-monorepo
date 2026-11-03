@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Protocol v1 adapter for an independently maintained RAG engine. No API framework or model SDK."""
+"""Legacy explicit-factory adapter. The packaged worker is ai/worker_entry.py."""
 import contextlib
 import importlib
 import inspect
@@ -21,7 +21,7 @@ def run(request):
         runtime = Path(os.environ["RAG_RUNTIME_DIR"])
         if not runtime.is_absolute() or not runtime.is_dir():
             raise ValueError("Invalid runtime")
-        entry = os.environ.get("RAG_ENGINE_FACTORY", "question_planner:local_engine")
+        entry = os.environ["RAG_ENGINE_FACTORY"]
         module_name, separator, factory_name = entry.partition(":")
         if not separator or not all(part.isidentifier() for part in module_name.split(".")) or not factory_name.isidentifier():
             raise ValueError("Invalid factory")

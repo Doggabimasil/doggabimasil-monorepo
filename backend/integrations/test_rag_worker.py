@@ -60,6 +60,12 @@ def factory(): return Engine()
         self.assertEqual(r["usage"], {"generationCalls": 2, "embeddingCalls": 1, "totalTokens": 42})
         self.assertFalse(list(self.root.glob("*.json")))
 
+    def test_legacy_factory_requires_explicit_configuration(self):
+        self.env.pop("RAG_ENGINE_FACTORY")
+        result = self.call()
+        self.assertEqual(result["error"], "AI_PROVIDER_FAILED")
+        self.assertIsNone(result["result"])
+
     def test_context_is_rejected_instead_of_silently_ignored(self):
         self.request["recentTurns"] = [{"answerId": "old", "question": "이전 질문", "answer": "이전 답변"}]
         r = self.call()

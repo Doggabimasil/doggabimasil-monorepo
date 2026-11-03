@@ -65,20 +65,24 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 
 원본 document/source/chunk/anchor ID와 버전을 보존한다. API는 이 파일을 시작 시 읽어 같은 버전의 worker 결과만 수용한다. 실제 자료는 사용 조건과 공개 범위를 확인해 별도로 전달한다. 전체 평가 풀·개인 수령본을 이 PR에 포함하지 않는다.
 
-## 현재 Python 참고 어댑터
+## 설치형 Python worker 연결
 
-[integrations/rag_worker.py](integrations/rag_worker.py)는 별도 RAG 런타임의 factory를 로드한다. 다음 환경 변수를 사용한다.
+서버가 실행할 기본 진입점은 [ai/worker_entry.py](../ai/worker_entry.py)다. [설치 안내](../ai/README.md)에 따라 패키지를 설치한 뒤 아래 환경변수를 지정한다. [전체 서버·앱 연결 계약](../ai/INTEGRATION.md)을 함께 따른다.
 
-- RAG_RUNTIME_DIR: RAG 모듈이 있는 절대 경로
-- RAG_ENGINE_FACTORY: 기본 question_planner:local_engine
-- RAG_SITE_ID / RAG_STORY_ID / RAG_CONTENT_VERSION: 실제 API/manifest와 일치할 값
-- RAG 런타임이 사용하는 공급자 자격증명은 기존 안전한 설정으로 로드한다. 이 어댑터에 키를 하드코딩하지 않는다.
+- AI_RAG_MODE=process
+- AI_RAG_PYTHON: 패키지를 설치한 가상환경 Python의 절대 경로
+- AI_RAG_WORKER: 저장소 ai/worker_entry.py의 절대 경로
+- AI_CONTENT_MANIFEST: 검수 manifest 절대 경로. RAG_MANIFEST_PATH와 동일 파일
+- AI_RAG_SUPPORTS_CONTEXT=false
+- RAG_INDEX_PATH / RAG_CORPUS_PATH / RAG_CATALOG_PATH / RAG_MANIFEST_PATH: 같은 버전 콘텐츠의 절대 경로
+- RAG_SITE_ID / RAG_STORY_ID / RAG_CONTENT_VERSION: 실제 API·manifest와 일치하는 장소·이야기·버전
+- GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE: 서버 비밀설정. 앱·로그·Git에 값을 넣지 않음
 
-현재 engine.answer(question)의 LOCAL_RESULT_READY 출력과 검수 citations를 protocol v1으로 변환한다. answer에 recent_turns 인자가 없으면 문맥을 조용히 무시하지 않고 AI_CONTEXT_UNAVAILABLE로 반환한다. 실제 지원이 검증된 뒤에만 AI_RAG_SUPPORTS_CONTEXT=true를 설정한다.
+설치형 worker는 요청 메모리 캐시만 사용하고, 임의 런타임 폴더나 factory 설정을 로드하지 않는다. 최근 대화는 아직 미지원이며 비어 있지 않은 문맥은 AI_CONTEXT_UNAVAILABLE로 차단한다.
 
-현재 실험용 EmbeddingCache의 directory/write_json 인터페이스를 사용하는 런타임에서는 해당 프로세스 안에서만 영구 쿼리 캐시 쓰기를 비활성화한다. RAG 소스 파일·기존 평가 캐시는 수정하지 않으며 거절 후보 원문 저장도 끈다. 다른 캐시 구현은 API용 메모리 캐시 어댑터를 먼저 제공해야 한다. 런타임 내부의 추가 로그/파일 쓰기는 해당 RAG 모듈에서도 금지해야 한다.
+### 이전 factory 어댑터
 
-참고 어댑터는 현재 정릉 실험 런타임 연결용이다. 코드/manifest/worker protocol의 호환성과 최근 대화 지원은 클로드 쪽 최종 RAG 결과와 대조한다. 이 파일로 RAG 모델·프롬프트·Top4·자료 평가 규칙을 변경하지 않는다.
+[integrations/rag_worker.py](integrations/rag_worker.py)는 별도 런타임을 명시적으로 연결해야 하는 경우의 호환 어댑터다. RAG_RUNTIME_DIR와 RAG_ENGINE_FACTORY를 모두 지정해야 하며, 저장소에 없는 모듈을 기본값으로 가정하지 않는다. 해당 런타임의 캐시 인터페이스와 문맥 지원은 별도 검증 대상이다. 설치형 worker와 설정을 혼용하지 않는다.
 
 ## 콘텐츠 묶음 생성·검사
 

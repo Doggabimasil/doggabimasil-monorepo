@@ -124,4 +124,4 @@ fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixtu
 4. AI_PRESENCE_CONFIG는 approved=true와 실제 sites별 관람 허용 지점 목록·반경·maxAgeSeconds·maxAccuracyMeters·maxFutureSkewSeconds를 제공한다. 추천 수치를 실측 완료 값으로 취급하지 않는다.
 5. 배포 주소·TLS·영구 DB/콘텐츠 위치·키 보관을 설정하고 실제 앱에서 호출·수신·음성 연계를 검증한다. 배포 업체/결제는 아직 선택하지 않았다.
 
-RAG 프로세스 규격과 참고 어댑터는 [RAG-WORKER.md](RAG-WORKER.md)에 있다. 모델·검색 설정을 변경하지 않고 RAG 개선과 API 개발을 독립 진행한다.
+RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG-WORKER.md), 패키지 설치는 [ai/README.md](../ai/README.md)에 있다. 모델·검색 설정을 변경하지 않고 RAG 개선과 API 개발을 독립 진행한다.
