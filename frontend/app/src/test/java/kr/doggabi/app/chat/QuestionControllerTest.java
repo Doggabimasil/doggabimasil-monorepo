@@ -3,30 +3,34 @@ package kr.doggabi.app.chat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class QuestionControllerTest {
 
-    /** 직접 실행 시점을 정하는 가짜 스케줄러. */
+    /** 지연 시간별로 모아 두고 테스트에서 실행 시점을 정하는 가짜 스케줄러. */
     private static final class FakeScheduler implements Scheduler {
-        final List<Runnable> tasks = new ArrayList<>();
+        final Map<Runnable, Long> tasks = new LinkedHashMap<>();
 
         @Override
         public Task schedule(Runnable runnable, long delayMs) {
-            tasks.add(runnable);
+            tasks.put(runnable, delayMs);
             return () -> tasks.remove(runnable);
         }
 
-        void runAll() {
-            for (Runnable r : new ArrayList<>(tasks)) {
-                tasks.remove(r);
-                r.run();
+        void run(long delayMs) {
+            for (Map.Entry<Runnable, Long> e : new ArrayList<>(tasks.entrySet())) {
+                if (e.getValue() != delayMs || !tasks.containsKey(e.getKey())) continue;
+                tasks.remove(e.getKey());
+                e.getKey().run();
             }
         }
     }
@@ -35,23 +39,58 @@ public class QuestionControllerTest {
     private static final class FakeApi implements QuestionApi {
         final List<QuestionRequest> requests = new ArrayList<>();
         final List<Callback> callbacks = new ArrayList<>();
+        final List<QuestionResult> receipts = new ArrayList<>();
+        final List<String> closedSessions = new ArrayList<>();
+        String serverRequestId;
+        int stopped;
         int cancelled;
 
         @Override
         public Call ask(QuestionRequest request, Callback callback) {
             requests.add(request);
             callbacks.add(callback);
-            return () -> cancelled++;
+            String id = serverRequestId;
+            return new Call() {
+                @Override
+                public void stop() {
+                    stopped++;
+                }
+
+                @Override
+                public void cancel() {
+                    cancelled++;
+                }
+
+                @Override
+                public String requestId() {
+                    return id;
+                }
+            };
+        }
+
+        @Override
+        public void acknowledge(QuestionResult result) {
+            receipts.add(result);
+        }
+
+        @Override
+        public void closeSession(String sessionId) {
+            closedSessions.add(sessionId);
         }
 
         void respond(int index, AnswerStatus status) {
             callbacks.get(index).onResult(
-                    QuestionResult.of(requests.get(index).requestId, status, "text"));
+                    QuestionResult.of(requests.get(index).clientRequestId, status, "text"));
+        }
+
+        void respond(int index, QuestionResult result) {
+            callbacks.get(index).onResult(result);
         }
     }
 
     private final List<QuestionResult> results = new ArrayList<>();
     private final List<Boolean> retryFlags = new ArrayList<>();
+    private int slowNotices;
     private FakeScheduler scheduler;
     private FakeApi api;
     private QuestionController controller;
@@ -66,11 +105,22 @@ public class QuestionControllerTest {
             }
 
             @Override
+            public void onSlow() {
+                slowNotices++;
+            }
+
+            @Override
             public void onResult(QuestionResult result, boolean canRetry) {
                 results.add(result);
                 retryFlags.add(canRetry);
             }
-        }, "JEONGNEUNG", "JEONGNEUNG-01");
+        }, "JEONGNEUNG", "integration-jeongneung-01");
+    }
+
+    private QuestionResult delivered(int index, AnswerStatus status) {
+        QuestionRequest r = api.requests.get(index);
+        return new QuestionResult(r.clientRequestId, "server-" + index, status, "text", null,
+                "delivery-" + index, status.hasAnswer(), null, false);
     }
 
     @Test
@@ -112,24 +162,50 @@ public class QuestionControllerTest {
     }
 
     @Test
-    public void timeoutFailsAndDropsLateResult() {
+    public void showsSlowNoticeAfterSixSeconds() {
         controller.submit("질문");
-        scheduler.runAll();
-        assertEquals(AnswerStatus.FAILED, results.get(0).status);
-        assertEquals(1, api.cancelled);
-
-        api.respond(0, AnswerStatus.ANSWERED);
-        assertEquals(1, results.size());
+        scheduler.run(QuestionController.SLOW_NOTICE_MS);
+        assertEquals(1, slowNotices);
+        assertTrue(controller.isSending());
     }
 
     @Test
-    public void retryReusesRequestIdOnlyOnce() {
+    public void timeoutStopsWithoutServerCancelAndDropsLateResult() {
+        controller.submit("질문");
+        scheduler.run(QuestionController.TIMEOUT_MS);
+        assertEquals(AnswerStatus.TIMED_OUT, results.get(0).status);
+        assertEquals(1, api.stopped);
+        assertEquals(0, api.cancelled);
+
+        api.respond(0, delivered(0, AnswerStatus.ANSWERED));
+        assertEquals(1, results.size());
+        assertTrue(api.receipts.isEmpty());
+    }
+
+    @Test
+    public void timeoutKeepsServerRequestIdForRetry() {
+        api.serverRequestId = "server-original";
+        controller.submit("질문");
+        scheduler.run(QuestionController.TIMEOUT_MS);
+        assertTrue(retryFlags.get(0));
+
+        assertTrue(controller.retry());
+        QuestionRequest retry = api.requests.get(1);
+        assertNotEquals(api.requests.get(0).clientRequestId, retry.clientRequestId);
+        assertEquals("server-original", retry.retryOfRequestId);
+        assertEquals(api.requests.get(0).question, retry.question);
+        assertEquals(api.requests.get(0).contextId, retry.contextId);
+    }
+
+    @Test
+    public void retryWithoutServerOperationResendsSameClientRequestIdOnce() {
         controller.submit("질문");
         api.respond(0, AnswerStatus.FAILED);
         assertTrue(retryFlags.get(0));
 
         assertTrue(controller.retry());
-        assertEquals(api.requests.get(0).requestId, api.requests.get(1).requestId);
+        assertEquals(api.requests.get(0).clientRequestId, api.requests.get(1).clientRequestId);
+        assertNull(api.requests.get(1).retryOfRequestId);
 
         api.respond(1, AnswerStatus.FAILED);
         assertFalse(retryFlags.get(1));
@@ -138,28 +214,67 @@ public class QuestionControllerTest {
     }
 
     @Test
-    public void newQuestionGetsNewRequestId() {
-        controller.submit("질문 1");
-        api.respond(0, AnswerStatus.ANSWERED);
-        controller.submit("질문 2");
-        assertNotEquals(api.requests.get(0).requestId, api.requests.get(1).requestId);
-        assertEquals(api.requests.get(0).sessionId, api.requests.get(1).sessionId);
+    public void serverMarkedNonRetryableFailureCannotRetry() {
+        controller.submit("질문");
+        QuestionRequest r = api.requests.get(0);
+        api.respond(0, new QuestionResult(r.clientRequestId, "server-0", AnswerStatus.FAILED,
+                null, null, null, false, "AI_SOURCE_VALIDATION_FAILED", false));
+        assertFalse(retryFlags.get(0));
+        assertFalse(controller.retry());
     }
 
     @Test
-    public void cancelledRequestResultIsIgnored() {
+    public void newQuestionGetsNewRequestIdInSameSessionAndContext() {
+        controller.submit("질문 1");
+        api.respond(0, AnswerStatus.ANSWERED);
+        controller.submit("질문 2");
+        assertNotEquals(api.requests.get(0).clientRequestId, api.requests.get(1).clientRequestId);
+        assertEquals(api.requests.get(0).sessionId, api.requests.get(1).sessionId);
+        assertEquals(api.requests.get(0).contextId, api.requests.get(1).contextId);
+    }
+
+    @Test
+    public void userCancelNotifiesServerAndIgnoresLateResult() {
         controller.submit("질문");
         controller.cancel();
+        assertEquals(1, api.cancelled);
+        assertEquals(AnswerStatus.CANCELLED, results.get(0).status);
         api.respond(0, AnswerStatus.ANSWERED);
-        assertTrue(results.isEmpty());
+        assertEquals(1, results.size());
         assertFalse(controller.isSending());
     }
 
     @Test
-    public void insufficientEvidenceIsNotRetryable() {
+    public void receiptIsSentOncePerDeliveredResult() {
         controller.submit("질문");
-        api.respond(0, AnswerStatus.INSUFFICIENT_EVIDENCE);
+        QuestionResult result = delivered(0, AnswerStatus.ANSWERED);
+        api.respond(0, result);
+        controller.acknowledge(result);
+        controller.acknowledge(result);
+        assertEquals(1, api.receipts.size());
+        assertEquals("delivery-0", api.receipts.get(0).deliveryId);
+    }
+
+    @Test
+    public void insufficientEvidenceIsAcknowledgedButNotRetryable() {
+        controller.submit("질문");
+        QuestionResult result = delivered(0, AnswerStatus.INSUFFICIENT_EVIDENCE);
+        api.respond(0, result);
+        controller.acknowledge(result);
+        assertEquals(1, api.receipts.size());
         assertFalse(retryFlags.get(0));
         assertFalse(controller.retry());
+    }
+
+    @Test
+    public void closeDropsInFlightResultAndClosesSession() {
+        controller.submit("질문");
+        String session = api.requests.get(0).sessionId;
+        controller.close();
+        api.respond(0, delivered(0, AnswerStatus.ANSWERED));
+        assertTrue(results.isEmpty());
+        assertEquals(1, api.stopped);
+        assertEquals(session, api.closedSessions.get(0));
+        assertEquals(QuestionController.SubmitResult.CLOSED, controller.submit("새 질문"));
     }
 }

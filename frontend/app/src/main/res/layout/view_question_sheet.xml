@@ -67,6 +67,22 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/question_now_playing" />
 
+    <!-- 개발용 인증·합성 위치 또는 모의 응답을 쓰는 동안 표시한다. 실제 로그인·현장 인증이 아니다. -->
+    <TextView
+        android:id="@+id/connection_note"
+        style="@style/Doggabi.Text.Caption11"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textColor="@color/text_muted"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/synthetic_voice_chip"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/synthetic_voice_chip"
+        app:layout_constraintTop_toTopOf="@id/synthetic_voice_chip"
+        tools:text="내부 테스트 · 개발용 인증·합성 위치"
+        tools:visibility="visible" />
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/chat_scroll"
         android:layout_width="0dp"
@@ -185,6 +201,45 @@
                             android:paddingVertical="3dp"
                             android:text="@string/answer_report" />
                     </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/voice_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/voice_button"
+                            style="@style/Doggabi.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="32dp"
+                            android:text="@string/answer_voice_play" />
+
+                        <TextView
+                            android:id="@+id/voice_note"
+                            style="@style/Doggabi.Text.Caption11"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:textColor="@color/text_muted"
+                            android:visibility="gone"
+                            tools:text="현장 확인 후 음성으로 들을 수 있어요."
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/cancel_button"
+                        style="@style/Doggabi.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/question_cancel"
+                        android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/retry_button"

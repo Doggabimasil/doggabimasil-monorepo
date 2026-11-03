@@ -3,22 +3,29 @@ package kr.doggabi.app.chat;
 import java.util.UUID;
 
 /**
- * 글자 질문 전송 규칙을 관리한다.
+ * 글자 질문 전송 규칙을 관리한다(질문 API v0.1.0).
  * - 공백 정리 후 1~500자
  * - 처리 중에는 새 전송을 막아 같은 질문이 두 번 나가지 않게 한다
- * - 15초 안에 결과가 없으면 실패로 확정하고 늦게 온 결과는 버린다
- * - 실패한 작업은 같은 요청 ID로 수동 1회만 재시도한다
- * - 이야기 변경·화면 종료 후 도착한 이전 결과는 버린다
+ * - 최초 전송부터 15초 안에 결과가 없으면 시간 초과로 끝내고 늦게 온 결과는 버린다(서버 cancel로 바꾸지 않음)
+ * - 6초가 지나면 지연 안내를 보조로 띄운다
+ * - 실패 작업은 사용자 선택으로 1회만 재시도한다. 서버 작업이 있으면 새 clientRequestId + retryOfRequestId,
+ *   서버 응답을 받지 못했으면 같은 clientRequestId로 다시 확인한다
+ * - 글자·출처 표시 후 같은 결과에 receipt를 한 번 보낸다
+ * - 이야기 전환·화면 종료(close) 뒤에는 결과를 버리고 세션을 닫는다
  */
 public final class QuestionController {
 
     public static final int MAX_LENGTH = 500;
     public static final long TIMEOUT_MS = 15_000;
+    public static final long SLOW_NOTICE_MS = 6_000;
 
-    public enum SubmitResult { SENT, EMPTY, TOO_LONG, BUSY }
+    public enum SubmitResult { SENT, EMPTY, TOO_LONG, BUSY, CLOSED }
 
     public interface Listener {
         void onSendingChanged(boolean sending);
+
+        /** 6초 이상 기다리는 중. */
+        void onSlow();
 
         void onResult(QuestionResult result, boolean canRetry);
     }
@@ -29,12 +36,17 @@ public final class QuestionController {
     private final String siteId;
     private final String storyId;
     private final String sessionId = UUID.randomUUID().toString();
+    private final String contextId = UUID.randomUUID().toString();
 
     private QuestionRequest current;
     private QuestionApi.Call call;
     private Scheduler.Task timeout;
+    private Scheduler.Task slowNotice;
     private boolean retryUsed;
-    private QuestionRequest failed;
+    private QuestionRequest failedRequest;
+    private QuestionResult failedResult;
+    private QuestionResult acknowledged;
+    private boolean closed;
 
     public QuestionController(QuestionApi api, Scheduler scheduler, Listener listener,
                               String siteId, String storyId) {
@@ -55,33 +67,62 @@ public final class QuestionController {
     }
 
     public SubmitResult submit(String rawQuestion) {
+        if (closed) return SubmitResult.CLOSED;
         if (isSending()) return SubmitResult.BUSY;
         String question = normalize(rawQuestion);
         if (question.isEmpty()) return SubmitResult.EMPTY;
         if (question.codePointCount(0, question.length()) > MAX_LENGTH) return SubmitResult.TOO_LONG;
 
         retryUsed = false;
-        failed = null;
-        send(new QuestionRequest(siteId, storyId, sessionId,
-                UUID.randomUUID().toString(), question));
+        failedRequest = null;
+        failedResult = null;
+        send(new QuestionRequest(siteId, storyId, sessionId, contextId,
+                UUID.randomUUID().toString(), question, null));
         return SubmitResult.SENT;
     }
 
-    /** 마지막 실패 작업을 같은 요청 ID로 한 번만 다시 보낸다. */
+    /** 마지막 실패 작업을 한 번만 다시 보낸다. */
     public boolean retry() {
-        if (isSending() || failed == null || retryUsed) return false;
+        if (closed || isSending() || failedRequest == null || retryUsed) return false;
         retryUsed = true;
-        QuestionRequest request = failed;
-        failed = null;
-        send(request);
+        QuestionRequest base = failedRequest;
+        String failedId = failedResult.requestId;
+        failedRequest = null;
+        failedResult = null;
+        if (failedId == null) {
+            send(base);
+        } else {
+            send(new QuestionRequest(base.siteId, base.storyId, base.sessionId, base.contextId,
+                    UUID.randomUUID().toString(), base.question, failedId));
+        }
         return true;
     }
 
-    /** 사용자가 취소하거나 화면·이야기를 떠날 때 진행 중 요청을 끝낸다. */
+    /** 사용자가 처리 중인 질문을 취소한다. 서버에도 cancel을 보내고 늦은 결과는 버린다. */
     public void cancel() {
         if (current == null) return;
+        String clientRequestId = current.clientRequestId;
         if (call != null) call.cancel();
         finish();
+        listener.onResult(QuestionResult.of(clientRequestId, AnswerStatus.CANCELLED, null), false);
+    }
+
+    /** 이야기 전환·화면 종료. 진행 중 결과를 버리고 세션 원문 폐기를 알린다. */
+    public void close() {
+        if (closed) return;
+        closed = true;
+        if (current != null) {
+            if (call != null) call.stop();
+            finish();
+        }
+        api.closeSession(sessionId);
+    }
+
+    /** 화면이 글자·출처를 표시한 뒤 부른다. 음성 성공을 기다리지 않는다. */
+    public void acknowledge(QuestionResult result) {
+        if (closed || result == acknowledged || !result.needsReceipt()) return;
+        acknowledged = result;
+        api.acknowledge(result);
     }
 
     private void send(QuestionRequest request) {
@@ -89,26 +130,34 @@ public final class QuestionController {
         listener.onSendingChanged(true);
         timeout = scheduler.schedule(() -> {
             if (current != request) return;
-            if (call != null) call.cancel();
-            deliver(QuestionResult.of(request.requestId, AnswerStatus.FAILED, null), request);
+            String requestId = call == null ? null : call.requestId();
+            if (call != null) call.stop();
+            deliver(new QuestionResult(request.clientRequestId, requestId, AnswerStatus.TIMED_OUT,
+                    null, null, null, false, "APP_TIMEOUT", true), request);
         }, TIMEOUT_MS);
+        slowNotice = scheduler.schedule(() -> {
+            if (current == request) listener.onSlow();
+        }, SLOW_NOTICE_MS);
         call = api.ask(request, result -> {
-            // 시간 초과·취소·새 요청 이후 도착한 결과는 표시하지 않는다.
-            if (current != request || !request.requestId.equals(result.requestId)) return;
+            // 시간 초과·취소·새 요청·화면 종료 이후 도착한 결과는 표시하지 않는다.
+            if (current != request || !request.clientRequestId.equals(result.clientRequestId)) return;
             deliver(result, request);
         });
     }
 
     private void deliver(QuestionResult result, QuestionRequest request) {
         finish();
-        boolean canRetry = result.status.isRetryable() && !retryUsed;
-        failed = result.status.isRetryable() ? request : null;
+        boolean canRetry = result.status.isRetryable() && result.retryable && !retryUsed;
+        failedRequest = canRetry ? request : null;
+        failedResult = canRetry ? result : null;
         listener.onResult(result, canRetry);
     }
 
     private void finish() {
         if (timeout != null) timeout.cancel();
+        if (slowNotice != null) slowNotice.cancel();
         timeout = null;
+        slowNotice = null;
         call = null;
         current = null;
         listener.onSendingChanged(false);

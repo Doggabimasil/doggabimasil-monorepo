@@ -1,0 +1,49 @@
+package kr.doggabi.app.site;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+import kr.doggabi.app.BuildConfig;
+import kr.doggabi.app.chat.AiDevConfig;
+
+/**
+ * 해설·답변 음성 시작·재개와 새 질문 전에 쓰는 현장 확인(D10).
+ * 예림의 실측 허용 지점·위치 판정이 연결되기 전이므로, 디버그 빌드는 내부 시험용 합성 위치로 통과시키고
+ * 정식 빌드는 확인 불가로 막는다. 합성 통과를 실제 현장 인증으로 보고하지 않는다.
+ */
+public final class PresenceGate {
+
+    public enum Verdict { ON_SITE, OFF_SITE, UNVERIFIED }
+
+    private final boolean internalTest;
+    private final AiDevConfig config;
+
+    private PresenceGate(boolean internalTest, AiDevConfig config) {
+        this.internalTest = internalTest;
+        this.config = config;
+    }
+
+    public static PresenceGate forBuild(AiDevConfig config) {
+        return new PresenceGate(BuildConfig.DEBUG, config);
+    }
+
+    /** 합성 값으로 통과시키는 내부 시험 상태인지. 화면에 표시한다. */
+    public boolean isInternalTest() {
+        return internalTest;
+    }
+
+    public Verdict check() {
+        return internalTest ? Verdict.ON_SITE : Verdict.UNVERIFIED;
+    }
+
+    /** 새 질문에 붙일 위치. 측정 시각은 전송 시점 UTC. 설정 파일이 없으면 null. */
+    public Presence currentPresence() {
+        if (!internalTest || config == null) return null;
+        SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
+        utc.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return new Presence(config.latitude, config.longitude, config.accuracyMeters,
+                utc.format(new Date()));
+    }
+}

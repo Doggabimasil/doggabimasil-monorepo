@@ -8,6 +8,8 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -45,6 +47,7 @@ import kr.doggabi.app.chat.AnswerSource;
 import kr.doggabi.app.chat.AnswerStatus;
 import kr.doggabi.app.chat.QuestionController;
 import kr.doggabi.app.chat.QuestionResult;
+import kr.doggabi.app.site.PresenceGate;
 import kr.doggabi.app.site.StoryContent;
 
 /**
@@ -61,7 +64,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private NarrationViewModel model;
     private StoryContent story;
     private NarrationPlayer player;
-    private QuestionController questions;
 
     private long positionMs;
     private long durationMs;
@@ -92,6 +94,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View sourceRow;
     private LinearLayout sourceList;
     private MaterialButton retryButton;
+    private MaterialButton cancelButton;
+    private View voiceRow;
+    private MaterialButton voiceButton;
+    private TextView voiceNote;
     private EditText questionInput;
     private View sendButton;
     private TextView questionError;
@@ -127,7 +133,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         model = new ViewModelProvider(this).get(NarrationViewModel.class);
         story = model.story;
         player = model.player;
-        questions = model.questions;
         bindViews();
         bindStory();
 
@@ -154,10 +159,27 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             onSend();
             return true;
         });
+        questionInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // 질문을 적기 시작하면 해설을 멈춘다(D04). 답변 뒤에도 자동 재개하지 않는다.
+                if (count > 0 && questionInput.hasFocus()) model.onQuestionInputStarted();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
         retryButton.setOnClickListener(v -> {
             retryButton.setVisibility(View.GONE);
-            questions.retry();
+            model.retry();
         });
+        cancelButton.setOnClickListener(v -> model.cancelQuestion());
+        voiceButton.setOnClickListener(v -> model.toggleAnswerVoice());
         getOnBackPressedDispatcher().addCallback(this, closeQuestionOnBack);
 
         showSpeed();
@@ -165,6 +187,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             myQuestion.setText(model.myQuestion);
             myQuestion.setVisibility(View.VISIBLE);
         }
+        showConnectionNote();
         setMode(model.mode);
         model.attach(this);
     }
@@ -196,6 +219,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         sourceRow = findViewById(R.id.source_row);
         sourceList = findViewById(R.id.source_list);
         retryButton = findViewById(R.id.retry_button);
+        cancelButton = findViewById(R.id.cancel_button);
+        voiceRow = findViewById(R.id.voice_row);
+        voiceButton = findViewById(R.id.voice_button);
+        voiceNote = findViewById(R.id.voice_note);
         questionInput = findViewById(R.id.question_input);
         sendButton = findViewById(R.id.send_button);
         questionError = findViewById(R.id.question_error);
@@ -213,6 +240,26 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
+    }
+
+    private void showConnectionNote() {
+        TextView note = findViewById(R.id.connection_note);
+        @StringRes int text = !model.usingServer ? R.string.connection_mock
+                : model.presenceGate.isInternalTest() ? R.string.connection_internal_test : 0;
+        note.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
+        if (text != 0) note.setText(text);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        model.setForeground(true);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        model.setForeground(false);
     }
 
     @Override
@@ -264,8 +311,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case READY:
             case PAUSED:
             case COMPLETED:
-                // 최종기획안 C04: 위치 권한·현장 여부와 관계없이 시작 버튼으로 재생한다.
-                player.play();
+                // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
+                showNarrationBlocked(model.playNarration());
                 break;
             default:
                 break;
@@ -279,6 +326,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
+    }
+
+    private void showNarrationBlocked(PresenceGate.Verdict verdict) {
+        if (verdict == PresenceGate.Verdict.ON_SITE) {
+            narrationStatus.setVisibility(View.GONE);
+            return;
+        }
+        narrationStatus.setText(verdict == PresenceGate.Verdict.OFF_SITE
+                ? R.string.narration_not_on_site : R.string.narration_presence_unverified);
+        narrationStatus.setVisibility(View.VISIBLE);
     }
 
     private void showSpeed() {
@@ -302,7 +359,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             button.setContentDescription(getString(description));
         }
         waveform.setActive(playing);
-        narrationStatus.setVisibility(state == NarrationPlayer.State.ERROR ? View.VISIBLE : View.GONE);
+        if (state == NarrationPlayer.State.ERROR) {
+            narrationStatus.setText(R.string.narration_error);
+            narrationStatus.setVisibility(View.VISIBLE);
+        } else if (playing) {
+            narrationStatus.setVisibility(View.GONE);
+        }
         if (state == NarrationPlayer.State.ERROR) {
             positionMs = 0;
             durationMs = 0;
@@ -363,9 +425,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void onSend() {
         String text = questionInput.getText() == null ? "" : questionInput.getText().toString();
         showQuestionError(null);
-        switch (questions.submit(text)) {
+        switch (model.submit(text)) {
             case SENT:
-                model.myQuestion = QuestionController.normalize(text);
                 myQuestion.setText(model.myQuestion);
                 myQuestion.setVisibility(View.VISIBLE);
                 break;
@@ -377,6 +438,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                         QuestionController.MAX_LENGTH));
                 break;
             case BUSY:
+            case CLOSED:
                 break;
         }
     }
@@ -390,13 +452,44 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public void onSendingChanged(boolean sending) {
         sendButton.setEnabled(!sending);
         sendButton.setAlpha(sending ? 0.5f : 1f);
+        cancelButton.setVisibility(sending ? View.VISIBLE : View.GONE);
         if (!sending) return;
         answerRow.setVisibility(View.VISIBLE);
         sendingIndicator.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.GONE);
         sourceRow.setVisibility(View.GONE);
         retryButton.setVisibility(View.GONE);
+        voiceRow.setVisibility(View.GONE);
         scrollChatToBottom();
+    }
+
+    @Override
+    public void onSlow() {
+        answerText.setText(R.string.answer_slow);
+        answerText.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void onVoiceChanged(boolean available, boolean speaking, NarrationViewModel.VoiceNote note) {
+        voiceRow.setVisibility(available ? View.VISIBLE : View.GONE);
+        voiceButton.setText(speaking ? R.string.answer_voice_stop : R.string.answer_voice_play);
+        @StringRes int noteText;
+        switch (note) {
+            case NOT_ON_SITE:
+                noteText = R.string.voice_not_on_site;
+                break;
+            case TOO_LATE:
+                noteText = R.string.voice_too_late;
+                break;
+            case FAILED:
+                noteText = R.string.voice_failed;
+                break;
+            default:
+                noteText = 0;
+                break;
+        }
+        voiceNote.setVisibility(noteText == 0 ? View.GONE : View.VISIBLE);
+        if (noteText != 0) voiceNote.setText(noteText);
     }
 
     @Override
@@ -405,7 +498,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         sourceList.removeAllViews();
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
         if (result.status == AnswerStatus.CANCELLED) {
-            answerRow.setVisibility(View.GONE);
+            answerText.setText(R.string.question_cancelled);
+            answerText.setVisibility(View.VISIBLE);
+            sourceRow.setVisibility(View.GONE);
             return;
         }
         answerRow.setVisibility(View.VISIBLE);
@@ -413,7 +508,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
         if (result.status.hasAnswer()) {
             questionInput.setText(null);
-            answerText.setText(result.text);
+            // PARTIAL 본문에는 서버가 확인 불가 부분을 구분한 고정 안내가 포함된다.
+            answerText.setText(result.text != null ? result.text : getString(R.string.answer_partial_note));
             List<AnswerSource> sources = result.sources;
             for (int i = 0; i < sources.size(); i++) {
                 sourceList.addView(sourceView(i + 1, sources.get(i)));
@@ -424,15 +520,25 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         }
         sourceRow.setVisibility(View.GONE);
         switch (result.status) {
+            // 근거 부족·거절·명확화는 글자만 보여준다. 서버 안내 문구가 있으면 그대로 쓴다.
             case INSUFFICIENT_EVIDENCE:
-                answerText.setText(R.string.answer_insufficient);
+                answerText.setText(result.text != null
+                        ? result.text : getString(R.string.answer_insufficient));
                 break;
-            case SAFETY_REFUSAL:
-                answerText.setText(R.string.answer_refused);
+            case REFUSED:
+                answerText.setText(result.text != null
+                        ? result.text : getString(R.string.answer_refused));
                 break;
-            case CLARIFICATION:
+            case NEEDS_CLARIFICATION:
                 answerText.setText(result.text != null
                         ? result.text : getString(R.string.answer_clarify));
+                break;
+            case NOT_ON_SITE:
+                answerText.setText(R.string.answer_not_on_site);
+                break;
+            case TIMED_OUT:
+                answerText.setText(canRetry ? getString(R.string.answer_timed_out) + " "
+                        + getString(R.string.answer_failed) : getString(R.string.answer_failed_final));
                 break;
             case RATE_LIMITED:
                 answerText.setText(R.string.answer_rate_limited);
