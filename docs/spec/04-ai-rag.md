@@ -8,6 +8,9 @@
 - [공개 OpenAPI](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/src/main/resources/static/openapi/ai-api.json)
 - [서버·worker 연결 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/ai/INTEGRATION.md)
 
+
+2026-11-04 정책 변경: 비회원 AI 질문·신고 허용, UID별 질문 한도 및 개인 저장 권한은 [비회원 AI 접근·한도 설계](07-guest-ai-access.md)를 따른다. 아래 기존 API 구현 기록은 익명 토큰 경로가 구현됐다는 뜻이 아니다.
+
 ## 1. 구현 책임과 범위
 
 | 책임 | 제공 결과 | 제외·연결 |
@@ -63,7 +66,7 @@ V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비
 
 ### 공통 규칙과 구현 경로
 
-접두사는 `/api/v1/ai`다. 개인 요청은 `Authorization: Bearer <Firebase ID token>`, JSON, UTC 시각과 UUID를 사용한다. UID는 토큰 검증 결과로 얻고 본문에서 받지 않는다. `contextId`는 현재 장소/이야기의 문맥 세대, `chatSessionId`는 세션, `clientRequestId`는 앱 작업, `requestId`는 서버 작업, `answerId`는 결과다. 새 질문도 현재 context/session을 유지하고 새 clientRequestId를 쓴다. 동일 작업의 응답 유실 확인에는 기존 clientRequestId를 유지한다.
+접두사는 `/api/v1/ai`다. 현재 회원 중심 구현의 요청은 `Authorization: Bearer <Firebase ID token>`, JSON, UTC 시각과 UUID를 사용한다. UID는 토큰 검증 결과로 얻고 본문에서 받지 않는다. `contextId`는 현재 장소/이야기의 문맥 세대, `chatSessionId`는 세션, `clientRequestId`는 앱 작업, `requestId`는 서버 작업, `answerId`는 결과다. 새 질문도 현재 context/session을 유지하고 새 clientRequestId를 쓴다. 동일 작업의 응답 유실 확인에는 기존 clientRequestId를 유지한다.
 
 | 메서드·경로 | 요청·결과 | 상태 |
 |---|---|---|
