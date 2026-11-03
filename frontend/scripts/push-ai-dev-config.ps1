@@ -9,7 +9,7 @@ param(
     # WSL Ubuntu 안의 서버 저장소 루트(개인 경로는 인자로만 받는다)
     [Parameter(Mandatory = $true)][string]$ServerRepo,
     [string]$Distro = 'Ubuntu',
-    [string]$Package = 'kr.doggabi.app',
+    [string]$Package = 'kr.doggabi.masil',
     [string]$Device = '',
     # Windows 쪽에서 서버에 닿는 포트. 비우면 설정 파일의 port와 같다.
     [int]$HostPort = 0

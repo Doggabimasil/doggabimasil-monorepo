@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 03 대기 카드의 도깨비불 (Figma 25:394). 빛무리 포함 62×74dp, 불꽃 자체는 가운데 28×39dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="62dp"
+    android:height="74dp"
+    android:viewportWidth="61.2"
+    android:viewportHeight="73.6">
+    <path android:pathData="M30.6,38.3m-30,0a30,30 0 1,1 60,0a30,30 0 1,1 -60,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="30.6"
+                android:centerY="38.3"
+                android:gradientRadius="30">
+                <item android:offset="0" android:color="#9970D6C7" />
+                <item android:offset="0.5" android:color="#3370D6C7" />
+                <item android:offset="1" android:color="#0070D6C7" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#70D6C7"
+        android:pathData="M30.6,55.6071C23.25,55.6071 18,50.5929 18,44.1857C18,36.1071 24.3,32.2768 26.75,25.3125C27.8,22.1786 27.24,19.5321 26.4,18C31.86,20.0893 35.15,24.825 34.94,30.2571C37.04,29.1429 38.16,26.9143 38.3,24.6857C41.8,27.8893 43.2,32.625 43.2,37.0821C43.2,48.6429 38.3,55.6071 30.6,55.6071Z" />
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#D6F7F1"
+        android:pathData="M30.6,52.125C26.96,52.125 24.3,49.6179 24.3,46.275C24.3,42.7929 27.24,40.9821 28.71,37.7089C31.16,39.5196 32.21,41.9571 32,44.5339C33.12,43.9768 33.89,42.9321 34.1,41.7482C35.71,43.2804 36.2,45.2304 36.2,46.8321C36.2,49.7571 33.96,52.125 30.6,52.125Z" />
+</vector>

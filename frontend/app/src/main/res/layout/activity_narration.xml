@@ -9,7 +9,7 @@
     android:id="@+id/narration_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_base">
+    android:background="@color/narration_bg_base">
 
     <TextView
         android:id="@+id/map_placeholder"

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시작 화면 삽화 위 그라데이션 (Figma 25:310 fade) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="390dp"
+    android:height="524dp"
+    android:viewportWidth="390"
+    android:viewportHeight="524">
+    <path android:pathData="M0,0h390v524h-390z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="524">
+                <item android:offset="0" android:color="#990B132B" />
+                <item android:offset="0.2" android:color="#000B132B" />
+                <item android:offset="0.58" android:color="#140B132B" />
+                <item android:offset="1" android:color="#FF0B132B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

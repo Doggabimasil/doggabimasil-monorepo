@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 워드마크: 나눔손글씨 붓 "도깨비마실" + 낙관 (Figma 25:311) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/nanum_brush_script"
+        android:includeFontPadding="false"
+        android:text="@string/wordmark"
+        android:textColor="@color/text_primary"
+        android:textSize="32sp" />
+
+    <TextView
+        android:layout_width="19dp"
+        android:layout_height="19dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_seal"
+        android:fontFamily="@font/gowun_batang_bold"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:lineSpacingMultiplier="0.85"
+        android:text="@string/seal"
+        android:textColor="@color/text_primary"
+        android:textSize="6sp" />
+</LinearLayout>
