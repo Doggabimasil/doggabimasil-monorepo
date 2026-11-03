@@ -3,6 +3,12 @@ doggabi:
     # DB 파일 위치: 배포 VM에서는 DB_PATH 환경변수로 영구 디스크의 절대 경로를 반드시 지정 (미지정 시 시작 실패)
     # 로컬 기본값은 application-local.yml
     path: ${DB_PATH}
+  firebase:
+    # Firebase 서비스 계정 키(JSON) 경로: 배포 VM에서는 FIREBASE_CREDENTIALS로 지정 (미지정·파일 없음이면 시작 실패)
+    credentials: ${FIREBASE_CREDENTIALS}
+  terms:
+    # 앱이 보여 주는 약관 버전 (앱 Consents.TERMS_VERSION과 같아야 가입 가능). 약관 확정 시 함께 올린다.
+    version: draft-2026-11
 
 spring:
   application:
