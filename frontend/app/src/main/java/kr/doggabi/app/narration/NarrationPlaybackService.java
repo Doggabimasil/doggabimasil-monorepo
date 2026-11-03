@@ -30,12 +30,22 @@ public final class NarrationPlaybackService extends Service {
 
     /** 알림의 일시정지 버튼이 멈출 플레이어. 화면 객체를 붙잡지 않도록 약한 참조로 둔다. */
     private static WeakReference<NarrationPlayer> activePlayer = new WeakReference<>(null);
+    private static String activeTitle;
 
     /** 재생을 시작한 직후(사용자 동작으로 앱이 전면일 때) 부른다. */
     static void start(Context context, NarrationPlayer player, String title) {
         activePlayer = new WeakReference<>(player);
+        activeTitle = title;
         context.startForegroundService(new Intent(context, NarrationPlaybackService.class)
                 .putExtra(EXTRA_TITLE, title));
+    }
+
+    /** 재생 중에 알림 권한을 받았을 때 알림을 다시 올린다. 시작 때 권한이 없으면 알림이 게시되지 않는다. */
+    static void refresh(Context context) {
+        NarrationPlayer player = activePlayer.get();
+        if (player != null && player.getState() == NarrationPlayer.State.PLAYING) {
+            start(context, player, activeTitle);
+        }
     }
 
     static void stop(Context context, NarrationPlayer player) {

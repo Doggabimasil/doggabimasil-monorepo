@@ -98,7 +98,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     // 재생 알림 권한. 거부해도 해설은 재생되며 알림만 보이지 않는다.
     private final ActivityResultLauncher<String> notificationPermission =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) NarrationPlaybackService.refresh(this);
+            });
 
     private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
         @Override
