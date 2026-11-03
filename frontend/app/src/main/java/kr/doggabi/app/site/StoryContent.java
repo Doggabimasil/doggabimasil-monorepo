@@ -37,7 +37,7 @@ public final class StoryContent {
     /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 임시, 제목은 Figma 정릉 해설 기준. */
     public static StoryContent jeongneung() {
         return new StoryContent("JEONGNEUNG", "JEONGNEUNG-01", "정릉", "신덕왕후",
-                "도성 밖으로 옮겨진 능", "narration/jeongneung_01_sample.wav",
+                "도성 밖으로 옮겨진 능", "narration/jeongneung_01.wav",
                 R.drawable.photo_jeongneung, R.drawable.avatar_sindeok);
     }
 }
