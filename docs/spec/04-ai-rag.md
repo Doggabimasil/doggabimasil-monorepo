@@ -2,80 +2,78 @@
 
 [기능 PRD](../prd/04-ai-rag.md) · [자료 인수](../handoffs/ai-data-intake.md) · [원섭 API 연동](../handoffs/ai-api-wonseop.md) · [민섭 개발 계획](../planning/ai-development-plan.md)
 
-버전: v0.3 · 2026-11-02 · 상태: 구현 준비용 계약 제안. **서버 주소·인증·현장 판정 계약 미확정, API 미구현·실행 미검증.** 원섭은 예시로 UI를 준비할 수 있지만 외부 연동 가능 상태로 취급하지 않는다. 제품 정책의 원본은 PRD이며 이 문서의 경로·필드·수명 제안은 연결 담당 검토 후 기준선으로 고정한다.
+문서 v0.4 · 2026-11-03. **질문 API 계약 v0.1.0과 설치형 worker는 구현됐으며, 공통 Firebase 인증·실제 이야기/현장 설정·앱/음성 통합은 미완료다.** 문서 버전과 API 계약 버전은 다르다. 구현 기준은 [PR #12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)가 반영된 `ai-develop`의 `ac01413`이다. `main` 반영·배포·출시 완료를 뜻하지 않는다. 제품 정책은 PRD, 현재 공개 필드와 HTTP 계약은 아래 구현 문서를 따른다.
+
+- [질문 API·상태·오류 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/API.md)
+- [공개 OpenAPI](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/src/main/resources/static/openapi/ai-api.json)
+- [서버·worker 연결 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/ai/INTEGRATION.md)
 
 ## 1. 구현 책임과 범위
 
 | 책임 | 제공 결과 | 제외·연결 |
 |---|---|---|
-| 예림 | 역사 자료·출처 인수 묶음과 AI 검증용 답변 초안 | 채택 여부·평가 정답은 민섭 검수 후 고정 |
-| 민섭 | 자료 검수·검색 데이터·RAG 처리, 질문/출처/상태 API, 계약·예시·평가 결과 전달 | 첫 연결에 답변 음성 파일·STT·앱 플레이어 포함하지 않음 |
-| 원섭 | 질문 API 연동, 글자·출처 표시, 정상/부분 답변의 음성 생성·재생 | 서버 측 음성 기능도 원섭 책임으로 공통 인증·키·비용 체계와 합의. 앱에 공급자 비밀키 배포 금지 |
-| 연주 | 공통 토큰 검증·UID·회원 상태·DB 마이그레이션 조율 | AI API는 별도 회원·인증 저장소를 만들지 않음 |
-| 지훈 | 공통 앱 상태·저장·도감과 요약 미리보기 소비 | 지훈의 도감 SPEC v0.2는 초안. preview/신고 계약은 8절에서 연결 |
+| 예림 | 역사 자료·출처·해설 구성안·미확인 목록 | 해설 구성안은 완성 대본이 아님 |
+| 민섭 | RAG 자료·답변 근거 검수, 검색·RAG, 질문/글자/출처/상태 API와 검증 | 기본 해설 완성 대본·음원 제작과 구분 |
+| 원섭 | 기본 해설 완성 대본 초안·사실/출처 검수·음성 제작, 질문 API 앱 연결, 정상/부분 답변의 음성 생성·재생 | 서버 음성·공통 인증·키·비용 체계와 합의. 앱에 공급자 비밀키 배포 금지 |
+| 연주 | 공통 토큰 검증·UID·회원 상태·DB 마이그레이션 조율 | AI 전용 회원·인증 저장소를 새로 만들지 않음 |
+| 지훈 | 공통 앱 상태·저장·도감과 요약 소비 | 신고·요약·저장 통합은 8절의 후속 구현 |
 
-첫 구현 대상은 정릉의 **글자 질문 → 실제 검수 자료 기반 답변/출처 또는 근거 부족**이다. 안전·차감·취소·신고·요약은 단계적으로 연결하되 외부 테스트 제출 준비는 PRD의 필수 범위를 모두 통과해야 한다.
+현재 구현은 정릉의 **독립 글자 질문 → 근거 답변/출처 또는 보류 → 앱 receipt**다. 기본 해설 대본·음원은 질문 RAG와 별도이며, 원섭의 해설 사실 검수를 민섭의 RAG 자료·답변 검증 전체 이관으로 해석하지 않는다. 최근 문맥·신고·요약은 PRD 요구를 유지하지만 현재 완료 범위로 쓰지 않는다.
 
-## 2. 현재 저장소와 연결 차이
+## 2. 현재 구현과 실제 연결 조건
 
-2026-11-02 원격 확인 기준:
+| 항목 | 확인된 구현 | 남은 연결 |
+|---|---|---|
+| 서버 | Java 17·Spring Boot·Spring JDBC·Flyway·SQLite, 질문 API·process gateway | Firebase verifier, 환경별 주소/TLS·영구 DB |
+| RAG | 설치형 `ai/` 패키지·고정 `worker_entry.py`·읽기 전용 색인 | 사용 조건·공개 승인을 확인한 콘텐츠와 실제 story 매핑 |
+| 장소·이야기 | 서버의 JEONGNEUNG / UIREUNG / SIMWOOJANG, 현재 RAG는 정릉만 지원 | 실제 stories.story_id와 manifest의 site/story 관계 |
+| 현장 | 새 질문의 좌표·측정 시각·정확도 일시 서버 검사 | 기본 해설 D10과 같은 실제 허용 지점·반경·신선도·정확도 확정 |
+| 인증 기본값 | 미연결 시 AUTH_VERIFIER_NOT_CONFIGURED로 차단 | 검증된 UID·emailVerified·회원 상태 연결 |
+| 개발 데모 | 명시 활성화·24자 이상 테스트 토큰·loopback 바인딩 모두 요구 | 합성 인증/위치/story를 실제 앱 통합으로 해석하지 않음 |
 
-- `main`: 문서·가이드와 도감 SPEC v0.2가 있음. 서버 실행 코드는 아직 이 기준점에 없음.
-- `back-develop`의 PR #2 결과: `backend/`, Java 17·Spring Boot·Spring JDBC·Flyway·SQLite, `/api/health/db` 로컬 프로필 확인 API가 있음. Firebase 토큰 검증·AI API 구현은 확인되지 않음.
-- `ai-develop`: 서버 초기 설정이 아직 반영되지 않음. **자동 머지하지 않는다.** 실제 AI 구현 브랜치 생성 전 팀의 통합 경로·서버 기준 커밋을 합의한다.
-- 실제 `sites.site_id`는 `JEONGNEUNG / UIREUNG / SIMWOOJANG`. 도감 SPEC 예시의 소문자 ID와 차이가 있으므로 AI 초안은 DB의 대문자를 사용하고 공통 계약 검토에서 통일한다.
-- stories 시드는 없으므로 아래 `jeongneung-01`은 도감 SPEC과 맞춘 **제안 ID**이며 실제 등록 여부는 미확인이다. 표시 이름으로 ID를 대체하지 않는다.
+기본 프로필은 가짜 인증을 쓰지 않는다. `ai-demo`는 `127.0.0.1/::1`만 허용하며 실물 Android 접속 주소·실제 현장 판정을 제공하지 않는다. sites의 임시 중심 좌표를 관람 허용 지점으로 자동 채택하지 않는다.
 
-| 기존 저장 구조 | AI에서 사용할 방법·필요한 합의 |
-|---|---|
-| rag_chunks: chunk_id·site_id·content·source_title·source_url·collected_at·embedding·embed_model·embed_version·reviewed_at | 검수 완료·현재 장소·동일 임베딩 버전만 검색. reviewed_at이 없으면 제외 |
-| embedding BLOB: 주석상 float32 little-endian 768차원 | 실제 호출 모델·차원·정규화와 맞는지 검증. 모델명·차원을 추정해 고정하지 않음 |
-| sourceId·발행 기관·자료 버전·사용 조건의 별도 구조 없음 | 자료 manifest와 DB의 안정적 연결 필요. 신규 source 테이블/필드 여부는 연주와 새 마이그레이션으로 합의 |
-| reports: wrong_fact / no_source / inappropriate / etc | UI 신고 4종과 같은 의미로 매핑. question은 기본 미저장, 필요한 답변 스냅샷만 보관 |
-| 차감·요청 수명·미리보기용 테이블 미존재 | 원문 없는 요청 상태/집계 및 일시 메모리 객체 설계 필요. 도감 save_requests 제안과 역할 구분 |
-
-이미 적용된 V1·V2 SQL은 수정하지 않는다. 지훈 SPEC의 테이블 정의를 그대로 다시 생성하지 않고 연주의 실제 스키마를 기준으로 변경안을 작성한다.
+V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비용 시도·호출 사용량 테이블을 추가했다. 연주의 다른 migration과 번호·내용을 통합 전에 조율한다. 공용 source/권리 DB 설계를 확정한 것은 아니며 현재 출처 표시는 버전이 고정된 evidence manifest를 쓴다.
 
 ## 3. 자료에서 해설·RAG로 이어지는 처리
 
-1. **인수:** 원본·출처·핵심 사실·평가 초안을 [인수 양식](../handoffs/ai-data-intake.md)으로 받는다. 미확인 필드는 임의 보완하지 않는다.
-2. **검수:** 민섭이 원문과 사실·인용·재구성·사용 조건을 확인해 accepted / pending / rejected로 분류한다.
-3. **기준본:** 장소·자료·검수 버전을 고정한다. accepted만 대본·RAG·평가의 공통 기준으로 사용한다.
-4. **분리 제작:** 대본은 듣기 좋은 문장과 주장별 출처로 구성, RAG는 근거 위치를 잃지 않도록 원문을 나눈다. 완성 대본만 유일한 검색 근거로 쓰지 않는다.
-5. **색인:** 약 300~500자·50자 중첩·top-k 4는 실험 시작 제안이다. 문장 경계·고유명사·사건 연결을 확인하고 실제 자료로 조정한다.
-6. **검증:** 검색 Recall@4와 답변 근거 적합을 분리 측정한다. 출력의 출처는 현재 검색된 검수 sourceId로 역검증하고 주장과 근거도 대조한다.
-7. **공개:** 자료·모델·설정 버전과 평가 결과를 묶어 활성 버전으로 지정한다. 새 색인 작성/검증 중에는 기존 정상 버전을 유지하고 실패한 색인으로 교체하지 않는다.
+1. **인수:** [자료 인수 기준](../handoffs/ai-data-intake.md)에 따라 기존 JSON을 우선 보존한다. document/source/site ID·출처 연결·별도 평가 자료를 유지하고 CSV 전면 재작성을 요구하지 않는다. 원본의 소문자 장소 ID를 지우지 않고 서버 ID와 명시적 매핑을 만든다. 정릉은 JEONGNEUNG, 의릉은 UIREUNG, 심우장은 SIMWOOJANG이며 실제 source 값과 매핑을 검증한다.
+2. **검수:** 사실·원문 위치·인용·재구성·충돌·사용 조건을 확인한다. RAG 실험 허용, 역사 전문가 검수, 운영 공개 승인을 구분한다. 미확인 필드를 임의 보완하지 않는다.
+3. **기준본:** 장소·자료·검수 버전을 고정하고 대본·RAG·평가가 같은 근거를 참조하게 한다. 평가 기대 답변을 생성 답변에 맞춰 바꾸지 않는다.
+4. **분리 제작:** 기본 해설은 듣기 좋은 대본·출처·음원으로, 검색 자료는 주장과 근거 위치를 보존해 구성한다. 완성 대본만 유일한 검색 근거로 쓰지 않는다.
+5. **색인:** 최초의 약 300~500자·50자 중첩은 분할 실험 제안이었다. **현재 승인된 정릉 실험 snapshot은 37개 검수 요약 문서의 본문 전체를 문서당 1개 chunk로 저장**하고 현재 장소 코사인 Top 4를 검색한다. 이 구현 기록을 모든 후속 수령 자료의 분할 정책으로 확대하거나 초기 인수 계획 전체가 변경된 것으로 쓰지 않는다. 분할 변경은 별도 버전·검색/답변 검증으로 관리한다.
+6. **검증:** 검색 Recall@4, 출처 ID/소유권, 본문의 정확성·필수 요소 충족을 각각 판정한다. 검수 anchor에서만 제목·기관·URL·근거 구절을 채운다.
+7. **공개:** 새 자료·색인·모델/설정 버전을 검증·승인한 뒤 활성화한다. 생성 중인 색인이나 미검수 자료로 정상 버전을 덮어쓰지 않는다.
 
-동일 원본·버전 재처리는 중복 chunk를 만들지 않아야 한다. 원본 변경 시 content hash·버전별로 재분할/재임베딩하고 폐기 자료가 활성 검색에 섞이지 않게 한다. 원본 전체·청크·평가 정답은 개인정보 없는 검수 콘텐츠이며 사용자 대화 원문과 분리한다.
+현재 생성은 `gemini-3.5-flash-lite`(temperature 0), 임베딩은 `gemini-embedding-2`·768차원·float32 little-endian이다. 질문 정리 1회 → 질의 임베딩 최대 1회 → 답변 생성 최대 1회로 생성 상한은 총 2회다. 문서는 제목·본문 형식, 질의는 `task: question answering | query: …` 형식이다. Top 4·전체 15초·자동 재시도 없음은 유지한다.
+
+현재 자료는 실험 승인 상태이며 이용 조건·출시 승인이 끝난 운영 콘텐츠가 아니다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 명시적 내부 개발 override일 뿐 승인 값을 바꾸지 않는다. 일반 Spring 프로필의 manifest 승인 조건은 Python override로 풀리지 않는다. 전체 원본·평가 풀·개인 수령본을 Git에 자동 포함하지 않는다.
 
 ## 4. 질문 처리·문맥·출력 검증
 
-- 인증·회원 상태 → 입력 → 장소/이야기 관계 → 현장 판정 → 중복/한도 → 문맥 해석 → 장소 내 검색 → 생성 → 출처/형식/근거 검증 → 결과 제공 순서로 연결한다.
-- 앞뒤 공백을 제거한 Unicode 코드 포인트 기준 1~500자, 내부 공백·줄바꿈은 의미를 임의 변경하지 않는 것을 **제안**한다. 앱·서버 동일 fixture로 확정한다.
-- 최근 문맥은 초기 실험안으로 최근 3쌍·사용자 질문 합계 1,500자 내에서 시작한다. 숫자는 PRD 확정값이 아니며 실제 질문·비용 실험 후 결정한다. 명확화 안내도 지칭 이해에는 참고할 수 있지만 역사적 근거로 쓰지 않는다.
-- 이전 답변·신고 상태는 서버가 발행한 answerId로 대조한다. 클라이언트가 넘긴 텍스트를 역사 근거로 신뢰하지 않는다. 원문은 요청/세션 일시 메모리만 사용하고 종료·만료·계정/문맥 변경 시 폐기한다.
-- 생성 결과는 ANSWERED / PARTIAL / INSUFFICIENT_EVIDENCE / REFUSED / NEEDS_CLARIFICATION으로 분류한다. 검증 실패는 결과 분류로 감추지 않고 요청 FAILED로 처리한다.
-- ANSWERED/PARTIAL은 최대 3문장과 유효 출처 필수. PARTIAL의 확인 불가 부분은 별도 구분하고 요약에는 근거 사실만 사용한다. JSON 형식 성공은 사실 정확성 통과와 다르다.
-- 근거 부족·거절·명확화는 글자만 제공한다. 정상/부분에만 voiceEligible=true를 제공하되 실제 재생은 원섭이 현장·전면 화면·현재 문맥·단일 재생 조건을 다시 확인한다.
+- 토큰·회원 상태와 장소/이야기 관계를 확인한다. 동일 UID·clientRequestId의 기존 작업은 fingerprint를 대조해 반환하고, 새 작업만 현장·문맥·동시성·분당/일/월 한도를 검사한다.
+- 질문은 Unicode 공백을 한 칸으로 정리하고 앞뒤를 제거한 뒤 **1~500 코드 포인트**다. 제어문자를 거부하고 HTTP 본문은 16KiB로 제한한다. 앱도 같은 의미로 검증한다.
+- recentTurns는 서버 발행 answerId 참조 최대 3개다. 서버에는 본인·동일 site/story/context/session·수신 완료·신고 제외·최근 질문 합계 1,500자 검사가 있다. **현재 설치형 RAG는 문맥 미지원**이므로 `AI_RAG_SUPPORTS_CONTEXT=false`, `recentTurns=[]`를 유지하고 비어 있지 않으면 생성 전 AI_CONTEXT_UNAVAILABLE로 거부한다. PRD 후속 질문 요구를 완료 처리하거나 삭제하지 않는다.
+- 결과는 ANSWERED / PARTIAL / INSUFFICIENT_EVIDENCE / REFUSED / NEEDS_CLARIFICATION이다. 형식·근거 연결 실패를 자료 부족으로 감추지 않고 FAILED로 처리한다.
+- 정상·부분은 최대 3문장과 출처를 제공한다. 미지원 내용은 분리하고 역사 사실로 요약하지 않는다. 전승 인용 문장은 전해지는 이야기임을 밝혀야 한다. 구조·ID 검증 성공은 역사 정확성·필수 내용 충족을 보장하지 않는다.
+- 정상·부분만 voiceEligible=true다. 보류·거절·명확화는 글자만 표시한다. 음성 시작/재개 때 현장·전면 화면·현재 이야기·단일 재생을 다시 확인하며 글자 표시·receipt는 음성 성공을 기다리지 않는다.
+- 위치 원문은 새 질문 판정 후 폐기하고 DB·진단 로그·trace·RAG 입력에 저장/전달하지 않는다. 조회·receipt·취소에 새 위치 전송을 요구하지 않는다.
 
-## 5. 질문 API 계약 제안
+## 5. 질문 API 계약 v0.1.0
 
-### 공통 규칙
+### 공통 규칙과 구현 경로
 
-접두사 `/api/v1/ai`·필드·오류 코드는 제안이다. 모든 개인 요청은 `Authorization: Bearer <Firebase ID token>`, JSON, UTC ISO-8601 시각, UUID 요청 식별자를 사용한다. 서버 토큰에서 UID를 확인하며 요청 본문의 UID는 받지 않는다. 토큰 검증·이메일/삭제 대기 확인을 별도 공통 모듈로 연결한다. 주소·TLS·테스트 계정은 아직 없으며 [전달 문서](../handoffs/ai-api-wonseop.md)에 실제 결과로 채운다.
+접두사는 `/api/v1/ai`다. 개인 요청은 `Authorization: Bearer <Firebase ID token>`, JSON, UTC 시각과 UUID를 사용한다. UID는 토큰 검증 결과로 얻고 본문에서 받지 않는다. `contextId`는 현재 장소/이야기의 문맥 세대, `chatSessionId`는 세션, `clientRequestId`는 앱 작업, `requestId`는 서버 작업, `answerId`는 결과다. 새 질문도 현재 context/session을 유지하고 새 clientRequestId를 쓴다. 동일 작업의 응답 유실 확인에는 기존 clientRequestId를 유지한다.
 
-`contextId`는 장소/이야기 변경 세대, `chatSessionId`는 대화 세션, `clientRequestId`는 앱의 작업 식별자, `requestId`는 서버 작업, `answerId`는 완료 결과를 구분한다. 동일 UID·clientRequestId·동일 본문은 작업/비용/차감 중복 없이 같은 작업을 반환한다. 같은 키·다른 본문은 409다.
-
-### 경로와 목적
-
-| 메서드·경로 | 요청·출력 | 책임 |
+| 메서드·경로 | 요청·결과 | 상태 |
 |---|---|---|
-| POST /questions | 아래 질문 본문 → 202 requestId·state·deadlineAt | 민섭 |
-| GET /questions/{requestId} | PROCESSING 또는 결과/실패/종료 상태 | 민섭, 앱 폴링은 원섭 |
-| POST /questions/{requestId}/receipts | 앱 수신·표시 가능 시 deliveryId 전달 → 완료·차감 확정 | 민섭·원섭 |
-| POST /questions/{requestId}/cancel | 완료 전 취소 → CANCELLED 또는 이미 완료 상태 | 민섭·원섭 |
+| POST /questions | 새 질문 또는 같은 작업 재전송 → HTTP 202 View | 구현 |
+| GET /questions/{requestId} | 본인 작업의 처리·결과·실패 조회 → View | 구현 |
+| POST /questions/{requestId}/receipts | deliveryId → 수신 완료·차감 확정 View | 구현 |
+| POST /questions/{requestId}/cancel | 빈 본문 → 완료 전 취소 또는 이미 확정된 상태 | 구현 |
+| POST /sessions/{chatSessionId}/close | 빈 본문 → 세션 원문 폐기, {"state":"CLOSED"} | 구현 |
 
-POST 이후 짧은 폴링으로 결과를 받는 비스트리밍 방식의 **연결 제안**이다. 폴링 간격은 최초 500ms로 실험하고 서버 부하와 앱 타이머를 확인해 합의한다. 이 4개 API가 전부 실제 제공된다는 의미는 아니다.
+비스트리밍 폴링 방식이다. 최초 500ms는 앱 연결 실험값이며 지연 보장이 아니다. 폴링·탭 복귀·음성 준비로 앱 최초 전송부터의 15초를 연장하지 않는다.
 
 ### 질문 요청 예시
 
@@ -85,140 +83,126 @@ POST 이후 짧은 폴링으로 결과를 받는 비스트리밍 방식의 **연
   "contextId": "22222222-2222-4222-8222-222222222222",
   "chatSessionId": "33333333-3333-4333-8333-333333333333",
   "siteId": "JEONGNEUNG",
-  "storyId": "jeongneung-01",
-  "question": "검수된 정릉 이야기에서 질문합니다.",
-  "presenceProof": "<현장 검증 계약 미확정: 발급·검증 합의 전 공개 차단>",
+  "storyId": "demo-jeongneung-story",
+  "question": "연동 확인을 위한 합성 질문이에요.",
+  "presence": {
+    "latitude": 37.0,
+    "longitude": 127.0,
+    "accuracyMeters": 10,
+    "measuredAt": "2026-11-04T00:00:00.000Z"
+  },
   "recentTurns": []
 }
 ```
 
-`presenceProof`는 불투명한 검증 참조를 위한 제안 필드이지 현재 발급되는 토큰이 아니다. 단순 onSite=true·임의 문자열을 통과 근거로 사용하지 않는다. 원시 좌표 미저장 정책과 서버 측 검증을 함께 만족할 방법이 L02 해결 전까지 미정이다. 좌표 전송이 필요해지는 선택은 PRD·개인정보 검토부터 한다. 로컬 모의 판정으로 실험한 것은 외부 제공 가능 상태와 구분한다.
+이것은 ai-demo 내장 fixture 모드의 합성 story·좌표·시각이며 실제 이야기·현장 데이터가 아니다. 설치형 worker의 실제 story 설정에 이 값을 복사하지 않는다. 호출 때 UUID·시각을 준비하고 실제 환경에서는 공급된 story·현장 측정값을 쓴다. 이전 presenceProof 제안은 구현 계약이 아니다. 새 질문에 presence의 좌표·측정 시각·정확도를 일시 전송해 서버가 D10과 같은 허용 지점·거리·신선도·정확도를 추가 검사한다. 임의 onSite=true나 문자열 proof를 받지 않는다.
 
-recentTurns의 항목·최대 범위·위변조/제외 검증은 L03에서 확정한다. 임의 과거 답변을 넣어 생성 근거를 조작할 수 없어야 하며 신고 성공 answerId는 문맥에서 제외한다.
+수동 재시도는 같은 질문·site/story·context/session을 유지하고 새 clientRequestId와 최초 실패 requestId인 retryOfRequestId를 보낸다. 최초 작업당 최대 1회이며 재시도의 재시도는 거부한다. 위치는 fingerprint에서 제외하며 동일 작업 재전송은 새 위치 검사 없이 반환한다. 새 재시도에는 현재 현장·한도 검사를 다시 적용한다.
 
-### 결과 본문 예시
+### 공개 응답 View
 
-[JSON fixture](../handoffs/fixtures/ai-question-results.json)는 화면 준비용 **합성 예시**이며 역사적 사실·실제 서버 실행 결과가 아니다.
+[합성 JSON fixture](../handoffs/fixtures/ai-question-results.json)는 UI 준비용이며 실제 서버 실행·역사 사실·유효한 현재 시각의 증거가 아니다.
 
-```json
-{
-  "requestId": "44444444-4444-4444-8444-444444444444",
-  "contextId": "22222222-2222-4222-8222-222222222222",
-  "chatSessionId": "33333333-3333-4333-8333-333333333333",
-  "siteId": "JEONGNEUNG",
-  "storyId": "jeongneung-01",
-  "state": "DELIVERY_PENDING",
-  "result": {
-    "answerId": "55555555-5555-4555-8555-555555555555",
-    "status": "ANSWERED",
-    "text": "연동 확인을 위한 합성 답변입니다.",
-    "sources": [{"sourceId":"fixture-source-1","chunkIds":["fixture-chunk-1"],"title":"합성 테스트 자료","publisher":"테스트","url":"https://example.org/fixture","evidence":"합성 답변에 대응하는 테스트 근거"}],
-    "voiceEligible": true,
-    "summaryEligible": true,
-    "contentVersion": "fixture-only"
-  },
-  "deliveryId": "66666666-6666-4666-8666-666666666666",
-  "questionCharge": "PENDING",
-  "error": null
-}
-```
+| 필드 | 의미 |
+|---|---|
+| requestId / contextId / chatSessionId / siteId / storyId | 작업과 현재 문맥 식별자 |
+| state | PROCESSING / DELIVERY_PENDING / COMPLETED / FAILED / CANCELLED / TIMED_OUT / RESULT_UNAVAILABLE |
+| result | answerId·status·text·sources·voiceEligible·summaryEligible·contentVersion, 미해당 시 null |
+| deliveryId | 발행한 수신 확인 ID, 미발행 시 null |
+| questionCharge | PENDING / CHARGED / NOT_CHARGED |
+| deadlineAt | 서버 작업의 UTC 마감. 앱 최초 전송 기한을 연장하지 않음 |
+| error | code·message·retryable·retryAt, 없으면 null |
 
-아래는 제안 필드의 의미다. requestId·contextId·chatSessionId·siteId·storyId·state·result·deliveryId·questionCharge·error는 항상 반환하며 미해당 result/deliveryId/error는 null이다. sources의 sourceId는 원문 자료, chunkIds는 검색 조각이다. 모델이 임의 URL을 만들게 하지 않고 검수 manifest에서 출처 표시 정보를 채운다. 이 API는 audioUrl·음성 바이너리·공급자 키를 반환하지 않는다.
+작업 생성 후 이 View 필드를 항상 반환한다. sources는 sourceId/chunkIds/title/publisher/url/evidence이며 현재 장소·이야기의 검색된 최대 4개 chunk와 anchor만 수용한다. 표시 정보는 동일 contentVersion의 manifest에서 채운다. 공개 응답에 audioUrl·음성 바이너리·공급자 키·내부 prompt/usage를 넣지 않는다. summaryEligible은 후보 속성이며 요약 API 구현 완료를 뜻하지 않는다.
 
-| result.status | sources | 음성/요약 | 수신 완료 뒤 질문 차감 |
+| result.status | sources | receipt 뒤 질문 차감 | 음성/요약 후보 |
 |---|---|---|---|
-<<<<<<< HEAD
-| 질문 | 인증 상태(비로그인 허용, 로그인 시 검증된 UID), 장소·이야기·세션·요청 식별자, 현장 판정, 현재 세션 문맥, 확정 질문 텍스트 | 정상·부분 답변·검증된 출처 / 근거 부족 / 안전 거절 / 질문 명확화 / 처리 실패 / 한도 초과 / 취소 | 민섭. 서버는 검증된 UID를 사용하며 같은 요청 재전송을 새 요청으로 계산하지 않음 |
-| 근거 검색 | 현재 장소, 검수 완료 자료와 출처 식별자 | 같은 장소의 근거 묶음과 출처 검증 결과 | 예림 자료 수집, 민섭 사실·출처 검수, 연주 저장 구조 검토 |
-| 음성 출력 | 텍스트 답변·인물 설정·문맥 식별자 | 원섭에게 전달할 음성 생성 대상과 취소·유효 상태 | 민섭·원섭. 음성 준비가 텍스트 표시를 막지 않음 |
-| 요약 미리보기 | 명시적 요약 선택, 현재 세션의 유효 답변·출처, 대상 이야기, 요청 식별자 | 최대 3문장 요약·출처 또는 생성 실패 | 민섭 생성, 지훈 표시·최종 저장. 대화 전체·다른 장소·실패 응답을 섞지 않음 |
-| 신고 | 현재 답변 스냅샷·출처·사유·검증된 사용자(로그인 시. 비로그인 신고는 사용자 없음) | 접수 성공·실패, 신고 식별자·검토 기록 | 민섭 접수·검토, 연주 보관·삭제, 지훈 통합 확인 |
-| 사용량 | 사용량 주체(회원은 검증된 UID, 비로그인은 D01에서 정할 집계 단위)·요청 식별자·생성 종류·실제 처리 결과 | 허용 여부·차감·다음 이용 가능 시점 | 민섭 주도, 연주 저장 구조, 원섭 음성 실패와 질문 성공의 상태 분리 |
-=======
-| ANSWERED / PARTIAL | 1개 이상 검증 근거 | 둘 다 가능, PARTIAL의 근거 사실만 요약 | 1회 |
-| INSUFFICIENT_EVIDENCE | [] | 둘 다 불가 | 1회 |
-| REFUSED / NEEDS_CLARIFICATION | [] | 둘 다 불가 | 0회 |
->>>>>>> f91bc1510495333605868d2a80f41c2a158b40d1
+| ANSWERED / PARTIAL | 유효 근거 1개 이상 | 1회 | true. 요약은 근거 사실만 |
+| INSUFFICIENT_EVIDENCE | [] | 1회 | false |
+| REFUSED / NEEDS_CLARIFICATION | [] | 0회 | false |
 
-PROCESSING·FAILED·CANCELLED·TIMED_OUT·RESULT_UNAVAILABLE이면 result=null이다. deadlineAt은 최초 생성 응답의 서버 마감 안내 필드로 별도 반환하며 앱의 최초 전송 15초 기한을 연장하지 않는다. deliveryId가 있는 결과의 voiceEligible/summaryEligible은 후보 속성이고 현재 문맥·기한·수신 완료를 확인한 뒤에만 후속 재생·요약에 사용한다. 성공/보류 결과 생성만으로 수신 완료를 가정하지 않고 DELIVERY_PENDING → 앱 receipt → COMPLETED로 전환한다.
+### 상태·수신·취소
 
-### 수신·취소 요청 예시
+생성만 성공하면 DELIVERY_PENDING/PENDING이다. 현재 문맥에서 글자·출처를 최초 기한 내 수신해 표시할 수 있을 때 `{"deliveryId":"…"}`로 receipt를 보내 COMPLETED와 차감을 확정한다. 실제 읽음·음성 성공은 요구하지 않는다. 같은 receipt는 중복 차감하지 않으며 COMPLETED 뒤 취소는 소급 환원하지 않는다.
 
-```json
-{"deliveryId":"66666666-6666-4666-8666-666666666666"}
-```
+PROCESSING/FAILED/CANCELLED/TIMED_OUT/RESULT_UNAVAILABLE은 result=null이다. 취소·시간 초과가 먼저 확정되면 늦은 생성·receipt가 유효 결과로 복원하지 않는다. receipt 전 재시작으로 결과를 잃으면 RESULT_UNAVAILABLE/NOT_CHARGED다. 완료 후에는 COMPLETED·기존 차감을 유지하며 원문 만료 시 result=null과 AI_COMPLETED_RESULT_EXPIRED로 복구 불가를 안내하고 재생성하지 않는다.
 
-receipt는 본인 requestId와 실제 전달된 deliveryId를 검증한 뒤 COMPLETED·questionCharge=CHARGED 또는 NOT_CHARGED로 응답한다. ANSWERED/PARTIAL/INSUFFICIENT_EVIDENCE는 CHARGED, REFUSED/NEEDS_CLARIFICATION은 NOT_CHARGED다. 같은 receipt를 반복해도 동일 완료 결과만 반환한다. 취소 요청 본문은 비우고 본인 작업 상태를 검증해 취소 또는 이미 완료 상태를 반환한다. 구체적인 HTTP 충돌 코드·마감/수신 경합은 L03에서 확정한다.
+### 오류
 
-### 실패·접근 오류 제안
+작업 생성 전 거절은 해당 HTTP 상태와 `{"requestId":null,"error":{…}}`, 생성 후 실패는 HTTP 200 GET View의 state/error로 반환한다. retryable·retryAt을 확인한 수동 재시도만 허용한다.
 
-```json
-{"code":"AI_SOURCE_VALIDATION_FAILED","message":"출처를 검증하지 못했어요.","retryable":true,"retryAt":null}
-```
-
-작업이 생성된 뒤 실패는 state=FAILED·error에 위 구조, HTTP 200 조회 결과로 반환한다. 작업 생성 전 거절은 해당 HTTP와 error 동일 구조를 사용하며 requestId=null일 수 있다. 두 형태를 원섭과 샘플로 확인한다.
-
-| HTTP·상황 | 오류 코드 | 앱 처리 |
+| HTTP·상황 | 오류 코드 | 처리 |
 |---|---|---|
-| 400 입력 | AI_INVALID_QUESTION / AI_CONTEXT_MISMATCH | 입력·장소 수정, 생성 없음 |
-| 401 / 403 인증 | AUTH_REQUIRED / AUTH_EMAIL_NOT_VERIFIED / AUTH_ACCOUNT_DELETING | 공통 인증 안내 |
-| 403 현장 | AI_NOT_ON_SITE / AI_PRESENCE_UNVERIFIED | 도착·재확인 구분, 생성 없음 |
-| 409 중복/진행 | AI_REQUEST_ID_REUSED / AI_REQUEST_IN_PROGRESS | 본문 충돌 수정 / 기존 작업 확인, 자동 새 생성 금지 |
-| 429 한도 | AI_RATE_LIMIT / AI_DAILY_LIMIT / AI_MONTHLY_LIMIT | retryAt·한도 안내, 해설·도감 유지 |
-| 404 타인/없는 작업 | AI_REQUEST_NOT_FOUND | 존재 여부 누출 없이 접근 거절 |
-| 생성 후 실패 | AI_SOURCE_VALIDATION_FAILED / AI_PROVIDER_FAILED / AI_TIMEOUT | 글자 오류·미차감, 수동 1회 재시도 |
-| 결과 폐기 | AI_RESULT_UNAVAILABLE | 결과 복구 불가·차감 환원 확인, 사용자 재시도 선택 |
+| 400 입력/문맥 | AI_INVALID_QUESTION / AI_CONTEXT_MISMATCH / AI_CONTEXT_UNAVAILABLE | 입력·문맥 확인, 생성 전 차단 |
+| 401/403 인증 | AUTH_REQUIRED / AUTH_EMAIL_NOT_VERIFIED / AUTH_ACCOUNT_DELETING / AUTH_MEMBER_REQUIRED | 공통 인증·회원 확인 |
+| 403 현장 | AI_NOT_ON_SITE / AI_PRESENCE_UNVERIFIED | 현장 밖·확인 불가 구분 |
+| 404 작업 | AI_REQUEST_NOT_FOUND | 타인/없는 작업 구분 없이 거절 |
+| 409 중복/재시도 | AI_REQUEST_ID_REUSED / AI_REQUEST_IN_PROGRESS / AI_RETRY_EXHAUSTED / AI_INVALID_RECEIPT | 기존 작업 확인, 자동 새 생성 금지 |
+| 413 입력 | AI_BODY_TOO_LARGE | 본문 크기 확인 |
+| 429 한도 | AI_RATE_LIMIT / AI_DAILY_LIMIT / AI_MONTHLY_LIMIT | retryAt 안내, 해설·도감 유지 |
+| 503 준비 미완료 | AUTH_VERIFIER_NOT_CONFIGURED / AUTH_VERIFIER_UNAVAILABLE / AI_NOT_CONFIGURED / AI_CONTENT_NOT_READY / AI_PRESENCE_NOT_CONFIGURED | 실제 인증·설정 준비 후 연결 |
+| 생성 후 실패/종료 | AI_SOURCE_VALIDATION_FAILED / AI_PROVIDER_FAILED / AI_SERVER_BUSY / AI_TIMEOUT / AI_RESULT_UNAVAILABLE | result=null·미차감, 자격 확인 후 수동 1회 |
+| 완료 원문 만료 | AI_COMPLETED_RESULT_EXPIRED | 완료·기존 차감 유지, 재생성 불가 |
 
-동일 작업 재시도는 새 clientRequestId에 retryOfRequestId를 연결하는 **제안**으로 최초 작업당 최대 1회만 서버에서 검증한다. 단순 재전송은 원래 clientRequestId를 유지한다. 새 질문 전송은 새 작업이지만 기존 분당·일·월 한도와 현장/인증 제한을 모두 다시 적용한다.
+## 6. 기한·차감·데이터 수명
 
-## 6. 수명·차감·데이터 설계
+- 서버는 접수 후 15초, worker는 받은 deadlineAt과 자체 15초 중 빠른 시각을 적용한다. 앱도 최초 전송부터 15초를 지키며 서버 수신·프로세스 시작으로 늘리지 않는다. 첫 음성 20초 대체 정책과 구분한다.
+- 계정별 질문 20회/일, 생성 요청 3회/분, 실제 외부 생성 동시 1개다. KST 접수일에 예약하고 receipt 뒤 정상·부분·근거 부족만 차감한다. 실패·미수신·취소는 예약을 해제한다.
+- 월 비용 발생 작업 시도 1,000회에 재시도를 포함하며 생성/임베딩 호출·토큰은 별도 저장한다. 외부 호출 0회가 확인되면 월 예약을 돌려주고 미확인 비용을 0으로 추정하지 않는다. 공급자 무료 할당량과 앱 사용자 한도는 별개다.
+- 요청 ID·상태·fingerprint·차감·시도 metadata는 접수 후 24시간 보관한다. 원문·좌표·토큰·질의 임베딩은 이 테이블에 넣지 않는다. 입력 비교는 서버 비밀키 기반 HMAC이다. 24시간 뒤 예전 ID의 중복 보장은 없으므로 앱이 오래된 작업을 자동 재전송하지 않는다.
+- 질문/답변·문맥은 메모리만 사용하고 30분 미사용·세션 close·프로세스 종료 시 폐기한다. 계정/이야기 전환 때 앱도 기존 세션을 종료한다. 탭/백그라운드만으로 종료하지 않고 복귀 자동 음성을 금지한다.
+- 취소·시간 초과 뒤에도 실제 외부 작업이 끝나기 전 동시 생성 잠금을 먼저 풀지 않는다. 늦은 결과는 버리고 시도 비용은 별도로 남긴다. 단일 VM·단일 API 프로세스·SQLite와 DB 파일 잠금을 전제로 하며 다중 서버는 별도 설계다.
 
-- 서버는 UID·작업·상태·수신 확정·사용량·비용 시도만 영구 기록하고 일반 질문/답변 원문·인증 토큰은 기록하지 않는 방향으로 설계한다. 필요한 테이블·기한·탈퇴 삭제는 연주 검토 후 확정한다.
-- result·문맥·미리보기는 일시 메모리, 세션 미사용 30분·프로세스 종료·로그아웃/계정·이야기 변경의 폐기 정책을 적용한다. 응답 복구를 이유로 원문을 영구 저장하지 않는다.
-- 앱 전송 후 15초를 넘은 결과는 폐기·미차감. 서버 기한·앱 기한·폴링·수신 확인을 같은 작업으로 대조하고, receipt 유실/재전송·서버 재시작 시 차감 확정/환원을 재조정한다.
-- deliveryId는 본인 작업·실제 발행한 결과에만 receipt할 수 있게 바인딩한다. receipt는 앱의 수신 가능 확인이며 실제 사람이 읽었다는 증명은 아니다. 수신 마감과 상태 기록 보관 기한·nonce/위변조 방지는 L03에서 확정한다.
-- 취소/시간 초과가 먼저 확정되면 늦은 생성·receipt가 COMPLETED나 유효 답변으로 복원하지 않는다. COMPLETED 뒤 취소는 소급 환원하지 않는다.
-- 외부 생성의 중단이 불가능하면 실제 시도가 끝나거나 공급자 제한 시간으로 종료될 때까지 동시 생성 잠금을 유지한다. 앱의 화면 타임아웃으로 잠금을 먼저 풀어 두 생성이 동시에 실행되게 하지 않는다. 대기 상태·상한은 원섭과 합의한다.
-- 탭/백그라운드는 프로세스·세션 유지 시 처리 계속, 복귀 자동 음성 없음. 종료돼 수신·복구가 불가능하면 미완료 결과·차감 복구 경로 적용. 원문 없는 작업 상태 보관 기한이 없으면 멱등성도 보장되지 않으므로 L03을 해결한다.
+## 7. 설치형 worker와 검증 경계
 
-## 7. 평가·실행 조건
+Spring은 패키지를 설치한 Python으로 고정 `ai/worker_entry.py`를 실행한다. 별도 Python HTTP 서버·임의 factory·개인 계정 프로필을 요구하지 않는다. 구형 factory 어댑터는 RAG_RUNTIME_DIR·RAG_ENGINE_FACTORY를 모두 명시하는 별도 호환 경로이며 설치형 worker와 혼용하지 않는다.
 
-[AI 평가 양식](../templates/ai/evaluation-template.csv)으로 질문·기대 사실·근거를 먼저 고정한다. 예림의 검증용 답변은 검수 초안이며 평가 정답을 생성된 답에 맞춰 바꾸지 않는다.
+| 설정 | 내용 |
+|---|---|
+| AI_RAG_MODE / AI_RAG_PYTHON / AI_RAG_WORKER | process / 설치 가상환경 Python / 고정 worker의 기존 절대 경로 |
+| AI_CONTENT_MANIFEST / RAG_MANIFEST_PATH | Python·Spring이 같은 evidence manifest 사용 |
+| RAG_INDEX_PATH / RAG_CORPUS_PATH / RAG_CATALOG_PATH | 같은 버전의 읽기 전용 색인·corpus·catalog |
+| RAG_SITE_ID / RAG_STORY_ID / RAG_CONTENT_VERSION | 실제 DB·manifest와 같은 장소·이야기·버전 |
+| AI_RAG_SUPPORTS_CONTEXT | 현재 false |
+| GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE | 서버 비밀설정으로 하나만 공급. 파일은 저장소 밖·서비스 사용자 소유·0600·비심볼릭 링크 |
 
-- 첫 연결: 정릉 근거 질문 1개 정상 답변·출처 + 자료 밖 1개 보류를 실제 공급자·서버에서 확인.
-- 원섭 전달: 동일 명세로 앱 호출·글자/출처 표시, 안내 상태 분기, 음성 대상 구분. 음성 생성·발음·재생 실기는 원섭과 공동 확인.
-- 전체 품질: Q02~Q06·AI-AC01~12와 최신 경계 시나리오. 20/5문항 목표를 첫 2건 성공으로 대체하지 않는다.
-- 결과에는 모델·콘텐츠·설정·빌드·환경·성공/실패·재시도·검수 근거를 기록한다. 외부 테스트는 인증·현장·신고·삭제·한도 등 미완료가 남으면 차단한다.
+.env 예시는 자동으로 읽히는 설정이 아니다. 실제 경로·키는 Git·앱·문서에 넣지 않는다. 요청 HMAC 키는 Gemini 키와 별개다. 키와 질문 payload는 curl 인자나 디스크에 남기지 않으며 질의 캐시는 요청 메모리만 쓴다.
 
-main 기준에는 backend가 아직 없으므로 이 문서에서 앱/서버 실행 명령의 성공을 주장하지 않는다. back-develop 기준 구성에서는 JDK 17·gradlew·local 프로필·DB_PATH·/api/health/db부터 확인하고 AI 의존성·자격증명은 별도 합의 후 설정한다. 비밀키를 전달 문서나 Git에 넣지 않는다.
+Worker protocol v1은 stdin JSON 하나(64KiB 이하)의 protocolVersion/requestId/siteId/storyId/question/recentTurns/deadlineAt을 받는다. stdout JSON 하나(128KiB 이하)는 protocolVersion/result/error/usage다. result의 status/contentVersion/retrievedChunkIds/sentences와 `{chunkId,anchorId}`를 Spring이 검증한다. 실패 코드는 AI_TIMEOUT / AI_PROVIDER_FAILED / AI_SOURCE_VALIDATION_FAILED / AI_CONTEXT_UNAVAILABLE, usage는 generationCalls/embeddingCalls/totalTokens이며 미확인은 null이다. UID·Firebase 토큰·위치는 Python에 보내지 않는다.
+
+[QA 기록](../qa/ai-api-validation.md)은 원본 품질, 설치·이식성, 서버 계약, 합성 HTTP, 실제 worker 호출을 따로 보고한다. 원본 품질 통과를 이식본 전체 품질·실제 앱·역사 전문가/출시 승인으로 옮겨 쓰지 않는다. 실제 앱·음성 인수는 별도 실행 증거가 필요하다.
+
+지연 대응 A는 앱 대기 표시·15초 종료 안내다. 서비스 전 D(유료 등급 비교 측정)는 사용자 결제·계정 결정 뒤 실행한다. 이후에도 긴 지연이 남을 때만 B(질문 정리 단계 중복 요청 최대 1회)를 별도 변경으로 검토하며 **현재 비활성**이다. 지금의 2회 생성·1회 임베딩·15초·자동 재시도 없음은 그대로다. C(한 호출 통합)·E(FAQ 캐시)는 이번 범위에 넣지 않는다. 유료 개선 효과나 무료 등급이 지연의 원인이라는 인과는 아직 검증하지 않았다.
 
 ## 8. 신고·요약·도감의 후속 계약
 
-첫 글자 API 뒤 구현하되 PRD의 외부 테스트 필수 범위다. 경로는 아직 제안 목록이며 본 주 API 전달 성공 조건과 구분한다.
+아래는 **미구현 제안**이며 위 5개 HTTP 경로와 구분한다. 명시 선택·수집 자격·신고 제외·검수 출처 요구는 유지한다.
 
-| 기능 | 제안 경로·연결 | 확정할 계약 |
+| 기능 | 제안 연결 | 남은 구현 |
 |---|---|---|
-| 요약 생성 | POST /summary-previews | 명시 선택·수집 자격/기존 수집·유효 answerIds, 최대 3문장·검수 출처·previewId |
-| 신고 | POST /reports | answerId·답변 스냅샷·출처·reason·신고 요청 식별자, 접수 성공 뒤 제외 |
-| 저장 직전 검증 | 도감 내부 preview 검증 서비스 | UID·storyId·sessionId·답변 ID·만료·신고 제외 버전을같은 트랜잭션에서 검사 |
+| 요약 생성 | POST /summary-previews | 유효 answerIds·명시 선택·수집 자격/기존 수집·최대 3문장·previewId |
+| 신고 | POST /reports | answerId·분류·스냅샷·멱등 접수, 성공 뒤 문맥/요약 제외 |
+| 저장 직전 검증 | 도감 내부 preview 검증 | UID·story/session·만료·신고 제외 버전을 같은 트랜잭션에서 확인 |
 
-도감 SPEC v0.2의 summaryPreviewId·previewId 의미를 통일한다. 만료 시간·앱 프로세스 종료·서버 재시작·신고 직후 늦은 생성·저장 경쟁의 확정 순서를 지훈·연주와 합의한다. 신고 접수 성공 시 관련 미저장 preview를 무효화하고 원섭/지훈에게 answerReported(answerId)를 전달한다. 이미 저장한 요약은 자동 변경하지 않는다. 미리보기 원문을 영구 저장하는 방식으로 충돌을 우회하지 않는다.
+excludeReportedAnswer 내부 함수는 있으나 신고 접수 HTTP·요약 생성/미리보기·도감 저장 전체는 미구현이다. 신고 성공 시 미저장 preview 무효화·저장된 요약 자동 변경 금지 목표를 유지한다. 지훈·연주와 공통 계약·경쟁 조건을 확정하고 원문 영구 저장으로 우회하지 않는다.
 
-## 9. 구현 전 결정 목록
+## 9. 남은 통합 조건
 
-| ID | 선행 조건·미정 | 관련자 | 차단 범위 |
-|---|---|---|---|
-| L01 | 서버 기준 커밋·AI 구현 위치·공통 인증·배포 주소/TLS | 민섭·연주·지훈 | 실제 앱 API 제공 |
-| L02 | 기기 내 위치 정책을 지키는 서버 현장 판정·발급/검증·만료 | 민섭·예림·연주 | 외부 질문 API 공개 |
-| L03 | 계약 경로·수신 기한·멱등 상태 보관·취소/receipt 경합·문맥 길이 | 민섭·원섭·연주 | 질문 API 기준선·구현 완료 판정 |
-| L04 | 자료/이야기/source ID·768차원·선택 모델·마이그레이션 | 민섭·예림·연주 | 실제 색인 등록·검색 |
-| L05 | 미리보기/신고/저장 공통 트랜잭션·만료·버전 | 민섭·지훈·연주 | 최종 요약 저장 통합 |
-| L06 | 실제 모델·예산·API 접근·제공자 데이터 처리 | 민섭·원섭·연주 | 실제 생성·외부 테스트 |
+| ID | 구현·확인된 부분 | 남은 조건·차단 범위 |
+|---|---|---|
+| L01 | PR #12의 ai-develop 서버·worker | 공통 인증·주소/TLS·실기기 네트워크·회원 DB 연결 |
+| L02 | 새 질문 위치 일시 전송·서버 판정·원문 미저장 | 기본 해설과 같은 실제 허용 지점/반경 확정·현장 검증 |
+| L03 | 5개 경로·receipt·멱등성·24시간 metadata·30분 메모리·취소/15초 처리 | 앱 소비·재전송/늦은 답변·음성 확인. 최근 문맥은 미지원 |
+| L04 | 정릉 37문서·768차원·Top 4·manifest·V3 요청 테이블 | 실제 story·콘텐츠 권리·운영 승인·migration 조율 |
+| L05 | 신고 제외 내부 함수 | 신고/요약/저장 HTTP·공통 트랜잭션·만료·버전 미구현 |
+| L06 | 공급자 접근·원본 품질/worker 단일 호출 | 제공자 데이터 처리·보관 조건·유료 측정·비용 판단·실앱 공동 인수 |
 
-자료 정리·오프라인 검수·합성 응답 화면 준비는 병행 가능하다. 미정 항목을 통과시킨 척 실제 연동 성공으로 보고하지 않는다.
+앱 UI와 기본 해설은 병행한다. 원섭의 로컬 UI·테스트 보고는 브랜치 수신·독립 실행 전까지 사용자 보고로 구분하며 Android 빌드·실기기·음성 완료로 쓰지 않는다. 수요일 전체/최소 목표는 [전달 문서](../handoffs/ai-api-wonseop.md)에서 관리하고 출시 필수 범위를 낮추지 않는다.
+
+전체 인수는 [제품 검증 기준](../qa/validation.md)의 Q02~Q06·AI-AC01~12와 최신 경계 시나리오를 따른다. 내부 전달 후보·합성 시험·단일 실제 호출은 출시 인수 기준을 대체하지 않는다.
 
 ## 10. 근거·변경
 
-- 2026-11-02: PRD v1.5와 사용자 역할 합의에 따라 민섭은 글자/출처/상태 API, 원섭은 음성 생성·재생으로 분리. 초안 v0.3, 관련자 검토 미완료.
-- 실제 코드 확인: GitHub PR #2의 back-develop 서버 초기화·V1/V2 스키마, PR #6의 main 도감 SPEC v0.2. 이 문서에서 다른 담당자의 SQL·SPEC은 수정하지 않음.
-- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Gemini 임베딩](https://ai.google.dev/gemini-api/docs/embeddings), [구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output): 2026-11-02 확인. 구조화된 JSON만으로 근거 정확성은 보장되지 않으며 별도 검증이 필요하다.
+- 2026-11-02: 민섭 글자/출처/상태 API·원섭 음성 생성/재생 역할을 반영한 v0.3 계약 제안.
+- 2026-11-03: PR #12·ai-develop ac01413의 실제 API v0.1.0·설치형 worker와 대조한 v0.4. presenceProof 제안을 현재 presence 입력으로 대체하고 구현·실험 snapshot·미구현 후속 요구·검증 단계를 구분했다. 기본 해설은 최신 사용자 결정에 따라 원섭이 대본·사실/출처 검수·음성을 담당하고 민섭의 RAG 검증과 분리했다.
+- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Gemini 임베딩](https://ai.google.dev/gemini-api/docs/embeddings), [구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)는 기술 참고 자료다. 현재 구현은 고정 코드 링크, 실제 실행 범위는 QA 기록으로 확인한다.
