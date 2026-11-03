@@ -296,6 +296,7 @@
                         android:textSize="21sp" />
 
                     <TextView
+                        android:id="@+id/consentSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -323,6 +324,7 @@
                 android:text="@string/consent_google_start" />
 
             <TextView
+                android:id="@+id/consentNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"

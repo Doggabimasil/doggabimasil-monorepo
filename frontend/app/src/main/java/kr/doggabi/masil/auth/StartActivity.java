@@ -35,6 +35,7 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import kr.doggabi.masil.HomeActivity;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.databinding.ActivityStartBinding;
+import kr.doggabi.masil.ui.LoadingButton;
 import kr.doggabi.masil.ui.SystemInsets;
 import kr.doggabi.masil.ui.TopToast;
 
@@ -54,6 +55,9 @@ public class StartActivity extends AppCompatActivity {
 	private CancellationSignal googleCancel;
 	/** 취소 뒤 늦게 도착한 결과를 무시하기 위한 요청 번호. */
 	private int googleRequest;
+	/** 앱 시작 시 서버 회원 확인 중에는 스플래시를 유지한다. */
+	private volatile boolean checkingMember;
+	private boolean registering;
 
 	private final OnBackPressedCallback overlayBack = new OnBackPressedCallback(false) {
 		@Override
@@ -70,16 +74,9 @@ public class StartActivity extends AppCompatActivity {
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
-		SplashScreen.installSplashScreen(this);
+		SplashScreen splash = SplashScreen.installSplashScreen(this);
 		super.onCreate(savedInstanceState);
-
-		// 이메일 가입자는 가입(11)에서 이미 동의했으므로 Google 동의 시트를 띄우지 않는다.
 		FirebaseUser user = AuthSession.currentUser(this);
-		if (user != null && (AuthSession.isEmailUser(user) || MemberStore.hasConsent(this, user.getUid()))) {
-			AuthSession.routeSignedIn(this, user);
-			finish();
-			return;
-		}
 
 		SystemInsets.enableDarkEdgeToEdge(this);
 		binding = ActivityStartBinding.inflate(getLayoutInflater());
@@ -104,9 +101,55 @@ public class StartActivity extends AppCompatActivity {
 		binding.consentStart.setOnClickListener(v -> finishConsent());
 		consentGroup.restoreState(savedInstanceState, STATE_CONSENTS);
 
-		// 로그인은 했지만 동의를 마치지 못하고 앱을 닫은 경우: 동의 시트부터 다시 보여 준다.
+		// 세션이 있으면 스플래시를 유지한 채 서버 회원 여부를 확인하고 바로 다음 화면으로 간다.
 		if (user != null) {
+			checkingMember = true;
+			splash.setKeepOnScreenCondition(() -> checkingMember);
+			MemberApi.me(user, result -> {
+				checkingMember = false;
+				if (!isDestroyed()) {
+					onLaunchMember(user, result);
+				}
+			});
+		}
+	}
+
+	/** 앱 시작 시 세션이 있을 때. 서버에 닿지 못하면 이전처럼 들어가고, 개인 기능 요청 때 서버가 다시 판정한다. */
+	private void onLaunchMember(FirebaseUser user, MemberApi.Result result) {
+		switch (result.outcome) {
+			case OK:
+			case CREATED:
+				AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
+				finish();
+				break;
+			case REGISTRATION_REQUIRED:
+				// 로그인은 했지만 동의를 마치지 못하고 앱을 닫은 경우: 동의 시트부터 다시 보여 준다.
+				showConsent(true);
+				break;
+			case NETWORK:
+			case SERVER_ERROR:
+			case NOT_CONFIGURED:
+				AuthSession.routeSignedIn(this, user);
+				finish();
+				break;
+			default:
+				AuthSession.signOut(this);
+				toast.show(AuthSession.memberMessage(result.outcome));
+				break;
+		}
+	}
+
+	/** Google 로그인 직후. 회원이면 다음 화면, 미등록이면 동의 시트, 그 밖에는 로그인을 되돌리고 안내한다. */
+	private void onSignedInMember(FirebaseUser user, MemberApi.Result result) {
+		showWaiting(false);
+		if (result.isMember()) {
+			AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
+			finish();
+		} else if (result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
 			showConsent(true);
+		} else {
+			AuthSession.signOut(this);
+			toast.show(AuthSession.memberMessage(result.outcome));
 		}
 	}
 
@@ -201,22 +244,22 @@ public class StartActivity extends AppCompatActivity {
 						return;
 					}
 					if (isDestroyed()) {
-						// 화면이 사라진 경우: 다음 실행 때 동의 여부에 따라 이어서 진행한다.
+						// 화면이 사라진 경우: 다음 실행 때 서버 회원 여부에 따라 이어서 진행한다.
 						return;
 					}
-					showWaiting(false);
-					if (!task.isSuccessful()) {
+					FirebaseUser user = task.isSuccessful() ? task.getResult().getUser() : null;
+					if (user == null) {
+						showWaiting(false);
 						toast.show(task.getException() instanceof FirebaseNetworkException
 								? R.string.network_error : R.string.google_failed);
 						return;
 					}
-					FirebaseUser user = task.getResult().getUser();
-					if (user != null && MemberStore.hasConsent(this, user.getUid())) {
-						AuthSession.routeSignedIn(this, user);
-						finish();
-					} else {
-						showConsent(true);
-					}
+					// 대기 카드를 유지한 채 서버 회원 여부를 확인한다.
+					MemberApi.me(user, result -> {
+						if (requestId == googleRequest && !isDestroyed()) {
+							onSignedInMember(user, result);
+						}
+					});
 				});
 	}
 
@@ -238,23 +281,52 @@ public class StartActivity extends AppCompatActivity {
 	// ---- 05 첫 가입 동의 ----
 
 	private void showConsent(boolean show) {
+		if (show) {
+			// 가입 도중 서버 등록이 끊긴 이메일 가입자도 같은 시트로 동의를 마친다.
+			FirebaseUser user = AuthSession.currentUser(this);
+			boolean email = user != null && AuthSession.isEmailUser(user);
+			binding.consentSubtitle.setText(email ? R.string.consent_email_subtitle : R.string.consent_google_subtitle);
+			binding.consentNote.setVisibility(email ? View.GONE : View.VISIBLE);
+		}
 		binding.consentOverlay.setVisibility(show ? View.VISIBLE : View.GONE);
 		updateBackCallback();
 	}
 
+	/** 동의하고 시작하기 → 서버 회원 등록. 실패해도 동의 시트에 머물러 다시 시도할 수 있다. */
 	private void finishConsent() {
 		FirebaseUser user = AuthSession.currentUser(this);
-		if (user == null || !consentGroup.requiredAccepted()) {
-			showConsent(false);
+		if (user == null || !consentGroup.requiredAccepted() || registering) {
+			if (user == null) {
+				showConsent(false);
+			}
 			return;
 		}
-		String nickname = user.getDisplayName();
-		if (nickname == null || nickname.trim().isEmpty()) {
-			nickname = getString(R.string.default_nickname);
-		}
-		MemberStore.save(this, user.getUid(), nickname.trim(), AuthSession.PROVIDER_GOOGLE, consentGroup.result());
-		AuthSession.routeSignedIn(this, user);
-		finish();
+		// Google 가입은 닉네임을 비워 보내 서버가 Google 계정 이름(12자까지)을 쓰게 한다.
+		String nickname = AuthSession.isEmailUser(user) ? AuthSession.signUpNickname(this, user) : null;
+		setRegistering(true);
+		MemberApi.register(user, nickname, consentGroup.result(), result -> {
+			if (isDestroyed()) {
+				return;
+			}
+			setRegistering(false);
+			if (result.isMember()) {
+				AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
+				finish();
+			} else if (result.outcome == MemberApi.Outcome.ACCOUNT_DELETING
+					|| result.outcome == MemberApi.Outcome.AUTH_REQUIRED
+					|| result.outcome == MemberApi.Outcome.PROVIDER_UNSUPPORTED) {
+				AuthSession.signOut(this);
+				showConsent(false);
+				toast.show(AuthSession.memberMessage(result.outcome));
+			} else {
+				toast.show(AuthSession.memberMessage(result.outcome));
+			}
+		});
+	}
+
+	private void setRegistering(boolean registering) {
+		this.registering = registering;
+		LoadingButton.setLoading(binding.consentStart, registering, getString(R.string.consent_google_start));
 	}
 
 	private void updateBackCallback() {
