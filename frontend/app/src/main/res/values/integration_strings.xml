@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_narration">정릉 해설 열기</string>
+    <string name="demo_notice">개발 점검: 해설·질문의 위치 확인은 합성 값입니다. 질문 서버는 별도 개발 인증을 사용하며, 실제 로그인·현장 인증 연동은 후속 작업입니다.</string>
+</resources>

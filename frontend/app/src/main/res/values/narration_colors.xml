@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma 도깨비마실 색 변수 -->
+<resources>
+    <color name="narration_bg_base">#0B132B</color>
+    <color name="narration_bg_sheet">#111B33</color>
+    <color name="narration_bg_surface">#1C2A44</color>
+    <color name="bg_surface_2">#26375A</color>
+    <color name="narration_border_default">#33446A</color>
+    <color name="narration_text_primary">#F2E8D5</color>
+    <color name="narration_text_muted">#8F99B0</color>
+    <color name="narration_accent_dokkaebi">#70D6C7</color>
+    <color name="accent_dokkaebi_12">#1F70D6C7</color>
+    <color name="accent_lantern">#F6A76B</color>
+    <color name="accent_lantern_18">#2EF6A76B</color>
+    <color name="error">#FF8A80</color>
+</resources>

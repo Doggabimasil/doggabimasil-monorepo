@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 01 스플래시 아이콘 288×288dp (Figma 25:283 달 · 25:284 도깨비불).
+     Figma의 흐림 그림자는 VectorDrawable이 지원하지 않아 방사형 그라데이션으로 대신한다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- 달 빛무리 -->
+    <path android:pathData="M140.2,138.1m-72,0a72,72 0 1,1 144,0a72,72 0 1,1 -144,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="140.2"
+                android:centerY="138.1"
+                android:gradientRadius="72">
+                <item android:offset="0" android:color="#73F5DEB0" />
+                <item android:offset="0.55" android:color="#38F5DEB0" />
+                <item android:offset="1" android:color="#00F5DEB0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 달 -->
+    <group
+        android:translateX="56"
+        android:translateY="50.33">
+        <path
+            android:fillColor="#D9D9D9"
+            android:pathData="M82.5586,44C77.7874,51.0352 75,59.5251 75,68.666C75,92.9665 94.6995,112.666 119,112.666C120.842,112.666 122.658,112.551 124.44,112.331C116.528,123.999 103.16,131.666 88,131.666C63.6995,131.666 44,111.967 44,87.666C44,65.208 60.8256,46.6805 82.5586,44Z" />
+    </group>
+
+    <!-- 도깨비불 빛무리 -->
+    <path android:pathData="M186,167.55m-26,0a26,26 0 1,1 52,0a26,26 0 1,1 -52,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="186"
+                android:centerY="167.55"
+                android:gradientRadius="26">
+                <item android:offset="0" android:color="#B370D6C7" />
+                <item android:offset="0.5" android:color="#4070D6C7" />
+                <item android:offset="1" android:color="#0070D6C7" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- 도깨비불 -->
+    <group
+        android:translateX="160.1"
+        android:translateY="136.55">
+        <path
+            android:fillColor="#70D6C7"
+            android:pathData="M25.9,45.8929C20.125,45.8929 16,41.9071 16,36.8143C16,30.3929 20.95,27.3482 22.875,21.8125C23.7,19.3214 23.26,17.2179 22.6,16C26.89,17.6607 29.475,21.425 29.31,25.7429C30.96,24.8571 31.84,23.0857 31.95,21.3143C34.7,23.8607 35.8,27.625 35.8,31.1679C35.8,40.3571 31.95,45.8929 25.9,45.8929Z" />
+        <path
+            android:fillAlpha="0.85"
+            android:fillColor="#D6F7F1"
+            android:pathData="M25.9,43.125C23.04,43.125 20.95,41.1321 20.95,38.475C20.95,35.7071 23.26,34.2679 24.415,31.6661C26.34,33.1054 27.165,35.0429 27,37.0911C27.88,36.6482 28.485,35.8179 28.65,34.8768C29.915,36.0946 30.3,37.6446 30.3,38.9179C30.3,41.2429 28.54,43.125 25.9,43.125Z" />
+    </group>
+</vector>

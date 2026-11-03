@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_sheet"
+    android:background="@drawable/narration_bg_sheet"
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="12dp"
@@ -61,7 +61,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/accent_dokkaebi"
+                android:textColor="@color/narration_accent_dokkaebi"
                 tools:text="신덕왕후 · 해설 재생중 · AI 합성 목소리" />
         </LinearLayout>
 
@@ -96,7 +96,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <kr.doggabi.app.narration.WaveformView
+        <kr.doggabi.masil.narration.WaveformView
             android:id="@+id/waveform"
             android:layout_width="wrap_content"
             android:layout_height="28dp" />
@@ -122,8 +122,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:indicatorColor="@color/accent_dokkaebi"
-        app:trackColor="@color/border_default"
+        app:indicatorColor="@color/narration_accent_dokkaebi"
+        app:trackColor="@color/narration_border_default"
         app:trackCornerRadius="3dp"
         app:trackThickness="6dp" />
 
@@ -139,7 +139,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/accent_dokkaebi"
+            android:textColor="@color/narration_accent_dokkaebi"
             tools:text="1:12" />
 
         <TextView

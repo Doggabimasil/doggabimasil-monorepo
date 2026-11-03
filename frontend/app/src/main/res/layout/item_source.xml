@@ -24,6 +24,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
-        android:textColor="@color/accent_dokkaebi"
+        android:textColor="@color/narration_accent_dokkaebi"
         tools:text="출처 1 · 국가유산청 궁능유적본부 「조선왕릉 소개」" />
 </LinearLayout>

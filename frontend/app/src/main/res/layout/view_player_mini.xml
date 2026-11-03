@@ -18,8 +18,8 @@
             android:id="@+id/mini_progress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:indicatorColor="@color/accent_dokkaebi"
-            app:trackColor="@color/border_default"
+            app:indicatorColor="@color/narration_accent_dokkaebi"
+            app:trackColor="@color/narration_border_default"
             app:trackCornerRadius="0dp"
             app:trackThickness="3dp" />
 
