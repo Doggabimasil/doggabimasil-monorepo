@@ -1,11 +1,13 @@
 package kr.doggabi.server;
 
+import kr.doggabi.server.auth.TokenVerifier;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -25,6 +27,10 @@ class ServerApplicationTests {
 		Path dbFile = dir.resolve(UUID.randomUUID() + ".db");
 		registry.add("doggabi.db.path", dbFile::toString);
 	}
+
+	// 테스트에서는 Firebase 서비스 계정 키 없이 실행한다.
+	@MockitoBean
+	TokenVerifier tokenVerifier;
 
 	@Autowired
 	JdbcTemplate jdbc;
