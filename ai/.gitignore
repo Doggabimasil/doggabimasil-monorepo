@@ -8,3 +8,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local credentials and secret directories
+secrets/
+*.key
