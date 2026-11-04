@@ -35,7 +35,8 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".auth.SignUpConsentActivity" />
         <activity android:name=".auth.EmailVerifyActivity" />
-        <activity android:name=".HomeActivity" />
+        <activity android:name=".HomeActivity" android:theme="@style/Theme.Narration"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".narration.NarrationActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />
         <service android:name=".narration.NarrationPlaybackService"

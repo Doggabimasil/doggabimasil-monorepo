@@ -20,7 +20,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
+import androidx.constraintlayout.widget.Guideline;
+import kr.doggabi.masil.map.HeritageMapFragment;
+import kr.doggabi.masil.ui.SystemInsets;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -111,13 +113,18 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
-            closeQuestion();
+            if (model.mode == Mode.QUESTION) closeQuestion();
+            else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
+            else {
+                model.stopForMap();
+                setMode(Mode.HIDDEN);
+            }
         }
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
+        SystemInsets.enableDarkEdgeToEdge(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_narration);
         // 해설이 멈춰 있을 때도 볼륨 키가 벨소리가 아닌 미디어 볼륨을 조절하게 한다.
@@ -127,10 +134,18 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
+                    insets.isVisible(WindowInsetsCompat.Type.ime()) ? 0 : Math.round(104 * getResources().getDisplayMetrics().density));
+            v.post(this::syncMapOverlay);
             return WindowInsetsCompat.CONSUMED;
         });
 
         model = new ViewModelProvider(this).get(NarrationViewModel.class);
+        if (savedInstanceState != null && savedInstanceState.containsKey("narration.mode")) {
+            model.mode = Mode.valueOf(savedInstanceState.getString("narration.mode"));
+        } else if (opensNarrationOnEntry()) {
+            model.mode = Mode.EXPANDED;
+        }
         story = model.story;
         player = model.player;
         bindViews();
@@ -188,6 +203,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             myQuestion.setVisibility(View.VISIBLE);
         }
         showConnectionNote();
+        if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost) == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.homeMapHost, new HeritageMapFragment()).commitNow();
+        }
+        for (View overlay : new View[]{expandedPlayer, miniPlayer, questionSheet}) {
+            overlay.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, oright, ob) -> syncMapOverlay());
+        }
         setMode(model.mode);
         model.attach(this);
     }
@@ -269,6 +291,40 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         model.detach(this);
     }
 
+    /** Direct legacy narration entry still opens the same map host. */
+    protected boolean opensNarrationOnEntry() { return true; }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        outState.putString("narration.mode", model.mode.name());
+        super.onSaveInstanceState(outState);
+    }
+
+    /** A place/card selection opens existing controls without a new activity or auto-play. */
+    public void showNarration(String siteId) {
+        if (!story.siteId.equals(siteId)) return;
+        hideKeyboard();
+        questionInput.clearFocus();
+        setMode(Mode.EXPANDED);
+    }
+
+    /** Browsing another candidate never changes the playing story or AI context. */
+    public void onMapCandidateSelected() {
+        if (model.mode == Mode.HIDDEN) return;
+        hideKeyboard();
+        questionInput.clearFocus();
+        setMode(Mode.MINI);
+    }
+
+    private void syncMapOverlay() {
+        androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.homeMapHost);
+        if (!(fragment instanceof HeritageMapFragment)) return;
+        View overlay = model.mode == Mode.EXPANDED ? expandedPlayer
+                : model.mode == Mode.MINI ? miniPlayer : model.mode == Mode.QUESTION ? questionSheet : null;
+        View root = findViewById(R.id.narration_root);
+        int height = overlay == null || overlay.getVisibility() != View.VISIBLE ? 0 : Math.max(0, root.getHeight() - root.getPaddingBottom() - overlay.getTop());
+        ((HeritageMapFragment) fragment).setNarrationOverlayInset(height, model.mode == Mode.MINI || model.mode == Mode.HIDDEN);
+    }
+
     // --- 화면 모양 ---
 
     private void setMode(Mode newMode) {
@@ -276,7 +332,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
         miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
         questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
-        closeQuestionOnBack.setEnabled(newMode == Mode.QUESTION);
+        closeQuestionOnBack.setEnabled(newMode != Mode.HIDDEN);
+        findViewById(R.id.narration_root).post(this::syncMapOverlay);
     }
 
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */

@@ -31,7 +31,7 @@ public class NarrationViewModel extends AndroidViewModel
     /** 질문 전송부터 첫 답변 음성까지 기다리는 한도. 인물 목소리가 그때까지 준비되지 않으면 기기 목소리로 읽는다. */
     public static final long FIRST_VOICE_LIMIT_MS = 20_000;
 
-    public enum Mode { EXPANDED, MINI, QUESTION }
+    public enum Mode { HIDDEN, EXPANDED, MINI, QUESTION }
 
     /** 답변 음성을 낼 수 없을 때 글자 아래에 보여줄 이유. */
     public enum VoiceNote { NONE, NOT_ON_SITE, DEVICE_VOICE, FAILED }
@@ -49,7 +49,7 @@ public class NarrationViewModel extends AndroidViewModel
     public final boolean usingServer;
 
     // 화면을 다시 만들 때 되살릴 상태
-    public Mode mode = Mode.EXPANDED;
+    public Mode mode = Mode.HIDDEN;
     public int speedIndex;
     public boolean notificationPermissionAsked;
     public String myQuestion;
@@ -120,6 +120,12 @@ public class NarrationViewModel extends AndroidViewModel
         voice.stop();
         player.play();
         return verdict;
+    }
+
+    /** Explicitly dismissing the player stops both audio channels without auto-resume. */
+    public void stopForMap() {
+        player.pause();
+        voice.stop();
     }
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */
@@ -222,7 +228,7 @@ public class NarrationViewModel extends AndroidViewModel
     private void speakIfAllowed(QuestionResult result, boolean firstDelivery) {
         if (result == null || result != lastResult || !result.voiceEligible
                 || !result.status.hasAnswer() || result.text == null) return;
-        if (!foreground) return;
+        if (!foreground || (firstDelivery && mode != Mode.QUESTION)) return;
         if (presenceGate.check() != PresenceGate.Verdict.ON_SITE) {
             voiceNote = VoiceNote.NOT_ON_SITE;
             notifyVoice();

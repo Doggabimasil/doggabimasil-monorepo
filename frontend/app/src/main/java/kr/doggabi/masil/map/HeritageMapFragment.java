@@ -75,6 +75,8 @@ public class HeritageMapFragment extends Fragment {
     private OnBackPressedCallback previewBack;
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
     private boolean authFailed;
+    private boolean previewSuppressed, overlayAllowsPreview = true;
+    private int narrationOverlayInset;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -89,6 +91,7 @@ public class HeritageMapFragment extends Fragment {
         model = new ViewModelProvider(this).get(MapViewModel.class);
         markers = new SiteMarkerRenderer(requireContext());
         if (savedInstanceState != null) {
+            previewSuppressed = savedInstanceState.getBoolean("previewSuppressed");
             model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
@@ -292,8 +295,9 @@ public class HeritageMapFragment extends Fragment {
         if (empty) binding.dataEmpty.setText(data.response == null ? errorMessage(data)
                 : getString(all.isEmpty() ? R.string.site_empty : R.string.site_no_results));
         Site selected = MapSelection.find(visibleSites, model.selection.candidateSiteId);
-        binding.previewScroll.setVisibility(selected == null ? View.GONE : View.VISIBLE);
-        if (previewBack != null) previewBack.setEnabled(selected != null);
+        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview;
+        binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
+        if (previewBack != null) previewBack.setEnabled(previewVisible);
         if (selected != null) bindPreview(selected);
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         if (landscape && selected != null) binding.mapControls.setVisibility(View.GONE);
@@ -323,13 +327,30 @@ public class HeritageMapFragment extends Fragment {
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         int top = binding.resultBar.getBottom();
         int right = selected && landscape ? dp(320) : dp(landscape ? 120 : 84);
-        int bottom = selected && !landscape ? binding.previewScroll.getHeight() + dp(45) : dp(45);
+        int overlayBottom = Math.max(dp(45), narrationOverlayInset - binding.bottomNav.getHeight());
+        int bottom = selected && !landscape ? binding.previewScroll.getHeight() + overlayBottom : overlayBottom;
         bottom = Math.min(bottom, Math.max(0, binding.naverMapHost.getHeight() - top - dp(80)));
         top = Math.min(top, Math.max(0, binding.naverMapHost.getHeight() - bottom - dp(80)));
         if (top != paddingTop || right != paddingRight || bottom != paddingBottom) {
             paddingTop = top; paddingRight = right; paddingBottom = bottom;
             map.setContentPadding(0, top, right, bottom);
         }
+    }
+
+    /** Keep map controls and place cards above the actual player/sheet bounds. */
+    public void setNarrationOverlayInset(int pixels, boolean allowPreview) {
+        if (binding == null || (narrationOverlayInset == pixels && overlayAllowsPreview == allowPreview)) return;
+        narrationOverlayInset = pixels;
+        overlayAllowsPreview = allowPreview;
+        int margin = Math.max(dp(45), pixels - binding.bottomNav.getHeight() + dp(12));
+        for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+            if (params.bottomMargin != margin) {
+                params.bottomMargin = margin;
+                panel.setLayoutParams(params);
+            }
+        }
+        renderData();
     }
 
     private String errorMessage(SiteRepository.State state) {
@@ -342,6 +363,8 @@ public class HeritageMapFragment extends Fragment {
 
     private void onSitePreviewSelected(String id) {
         model.selection.select(visibleSites, id);
+        previewSuppressed = false;
+        if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onMapCandidateSelected();
         hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
     }
 
@@ -375,7 +398,14 @@ public class HeritageMapFragment extends Fragment {
             notice(R.string.map_narration_not_ready);
         } else {
             hideKeyboard();
-            startActivity(new Intent(requireContext(), NarrationActivity.class));
+            previewSuppressed = true;
+            model.selection.listMode = false;
+            renderData();
+            if (requireActivity() instanceof NarrationActivity) {
+                ((NarrationActivity) requireActivity()).showNarration(siteId);
+            } else {
+                startActivity(new Intent(requireContext(), NarrationActivity.class));
+            }
         }
     }
 
@@ -415,6 +445,7 @@ public class HeritageMapFragment extends Fragment {
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putBoolean("previewSuppressed", previewSuppressed);
         outState.putInt(STATE_CATEGORY, model.selection.category);
         outState.putString("query", model.selection.query);
         outState.putString("candidate", model.selection.candidateSiteId);
