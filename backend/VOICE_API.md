@@ -1,0 +1,55 @@
+# 인물 목소리 음성 API (정릉 · 신덕왕후)
+
+Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **같은 인물 목소리**로 읽기 위한 API다. 공급자(Gemini TTS) 키는 서버 환경에만 두고 앱에 넣지 않는다. 앱은 연출된 합성 음성임을 화면에 안내한다(AUDIO03).
+
+## 실행 설정
+
+| 환경 변수 | 설명 |
+|---|---|
+| `GEMINI_API_KEY` 또는 `GEMINI_API_KEY_FILE` | 둘 중 **하나만** 설정. 파일은 저장소 밖 절대 경로. 없으면 서버는 뜨고 음성 API만 `503 VOICE_NOT_CONFIGURED` |
+| `VOICE_MODEL` | 기본 `gemini-3.8-flash-tts` |
+| `VOICE_JEONGNEUNG` | 신덕왕후 목소리(Gemini 기본 목소리 이름), 기본 `Kore`. 샘플을 들어 보고 팀이 확정한다 |
+
+키는 요청 헤더(`x-goog-api-key`)로만 보내고 URL·로그에 남기지 않는다. 리다이렉트는 따르지 않는다. 공급자 오류는 상태 코드만 기록하며 요청 문장·응답 본문은 로그에 남기지 않는다.
+
+## 요청·응답
+
+`POST /api/v1/voice/speech` · `Authorization: Bearer <Firebase ID token>` · `Content-Type: application/json`
+
+```json
+{ "siteId": "JEONGNEUNG", "text": "정릉은 조선 태조의 두 번째 왕비, 신덕왕후 강씨의 무덤입니다." }
+```
+
+성공: `200 audio/wav`(Gemini 기본 24kHz·16bit·모노) 바이트. 헤더 `X-Voice-Name`(목소리), `X-Voice-Cache`(HIT/MISS), `X-Voice-Synthetic: true`, `Cache-Control: no-store`.
+
+- 문장은 공백·줄바꿈을 한 칸으로 정리한 뒤 1~500자(코드 포인트)다. 앱은 **검수된 해설 문단이나 RAG의 정상·부분 답변 본문만** 보낸다. 근거 부족·거절·명확화는 음성으로 만들지 않는다(글자만).
+- 현재 TTS 모델은 문장 앞에 붙인 말투 지시를 그대로 소리 내어 읽고, 시스템 지시를 지원하지 않는다(2026-11-04 받아쓰기로 확인). 그래서 **문장 내용은 바꾸지 않고 목소리 이름으로 인물을 고정**한다. 말투를 바꾸려면 검수 대본 자체를 고쳐야 한다.
+- 지금은 정릉(신덕왕후)만 목소리를 설정했다. 의릉·심우장은 `404 VOICE_PERSONA_NOT_FOUND`.
+
+## 비용·남용 방지
+
+- Firebase 토큰 검증을 통과한 사용자만 호출한다. UID는 토큰에서만 얻는다.
+- 사용자별 생성 시도 **분당 6회·일 60회(KST 0시 초기화)**. 같은 장소·목소리·문장은 메모리 캐시(64개)에서 다시 주며 캐시 재생은 한도를 쓰지 않는다.
+- 한도·캐시는 프로세스 메모리에만 있어 재시작하면 비워진다. 다중 서버 배포 전에는 공유 저장소로 옮겨야 한다.
+- 자동 재시도는 없다. 공급자 호출 상한은 20초로, 답변 첫 음성 20초 대체 정책과 맞춘다.
+
+## 오류
+
+공통 형식 `{code, message, retryable, retryAt}`.
+
+| HTTP | code | 앱 처리 |
+|---|---|---|
+| 401 | AUTH_REQUIRED | 로그인·토큰 갱신 |
+| 400 | VOICE_TEXT_INVALID | 보낼 문장 확인(빈 문장·500자 초과·제어 문자) |
+| 404 | VOICE_PERSONA_NOT_FOUND | 해당 인물 목소리 미준비. 글자만 표시 |
+| 429 | VOICE_RATE_LIMIT / VOICE_DAILY_LIMIT | `retryAt` 이후 재시도. 그동안 글자 유지 |
+| 503 | VOICE_NOT_CONFIGURED | 서버 키 미설정. 글자만 표시 |
+| 503 | VOICE_PROVIDER_BUSY | 공급자 혼잡, retryable=true |
+| 504 | VOICE_TIMEOUT | 20초 초과, retryable=true. 정상 답변이 있고 현장 확인을 통과하면 기기 TTS로 대체 가능(AUDIO03) |
+| 502 | VOICE_PROVIDER_FAILED | 공급자 거절·응답 이상, retryable=false |
+
+## 남은 연결
+
+- 앱: 답변 음성(`AnswerVoice`)을 이 API로 바꾸고 실패·20초 초과 때만 기기 TTS로 대체한다. 기본 해설 음원은 같은 목소리로 사전 제작해 교체한다.
+- AI 질문 API(ai-develop)와 통합할 때는 앱이 보낸 임의 문장 대신 서버가 보유한 답변(`answerId`)만 읽게 바꾸는 것을 검토한다. 그 전까지는 토큰·한도로만 남용을 막는다.
+- 목소리 확정(샘플 청취), 발음 검수(신덕왕후·사을한 등)는 팀 확인이 필요하다.
