@@ -77,6 +77,7 @@ public class HeritageMapFragment extends Fragment {
     private boolean authFailed;
     private boolean previewSuppressed, overlayAllowsPreview = true;
     private int narrationOverlayInset;
+    private String detailSiteId;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -92,6 +93,7 @@ public class HeritageMapFragment extends Fragment {
         markers = new SiteMarkerRenderer(requireContext());
         if (savedInstanceState != null) {
             previewSuppressed = savedInstanceState.getBoolean("previewSuppressed");
+            detailSiteId = savedInstanceState.getString("detailSiteId");
             model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
@@ -115,9 +117,11 @@ public class HeritageMapFragment extends Fragment {
         binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
         binding.toggleList.setOnClickListener(v -> { model.selection.listMode = !model.selection.listMode; hideKeyboard(); renderData(); });
         binding.refreshSites.setOnClickListener(v -> { if (!model.refresh()) notice(R.string.site_refresh_pending); });
-        binding.preview.close.setOnClickListener(v -> { model.selection.candidateSiteId = null; renderData(); });
         previewBack = new OnBackPressedCallback(false) {
-            @Override public void handleOnBackPressed() { model.selection.candidateSiteId = null; renderData(); }
+            @Override public void handleOnBackPressed() {
+                if (detailSiteId != null) closeDetail();
+                else { model.selection.candidateSiteId = null; renderData(); }
+            }
         };
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), previewBack);
         model.state().observe(getViewLifecycleOwner(), state -> { data = state; renderData(); });
@@ -126,7 +130,8 @@ public class HeritageMapFragment extends Fragment {
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
         binding.accountButton.setOnClickListener(v -> showAccount());
         binding.mapTab.setSelected(true);
-        binding.fireTab.setOnClickListener(v -> openNarration(model.selection.candidateSiteId));
+        binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
+        binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> notice(R.string.map_collection_pending));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
         binding.zoomIn.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
@@ -297,9 +302,18 @@ public class HeritageMapFragment extends Fragment {
         if (empty) binding.dataEmpty.setText(data.response == null ? errorMessage(data)
                 : getString(all.isEmpty() ? R.string.site_empty : R.string.site_no_results));
         Site selected = MapSelection.find(visibleSites, model.selection.candidateSiteId);
-        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview;
+        Site detailSite = MapSelection.find(all, detailSiteId);
+        boolean detailVisible = detailSite != null && overlayAllowsPreview;
+        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible;
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
-        if (previewBack != null) previewBack.setEnabled(previewVisible);
+        binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
+            View child = binding.getRoot().getChildAt(i);
+            if (child != binding.detail.getRoot()) child.setImportantForAccessibility(detailVisible
+                    ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        }
+        if (detailVisible) bindDetail(detailSite);
+        if (previewBack != null) previewBack.setEnabled(previewVisible || detailVisible);
         if (selected != null) bindPreview(selected);
         updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
@@ -421,25 +435,69 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void bindPreview(Site site) {
-        binding.preview.name.setText(site.name); binding.preview.category.setText(site.categoryLabel());
+        binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
         binding.preview.persona.setText(getString(R.string.site_storyteller, site.persona));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
-        binding.preview.personaPhoto.setImageResource(SiteArtwork.persona(site.siteId));
-        View[] actions = {binding.preview.narrate, binding.preview.save, binding.preview.details, binding.preview.directions};
-        int[] labels = {R.string.site_narrate, R.string.site_save, R.string.site_details, R.string.site_directions};
-        for (int i = 0; i < actions.length; i++) {
-            final int label = labels[i];
-            actions[i].setOnClickListener(v -> Snackbar.make(binding.getRoot(),
-                    getString(R.string.site_action_pending, site.name, getString(label)), Snackbar.LENGTH_SHORT).setAnchorView(binding.bottomNav).show());
-        }
-        binding.preview.narrate.setOnClickListener(v -> openNarration(site.siteId));
-        binding.preview.photoCredit.setOnClickListener(v -> {
-            TextView credit = new TextView(requireContext()); credit.setPadding(dp(24), dp(12), dp(24), dp(12));
-            credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
-            credit.setMovementMethod(LinkMovementMethod.getInstance());
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_photo_credit).setView(credit)
-                    .setPositiveButton(R.string.map_close, null).show();
-        });
+        binding.preview.save.setOnClickListener(v -> savePending(site));
+        binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
+        binding.preview.directions.setOnClickListener(v -> openDirections(site));
+        binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
+    }
+
+    private void openDetail(String siteId) {
+        if (siteId == null) { notice(R.string.map_select_for_narration); return; }
+        List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
+        if (MapSelection.find(all, siteId) == null) { notice(R.string.site_error); return; }
+        hideKeyboard();
+        if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onPlaceDetailOpened();
+        detailSiteId = siteId;
+        renderData();
+        binding.detail.detailScroll.scrollTo(0, 0);
+        binding.detail.detailBack.requestFocus();
+    }
+
+    private void closeDetail() {
+        detailSiteId = null;
+        previewSuppressed = false;
+        renderData();
+    }
+
+    private void bindDetail(Site site) {
+        boolean ready = "JEONGNEUNG".equals(site.siteId);
+        binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
+        binding.detail.detailName.setText(site.name);
+        binding.detail.detailSubtitle.setText(SiteArtwork.subtitle(site));
+        binding.detail.detailAddress.setText(SiteArtwork.address(site.siteId));
+        binding.detail.detailBannerTitle.setText(getString(R.string.site_detail_banner, site.name));
+        binding.detail.detailChapterTitle.setText(ready ? kr.doggabi.masil.site.StoryContent.jeongneung().title : getString(R.string.site_story_pending));
+        binding.detail.detailChapterMeta.setText(ready ? R.string.site_story_ready : R.string.map_narration_not_ready);
+        binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
+        binding.detail.detailChapter.setEnabled(ready);
+        binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
+        binding.detail.detailStart.setEnabled(ready);
+        binding.detail.detailNotice.setText(model.fixture ? R.string.site_detail_dev : R.string.site_detail_notice);
+        binding.detail.detailSave.setOnClickListener(v -> savePending(site));
+        binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
+        binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
+        binding.detail.detailChapter.setOnClickListener(v -> openNarration(site.siteId));
+    }
+
+    private void savePending(Site site) {
+        Snackbar.make(binding.getRoot(), getString(R.string.site_action_pending, site.name, getString(R.string.site_save)), Snackbar.LENGTH_SHORT).show();
+    }
+
+    private void openDirections(Site site) {
+        android.net.Uri uri = android.net.Uri.parse("https://map.naver.com/p/search/" + android.net.Uri.encode(SiteArtwork.address(site.siteId)));
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+        catch (android.content.ActivityNotFoundException e) { notice(R.string.site_directions_unavailable); }
+    }
+
+    private void showPhotoCredit(Site site) {
+        TextView credit = new TextView(requireContext()); credit.setPadding(dp(24), dp(12), dp(24), dp(12));
+        credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
+        credit.setMovementMethod(LinkMovementMethod.getInstance());
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_photo_credit).setView(credit)
+                .setPositiveButton(R.string.map_close, null).show();
     }
 
     /** Candidate selection alone never starts playback or supplies AI location proof. */
@@ -450,11 +508,12 @@ public class HeritageMapFragment extends Fragment {
             notice(R.string.map_narration_not_ready);
         } else {
             hideKeyboard();
+            detailSiteId = null;
             previewSuppressed = true;
             model.selection.listMode = false;
             renderData();
             if (requireActivity() instanceof NarrationActivity) {
-                ((NarrationActivity) requireActivity()).showNarration(siteId);
+                ((NarrationActivity) requireActivity()).startNarration(siteId);
             } else {
                 startActivity(new Intent(requireContext(), NarrationActivity.class));
             }
@@ -498,6 +557,7 @@ public class HeritageMapFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putBoolean("previewSuppressed", previewSuppressed);
+        outState.putString("detailSiteId", detailSiteId);
         outState.putInt(STATE_CATEGORY, model.selection.category);
         outState.putString("query", model.selection.query);
         outState.putString("candidate", model.selection.candidateSiteId);
