@@ -173,6 +173,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             player.setSpeed(SPEEDS[model.speedIndex]);
             showSpeed();
         });
+        findViewById(R.id.audio_settings_button).setOnClickListener(v ->
+                AudioSettingsSheet.show(this, model.audioSettings));
         findViewById(R.id.minimize_button).setOnClickListener(v -> setMode(Mode.MINI));
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
@@ -266,22 +268,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         String ask = getString(R.string.ask_persona, story.persona);
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
-        ((TextView) findViewById(R.id.expanded_title)).setText(story.title);
-        ((TextView) findViewById(R.id.mini_title)).setText(story.title);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
         ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona));
         findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                getAssets().open(story.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
-            StringBuilder text = new StringBuilder();
-            for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
-            transcript.setText(text.toString().trim());
-        } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
+        bindNowPlaying();
         findViewById(R.id.transcript_size_button).setOnClickListener(v -> {
             model.largeTranscript = !model.largeTranscript;
             showTranscriptSize();
@@ -296,6 +290,33 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit)
                     .setView(credit).setPositiveButton(R.string.map_close, null).show();
         });
+    }
+
+    /** 지금 해설(기본 해설 또는 주제별 해설)의 제목·해설자·대본을 그린다. */
+    private void bindNowPlaying() {
+        NarrationTopic topic = model.currentTopic();
+        String title = model.nowPlayingTitle();
+        ((TextView) findViewById(R.id.expanded_title)).setText(title);
+        ((TextView) findViewById(R.id.mini_title)).setText(title);
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(topic == null
+                ? getString(R.string.narration_narrator, story.persona) : getString(R.string.topic_narrator));
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
+            StringBuilder text = new StringBuilder();
+            for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
+            transcript.setText(text.toString().trim());
+        } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
+        ((NestedScrollView) findViewById(R.id.transcript_scroll)).scrollTo(0, 0);
+        showProgress();
+    }
+
+    @Override
+    public void onNarrationChanged() {
+        bindNowPlaying();
+    }
+
+    private String narratorName() {
+        return model.currentTopic() == null ? story.persona : getString(R.string.topic_narrator_short);
     }
 
     private void showTranscriptSize() {
@@ -362,15 +383,46 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public void startNarration(String siteId) {
         if (!story.siteId.equals(siteId)) return;
         showNarration(siteId);
-        if (player.getState() != NarrationPlayer.State.PLAYING) onPlayButton();
+        if (model.currentTopic() != null) {
+            askNotificationPermissionOnce();
+            showNarrationBlocked(model.playBasic());
+        } else if (player.getState() != NarrationPlayer.State.PLAYING) {
+            onPlayButton();
+        }
     }
 
-    /** Opening a different full screen pauses audio and never resumes it automatically. */
+    /**
+     * 장소 상세의 "골라 듣기" 카드. 같은 주제면 이어 듣고, 다른 주제면 바꿔서 재생한다.
+     * 음성이 준비되지 않은 주제는 false를 돌려주고 재생하지 않는다.
+     */
+    public boolean startTopic(String narrationId) {
+        NarrationTopic topic = model.catalog.find(narrationId);
+        if (topic == null || !topic.hasAudio()) return false;
+        askNotificationPermissionOnce();
+        hideKeyboard();
+        questionInput.clearFocus();
+        setMode(Mode.EXPANDED);
+        showNarrationBlocked(model.playTopic(narrationId));
+        return true;
+    }
+
+    /**
+     * 장소 상세를 열면 플레이어 화면만 숨기고 재생은 그대로 둔다.
+     * 상세의 주제 카드에서 지금 재생 상태를 보고 다른 주제로 바꿀 수 있게 하기 위함이다.
+     */
     public void onPlaceDetailOpened() {
         hideKeyboard();
         questionInput.clearFocus();
-        model.stopForMap();
         setMode(Mode.HIDDEN);
+    }
+
+    /** 상세를 닫고 지도로 돌아오면, 듣던 해설이 있으면 미니 플레이어를 다시 보여준다. */
+    public void onPlaceDetailClosed() {
+        NarrationPlayer.State state = player.getState();
+        if (model.mode == Mode.HIDDEN
+                && (state == NarrationPlayer.State.PLAYING || state == NarrationPlayer.State.PAUSED)) {
+            setMode(Mode.MINI);
+        }
     }
 
     /** Browsing another candidate never changes the playing story or AI context. */
@@ -455,6 +507,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private void showNarrationBlocked(PresenceGate.Verdict verdict) {
+        if (verdict == null) {
+            narrationStatus.setText(R.string.topic_audio_pending);
+            narrationStatus.setVisibility(View.VISIBLE);
+            return;
+        }
         if (verdict == PresenceGate.Verdict.ON_SITE) {
             narrationStatus.setVisibility(View.GONE);
             return;
@@ -521,8 +578,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 ? stateLabel : getString(R.string.narration_state, stateLabel);
         expandedPosition.setText(position);
         expandedDuration.setText(duration);
-        expandedMeta.setText(getString(R.string.expanded_meta, story.persona, expandedState));
-        miniMeta.setText(getString(R.string.mini_meta, story.persona, stateLabel, time));
+        expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
+        miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
         questionNowPlaying.setText(getString(R.string.question_site_context, story.siteName, story.persona));
     }
 
