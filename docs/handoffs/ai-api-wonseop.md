@@ -1,5 +1,7 @@
 # 민섭 → 원섭: 정릉 해설·RAG API 연결 안내
 
+2026-11-04 통합 갱신: 로그인·해설·질문 앱은 [PR #21](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/21)로 `front-develop`에 병합됐다. 비회원 질문·신고 허용과 인증/한도 변경은 [비회원 AI 설계](../spec/07-guest-ai-access.md)를 따른다. 합성 서버 연결·Firebase 초기화 확인과 실제 익명 인증/API·실제 모델 앱 수신 완료는 구분한다.
+
 [제품 PRD](../prd/04-ai-rag.md) · [상세 계약 SPEC](../spec/04-ai-rag.md) · [이번 주 계획](../planning/ai-development-plan.md) · [검증 상태](../qa/ai-api-validation.md)
 
 문서 v0.7 · 2026-11-03 · 상태: 서버 코드·계약은 PR [#12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)로 `ai-develop`에 병합됐다(`ac0141309071c31c980bb51e1501a8fe47a0078d`). 자료·설정 도구를 포함한 새 내부 인수 묶음은 `ai-develop`의 `84d2714`와 JDK 판정 수정 `0237b31` 기준으로 설치·합성 공급자 연결을 검증했다. 실제 앱 인수·Windows/WSL2·운영 배포·`main` 반영은 아직 완료가 아니다.
