@@ -2,7 +2,7 @@
 """Start the private loopback handoff server; never an authentication/production setup."""
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, closing
 import hashlib
 import json
 import os
@@ -325,6 +325,21 @@ def prepare_story(state):
         raise HandoffError("The dedicated integration story could not be prepared; no other database was opened.") from None
 
 
+def check_migration_history(state):
+    """Reject the old AI-only V3 database without changing its contents or history."""
+    database = state / "handoff.db"
+    if not database.exists():
+        return
+    try:
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as connection:
+            found = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='flyway_schema_history'").fetchone()
+            legacy = found and connection.execute("SELECT 1 FROM flyway_schema_history WHERE version='3' AND script='V3__ai_question_requests.sql' AND success=1").fetchone()
+        if legacy:
+            raise HandoffError("Legacy AI-only V3 database detected. Stop the old launcher, back up backend/data/handoff outside the active directory, then start with an empty handoff directory. Never delete data or repair Flyway history in place.")
+    except sqlite3.Error:
+        raise HandoffError("Cannot validate the dedicated database migration history; no history was changed.") from None
+
+
 def client_configuration(info, port, token):
     return {"scope": SCOPE, "baseUrl": f"http://127.0.0.1:{port}", "port": port, "siteId": SITE,
             "storyId": STORY, "auth": {"mode": "developmentToken", "developmentToken": token},
@@ -369,6 +384,7 @@ def main(argv=None):
                 raise HandoffError("The requested loopback port is already in use.") from None
             port = probe.getsockname()[1]
         with private_state(ROOT, info) as (state, saved):
+            check_migration_history(state)
             python, jar = install_and_build(ROOT, state, java, os.environ)
             env = runtime_environment(os.environ, ROOT, info, files, state, saved["developmentToken"], saved["requestHmacKey"], port, python)
             log_path = state / "server.log"

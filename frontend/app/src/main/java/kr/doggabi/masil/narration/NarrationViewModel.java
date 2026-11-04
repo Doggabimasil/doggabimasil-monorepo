@@ -241,7 +241,7 @@ public class NarrationViewModel extends AndroidViewModel
     @Override
     public void onVoiceStarted(String utteranceId, AnswerVoice.Kind kind) {
         // 인물 목소리를 쓸 수 있는 빌드에서 기기 목소리로 대신 읽으면 목소리가 다름을 알린다.
-        voiceNote = kind == AnswerVoice.Kind.DEVICE && voice.hasPersonaVoice()
+        voiceNote = kind == AnswerVoice.Kind.DEVICE
                 ? VoiceNote.DEVICE_VOICE : VoiceNote.NONE;
         notifyVoice();
     }

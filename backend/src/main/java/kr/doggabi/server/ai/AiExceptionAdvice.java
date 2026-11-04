@@ -4,6 +4,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 
+@org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes=AiQuestionController.class)
 class AiExceptionAdvice {
     record Failure(String requestId,AiTypes.Error error) {}
