@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 10 가입 · 정보 입력 (Figma 26:647) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_base">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/layout_top_bar" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="24dp">
+
+                <TextView
+                    style="@style/Text.Headline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineHeight="36sp"
+                    android:text="@string/sign_up_title" />
+
+                <TextView
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineHeight="22sp"
+                    android:text="@string/sign_up_body" />
+
+                <!-- 닉네임 -->
+                <TextView
+                    android:id="@+id/nicknameLabel"
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:labelFor="@id/nicknameInput"
+                    android:text="@string/label_nickname" />
+
+                <EditText
+                    android:id="@+id/nicknameInput"
+                    style="@style/Widget.Masil.TextField"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="8dp"
+                    android:autofillHints="nickname"
+                    android:hint="@string/hint_nickname"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:maxLength="12" />
+
+                <!-- 이메일 -->
+                <TextView
+                    android:id="@+id/emailLabel"
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:labelFor="@id/emailInput"
+                    android:text="@string/label_email" />
+
+                <EditText
+                    android:id="@+id/emailInput"
+                    style="@style/Widget.Masil.TextField"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="8dp"
+                    android:autofillHints="emailAddress"
+                    android:hint="@string/hint_email"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress" />
+
+                <LinearLayout
+                    android:id="@+id/emailErrorRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="assertive"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_error" />
+
+                    <TextView
+                        android:id="@+id/emailErrorText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif"
+                        android:textColor="@color/state_error"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- 비밀번호 -->
+                <TextView
+                    android:id="@+id/passwordLabel"
+                    style="@style/Text.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:labelFor="@id/passwordInput"
+                    android:text="@string/label_password" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp">
+
+                    <EditText
+                        android:id="@+id/passwordInput"
+                        style="@style/Widget.Masil.TextField"
+                        android:layout_width="match_parent"
+                        android:autofillHints="newPassword"
+                        android:hint="@string/hint_password"
+                        android:imeOptions="actionDone"
+                        android:inputType="textPassword"
+                        android:paddingEnd="52dp" />
+
+                    <ImageButton
+                        android:id="@+id/passwordToggle"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="3dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/show_password"
+                        android:src="@drawable/ic_eye"
+                        app:tint="@color/text_soft" />
+                </FrameLayout>
+
+                <!-- 비밀번호 규칙: 충족하면 청록 체크, 아니면 회색 점 -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/ruleLength"
+                        style="@style/Widget.Masil.RuleChip"
+                        android:text="@string/rule_length" />
+
+                    <TextView
+                        android:id="@+id/ruleLetterDigit"
+                        style="@style/Widget.Masil.RuleChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/rule_letter_digit" />
+
+                    <TextView
+                        android:id="@+id/ruleSymbol"
+                        style="@style/Widget.Masil.RuleChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/rule_symbol" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/nextButton"
+                    style="@style/Widget.Masil.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="28dp"
+                    android:enabled="false"
+                    android:text="@string/next" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <include
+        android:id="@+id/toast"
+        layout="@layout/layout_toast" />
+</FrameLayout>

@@ -1,0 +1,100 @@
+package kr.doggabi.server.ai;
+
+import java.nio.file.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
+import java.util.Arrays;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.*;
+import org.springframework.core.env.Environment;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@Configuration
+@EnableScheduling
+class AiConfiguration {
+    @Bean @ConditionalOnMissingBean Clock aiClock() {return Clock.systemUTC();}
+    @Bean AiSettings aiSettings(Environment env) {return AiSettings.from(env);}
+    @Bean @ConditionalOnMissingBean TransactionTemplate aiTransaction(PlatformTransactionManager manager) {
+        return new TransactionTemplate(manager);
+    }
+    private boolean demo(Environment env) {return Arrays.asList(env.getActiveProfiles()).contains("ai-demo");}
+    private void guardDemo(Environment env) {
+        if(!env.getProperty("doggabi.ai.demo.enabled",Boolean.class,false)
+                || !java.util.Set.of("127.0.0.1","::1").contains(env.getProperty("server.address",""))
+                || env.getProperty("doggabi.ai.demo.token","").length()<24)
+            throw new IllegalStateException("AI demo requires explicit enable, loopback binding and a 24+ character token");
+    }
+    /** Synthetic AI credentials never authorize the member or speech endpoints. */
+    @Bean @Profile("ai-demo")
+    kr.doggabi.server.auth.TokenVerifier demoRejectingFirebaseVerifier(Environment env) {
+        guardDemo(env);
+        return token -> { throw new kr.doggabi.server.auth.TokenVerifier.InvalidTokenException("Real Firebase authentication is disabled in ai-demo", null); };
+    }
+    @Bean @ConditionalOnMissingBean(AiMemberVerifier.class)
+    AiMemberVerifier aiMemberVerifier(Environment env) {
+        if(!demo(env)) return token->{throw new AiException(503,"AUTH_VERIFIER_NOT_CONFIGURED");};
+        guardDemo(env);
+        byte[] expected=env.getRequiredProperty("doggabi.ai.demo.token").getBytes(StandardCharsets.UTF_8);
+        return token->{
+            if(!MessageDigest.isEqual(expected,token.getBytes(StandardCharsets.UTF_8))) throw new AiException(401,"AUTH_REQUIRED");
+            return new AiMemberVerifier.VerifiedMember("ai-demo-user",true);
+        };
+    }
+    @Bean AiEvidenceCatalog aiEvidenceCatalog(Environment env,JsonMapper mapper) throws java.io.IOException {
+        JsonNode manifest;
+        if(demo(env) && env.getProperty("doggabi.ai.rag.mode","disabled").equals("fixture")) {
+            guardDemo(env);
+            try(var in=getClass().getResourceAsStream("/ai-demo/evidence.json")) {manifest=mapper.readTree(in);}
+        } else manifest=readOptional(env,"doggabi.ai.rag.manifest",mapper);
+        return new AiEvidenceCatalog(manifest,demo(env));
+    }
+    @Bean AiPresencePolicy aiPresencePolicy(Environment env,JsonMapper mapper) throws java.io.IOException {
+        if(demo(env)) {
+            guardDemo(env);
+            return new AiPresencePolicy(mapper.readTree("""
+                {"approved":true,"maxAgeSeconds":30,"maxAccuracyMeters":50,"maxFutureSkewSeconds":5,
+                 "sites":{"JEONGNEUNG":[{"latitude":37.0,"longitude":127.0,"radiusMeters":150}]}}
+                """));
+        }
+        return new AiPresencePolicy(readOptional(env,"doggabi.ai.presence.config",mapper));
+    }
+    @Bean @ConditionalOnMissingBean(RagGateway.class)
+    RagGateway aiRagGateway(Environment env,JsonMapper mapper) {
+        return switch(env.getProperty("doggabi.ai.rag.mode","disabled")) {
+            case "fixture" -> {
+                if(!demo(env)) throw new IllegalStateException("Synthetic RAG requires the guarded ai-demo profile");
+                guardDemo(env);yield new FixtureRagGateway(mapper);
+            }
+            case "process" -> new ProcessRagGateway(env.getRequiredProperty("doggabi.ai.rag.python"),
+                    env.getRequiredProperty("doggabi.ai.rag.worker"),mapper,
+                    env.getProperty("doggabi.ai.rag.context-supported",Boolean.class,false));
+            case "disabled" -> new RagGateway() {
+                public boolean ready() {return false;}
+                public Execution execute(Input input) {throw new AiException(503,"AI_CONTENT_NOT_READY");}
+            };
+            default -> throw new IllegalStateException("Unknown AI RAG transport mode");
+        };
+    }
+    @Bean @Profile("ai-demo")
+    ApplicationRunner aiDemoData(Environment env,JdbcTemplate jdbc) {
+        guardDemo(env);
+        return args->{
+            jdbc.update("INSERT OR IGNORE INTO users(uid,nickname,provider,terms_version,agreed_at,age_confirmed,status) VALUES('ai-demo-user','AI demo','email','fixture',strftime('%Y-%m-%dT%H:%M:%SZ','now'),1,'active')");
+            jdbc.update("INSERT OR IGNORE INTO stories(story_id,site_id,seq,title,script) VALUES('demo-jeongneung-story','JEONGNEUNG',999,'합성 연동 테스트','합성 연동 테스트 전용 콘텐츠')");
+        };
+    }
+    private JsonNode readOptional(Environment env,String key,JsonMapper mapper) throws java.io.IOException {
+        String name=env.getProperty(key,"");
+        if(name.isBlank()) return null;
+        Path path=Path.of(name);
+        if(!path.isAbsolute() || !Files.isRegularFile(path)) throw new IllegalStateException("AI configuration file requires an existing absolute path");
+        return mapper.readTree(Files.readString(path));
+    }
+}

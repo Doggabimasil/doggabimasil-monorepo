@@ -1,0 +1,1685 @@
+{
+  "scope": "local_experiment_only",
+  "documents": [
+    {
+      "document_id": "H-J1",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉의 주인과 최초 조성·이전",
+      "text": "서울 성북구의 정릉은 조선 태조의 두 번째 왕비인 신덕왕후 강씨의 무덤이다. 신덕왕후가 1396년 사망한 뒤 처음 능을 조성한 곳은 현재의 성북구가 아니라 도성 안 정동 일대였다.\n\n태조는 처음 정릉을 자신의 장래 무덤까지 염두에 둔 수릉으로 조성했지만, 태조 자신은 1408년 건원릉에 묻혔다. 1409년에는 신덕왕후의 정릉이 도성 밖 사을한 산기슭으로 옮겨져 현재의 정릉으로 이어졌다.",
+      "text_sha256": "ebd0667615a10498812b8e52bf5a5e286fab343ed93184ecd19035dc996b8ab3",
+      "source_ids": [
+        "H-J1",
+        "S-J-ENC",
+        "H-J3"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "성북구 정릉을 다른 왕릉의 동명 ‘정릉’과 혼동하지 않음.",
+        "H-J1 연혁의 1406 표제는 본문 및 실록과 불일치하므로 채택하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J1-C1",
+          "source_ids": [
+            "H-J1",
+            "S-J-ENC"
+          ],
+          "locator": "KHS 국가유산 설명 제1~2문단; AKS 정릉 정의·건립 경위 제1문단",
+          "statement": "서울 성북구의 정릉은 조선 태조의 두 번째 왕비인 신덕왕후 강씨의 무덤이다. 신덕왕후가 1396년 사망한 뒤 처음 능을 조성한 곳은 현재의 성북구가 아니라 도성 안 정동 일대였다."
+        },
+        {
+          "claim_id": "H-J1-C2",
+          "source_ids": [
+            "S-J-ENC",
+            "H-J3"
+          ],
+          "locator": "AKS 정릉 건립 경위 제1문단; 실록1409년 음력2월23일 제1기사 첫 문단",
+          "statement": "태조는 처음 정릉을 자신의 장래 무덤까지 염두에 둔 수릉으로 조성했지만, 태조 자신은 1408년 건원릉에 묻혔다. 1409년에는 신덕왕후의 정릉이 도성 밖 사을한 산기슭으로 옮겨져 현재의 정릉으로 이어졌다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉의 신덕왕후·정동 최초 조성과 사을한 이전·태조의 수릉 계획과 건원릉 안장"
+    },
+    {
+      "document_id": "H-J2",
+      "site_id": "JEONGNEUNG",
+      "title": "신덕왕후의 가족과 왕실 내 지위",
+      "text": "신덕왕후 강씨는 강윤성의 딸이며, 고려 말 유력한 신천강씨 가문 출신이다. 한국민족문화대백과사전은 이 가문의 정치적 기반과 이성계 집안과의 혼인 관계를 조선 건국기에 강씨가 지위를 갖게 된 배경으로 설명한다.\n\n강씨는 조선이 건국된 1392년 현비로 책봉되었다. 자녀는 이방번·이방석·경순공주이며, 이방석은 왕세자로 책봉되었다. 가족관계와 세자 책봉은 신덕왕후의 지위를 이해하는 근거이지만, 개인의 속마음이나 특정 행동의 감정을 직접 기록한 자료는 아니다.",
+      "text_sha256": "bcb08ee5901e4a1cc34fed01e56d46b55605ff7ff88d7e5b29a228e5aa47fdfa",
+      "source_ids": [
+        "H-J2",
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "정확한 출생연도는 출처 간 차이가 있어 확정하지 않음.",
+        "왕자의 난 전체 경과와 사망 원인은 이 문서로 확장하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J2-C1",
+          "source_ids": [
+            "H-J2"
+          ],
+          "locator": "AKS 신덕왕후 개설 및 생애 및 활동사항 제1~2문단",
+          "statement": "신덕왕후 강씨는 강윤성의 딸이며, 고려 말 유력한 신천강씨 가문 출신이다. 한국민족문화대백과사전은 이 가문의 정치적 기반과 이성계 집안과의 혼인 관계를 조선 건국기에 강씨가 지위를 갖게 된 배경으로 설명한다."
+        },
+        {
+          "claim_id": "H-J2-C2",
+          "source_ids": [
+            "H-J2",
+            "H-J1"
+          ],
+          "locator": "AKS 신덕왕후 생애 및 활동사항1392년 현비 문단·마지막 소생 문단; KHS 설명 제2문단",
+          "statement": "강씨는 조선이 건국된 1392년 현비로 책봉되었다. 자녀는 이방번·이방석·경순공주이며, 이방석은 왕세자로 책봉되었다. 가족관계와 세자 책봉은 신덕왕후의 지위를 이해하는 근거이지만, 개인의 속마음이나 특정 행동의 감정을 직접 기록한 자료는 아니다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "신덕왕후 강씨의 가문·혼인 관계·현비 책봉·자녀와 왕세자 책봉"
+    },
+    {
+      "document_id": "H-J3",
+      "site_id": "JEONGNEUNG",
+      "title": "1409년 정릉 천장의 기록상 이유",
+      "text": "『태종실록』 태종 9년 2월 23일 기사는 신덕왕후의 무덤을 사을한 산기슭으로 옮겼다고 기록한다. 의정부는 옛 제왕의 능묘가 도성 밖에 있다는 점과 당시 정릉이 사신의 숙소에 가깝다는 점을 이전의 이유로 제시했고, 임금은 이를 따랐다.\n\n이 기사에는 이전 뒤 제례 방식에 관한 논의도 함께 나온다. 예조가 인용한 하남 공현의 안릉은 송나라 선조의 사례이며, 신덕왕후를 한강 남쪽 공현으로 다시 옮겼다는 기록이 아니다. 정릉의 실제 이전지와 제례를 정하기 위해 제시한 중국의 선례는 서로 구별된다.",
+      "text_sha256": "b3712ea6dd027637bd1d5194b7ff961ca5c3c58ae3f409618188d5617160dc0f",
+      "source_ids": [
+        "H-J3"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "기록에 제시된 이유와 태종의 내면적 동기를 동일시하지 않음.",
+        "기사 날짜는 음력 표기. 한강 남쪽 공현으로의 재이장 주장은 현재 채택하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J3-C1",
+          "source_ids": [
+            "H-J3"
+          ],
+          "locator": "실록1409년 음력2월23일 제1기사 국역 제1~3문단 및 대응 원문",
+          "statement": "『태종실록』 태종 9년 2월 23일 기사는 신덕왕후의 무덤을 사을한 산기슭으로 옮겼다고 기록한다. 의정부는 옛 제왕의 능묘가 도성 밖에 있다는 점과 당시 정릉이 사신의 숙소에 가깝다는 점을 이전의 이유로 제시했고, 임금은 이를 따랐다."
+        },
+        {
+          "claim_id": "H-J3-C2",
+          "source_ids": [
+            "H-J3"
+          ],
+          "locator": "동기사 예조의 문헌통고·송 선조 안릉 인용 문단 및 대응 원문",
+          "statement": "이 기사에는 이전 뒤 제례 방식에 관한 논의도 함께 나온다. 예조가 인용한 하남 공현의 안릉은 송나라 선조의 사례이며, 신덕왕후를 한강 남쪽 공현으로 다시 옮겼다는 기록이 아니다. 정릉의 실제 이전지와 제례를 정하기 위해 제시한 중국의 선례는 서로 구별된다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 이전의 기록상 이유·도성 밖 입지와 사신 숙소·공현 안릉의 중국 제례 선례"
+    },
+    {
+      "document_id": "H-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "1410년 광통교 수리와 옛 정릉의 돌",
+      "text": "『태종실록』 태종 10년 8월 8일 기사는 큰비로 피해가 난 상황에서 광통교를 고치는 일을 다룬다. 의정부는 흙다리가 비를 만나 무너져 통행에 문제가 생긴다는 이유로 옛 정릉 터의 돌을 사용해 돌다리로 만들자고 건의했고, 태종은 허락했다.\n\n이 기록은 능을 옮긴 이듬해 옛 능역의 석재를 다리 공사에 사용하도록 한 결정의 근거다. 다만 이 기사 자체는 어떤 조각을 어느 방향으로 놓았는지, 왕비를 모욕하려는 의도가 있었는지까지 설명하지 않는다.",
+      "text_sha256": "6304d0449d981f967dc4820e1fc16f2f6f50c0c5d4fb919f5515af9b85a693d0",
+      "source_ids": [
+        "H-J4"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "석재 재사용 사실을 고의 훼손 동기의 입증으로 확대하지 않음.",
+        "현존 광통교의 모든 부재별 출처를 이 기사만으로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J4-C1",
+          "source_ids": [
+            "H-J4"
+          ],
+          "locator": "실록1410년 음력8월8일 제1기사 국역 큰비·의정부 건의·허락 및 대응 원문",
+          "statement": "『태종실록』 태종 10년 8월 8일 기사는 큰비로 피해가 난 상황에서 광통교를 고치는 일을 다룬다. 의정부는 흙다리가 비를 만나 무너져 통행에 문제가 생긴다는 이유로 옛 정릉 터의 돌을 사용해 돌다리로 만들자고 건의했고, 태종은 허락했다."
+        },
+        {
+          "claim_id": "H-J4-C2",
+          "source_ids": [
+            "H-J4"
+          ],
+          "locator": "동 기사 전체의 기술 범위에 대한 한계 설명; 모욕 의도·부재별 증명은 기사에 없음",
+          "statement": "이 기록은 능을 옮긴 이듬해 옛 능역의 석재를 다리 공사에 사용하도록 한 결정의 근거다. 다만 이 기사 자체는 어떤 조각을 어느 방향으로 놓았는지, 왕비를 모욕하려는 의도가 있었는지까지 설명하지 않는다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "광통교 수리와 옛 정릉 석재 재사용·큰비 피해와 태종의 승인·재사용 의도 해석 한계"
+    },
+    {
+      "document_id": "H-J5",
+      "site_id": "JEONGNEUNG",
+      "title": "1669년 신덕왕후 부묘와 정릉 정비",
+      "text": "신덕왕후의 신주를 종묘에 모시고 정릉의 지위를 회복하려는 논의는 선조 때에도 있었지만 성사되지 않았다. 현종 때에는 예와 왕실의 정통성을 둘러싼 논의 속에서 송시열 등이 부묘를 다시 건의했다.\n\n1669년에는 부묘가 이루어지고 정릉의 정자각·재실 등을 정비했다. 이는 신덕왕후를 왕실 제례에 다시 모시는 조치와 능역 정비가 연결된 사건이다. 이때 모든 석물이 새로 만들어졌는지는 출처의 설명이 일치하지 않는다.",
+      "text_sha256": "7f4ee2befc7c8d08834f29cb4f9fa41df6d768e67b014c6dc60b8836e82871b5",
+      "source_ids": [
+        "H-J2",
+        "S-J-ENC",
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "1669년 부묘·건물 정비와 개별 석물 제작연대를 분리함.",
+        "현종대 제작설과 16세기 후반 양식설 중 하나를 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J5-C1",
+          "source_ids": [
+            "H-J2",
+            "S-J-ENC"
+          ],
+          "locator": "AKS 신덕왕후1581년 시도·현종대 예설·1669년 문단; AKS 정릉 건립 경위 제3~4문단",
+          "statement": "신덕왕후의 신주를 종묘에 모시고 정릉의 지위를 회복하려는 논의는 선조 때에도 있었지만 성사되지 않았다. 현종 때에는 예와 왕실의 정통성을 둘러싼 논의 속에서 송시열 등이 부묘를 다시 건의했다."
+        },
+        {
+          "claim_id": "H-J5-C2",
+          "source_ids": [
+            "S-J-ENC",
+            "H-J1"
+          ],
+          "locator": "AKS 정릉 건립 경위 제4문단·변천 제1문단과 KHS 설명 제3문단의 제작 시기 설명 차이",
+          "statement": "1669년에는 부묘가 이루어지고 정릉의 정자각·재실 등을 정비했다. 이는 신덕왕후를 왕실 제례에 다시 모시는 조치와 능역 정비가 연결된 사건이다. 이때 모든 석물이 새로 만들어졌는지는 출처의 설명이 일치하지 않는다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1669년 신덕왕후 부묘·정릉 정자각과 재실의 후대 건물 정비·석물 제작 연대의 출처 이견"
+    },
+    {
+      "document_id": "H-J6",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉 석물의 배치와 남아 있는 초기 부재",
+      "text": "현재 정릉 능침에는 봉분 앞의 혼유석과 장명등, 주변의 문석인·망주석·석마·석양·석호 등이 배치되어 있다. 병풍석·난간석·무석인은 갖추지 않은 것으로 공식 설명과 성북마을아카이브가 안내한다.\n\n장명등과 혼유석 아래를 받치는 고석은 옛 정릉에서 옮겨 온 부재라는 점이 여러 설명에서 공통된다. 따라서 정릉을 볼 때는 모든 석물이 같은 때 만들어졌다고 보기보다, 초기 부재가 남은 부분과 후대 정비를 거친 부분을 나누어 살펴볼 수 있다.",
+      "text_sha256": "f4aa0d148e4c670479ab940b13f5ab672b0886b1e22ca8644a09ca15b6e1fbec",
+      "source_ids": [
+        "H-J1",
+        "S-J-STONE",
+        "S-J-ENC"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "없는 석물을 ‘누가 부숴서 사라졌다’고 추정하지 않음.",
+        "현장 접근 가능 범위는 별도 운영 정보 확인이 필요함."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J6-C1",
+          "source_ids": [
+            "H-J1",
+            "S-J-STONE",
+            "S-J-ENC"
+          ],
+          "locator": "KHS 국가유산 설명 제3문단; 성북 정릉 석물 설명 문단; AKS 정릉 형태와 특징 제1문단",
+          "statement": "현재 정릉 능침에는 봉분 앞의 혼유석과 장명등, 주변의 문석인·망주석·석마·석양·석호 등이 배치되어 있다. 병풍석·난간석·무석인은 갖추지 않은 것으로 공식 설명과 성북마을아카이브가 안내한다."
+        },
+        {
+          "claim_id": "H-J6-C2",
+          "source_ids": [
+            "H-J1",
+            "S-J-ENC"
+          ],
+          "locator": "KHS 설명 제3문단; AKS 정릉 건립 경위 제2문단 및 변천 제1문단",
+          "statement": "장명등과 혼유석 아래를 받치는 고석은 옛 정릉에서 옮겨 온 부재라는 점이 여러 설명에서 공통된다. 따라서 정릉을 볼 때는 모든 석물이 같은 때 만들어졌다고 보기보다, 초기 부재가 남은 부분과 후대 정비를 거친 부분을 나누어 살펴볼 수 있다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 석물 배치와 갖추지 않은 석물·장명등과 고석의 초기 부재"
+    },
+    {
+      "document_id": "H-J7",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉 장명등의 형태와 상징",
+      "text": "정릉의 장명등은 봉분 앞에 두는 석등이며 사각 형식이다. 한국민족문화대백과사전의 「장명등」 항목은 정릉의 형식이 고려 공민왕과 노국대장공주의 현정릉 장명등을 따른다고 설명한다.\n\n장명등은 받침 부분 위에 창이 뚫린 화사석을 놓고 지붕돌인 옥개석을 얹는 구조다. 오래 밝힌다는 이름에는 죽은 이를 위한 기원, 사악한 기운을 물리침, 후손의 장생과 복을 바라는 상징이 담겨 있다. 학술 해설은 실제 점등 사례와 별개로 상징적 석물의 의미가 더 컸다고 설명한다.",
+      "text_sha256": "bed0582793688eff97a59be52cca0d55d67ca521287cecc146ee5cd6f24fc0b7",
+      "source_ids": [
+        "S-J-LAMP"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "상징 설명을 초자연적 효능의 사실로 말하지 않음.",
+        "오늘날 매일 밤 점등한다는 운영 정보로 바꾸지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J7-C1",
+          "source_ids": [
+            "S-J-LAMP"
+          ],
+          "locator": "AKS 장명등 정의 및 형태와 제작 방식 제1~2문단",
+          "statement": "정릉의 장명등은 봉분 앞에 두는 석등이며 사각 형식이다. 한국민족문화대백과사전의 「장명등」 항목은 정릉의 형식이 고려 공민왕과 노국대장공주의 현정릉 장명등을 따른다고 설명한다."
+        },
+        {
+          "claim_id": "H-J7-C2",
+          "source_ids": [
+            "S-J-LAMP"
+          ],
+          "locator": "AKS 장명등 변천 및 현황 제1문단",
+          "statement": "장명등은 받침 부분 위에 창이 뚫린 화사석을 놓고 지붕돌인 옥개석을 얹는 구조다. 오래 밝힌다는 이름에는 죽은 이를 위한 기원, 사악한 기운을 물리침, 후손의 장생과 복을 바라는 상징이 담겨 있다. 학술 해설은 실제 점등 사례와 별개로 상징적 석물의 의미가 더 컸다고 설명한다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 장명등의 사각 형식·현정릉 선례·화사석과 옥개석 구조·기원과 후손의 복 상징"
+    },
+    {
+      "document_id": "H-J8",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉 표석과 신덕고황후라는 명칭",
+      "text": "정릉 비각의 표석은 1770년에 세운 것으로 설명된다. 처음에는 조선의 신덕왕후 정릉임을 나타내는 글을 새겼으며, 1899년에는 표면을 갈아 고종의 글씨로 대한의 신덕고황후 정릉이라는 명칭을 새겼다.\n\n국가유산청 해설도 1899년 신덕고황후 추존을 기록한다. 따라서 왕후와 고황후라는 호칭은 서로 다른 무덤 주인을 뜻하지 않고, 같은 인물에게 후대에 더해진 지위를 반영한다.",
+      "text_sha256": "07c40c51e47d5d0abfe7351981852fc0e4d7c7e0330a2c3802c182ac34e7ae03",
+      "source_ids": [
+        "S-J-ENC",
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "1899년을 무덤의 최초 조성연도로 설명하지 않음.",
+        "현재 비문 전체의 판독본은 별도 미확보."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J8-C1",
+          "source_ids": [
+            "S-J-ENC"
+          ],
+          "locator": "AKS 정릉 형태와 특징의 표석 문단(1770년 건립·1899년 재각)",
+          "statement": "정릉 비각의 표석은 1770년에 세운 것으로 설명된다. 처음에는 조선의 신덕왕후 정릉임을 나타내는 글을 새겼으며, 1899년에는 표면을 갈아 고종의 글씨로 대한의 신덕고황후 정릉이라는 명칭을 새겼다."
+        },
+        {
+          "claim_id": "H-J8-C2",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "KHS 설명 제3문단 마지막 추존 문장",
+          "statement": "국가유산청 해설도 1899년 신덕고황후 추존을 기록한다. 따라서 왕후와 고황후라는 호칭은 서로 다른 무덤 주인을 뜻하지 않고, 같은 인물에게 후대에 더해진 지위를 반영한다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 표석의 건립과 재각·신덕고황후 추존·왕후와 고황후 호칭의 관계"
+    },
+    {
+      "document_id": "H-J9",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉과 흥천사의 추모·제례 관계",
+      "text": "흥천사는 신덕왕후의 명복을 비는 기능을 가진 사찰로 정릉과 연결된다. 한국민족문화대백과사전은 신덕왕후의 기일에 제사를 지내는 일과 능을 위해 마련된 사찰의 역할을 함께 설명한다.\n\n「신덕왕후」 항목은 1399년 기일 제사에 흥천사를 원당으로 삼았고 태상왕이 된 태조도 참여했다고 서술한다. 이 연결은 정릉이 매장 장소일 뿐 아니라 제사와 추모를 중심으로 주변 공간과 관계를 맺었던 곳임을 보여준다.",
+      "text_sha256": "6cf4bef38a3882246eee4a76d5f4818a221b380e56b59ced8ee45961af71ae94",
+      "source_ids": [
+        "S-J-TEMPLE",
+        "H-J2"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "흥천사 항목의 신덕왕후 사망연도 1395는 채택하지 않음.",
+        "현재 흥천사 건물의 연혁을 정릉의 건립 연혁으로 섞지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H-J9-C1",
+          "source_ids": [
+            "S-J-TEMPLE"
+          ],
+          "locator": "AKS 삼각산 흥천사 정의 및 내용 제2문단(능침사·기신재)",
+          "statement": "흥천사는 신덕왕후의 명복을 비는 기능을 가진 사찰로 정릉과 연결된다. 한국민족문화대백과사전은 신덕왕후의 기일에 제사를 지내는 일과 능을 위해 마련된 사찰의 역할을 함께 설명한다."
+        },
+        {
+          "claim_id": "H-J9-C2",
+          "source_ids": [
+            "H-J2"
+          ],
+          "locator": "AKS 신덕왕후 생애 및 활동사항1399년 기신재·태상왕 참여 문단",
+          "statement": "「신덕왕후」 항목은 1399년 기일 제사에 흥천사를 원당으로 삼았고 태상왕이 된 태조도 참여했다고 서술한다. 이 연결은 정릉이 매장 장소일 뿐 아니라 제사와 추모를 중심으로 주변 공간과 관계를 맺었던 곳임을 보여준다."
+        }
+      ],
+      "collected_at": "2026-11-02T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉과 흥천사 관계·신덕왕후 명복과 기일 제사·원당 역할과 태조의 참여"
+    },
+    {
+      "document_id": "C-J1",
+      "site_id": "JEONGNEUNG",
+      "title": "1396년 신덕왕후(현비)의 사망",
+      "text": "1396년(태조 5) 음력 8월 현비의 병이 위독해져 판내시부사 이득분의 집으로 거처를 옮겼고, 태조가 그 집에 거둥했다. 현비는 1396년 음력 8월 13일 밤 이득분의 집에서 세상을 떠났고, 태조는 조회와 저자를 10일 동안 멈추게 했다.",
+      "text_sha256": "4913e95cec3259008e598ed034b55523023b3eff96e2bafd168d11f64fbb83e3",
+      "source_ids": [
+        "C-SIL-1396-0809",
+        "C-SIL-1396-0812",
+        "C-SIL-1396-0813"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "기사 날짜는 음력이며 양력 날짜로 바꾸지 않음.",
+        "태조의 감정 표현을 창작 대사로 확장하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J1-C1",
+          "source_ids": [
+            "C-SIL-1396-0809",
+            "C-SIL-1396-0812"
+          ],
+          "locator": "C-SIL-1396-0809: 태조실록 10권, 태조 5년 8월 9일 기사; C-SIL-1396-0812: 태조실록 10권, 태조 5년 8월 12일 제2기사",
+          "statement": "1396년(태조 5) 음력 8월 현비의 병이 위독해져 판내시부사 이득분의 집으로 거처를 옮겼고, 태조가 그 집에 거둥했다."
+        },
+        {
+          "claim_id": "C-J1-C2",
+          "source_ids": [
+            "C-SIL-1396-0813"
+          ],
+          "locator": "C-SIL-1396-0813: 태조실록 10권, 태조 5년 8월 13일 무술 1/1 기사; 태백산사고본 3책 10권 3장 B면; 국편영인본 1책 95면",
+          "statement": "현비는 1396년 음력 8월 13일 밤 이득분의 집에서 세상을 떠났고, 태조는 조회와 저자를 10일 동안 멈추게 했다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1396년 신덕왕후(현비)의 병환과 이득분의 집에서의 사망·조회와 저자 10일 정지"
+    },
+    {
+      "document_id": "C-J2",
+      "site_id": "JEONGNEUNG",
+      "title": "사망 직후 현비 존호 논의",
+      "text": "1396년 음력 8월 28일 봉상시는 현비의 존호로 효소·소순·소헌 등을 의논해 올렸다. 이 기사에는 제안된 후보만 나오며, 확정된 존호나 ‘신덕’이라는 이름은 나오지 않는다.",
+      "text_sha256": "909b49f4cde713e9dda57f7a7ab9dc1e011f5f8c18c5526e66b1ec41e1cc820b",
+      "source_ids": [
+        "C-SIL-1396-0828"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "‘신덕’ 시호가 언제 정해졌는지는 이 기사로 답하지 않음.",
+        "제안 후보를 확정 존호로 말하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J2-C1",
+          "source_ids": [
+            "C-SIL-1396-0828"
+          ],
+          "locator": "C-SIL-1396-0828: 태조실록 10권, 태조 5년 8월 28일 계축 기사",
+          "statement": "1396년 음력 8월 28일 봉상시는 현비의 존호로 효소·소순·소헌 등을 의논해 올렸다."
+        },
+        {
+          "claim_id": "C-J2-C2",
+          "source_ids": [
+            "C-SIL-1396-0828"
+          ],
+          "locator": "C-SIL-1396-0828: 태조실록 10권, 태조 5년 8월 28일 계축 기사",
+          "statement": "이 기사에는 제안된 후보만 나오며, 확정된 존호나 ‘신덕’이라는 이름은 나오지 않는다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1396년 봉상시의 현비 존호 후보 효소·소순·소헌 논의와 확정 기록의 한계"
+    },
+    {
+      "document_id": "C-J3",
+      "site_id": "JEONGNEUNG",
+      "title": "1669년 10월 1일 신덕왕후 부묘",
+      "text": "1669년(현종 10) 음력 10월 1일 신덕왕후의 신주를 태묘에 모시는 부묘가 거행됐고, 현종은 대신을 보내 제사를 대신 지내게 했다. 부묘를 맞아 사면령을 내리고 백관의 품계를 올렸다. 같은 날 옥책문으로 신덕왕후에게 ‘순원현경’이라는 휘호를 소급해 올렸다. 국가유산청 설명은 1669년 송시열 등의 상소로 신주를 종묘에 모시고 정릉을 현재의 모습으로 다시 조성했다고 설명한다.",
+      "text_sha256": "e32e9624b84ab0c716cefcc39731638e82d76effbd478e9f63651cfc6f236ad0",
+      "source_ids": [
+        "C-SIL-1669-1001-1",
+        "C-SIL-1669-1001-2",
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "출전은 『현종실록』이 아닌 『현종개수실록』임을 구별."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J3-C1",
+          "source_ids": [
+            "C-SIL-1669-1001-1"
+          ],
+          "locator": "C-SIL-1669-1001-1: 현종개수실록 21권, 현종 10년 10월 1일 신유 1/4 기사",
+          "statement": "1669년(현종 10) 음력 10월 1일 신덕왕후의 신주를 태묘에 모시는 부묘가 거행됐고, 현종은 대신을 보내 제사를 대신 지내게 했다."
+        },
+        {
+          "claim_id": "C-J3-C2",
+          "source_ids": [
+            "C-SIL-1669-1001-1"
+          ],
+          "locator": "C-SIL-1669-1001-1: 현종개수실록 21권, 현종 10년 10월 1일 신유 1/4 기사",
+          "statement": "부묘를 맞아 사면령을 내리고 백관의 품계를 올렸다."
+        },
+        {
+          "claim_id": "C-J3-C3",
+          "source_ids": [
+            "C-SIL-1669-1001-2"
+          ],
+          "locator": "C-SIL-1669-1001-2: 현종개수실록 21권, 현종 10년 10월 1일 신유 2/4 기사",
+          "statement": "같은 날 옥책문으로 신덕왕후에게 ‘순원현경’이라는 휘호를 소급해 올렸다."
+        },
+        {
+          "claim_id": "C-J3-C4",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명 본문·지정 정보",
+          "statement": "국가유산청 설명은 1669년 송시열 등의 상소로 신주를 종묘에 모시고 정릉을 현재의 모습으로 다시 조성했다고 설명한다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1669년 10월 1일 신덕왕후 태묘 부묘·대신 섭행·사면과 휘호 순원현경 옥책문"
+    },
+    {
+      "document_id": "C-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "옛 정릉의 목재·석물 재사용과 현재 광통교의 부재",
+      "text": "국가유산청 설명에 따르면 정릉을 옮긴 뒤 남은 목재와 석물은 태평관과 청계천 광통교 복구에 쓰였고, 신덕왕후는 태조의 왕비로 인정받지 못했다. 한국민족문화대백과사전은 이때 옮겨진 석물이 장명등과 고석뿐이고 나머지는 원래 자리에 묻어 두었다가 1410년 광통교를 돌다리로 지을 때 사용했다고 설명한다. 현재 청계천 광통교에는 정릉의 병풍석 등이 남아 있다.",
+      "text_sha256": "55d6b7137b4001f0ce43892254d1bcdd8c287977d85060fdac44db306d598ca1",
+      "source_ids": [
+        "H-J1",
+        "S-J-ENC"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "신장석을 거꾸로 놓았다거나 모욕 의도가 있었다는 해석은 이 자료로 단정하지 않음(H-J4 제약과 동일).",
+        "태평관 재사용은 국가유산청 설명이며 실록 기사로는 아직 확인하지 않음.",
+        "현재 정릉 석물의 제작 시기는 출처 간 이견(H-J1 현종대 재조성, S-J-ENC 양식상 16세기 후반)이 있으므로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J4-C1",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명 본문·지정 정보",
+          "statement": "국가유산청 설명에 따르면 정릉을 옮긴 뒤 남은 목재와 석물은 태평관과 청계천 광통교 복구에 쓰였고, 신덕왕후는 태조의 왕비로 인정받지 못했다."
+        },
+        {
+          "claim_id": "C-J4-C2",
+          "source_ids": [
+            "S-J-ENC"
+          ],
+          "locator": "S-J-ENC: 본문 역사적 변천·현황 문단",
+          "statement": "한국민족문화대백과사전은 이때 옮겨진 석물이 장명등과 고석뿐이고 나머지는 원래 자리에 묻어 두었다가 1410년 광통교를 돌다리로 지을 때 사용했다고 설명한다."
+        },
+        {
+          "claim_id": "C-J4-C3",
+          "source_ids": [
+            "S-J-ENC"
+          ],
+          "locator": "S-J-ENC: 본문 역사적 변천·현황 문단",
+          "statement": "현재 청계천 광통교에는 정릉의 병풍석 등이 남아 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "옛 정릉 목재·석물의 태평관과 광통교 재사용·장명등과 고석 이전·광통교에 남은 병풍석"
+    },
+    {
+      "document_id": "C-J5",
+      "site_id": "JEONGNEUNG",
+      "title": "신덕왕후의 혼인 형태와 세자 책봉의 여파",
+      "text": "신덕왕후는 고려의 풍습에 따라 태조의 경처, 즉 서울에서 결혼한 부인이 됐고 1392년 조선 건국 뒤 최초의 왕비인 현비로 책봉됐다. 둘째 아들 방석을 왕세자로 책봉시켰으나 이 일로 왕자의 난이 일어나 정치적으로 혼란해졌다.",
+      "text_sha256": "3f7385cf5c9f8cdff45a44400954c51bc16311e51f8c1935fcae97f600818bff",
+      "source_ids": [
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "왕자의 난의 세부 경과·인물 처분은 이 자료로 설명하지 않음.",
+        "‘둘째 아들’은 신덕왕후 소생 기준 표현이며 H-J2의 자녀 목록과 대조해 검수."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J5-C1",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명 본문·지정 정보",
+          "statement": "신덕왕후는 고려의 풍습에 따라 태조의 경처, 즉 서울에서 결혼한 부인이 됐고 1392년 조선 건국 뒤 최초의 왕비인 현비로 책봉됐다."
+        },
+        {
+          "claim_id": "C-J5-C2",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명 본문·지정 정보",
+          "statement": "둘째 아들 방석을 왕세자로 책봉시켰으나 이 일로 왕자의 난이 일어나 정치적으로 혼란해졌다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "신덕왕후의 경처 혼인과 현비 책봉·방석의 왕세자 책봉과 왕자의 난"
+    },
+    {
+      "document_id": "C-J6",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉의 사적 지정과 첫 왕릉이라는 위상",
+      "text": "서울 정릉은 1970년 5월 26일 사적으로 지정됐다. 한국민족문화대백과사전은 정릉을 사실상 조선에서 가장 처음 조성된 왕릉이라고 설명한다.",
+      "text_sha256": "3c2560c5585b6ba568d7939c879b8b201e76ee853a889c51799ff5bb8d4434ff",
+      "source_ids": [
+        "H-J1",
+        "S-J-ENC"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "‘사실상’ 한정어를 유지하고 공식 서열처럼 단정하지 않음.",
+        "유네스코 세계유산 포함 여부는 이 자료로 답하지 않음(미확인 항목 참조).",
+        "‘사실상 첫 왕릉’은 백과사전 집필자의 학술 설명으로 소개."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "C-J6-C1",
+          "source_ids": [
+            "H-J1",
+            "S-J-ENC"
+          ],
+          "locator": "H-J1: 국가유산 설명 본문·지정 정보; S-J-ENC: 본문 역사적 변천·현황 문단",
+          "statement": "서울 정릉은 1970년 5월 26일 사적으로 지정됐다."
+        },
+        {
+          "claim_id": "C-J6-C2",
+          "source_ids": [
+            "S-J-ENC"
+          ],
+          "locator": "S-J-ENC: 본문 역사적 변천·현황 문단",
+          "statement": "한국민족문화대백과사전은 정릉을 사실상 조선에서 가장 처음 조성된 왕릉이라고 설명한다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "서울 정릉의 1970년 사적 지정·사실상 조선 최초의 왕릉"
+    },
+    {
+      "document_id": "D-J1",
+      "site_id": "JEONGNEUNG",
+      "title": "홍살문의 위치와 모양",
+      "text": "궁능유적본부 설명에 따르면 홍살문은 능역의 가장 아래쪽, 정자각 남쪽의 향로·어로가 시작되는 곳에 신성구역임을 표시하려고 세운 문이다. 홍살문은 둥근 기둥 두 개 위에 지붕 없이 화살 모양의 나무를 나란히 세우고 가운데에 태극 문양을 그린 붉은 나무 문이다. 언제부터 어떤 이유로 세웠는지는 문헌 기록이 없어 확실히 알 수 없다. 국가유산청 보수 이력에는 2012년 정릉 홍살문 교체 작업이 기록되어 있다.",
+      "text_sha256": "1871ee4180394c055ab862e38e544551d058174368c5c86cf98ffa03e91a52e5",
+      "source_ids": [
+        "ENC-HONGSAL",
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음.",
+        "홍살문의 기원·의미를 단정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J1-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 홍살문은 능역의 가장 아래쪽, 정자각 남쪽의 향로·어로가 시작되는 곳에 신성구역임을 표시하려고 세운 문이다."
+        },
+        {
+          "claim_id": "D-J1-C2",
+          "source_ids": [
+            "ENC-HONGSAL"
+          ],
+          "locator": "ENC-HONGSAL: 정의·내용",
+          "statement": "홍살문은 둥근 기둥 두 개 위에 지붕 없이 화살 모양의 나무를 나란히 세우고 가운데에 태극 문양을 그린 붉은 나무 문이다. 언제부터 어떤 이유로 세웠는지는 문헌 기록이 없어 확실히 알 수 없다."
+        },
+        {
+          "claim_id": "D-J1-C3",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "국가유산청 보수 이력에는 2012년 정릉 홍살문 교체 작업이 기록되어 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 홍살문의 위치·모양·태극 문양과 2012년 교체"
+    },
+    {
+      "document_id": "D-J2",
+      "site_id": "JEONGNEUNG",
+      "title": "향로·어로와 정자각 계단",
+      "text": "정자각 앞에는 박석을 깐 향로와 어로가 있고, 향로·어로 맨 앞에 홍살문이 놓인다. 궁능유적본부 설명에 따르면 정자각 동쪽의 향로계는 향을 모시고 가는 길과 이어지며, 임금도 이 계단으로 오르지 못하고 옆의 어로계를 이용했다. 정자각 서쪽 계단은 수라간에서 준비한 음식을 나르거나 제사 뒤 축문을 태우러 예감으로 갈 때 쓰였다.",
+      "text_sha256": "cb6a017b28b33c398c559b1606f5e98d4a5a34ef05504d7e9d36664a914d639a",
+      "source_ids": [
+        "ENC-JEONGJAGAK",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J2-C1",
+          "source_ids": [
+            "ENC-JEONGJAGAK"
+          ],
+          "locator": "ENC-JEONGJAGAK: 정의·개설·내용",
+          "statement": "정자각 앞에는 박석을 깐 향로와 어로가 있고, 향로·어로 맨 앞에 홍살문이 놓인다."
+        },
+        {
+          "claim_id": "D-J2-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 정자각 동쪽의 향로계는 향을 모시고 가는 길과 이어지며, 임금도 이 계단으로 오르지 못하고 옆의 어로계를 이용했다."
+        },
+        {
+          "claim_id": "D-J2-C3",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "정자각 서쪽 계단은 수라간에서 준비한 음식을 나르거나 제사 뒤 축문을 태우러 예감으로 갈 때 쓰였다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정자각 앞 향로·어로와 향로계·어로계·서쪽 계단의 쓰임"
+    },
+    {
+      "document_id": "D-J3",
+      "site_id": "JEONGNEUNG",
+      "title": "정자각의 구조와 정릉 정자각",
+      "text": "정자각은 왕릉 제향을 위한 건물로, 정전과 배위청이 결합한 丁자형 평면이어서 정자각이라고 부른다. 배위청은 나무 기둥만 세우고 사방을 열어 두어 제사 때 움직이기 편하게 했다. 현존하는 조선 왕릉 정자각은 대부분 정전 3칸, 배위청 2칸의 5칸 건물이다. 국가유산청 보수 이력에는 1987년 정릉 정자각의 연목 이상 해체와 기단·계단 완전 해체 보수가 기록되어 있다.",
+      "text_sha256": "08c4b4a57c25f80b23874aa8c3f13dd2f0511768e410f3d6b25ae8f6351987ee",
+      "source_ids": [
+        "ENC-JEONGJAGAK",
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음.",
+        "정릉 정자각의 칸수는 이 자료로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J3-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "정자각은 왕릉 제향을 위한 건물로, 정전과 배위청이 결합한 丁자형 평면이어서 정자각이라고 부른다."
+        },
+        {
+          "claim_id": "D-J3-C2",
+          "source_ids": [
+            "ROYAL-ACAD",
+            "ENC-JEONGJAGAK"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명; ENC-JEONGJAGAK: 정의·개설·내용",
+          "statement": "배위청은 나무 기둥만 세우고 사방을 열어 두어 제사 때 움직이기 편하게 했다. 현존하는 조선 왕릉 정자각은 대부분 정전 3칸, 배위청 2칸의 5칸 건물이다."
+        },
+        {
+          "claim_id": "D-J3-C3",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "국가유산청 보수 이력에는 1987년 정릉 정자각의 연목 이상 해체와 기단·계단 완전 해체 보수가 기록되어 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정자각의 정전·배위청 丁자형 구조와 정릉 정자각 보수"
+    },
+    {
+      "document_id": "D-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "수라간과 수복방",
+      "text": "궁능유적본부 설명에 따르면 수라간은 제향 때 간단히 음식을 데우거나 조리하는 곳이고, 수복방은 능을 지키는 능지기가 임시로 머무는 곳이다. 일반적으로 수라간은 정자각 서남쪽, 수복방은 정자각 동남쪽에 있다. 국가유산청 보수 이력에는 1998~1999년 정릉 수복방 복원과 2014년 정릉 수라청 복원이 기록되어 있다.",
+      "text_sha256": "40ded8b280e061fe79887ba740d472a7d6cba2238610341b3ced37353fe59338",
+      "source_ids": [
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음.",
+        "정릉 보수 이력의 명칭은 ‘수라청’이며 수라간과 같은 시설로 단정하지 않고 기록 명칭을 그대로 씀."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J4-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 수라간은 제향 때 간단히 음식을 데우거나 조리하는 곳이고, 수복방은 능을 지키는 능지기가 임시로 머무는 곳이다."
+        },
+        {
+          "claim_id": "D-J4-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "일반적으로 수라간은 정자각 서남쪽, 수복방은 정자각 동남쪽에 있다."
+        },
+        {
+          "claim_id": "D-J4-C3",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "국가유산청 보수 이력에는 1998~1999년 정릉 수복방 복원과 2014년 정릉 수라청 복원이 기록되어 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "수라간과 수복방의 역할·위치와 정릉 수복방·수라청 복원"
+    },
+    {
+      "document_id": "D-J5",
+      "site_id": "JEONGNEUNG",
+      "title": "재실의 역할",
+      "text": "궁능유적본부 설명에 따르면 재실은 왕릉 관리를 맡은 참봉이 상주하며 제사에 쓸 향과 제기를 보관하고 제사 전반을 준비하던 곳이다. 재실의 중심 건물은 향을 보관하는 향대청이다. 국가유산청 보수 이력에는 1986년 정릉 재실 및 담장 보수가 기록되어 있다.",
+      "text_sha256": "a13597ad6c24e8eeb2b9cb668cf23420dde7ef0a2aea2fd4c800c0874fd28a0d",
+      "source_ids": [
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음.",
+        "정릉 재실의 건물 구성은 이 자료로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J5-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 재실은 왕릉 관리를 맡은 참봉이 상주하며 제사에 쓸 향과 제기를 보관하고 제사 전반을 준비하던 곳이다."
+        },
+        {
+          "claim_id": "D-J5-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "재실의 중심 건물은 향을 보관하는 향대청이다."
+        },
+        {
+          "claim_id": "D-J5-C3",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "국가유산청 보수 이력에는 1986년 정릉 재실 및 담장 보수가 기록되어 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "재실의 역할·참봉과 향대청·정릉 재실 보수"
+    },
+    {
+      "document_id": "D-J6",
+      "site_id": "JEONGNEUNG",
+      "title": "혼유석과 고석",
+      "text": "궁능유적본부 설명에 따르면 관을 넣은 뒤 통로를 막고 그 위에 박석과 북 모양의 둥근 고석을 놓은 다음 혼유석을 설치한다. 혼유석이라는 이름은 임진왜란 이후 속칭으로 쓰이기 시작했으며 혼이 앉아서 쉬는 돌이라는 뜻으로 해석된다.",
+      "text_sha256": "cbd65af518ab07010e2457e343bd60699e6e7b575b6598c7833bf1f46a2fd9c1",
+      "source_ids": [
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "정릉의 고석이 옛 정릉 부재라는 내용은 H-J6·C-J4와 함께 사용.",
+        "혼유석에 실제 혼이 머문다고 사실처럼 말하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J6-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 관을 넣은 뒤 통로를 막고 그 위에 박석과 북 모양의 둥근 고석을 놓은 다음 혼유석을 설치한다."
+        },
+        {
+          "claim_id": "D-J6-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "혼유석이라는 이름은 임진왜란 이후 속칭으로 쓰이기 시작했으며 혼이 앉아서 쉬는 돌이라는 뜻으로 해석된다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "혼유석과 고석의 설치 순서와 혼유석 이름의 유래"
+    },
+    {
+      "document_id": "D-J7",
+      "site_id": "JEONGNEUNG",
+      "title": "석양과 석호를 번갈아 놓은 뜻",
+      "text": "국가유산청 설명에 따르면 정릉 능침에는 문석인과 석양, 석호 등이 배치되어 있다. 궁능유적본부 설명에 따르면 석양과 석호를 번갈아 배치한 것은 양의 온순함과 호랑이의 사나움을 강조하고 음양의 조화를 뜻하기도 한다.",
+      "text_sha256": "d32d9565a3c6fc3d2ab6a86a1ebf3a9db8175765e4ce742bd24a678ceb477333",
+      "source_ids": [
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "상징 해석은 학술 설명으로 소개하고 확정 사실처럼 단정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J7-C1",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "국가유산청 설명에 따르면 정릉 능침에는 문석인과 석양, 석호 등이 배치되어 있다."
+        },
+        {
+          "claim_id": "D-J7-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 석양과 석호를 번갈아 배치한 것은 양의 온순함과 호랑이의 사나움을 강조하고 음양의 조화를 뜻하기도 한다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉 석양과 석호를 번갈아 놓은 뜻·음양의 조화"
+    },
+    {
+      "document_id": "D-J8",
+      "site_id": "JEONGNEUNG",
+      "title": "왕릉 공간의 단계와 시선 가림",
+      "text": "국가유산청 설명에 따르면 조선왕릉은 진입공간, 제례공간, 전이공간, 능침공간을 기본 구조로 한다. 봉분이 있는 능침공간과 제향공간 사이에 높이 차이를 둔 것은 두 공간의 위계를 보이기 위한 것이다. 직선축 능에서는 정자각이 시선을 가려 참배객이 홍살문에서 정자각으로 가는 동안 봉분이 보이지 않게 한다.",
+      "text_sha256": "b71caabca0ed190f5f63ae48569d7392aa07cede40d3d1e6d0bf6b0644486bc7",
+      "source_ids": [
+        "KHS-ROYALTOMBS",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "조선왕릉 일반 설명이며 정릉 건물의 칸수·치수·방향을 이 자료로 확정하지 않음.",
+        "정릉의 축 배치(직선·절선)는 이 자료로 확정하지 않음.",
+        "공간 구분 명칭은 출처마다 다를 수 있음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J8-C1",
+          "source_ids": [
+            "KHS-ROYALTOMBS"
+          ],
+          "locator": "KHS-ROYALTOMBS: 조선왕릉 소개 본문",
+          "statement": "국가유산청 설명에 따르면 조선왕릉은 진입공간, 제례공간, 전이공간, 능침공간을 기본 구조로 한다."
+        },
+        {
+          "claim_id": "D-J8-C2",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "봉분이 있는 능침공간과 제향공간 사이에 높이 차이를 둔 것은 두 공간의 위계를 보이기 위한 것이다. 직선축 능에서는 정자각이 시선을 가려 참배객이 홍살문에서 정자각으로 가는 동안 봉분이 보이지 않게 한다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "조선왕릉 공간 구조·능침공간과 제향공간의 높이 차이·정자각의 시선 가림"
+    },
+    {
+      "document_id": "D-J9",
+      "site_id": "JEONGNEUNG",
+      "title": "병풍석과 12지신상",
+      "text": "궁능유적본부 설명에 따르면 둥근 봉분 둘레에 12지신상을 호석으로 두른 구조는 한국 고유의 봉분 형태이다. 현재 정릉 능침은 추존된 왕비의 능제에 맞춰 병풍석과 난간석, 무석인을 생략했다.",
+      "text_sha256": "cc5d4bf82b166db886d8256163ab935b616318aca58ef1d45703e85b22a52fbf",
+      "source_ids": [
+        "H-J1",
+        "ROYAL-ACAD"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "옛 정릉의 병풍석이 광통교에 남아 있다는 내용은 C-J4와 함께 사용.",
+        "광통교 병풍석의 12지신상 세부는 이 자료로 설명하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J9-C1",
+          "source_ids": [
+            "ROYAL-ACAD"
+          ],
+          "locator": "ROYAL-ACAD: 조선왕릉 건축물·석물·공간 구성 설명",
+          "statement": "궁능유적본부 설명에 따르면 둥근 봉분 둘레에 12지신상을 호석으로 두른 구조는 한국 고유의 봉분 형태이다."
+        },
+        {
+          "claim_id": "D-J9-C2",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명·연혁(보수 이력)",
+          "statement": "현재 정릉 능침은 추존된 왕비의 능제에 맞춰 병풍석과 난간석, 무석인을 생략했다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "봉분 병풍석과 12지신상·정릉에 병풍석과 난간석이 없는 이유"
+    },
+    {
+      "document_id": "G-J1",
+      "site_id": "JEONGNEUNG",
+      "title": "정릉동이라는 지명의 유래",
+      "text": "성북구청 설명에 따르면 정릉동이라는 이름은 신덕왕후 강씨의 능인 정릉이 있어서 붙었다. 이곳의 원래 지명은 우리말 ‘살한이’를 한자로 옮긴 사을한리였다.",
+      "text_sha256": "d94eba443b4b1943fcfbf15d4b3d283cedcd0693af4549c2c5d3fa0143c41633",
+      "source_ids": [
+        "SB-DONGNAME"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "‘사을한’은 H-J3의 1409년 천장지 사을한과 같은 지명으로 연결해 설명할 수 있음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "G-J1-C1",
+          "source_ids": [
+            "SB-DONGNAME"
+          ],
+          "locator": "SB-DONGNAME: 성북구 동네 이름 이야기 — 정릉동",
+          "statement": "성북구청 설명에 따르면 정릉동이라는 이름은 신덕왕후 강씨의 능인 정릉이 있어서 붙었다. 이곳의 원래 지명은 우리말 ‘살한이’를 한자로 옮긴 사을한리였다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "정릉동 지명의 유래와 옛 지명 사을한리·살한이"
+    },
+    {
+      "document_id": "G-J2",
+      "site_id": "JEONGNEUNG",
+      "title": "정동이라는 지명의 유래",
+      "text": "서울 중구 정동은 신덕왕후의 정릉이 그곳에 있었던 데서 유래한 동명이다. 1946년 정동이 되었고 1975년 중구에 속하게 되었다.",
+      "text_sha256": "41a648815c1a1ced2a00a5e159fc899ce817d88149ee1a99f520a27ef7e2c658",
+      "source_ids": [
+        "ENC-JUNGGU"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "H-J1의 최초 정릉 조성지 ‘정동 일대’와 연결 가능.",
+        "옛 정릉의 정확한 위치(특정 건물 자리)는 이 자료로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "G-J2-C1",
+          "source_ids": [
+            "ENC-JUNGGU"
+          ],
+          "locator": "ENC-JUNGGU: 읍·면·동 — 정동(貞洞)",
+          "statement": "서울 중구 정동은 신덕왕후의 정릉이 그곳에 있었던 데서 유래한 동명이다. 1946년 정동이 되었고 1975년 중구에 속하게 되었다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "중구 정동 지명의 유래와 옛 정릉"
+    },
+    {
+      "document_id": "G-J3",
+      "site_id": "JEONGNEUNG",
+      "title": "오늘날의 조선왕릉 제향과 기신제",
+      "text": "국가유산청에 따르면 조선왕릉 제향은 광복 후 약 10년 동안 중단됐다가 1957년 태조의 건원릉을 시작으로 다시 봉행되어 현재는 매년 기신제를 봉행한다. 기신제는 왕과 왕비가 세상을 떠난 날에 올리는 제향이다. 제향은 재실에서 왕릉까지 제관들이 행렬하는 것으로 시작해 향과 축문을 전하는 전향축례, 취위, 진선, 술을 올리는 작헌례, 축문을 태우는 망료 순으로 진행된다.",
+      "text_sha256": "ae1c96e61088e618fd1b9bc677f687b87aa0792eb55dbf05b9733d62866774d7",
+      "source_ids": [
+        "KHS-PRESS-2025-0110"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "정릉의 올해 기신제 날짜·봉행 여부·참관 가능 여부는 이 자료로 답하지 않음(실시간 운영 정보).",
+        "조선왕릉 전체에 대한 설명이며 정릉에 고유한 절차로 말하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "G-J3-C1",
+          "source_ids": [
+            "KHS-PRESS-2025-0110"
+          ],
+          "locator": "KHS-PRESS-2025-0110: 보도자료 본문",
+          "statement": "국가유산청에 따르면 조선왕릉 제향은 광복 후 약 10년 동안 중단됐다가 1957년 태조의 건원릉을 시작으로 다시 봉행되어 현재는 매년 기신제를 봉행한다. 기신제는 왕과 왕비가 세상을 떠난 날에 올리는 제향이다."
+        },
+        {
+          "claim_id": "G-J3-C2",
+          "source_ids": [
+            "KHS-PRESS-2025-0110"
+          ],
+          "locator": "KHS-PRESS-2025-0110: 보도자료 본문",
+          "statement": "제향은 재실에서 왕릉까지 제관들이 행렬하는 것으로 시작해 향과 축문을 전하는 전향축례, 취위, 진선, 술을 올리는 작헌례, 축문을 태우는 망료 순으로 진행된다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "오늘날 조선왕릉 제향과 기신제·제향 절차"
+    },
+    {
+      "document_id": "G-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "조선왕릉의 세계유산 등재",
+      "text": "국가유산청 세계유산 정보에 따르면 조선왕릉은 2009년 세계유산으로 등재되었으며 18개 지역에 흩어진 40기로 이루어져 있다.",
+      "text_sha256": "21e9982476161375c908bc444d446c3cc76ee2d8df0ca4dd4a23466b8b3ed06a",
+      "source_ids": [
+        "KHS-UNESCO-ROYALTOMBS"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "이 공식 자료에는 40기 목록에 서울 정릉이 포함되는지 명시되어 있지 않으므로 정릉 포함 여부를 단정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "G-J4-C1",
+          "source_ids": [
+            "KHS-UNESCO-ROYALTOMBS"
+          ],
+          "locator": "KHS-UNESCO-ROYALTOMBS: 등재연도·간략개요",
+          "statement": "국가유산청 세계유산 정보에 따르면 조선왕릉은 2009년 세계유산으로 등재되었으며 18개 지역에 흩어진 40기로 이루어져 있다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "조선왕릉의 2009년 세계유산 등재와 40기"
+    },
+    {
+      "document_id": "F-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "우물가 버들잎 이야기(전승)",
+      "text": "전해지는 이야기에 따르면 사냥에서 돌아오던 이성계가 우물가의 여인에게 물을 청하자, 여인은 급히 마시다 체하지 않도록 물그릇에 버들잎을 띄워 건넸고 이성계가 감탄해 그녀를 둘째 부인으로 맞았다고 한다. 한국민족문화대백과사전은 우물이 남녀의 인연을 잇는 공간으로 인식되어 조선 태조 이성계와 그 부인의 만남 이야기에도 등장한다고 설명한다.",
+      "text_sha256": "765728d3f5af1b888217eab56f7ed34de93f810ac3423ced583bcbf50b93ffa5",
+      "source_ids": [
+        "ENC-WELL",
+        "SEOUL-MEDIAHUB-1277846"
+      ],
+      "classification": "folklore_tradition",
+      "answer_constraints": [
+        "역사 기록이 아니라 전해지는 이야기임을 반드시 밝힘.",
+        "이야기 속 여인을 신덕왕후로 단정하지 않음. 출처 기사는 그렇게 소개하지만 기록 근거가 아님.",
+        "장소·시기·대사를 덧붙여 창작하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "F-J4-C1",
+          "source_ids": [
+            "SEOUL-MEDIAHUB-1277846"
+          ],
+          "locator": "SEOUL-MEDIAHUB-1277846: 본문 둘째 문단(2020-04-20 발행, 시민기자 김은주)",
+          "statement": "전해지는 이야기에 따르면 사냥에서 돌아오던 이성계가 우물가의 여인에게 물을 청하자, 여인은 급히 마시다 체하지 않도록 물그릇에 버들잎을 띄워 건넸고 이성계가 감탄해 그녀를 둘째 부인으로 맞았다고 한다."
+        },
+        {
+          "claim_id": "F-J4-C2",
+          "source_ids": [
+            "ENC-WELL"
+          ],
+          "locator": "ENC-WELL: 내용 — 우물의 상징성",
+          "statement": "한국민족문화대백과사전은 우물이 남녀의 인연을 잇는 공간으로 인식되어 조선 태조 이성계와 그 부인의 만남 이야기에도 등장한다고 설명한다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "이성계와 우물가 버들잎 이야기(전승)"
+    },
+    {
+      "document_id": "H2-J1",
+      "site_id": "JEONGNEUNG",
+      "title": "신덕왕후 사후의 추모 조치",
+      "text": "한국민족문화대백과사전에 따르면 신덕왕후 사후 존호와 능호를 각각 신덕과 정릉으로 정했다. 개국공신들의 헌의로 공신수릉제를 채택해 개국공신 이서에게 수릉직을 맡겼다. 기제 때 경복궁 안 신덕왕후의 처소를 인안전으로 정해 영정을 모셨다가, 이듬해 9월 정릉에 영각을 지어 옮겼다.",
+      "text_sha256": "9a21a73c59a282043aafc549fcacc121d7a872c19b06455e1d3e6128dcc5b084",
+      "source_ids": [
+        "ENC-SINDEOK"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "‘신덕’ 존호가 정해진 정확한 연월은 이 자료로 답하지 않음(C-J2와 함께 사용)."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J1-C1",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "한국민족문화대백과사전에 따르면 신덕왕후 사후 존호와 능호를 각각 신덕과 정릉으로 정했다. 개국공신들의 헌의로 공신수릉제를 채택해 개국공신 이서에게 수릉직을 맡겼다."
+        },
+        {
+          "claim_id": "H2-J1-C2",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "기제 때 경복궁 안 신덕왕후의 처소를 인안전으로 정해 영정을 모셨다가, 이듬해 9월 정릉에 영각을 지어 옮겼다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "신덕왕후 사후 존호·능호 신덕과 정릉·공신수릉제와 이서·인안전 영정과 정릉 영각"
+    },
+    {
+      "document_id": "H2-J2",
+      "site_id": "JEONGNEUNG",
+      "title": "태종 대 신덕왕후 제례의 격하",
+      "text": "한국민족문화대백과사전에 따르면 태상왕 사후 태종 대에 왕비의 제례를 폐하고 봄·가을의 중월제로 격하했다. 1412년의 기제는 서모나 형수의 기신제 예에 따라 3품관이 대행하게 했다.",
+      "text_sha256": "60f83d5c794d7d9373786ff18eeb61d4784f9a0b14388b568431bf5d9ea20987",
+      "source_ids": [
+        "ENC-SINDEOK"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "같은 항목의 ‘한강 남쪽 공현 뒤 재이장’ 서술은 검수 자료 H-J3·답변 제약과 충돌하므로 채택하지 않음.",
+        "태종의 내면 동기를 단정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J2-C1",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "한국민족문화대백과사전에 따르면 태상왕 사후 태종 대에 왕비의 제례를 폐하고 봄·가을의 중월제로 격하했다. 1412년의 기제는 서모나 형수의 기신제 예에 따라 3품관이 대행하게 했다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "태종 대 신덕왕후 왕비 제례 폐지와 중월제 격하·1412년 3품관 대행"
+    },
+    {
+      "document_id": "H2-J3",
+      "site_id": "JEONGNEUNG",
+      "title": "1581년 선조 대의 복권 논의",
+      "text": "1581년 11월 삼사에서 신덕왕후의 시호와 존호를 되돌리고 정릉을 회복하자는 논의가 있었으나 6개월여 만에 중단되었다. 이때 중신들은 건원릉비에 신의와 신덕이 함께 열거되어 있고 강씨가 차비로 서술된 점 등을 근거로 들었다.",
+      "text_sha256": "1471ec92c6d25f9655e6e08af6ba0e30a41dfb63e2dff547c2433b49bd097553",
+      "source_ids": [
+        "ENC-SINDEOK"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "H-J5의 ‘선조 때 논의가 성사되지 않음’에 연도·기간 세부를 더하는 자료로 사용."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J3-C1",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "1581년 11월 삼사에서 신덕왕후의 시호와 존호를 되돌리고 정릉을 회복하자는 논의가 있었으나 6개월여 만에 중단되었다."
+        },
+        {
+          "claim_id": "H2-J3-C2",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "이때 중신들은 건원릉비에 신의와 신덕이 함께 열거되어 있고 강씨가 차비로 서술된 점 등을 근거로 들었다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1581년 선조 대 삼사의 신덕왕후 시호·존호 복귀와 정릉 회복 논의"
+    },
+    {
+      "document_id": "H2-J4",
+      "site_id": "JEONGNEUNG",
+      "title": "1669년 복권의 진행 과정",
+      "text": "한국민족문화대백과사전에 따르면 1669년 2월 판중추부사 송시열 등이 신덕왕후를 종묘에 배향해야 한다는 차자를 올렸다. 같은 해 9월 신덕왕후의 기신제가 8월 11일로 고정되어 200여 년 만에 복구되었다. 부묘도감이 예조와 함께 시호 제정을 발의해 순원현경으로 정했으며, 시호는 순원현경신덕왕후이다.",
+      "text_sha256": "28256bb71f3920054abb30f2db679741507333a00666ff74fcd01d9314226097",
+      "source_ids": [
+        "ENC-SINDEOK"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "기신제 날짜 8월 11일은 백과사전 서술이며, 실록의 사망일 기사(음력 8월 13일, C-J1)와 다르게 보일 수 있으므로 둘을 같은 날로 단정하지 않음.",
+        "오늘날 기신제 일정으로 확장하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J4-C1",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "한국민족문화대백과사전에 따르면 1669년 2월 판중추부사 송시열 등이 신덕왕후를 종묘에 배향해야 한다는 차자를 올렸다. 같은 해 9월 신덕왕후의 기신제가 8월 11일로 고정되어 200여 년 만에 복구되었다."
+        },
+        {
+          "claim_id": "H2-J4-C2",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "부묘도감이 예조와 함께 시호 제정을 발의해 순원현경으로 정했으며, 시호는 순원현경신덕왕후이다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1669년 송시열 차자·기신제 8월 11일 고정·시호 순원현경신덕왕후"
+    },
+    {
+      "document_id": "H2-J5",
+      "site_id": "JEONGNEUNG",
+      "title": "위화도회군 무렵의 신덕왕후",
+      "text": "한국민족문화대백과사전에 따르면 위화도회군 당시 강씨는 포천 철현의 전장을 맡아 따로 살림하고 있었고, 변고에 대비해 가족과 함께 동북면으로 피해 이천의 한충 집에 머물렀다.",
+      "text_sha256": "036cc0bc6dcd0cc94daeec87a75f716312847d952e0b2404efdba04db709d108",
+      "source_ids": [
+        "ENC-SINDEOK"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "‘주2’는 원문 각주 표시이며 답변에 쓰지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J5-C1",
+          "source_ids": [
+            "ENC-SINDEOK"
+          ],
+          "locator": "ENC-SINDEOK: 개설·생애 및 활동사항",
+          "statement": "한국민족문화대백과사전에 따르면 위화도회군 당시 강씨는 포천 철현의 전장을 맡아 따로 살림하고 있었고, 변고에 대비해 가족과 함께 동북면으로 피해 이천의 한충 집에 머물렀다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "위화도회군 무렵 신덕왕후의 포천 철현 전장과 이천 피신"
+    },
+    {
+      "document_id": "H2-J6",
+      "site_id": "JEONGNEUNG",
+      "title": "1398년 제1차 왕자의 난과 신덕왕후의 아들들",
+      "text": "한국민족문화대백과사전에 따르면 제1차 왕자의 난은 1398년(태조 7) 8월 왕위 계승을 둘러싸고 일어난 왕자 간의 싸움으로, 이방원이 정도전 등을 살해하고 신덕왕후 소생인 이방석과 이방번을 죽였다.",
+      "text_sha256": "a73c24005ff8401a3d648cddaf90ac5734273d08b145bfa322175a238c5a0c5f",
+      "source_ids": [
+        "ENC-WANGJA1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "사건 경과의 세부·인물 평가는 이 자료로 확장하지 않음.",
+        "신덕왕후는 1396년에 이미 사망했으므로 난 당시 생존한 것처럼 말하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "H2-J6-C1",
+          "source_ids": [
+            "ENC-WANGJA1"
+          ],
+          "locator": "ENC-WANGJA1: 정의·내용 요약",
+          "statement": "한국민족문화대백과사전에 따르면 제1차 왕자의 난은 1398년(태조 7) 8월 왕위 계승을 둘러싸고 일어난 왕자 간의 싸움으로, 이방원이 정도전 등을 살해하고 신덕왕후 소생인 이방석과 이방번을 죽였다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "1398년 제1차 왕자의 난과 이방석·이방번의 죽음"
+    },
+    {
+      "document_id": "D-J10",
+      "site_id": "JEONGNEUNG",
+      "title": "망주석·상석·장명등의 쓰임",
+      "text": "한국민족문화대백과사전에 따르면 망주석의 본래 이름은 전죽석으로, 소전대와 함께 제의 석물이었으나 관련 제의가 사라지면서 망주석으로 이름을 바꾸어 남았다. 장명등은 왕릉에 시신을 안치한 뒤 소상 때까지 아침저녁 상식 때 등불을 켜는 제의 석물이다.",
+      "text_sha256": "78a3aa30b64c020cc1d61e90bd685d247307f8137f66b583e4afbf5f61a6628d",
+      "source_ids": [
+        "ENC-NEUNGWON"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "같은 항목은 봉분 앞 석물의 올바른 명칭을 ‘상석’이라 하고, 궁능유적본부 설명은 ‘혼유석’의 원래 명칭을 ‘석상’이라 하므로 명칭은 출처별로 밝힘.",
+        "정릉 장명등의 실제 점등 여부로 확장하지 않음(H-J7)."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J10-C1",
+          "source_ids": [
+            "ENC-NEUNGWON"
+          ],
+          "locator": "ENC-NEUNGWON: 조선 왕릉의 석물과 건축물",
+          "statement": "한국민족문화대백과사전에 따르면 망주석의 본래 이름은 전죽석으로, 소전대와 함께 제의 석물이었으나 관련 제의가 사라지면서 망주석으로 이름을 바꾸어 남았다."
+        },
+        {
+          "claim_id": "D-J10-C2",
+          "source_ids": [
+            "ENC-NEUNGWON"
+          ],
+          "locator": "ENC-NEUNGWON: 조선 왕릉의 석물과 건축물",
+          "statement": "장명등은 왕릉에 시신을 안치한 뒤 소상 때까지 아침저녁 상식 때 등불을 켜는 제의 석물이다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "망주석의 본래 이름 전죽석·장명등의 등불 쓰임"
+    },
+    {
+      "document_id": "D-J11",
+      "site_id": "JEONGNEUNG",
+      "title": "문석인·무석인·석마",
+      "text": "한국민족문화대백과사전에 따르면 왕릉의 대표적인 의장 석물은 석인상으로, 문석인과 무석인을 세우고 이를 따르는 석마도 세웠다. 문석인은 대부분 복두공복상이며 정조 건릉 이후 금관조복상이 세워졌다. 정릉은 추존된 왕비의 능제에 맞춰 무석인을 생략하고 문석인 등을 배치했다.",
+      "text_sha256": "93a5466f50b2265be3e45095aca9ddb96d159613e43711affa7ee6ba6e52dfea",
+      "source_ids": [
+        "ENC-NEUNGWON",
+        "H-J1"
+      ],
+      "classification": "historical_fact",
+      "answer_constraints": [
+        "정릉 문석인의 복식 형식은 이 자료로 확정하지 않음."
+      ],
+      "claim_evidence": [
+        {
+          "claim_id": "D-J11-C1",
+          "source_ids": [
+            "ENC-NEUNGWON"
+          ],
+          "locator": "ENC-NEUNGWON: 조선 왕릉의 석물과 건축물",
+          "statement": "한국민족문화대백과사전에 따르면 왕릉의 대표적인 의장 석물은 석인상으로, 문석인과 무석인을 세우고 이를 따르는 석마도 세웠다. 문석인은 대부분 복두공복상이며 정조 건릉 이후 금관조복상이 세워졌다."
+        },
+        {
+          "claim_id": "D-J11-C2",
+          "source_ids": [
+            "H-J1"
+          ],
+          "locator": "H-J1: 국가유산 설명",
+          "statement": "정릉은 추존된 왕비의 능제에 맞춰 무석인을 생략하고 문석인 등을 배치했다."
+        }
+      ],
+      "collected_at": "2026-11-03T00:00:00Z",
+      "reviewed_at": "2026-11-03T00:00:00Z",
+      "experiment_approved": true,
+      "production_index_ready": false,
+      "embedding_title": "왕릉 문석인·무석인·석마와 정릉의 무석인 생략"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "H-J1",
+      "title": "서울 정릉",
+      "publisher": "국가유산청 국가유산 디지털 서비스",
+      "url": "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1331102080000&ctptUid=13898859675510300826",
+      "locator": "국가유산 설명 1~3문단; 연혁의 1406 표제와 1409 본문은 대조 필요",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "H-J2",
+      "title": "신덕왕후",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0032766",
+      "locator": "생애 및 활동사항: 1392년 현비 책봉, 1669년 부묘 논의, 마지막 가족 문단",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "H-J3",
+      "title": "정릉을 도성 밖의 사을한산으로 천장하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/wca_10902023_001",
+      "locator": "태종실록 17권, 태종 9년 2월 23일 제1기사 국역 1~4문단; 국편영인본 1책 476면",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "H-J4",
+      "title": "광통교의 흙으로 만든 다리를 돌 다리로 개축하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/kca_11008008_001",
+      "locator": "태종실록 20권, 태종 10년 8월 8일 제1기사 국역: 큰비 뒤 광통교 수리 건의 문단",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "S-J-ENC",
+      "title": "정릉(貞陵)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0050145",
+      "locator": "건립경위(1396·1409·1669); 변천(석물 양식); 형태와 특징; 금석문",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "S-J-STONE",
+      "title": "정릉 석물",
+      "publisher": "성북문화원·성북구 성북마을아카이브",
+      "url": "https://archive.sb.go.kr/story/1797",
+      "locator": "상단 소개: 석물 목록·배치·누락 석물·제작 시기 설명",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "S-J-LAMP",
+      "title": "장명등",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0048446",
+      "locator": "내용 요약; 형태와 제작 방식 1~2문단; 변천 및 현황",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "S-J-TEMPLE",
+      "title": "삼각산 흥천사",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0066057",
+      "locator": "정의; 역사적 변천 중 신덕왕후 명복·기신재·능침사 관련 문단",
+      "checked_on": "2026-11-02"
+    },
+    {
+      "source_id": "C-SIL-1396-0809",
+      "title": "현비의 병환이 위독해 판내시부사 이득분의 집으로 거처를 옮기게 하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/kaa_10508009_001",
+      "locator": "태조실록 10권, 태조 5년 8월 9일 기사",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "C-SIL-1396-0812",
+      "title": "현비의 병환이 위독해 이득분의 집에 거둥하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/kaa_10508012_002",
+      "locator": "태조실록 10권, 태조 5년 8월 12일 제2기사",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "C-SIL-1396-0813",
+      "title": "밤에 현비가 이득분의 집에서 훙하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/kaa_10508013_001",
+      "locator": "태조실록 10권, 태조 5년 8월 13일 무술 1/1 기사; 태백산사고본 3책 10권 3장 B면; 국편영인본 1책 95면",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "C-SIL-1396-0828",
+      "title": "봉상시에서 현비의 존호와 정희계의 시호를 올리다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/kaa_10508028_001",
+      "locator": "태조실록 10권, 태조 5년 8월 28일 계축 기사",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "C-SIL-1669-1001-1",
+      "title": "신덕 왕후를 태묘에 부묘하고 대신을 보내 제사를 섭행케 하다",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/krb_11010001_001",
+      "locator": "현종개수실록 21권, 현종 10년 10월 1일 신유 1/4 기사",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "C-SIL-1669-1001-2",
+      "title": "신덕 왕후의 휘호를 소급해서 올린 옥책문",
+      "publisher": "국사편찬위원회 조선왕조실록",
+      "url": "https://sillok.history.go.kr/id/krb_11010001_002",
+      "locator": "현종개수실록 21권, 현종 10년 10월 1일 신유 2/4 기사",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ROYAL-ACAD",
+      "title": "자료마당 > 학술마당 > 학술연구(조선왕릉 공간·건축물·석물)",
+      "publisher": "국가유산청 궁능유적본부",
+      "url": "https://royal.khs.go.kr/ROYAL/contents/R308050000.do?grpCode=acm&pageType=academic_info5",
+      "locator": "조선왕릉 건축물·석물·공간 구성 설명",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-JEONGJAGAK",
+      "title": "정자각(丁字閣)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0071932",
+      "locator": "정의·개설·내용",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-HONGSAL",
+      "title": "홍살문(紅箭門)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0064134",
+      "locator": "정의·내용",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "KHS-ROYALTOMBS",
+      "title": "조선왕릉",
+      "publisher": "국가유산청 국가유산포털",
+      "url": "https://www.heritage.go.kr/html/heritage/heritage_play21.html",
+      "locator": "조선왕릉 소개 본문",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "SB-DONGNAME",
+      "title": "동명유래 — 정릉동",
+      "publisher": "서울특별시 성북구청",
+      "url": "https://www.sb.go.kr/www/contents.do?key=5964",
+      "locator": "성북구 동네 이름 이야기 — 정릉동",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-JUNGGU",
+      "title": "서울특별시 중구",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0067021",
+      "locator": "읍·면·동 — 정동(貞洞)",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "KHS-PRESS-2025-0110",
+      "title": "600여 년 전통 ‘조선왕릉 제향’ 올해 54회 봉행(보도자료, 2025-01-10)",
+      "publisher": "국가유산청 궁능유적본부",
+      "url": "https://www.khs.go.kr/newsBbz/selectNewsBbzView.do?newsItemId=155705230&sectionId=b_sec_1&mn=NS_01_02_01",
+      "locator": "보도자료 본문",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "KHS-UNESCO-ROYALTOMBS",
+      "title": "조선 왕릉 / Royal Tombs of the Joseon Dynasty(세계유산)",
+      "publisher": "국가유산청 국가유산포털",
+      "url": "https://heritage.go.kr/heri/unesco/selectWorldCultureDetail.do?recordNo=189949",
+      "locator": "등재연도·간략개요",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "SEOUL-MEDIAHUB-1277846",
+      "title": "이성계에게 버들잎 띄운 물그릇을 건넨 여인은?",
+      "publisher": "서울특별시 내 손안에 서울(시민기자 기사)",
+      "url": "https://mediahub.seoul.go.kr/archives/1277846",
+      "locator": "본문 둘째 문단(2020-04-20 발행, 시민기자 김은주)",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-WELL",
+      "title": "정천신앙(井泉信仰)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0077909",
+      "locator": "내용 — 우물의 상징성",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-SINDEOK",
+      "title": "신덕왕후(神德王后)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0032766",
+      "locator": "개설·생애 및 활동사항",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-WANGJA1",
+      "title": "제1차 왕자의 난",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0051385",
+      "locator": "정의·내용 요약",
+      "checked_on": "2026-11-03"
+    },
+    {
+      "source_id": "ENC-NEUNGWON",
+      "title": "능원(陵園)",
+      "publisher": "한국학중앙연구원 한국민족문화대백과사전",
+      "url": "https://encykorea.aks.ac.kr/Article/E0013364",
+      "locator": "조선 왕릉의 석물과 건축물",
+      "checked_on": "2026-11-03"
+    }
+  ],
+  "provenance": {
+    "input_format": "qa-titled-v2",
+    "query_input_format": "qa-text-only-v1",
+    "production_approved": false,
+    "claim_statements_embedded": true
+  },
+  "version": "jeongneung-expanded-v3-b936cc946802bd8a"
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 규칙 미충족 표시: 6dp 점을 13dp 칸 가운데에 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="13dp"
+        android:height="13dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:width="6dp"
+        android:height="6dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/text_muted" />
+        </shape>
+    </item>
+</layer-list>

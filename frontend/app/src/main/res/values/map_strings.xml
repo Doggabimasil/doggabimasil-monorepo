@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_search_hint">정릉·의릉·심우장 검색</string>
+    <string name="map_all">전체</string>
+    <string name="map_tombs">왕릉</string>
+    <string name="map_historic">역사 공간</string>
+    <string name="map_tab">지도</string>
+    <string name="map_fire_tab">도깨비불</string>
+    <string name="map_collection_tab">도감</string>
+    <string name="map_account_label">마이페이지</string>
+    <string name="map_zoom_in">지도 확대</string>
+    <string name="map_zoom_out">지도 축소</string>
+    <string name="map_my_location">내 위치</string>
+    <string name="map_north">북쪽으로 정렬</string>
+    <string name="map_setup_title">지도를 준비하고 있어요</string>
+    <string name="map_setup_body">상단의 ‘목록 보기’에서\n유적지를 먼저 살펴볼 수 있어요.</string>
+    <string name="map_loading_title">지도를 불러오고 있어요</string>
+    <string name="map_loading_body">잠시만 기다려 주세요.</string>
+    <string name="map_error_title">지도를 불러오지 못했어요</string>
+    <string name="map_error_body">연결 상태를 확인하거나\n‘목록 보기’로 유적지를 살펴보세요.</string>
+    <string name="map_slow_title">지도 연결이 지연되고 있어요</string>
+    <string name="map_retry">다시 시도</string>
+    <string name="map_search_pending">유적지 검색은 연결 준비 중이에요.</string>
+    <string name="map_category_pending">카테고리를 선택했어요. 유적지 목록은 연결 준비 중이에요.</string>
+    <string name="map_location_pending">내 위치 확인은 다음 단계에서 연결돼요.</string>
+    <string name="map_fire_pending">해설 화면은 연결 준비 중이에요.</string>
+    <string name="map_collection_pending">도감 화면은 연결 준비 중이에요.</string>
+    <string name="map_account_pending">마이페이지는 연결 준비 중이에요.</string>
+    <string name="map_close">닫기</string>
+</resources>

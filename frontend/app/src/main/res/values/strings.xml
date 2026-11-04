@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">도깨비마실</string>
+    <string name="wordmark">도깨비마실</string>
+    <string name="seal">마\n실</string>
+
+    <!-- 공통 -->
+    <string name="back">뒤로</string>
+    <string name="show_password">비밀번호 표시</string>
+    <string name="view_terms">보기</string>
+    <string name="terms_placeholder">약관 본문은 준비 중이에요.</string>
+    <string name="ok">확인</string>
+    <string name="cancel">취소</string>
+    <string name="network_error">연결이 잠시 끊겼어요. 인터넷이 돌아오면 다시 시도해 주세요.</string>
+    <string name="firebase_missing">로그인 설정(google-services.json)이 없어 로그인할 수 없어요.</string>
+
+    <!-- 02 시작하기 -->
+    <string name="dodam_greeting">반가워! 어디로 마실 갈까?</string>
+    <string name="start_headline">유적지를 걸으며,\n이야기꾼을 만나보세요</string>
+    <string name="start_body">해설을 듣고, 궁금한 건 목소리나 글로 물어보세요.</string>
+    <string name="google_login_prefix">Google</string>
+    <string name="google_login">Google 계정으로 로그인</string>
+    <string name="continue_with_email">이메일로 계속하기</string>
+    <string name="browse_without_login">로그인 없이 둘러보기</string>
+
+    <!-- 03·04 Google 로그인 -->
+    <string name="google_waiting_title">Google에서 로그인하고 있어요</string>
+    <string name="google_waiting_body">로그인이 끝나면 앱으로 돌아와요.</string>
+    <string name="google_cancelled">Google 로그인을 취소했어요.\n다시 시도하거나 이메일로 시작해 보세요.</string>
+    <string name="google_failed">Google 로그인을 마치지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 05·11 약관 동의 -->
+    <string name="consent_title">마실을 시작하기 전에</string>
+    <string name="consent_google_subtitle">Google로 처음 오셨네요.\n꼭 필요한 동의만 받을게요.</string>
+    <string name="consent_email_subtitle">꼭 필요한 동의만 받을게요.</string>
+    <string name="consent_all">전체 동의하기</string>
+    <string name="consent_required">[필수]</string>
+    <string name="consent_optional">[선택]</string>
+    <string name="consent_age">만 14세 이상이에요</string>
+    <string name="consent_service">서비스 이용약관</string>
+    <string name="consent_privacy">개인정보 수집·이용</string>
+    <string name="consent_location">위치기반서비스 이용약관</string>
+    <string name="consent_notification">새 이야기 알림 받기</string>
+    <string name="consent_google_start">동의하고 시작하기</string>
+    <string name="consent_google_note">Google 로그인 동의와 별개로, 도깨비마실 이용에 필요한 동의예요.</string>
+    <string name="consent_email_submit">동의하고 가입하기</string>
+    <string name="consent_age_note">도깨비마실은 만 14세 이상만 가입할 수 있어요.</string>
+
+    <!-- 06~09 이메일 로그인 -->
+    <string name="email_login_title">이메일로\n이야기를 이어가요</string>
+    <string name="email_login_body">가입한 이메일로 로그인해 주세요.</string>
+    <string name="label_email">이메일</string>
+    <string name="label_password">비밀번호</string>
+    <string name="hint_email">이메일 주소</string>
+    <string name="hint_password">비밀번호</string>
+    <string name="login">로그인</string>
+    <string name="login_retry">다시 로그인</string>
+    <string name="checking">확인하는 중…</string>
+    <string name="find_password">비밀번호 찾기</string>
+    <string name="forgot_password">비밀번호를 잊으셨나요?</string>
+    <string name="find_password_soon">비밀번호 찾기는 준비 중이에요.</string>
+    <string name="sign_up_with_email">이메일로 가입하기</string>
+    <string name="back_to_simple_login">간편 로그인으로 돌아가기</string>
+    <string name="login_error_credentials">이메일 또는 비밀번호가 맞지 않아요.</string>
+    <string name="error_email_format">이메일 형식을 확인해 주세요.</string>
+    <string name="login_too_many">시도가 많았어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="login_failed">로그인을 마치지 못했어요. 다시 시도해 주세요.</string>
+    <string name="default_nickname">마실친구</string>
+    <string name="member_server_missing">서버 주소가 설정되지 않아 로그인할 수 없어요.</string>
+    <string name="member_failed">회원 정보를 확인하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="member_deleting">삭제 요청이 접수된 계정이에요.</string>
+    <string name="member_terms_outdated">약관이 바뀌었어요. 앱을 업데이트한 뒤 다시 동의해 주세요.</string>
+    <string name="member_provider_unsupported">지원하지 않는 로그인 방식이에요.</string>
+
+    <!-- 10 가입 · 정보 입력 -->
+    <string name="sign_up_title">이메일로 가입하기</string>
+    <string name="sign_up_body">마실에서 발견한 이야기를 모아 보세요.</string>
+    <string name="label_nickname">닉네임</string>
+    <string name="hint_nickname">닉네임</string>
+    <string name="rule_length">8자 이상</string>
+    <string name="rule_letter_digit">영문·숫자</string>
+    <string name="rule_symbol">기호 포함</string>
+    <string name="next">다음</string>
+    <string name="step_1_of_2">1 / 2</string>
+    <string name="step_2_of_2">2 / 2</string>
+    <string name="sign_up_email_in_use">이미 가입된 이메일이에요. 로그인하거나 다른 이메일을 써 주세요.</string>
+    <string name="sign_up_failed">가입을 마치지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 12 메일 인증 대기 -->
+    <string name="verify_title">메일함을 확인해 주세요</string>
+    <string name="verify_body">%1$s으로\n확인 링크를 보냈어요.</string>
+    <string name="verify_notice">링크를 누르면 이 화면이 자동으로 넘어가요.</string>
+    <string name="verify_spam">메일이 없다면 스팸함도 확인해 주세요.</string>
+    <string name="open_mail_app">메일 앱 열기</string>
+    <string name="no_mail_app">메일 앱을 찾지 못했어요.</string>
+    <string name="resend_wait">%1$d:%2$02d 후에 다시 보낼 수 있어요</string>
+    <string name="resend">인증 메일 다시 보내기</string>
+    <string name="resend_done">인증 메일을 다시 보냈어요.</string>
+    <string name="resend_failed">인증 메일을 보내지 못했어요. 다시 시도해 주세요.</string>
+
+    <!-- 임시 홈 (지도 화면 연결 전) -->
+    <string name="home_title">마실 준비 완료</string>
+    <string name="home_member">%1$s님, 반가워요.</string>
+    <string name="home_guest">로그인 없이 둘러보는 중이에요.</string>
+    <string name="home_placeholder">지도 화면은 다음 작업에서 연결돼요.</string>
+    <string name="logout">로그아웃</string>
+    <string name="go_login">로그인하러 가기</string>
+</resources>
