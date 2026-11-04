@@ -109,15 +109,17 @@ public class EmailLoginActivity extends AppCompatActivity {
 		setLoading(true);
 		FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
 				.addOnCompleteListener(this, task -> {
-					setLoading(false);
-					if (task.isSuccessful()) {
-						FirebaseUser user = task.getResult().getUser();
-						if (user != null) {
-							AuthSession.routeSignedIn(this, user);
-							finish();
-						}
+					FirebaseUser user = task.isSuccessful() ? task.getResult().getUser() : null;
+					if (user != null) {
+						// 로딩을 유지한 채 서버 회원 여부를 확인한다.
+						MemberApi.me(user, result -> {
+							if (!isDestroyed()) {
+								onSignedInMember(user, result);
+							}
+						});
 						return;
 					}
+					setLoading(false);
 					Exception e = task.getException();
 					if (e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException) {
 						showCredentialError();
@@ -129,6 +131,25 @@ public class EmailLoginActivity extends AppCompatActivity {
 						toast.show(R.string.login_failed);
 					}
 				});
+	}
+
+	/**
+	 * 회원이면 다음 화면(메일 미인증이면 인증 대기), 가입 도중 서버 등록이 끊겼으면 시작 화면의 동의 시트로 보낸다.
+	 * 그 밖의 실패는 로그인을 되돌리고 입력값은 그대로 둔다.
+	 */
+	private void onSignedInMember(FirebaseUser user, MemberApi.Result result) {
+		if (result.isMember()) {
+			AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
+			finish();
+		} else if (result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
+			startActivity(new Intent(this, StartActivity.class)
+					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+			finish();
+		} else {
+			AuthSession.signOut(this);
+			setLoading(false);
+			toast.show(AuthSession.memberMessage(result.outcome));
+		}
 	}
 
 	/** 09 오류: 두 입력창을 오류 상태로, 버튼은 "다시 로그인", 비밀번호 찾기 링크를 강조한다. */

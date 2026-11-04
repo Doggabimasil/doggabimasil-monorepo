@@ -81,7 +81,7 @@ public class SignUpActivity extends AppCompatActivity {
 			emailState.setError(false);
 			binding.emailErrorRow.setVisibility(View.GONE);
 		}
-		binding.nextButton.setEnabled(nickname().length() > 0
+		binding.nextButton.setEnabled(NicknameRules.isValid(nickname())
 				&& binding.emailInput.getText().toString().trim().length() > 0
 				&& length && letterDigit && symbol);
 	}

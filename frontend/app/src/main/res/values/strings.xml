@@ -66,6 +66,11 @@
     <string name="login_too_many">시도가 많았어요. 잠시 후 다시 시도해 주세요.</string>
     <string name="login_failed">로그인을 마치지 못했어요. 다시 시도해 주세요.</string>
     <string name="default_nickname">마실친구</string>
+    <string name="member_server_missing">서버 주소가 설정되지 않아 로그인할 수 없어요.</string>
+    <string name="member_failed">회원 정보를 확인하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="member_deleting">삭제 요청이 접수된 계정이에요.</string>
+    <string name="member_terms_outdated">약관이 바뀌었어요. 앱을 업데이트한 뒤 다시 동의해 주세요.</string>
+    <string name="member_provider_unsupported">지원하지 않는 로그인 방식이에요.</string>
 
     <!-- 10 가입 · 정보 입력 -->
     <string name="sign_up_title">이메일로 가입하기</string>

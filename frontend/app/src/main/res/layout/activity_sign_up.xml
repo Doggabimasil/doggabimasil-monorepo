@@ -63,7 +63,8 @@
                     android:autofillHints="nickname"
                     android:hint="@string/hint_nickname"
                     android:imeOptions="actionNext"
-                    android:inputType="textPersonName" />
+                    android:inputType="textPersonName"
+                    android:maxLength="12" />
 
                 <!-- 이메일 -->
                 <TextView
