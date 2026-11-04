@@ -100,7 +100,7 @@ class AnswerEngine:
                 output["retrieval"]["matches"] = matches
             if not matches:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
-                    "kind": "limitation", "text": "현재 정릉 자료에서 이 질문에 답할 근거를 찾지 못했어요.", "citations": []}]}
+                    "kind": "limitation", "text": "지금의 정릉 자료에서는 이 물음에 답할 근거를 찾지 못하였사옵니다.", "citations": []}]}
             else:
                 payload = self.payload_builder(output["retrieval"]["question"], matches)
                 output["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()

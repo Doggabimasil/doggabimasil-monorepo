@@ -72,9 +72,9 @@ final class AiEvidenceCatalog {
                     AiJson.fields(sentence, Set.of("kind","text"));
                     limits++;
                     texts.add(switch (status) {
-                        case REFUSED -> "이 요청은 안전상 답변해 드릴 수 없어요.";
-                        case NEEDS_CLARIFICATION -> "어떤 인물이나 사건을 말씀하시는지 구체적으로 알려 주세요.";
-                        default -> "제공된 검수 자료에서는 이 부분을 확인할 수 없어요.";
+                        case REFUSED -> "그 청은 안전상 답하여 드릴 수 없사옵니다.";
+                        case NEEDS_CLARIFICATION -> "어느 인물이나 어떤 일을 이르는 것인지 조금 더 자세히 말해 주시오.";
+                        default -> "제공된 검수 자료로는 이 부분을 확인할 수 없사옵니다.";
                     });
                 } else throw new IllegalArgumentException();
             }

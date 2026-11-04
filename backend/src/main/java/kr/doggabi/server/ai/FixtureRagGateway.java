@@ -20,11 +20,11 @@ final class FixtureRagGateway implements RagGateway {
         answer.putArray("retrievedChunkIds").add("fixture-chunk-1");
         var sentences=answer.putArray("sentences");
         if(status.equals("ANSWERED") || status.equals("PARTIAL")) {
-            var fact=sentences.addObject().put("kind","fact").put("text","연동 확인용 합성 답변이에요.");
+            var fact=sentences.addObject().put("kind","fact").put("text","연동 확인용 합성 답변이옵니다.");
             fact.putArray("evidence").addObject().put("chunkId","fixture-chunk-1")
                     .put("anchorId",in.question().equals("fixture:bad-source")?"unknown-anchor":"fixture-anchor-1");
         }
-        if(!status.equals("ANSWERED")) sentences.addObject().put("kind","limitation").put("text","합성 안내 문구예요.");
+        if(!status.equals("ANSWERED")) sentences.addObject().put("kind","limitation").put("text","합성 안내 문구이옵니다.");
         return new Execution(answer,0,0,0L);
     }
 }
