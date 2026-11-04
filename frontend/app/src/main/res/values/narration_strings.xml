@@ -2,7 +2,6 @@
 <resources>
     <string name="narration_app_name">도깨비마실</string>
 
-    <string name="map_placeholder">지도 화면 연결 전 임시 배경</string>
 
     <!-- 해설 상태: 인물 · 상태 · 시간 -->
     <string name="state_loading">불러오는 중</string>

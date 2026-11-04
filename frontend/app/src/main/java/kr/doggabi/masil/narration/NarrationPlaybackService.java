@@ -75,7 +75,8 @@ public final class NarrationPlaybackService extends Service {
                 getString(R.string.narration_channel), NotificationManager.IMPORTANCE_LOW));
 
         // 알림을 누르면 기존 해설 화면으로 돌아간다(새 화면을 만들지 않는다).
-        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        Intent open = new Intent(this, kr.doggabi.masil.HomeActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent content = PendingIntent.getActivity(this, 0, open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent pause = PendingIntent.getService(this, 1,
