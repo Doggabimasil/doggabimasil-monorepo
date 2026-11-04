@@ -88,3 +88,13 @@ dependencies {
 	implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
 	implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 }
+
+
+// Package the reviewed narration text from the same source used to produce the WAV.
+def transcriptAssets = layout.buildDirectory.dir('generated/narrationAssets')
+android.sourceSets.main.assets.srcDir(transcriptAssets.get().asFile)
+def syncNarrationTranscript = tasks.register('syncNarrationTranscript', Copy) {
+    from(rootProject.file('narration/jeongneung_01.txt'))
+    into(transcriptAssets.map { it.dir('narration') })
+}
+tasks.named('preBuild').configure { dependsOn(syncNarrationTranscript) }
