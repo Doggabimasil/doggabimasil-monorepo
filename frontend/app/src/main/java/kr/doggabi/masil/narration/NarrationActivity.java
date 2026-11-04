@@ -101,6 +101,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
+    private VoiceQuestionUi voiceQuestion;
+    private final ActivityResultLauncher<String> microphonePermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (voiceQuestion != null) voiceQuestion.permissionResult(granted);
+            });
     private EditText questionInput;
     private View sendButton;
     private TextView questionError;
@@ -151,6 +156,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         player = model.player;
         bindViews();
         bindStory();
+        voiceQuestion = new VoiceQuestionUi(this, new VoiceQuestionUi.Host() {
+            @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
+            @Override public void pauseAudio() { model.stopForMap(); }
+            @Override public void stopAnswer() { model.toggleAnswerVoice(); }
+            @Override public void close() { closeQuestion(); }
+            @Override public void speed(float value) { model.setAnswerSpeed(value); }
+        });
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
@@ -210,6 +222,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             overlay.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, oright, ob) -> syncMapOverlay());
         }
         setMode(model.mode);
+        if (model.mode == Mode.QUESTION) voiceQuestion.open(model.myQuestion != null);
         model.attach(this);
     }
 
@@ -317,6 +330,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onPause() {
         super.onPause();
+        if (voiceQuestion != null) voiceQuestion.cancel();
         model.setForeground(false);
     }
 
@@ -324,6 +338,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     protected void onDestroy() {
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
+        if (voiceQuestion != null) voiceQuestion.destroy();
         model.detach(this);
     }
 
@@ -379,6 +394,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 화면 모양 ---
 
     private void setMode(Mode newMode) {
+        if (voiceQuestion != null && newMode != Mode.QUESTION) voiceQuestion.close();
         model.mode = newMode;
         updateOverlayChrome();
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
@@ -391,7 +407,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     private void openQuestion() {
         setMode(Mode.QUESTION);
-        questionInput.requestFocus();
+        hideKeyboard();
+        voiceQuestion.open(model.myQuestion != null);
     }
 
     private void closeQuestion() {
@@ -539,6 +556,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 myQuestion.setVisibility(View.VISIBLE);
                 // 보낸 질문은 말풍선으로 남기고 입력창은 비운다. 재시도는 저장된 요청으로 다시 보낸다.
                 questionInput.setText(null);
+                voiceQuestion.sent();
                 break;
             case EMPTY:
                 showQuestionError(getString(R.string.question_empty));
@@ -560,6 +578,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onSendingChanged(boolean sending) {
+        if (voiceQuestion != null) voiceQuestion.sending(sending);
         sendButton.setEnabled(!sending);
         sendButton.setAlpha(sending ? 0.5f : 1f);
         cancelButton.setVisibility(sending ? View.VISIBLE : View.GONE);
@@ -582,6 +601,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     public void onVoiceChanged(boolean available, boolean speaking, NarrationViewModel.VoiceNote note) {
         voiceRow.setVisibility(available ? View.VISIBLE : View.GONE);
+        if (voiceQuestion != null) voiceQuestion.speaking(speaking);
         voiceButton.setText(speaking ? R.string.answer_voice_stop : R.string.answer_voice_play);
         @StringRes int noteText;
         switch (note) {

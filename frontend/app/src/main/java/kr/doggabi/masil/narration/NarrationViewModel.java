@@ -156,6 +156,8 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     /** 답변 듣기/멈추기 버튼. */
+    public void setAnswerSpeed(float value) { voice.setSpeed(value); }
+
     public void toggleAnswerVoice() {
         if (voice.isActive()) {
             voice.stop();

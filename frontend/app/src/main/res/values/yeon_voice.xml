@@ -1,0 +1,43 @@
+<resources>
+<style name="Yeon.VoiceCircle" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">50%</item></style>
+<style name="Yeon.Suggestion" parent="Doggabi.Text.Caption11"><item name="android:background">@drawable/bg_chip_surface</item><item name="android:paddingHorizontal">12dp</item><item name="android:paddingVertical">7dp</item><item name="android:minHeight">32dp</item><item name="android:textColor">@color/narration_text_primary</item><item name="android:textSize">13sp</item><item name="android:gravity">center</item><item name="android:clickable">true</item><item name="android:focusable">true</item></style>
+<string name="voice_greeting">정릉의 이야기가 궁금한가?\n궁금한 것은 편히 물어보게나.</string>
+<string name="voice_suggestions">이렇게 물어봐도 좋아요</string>
+<string name="voice_example_one">왜 능을 여기로 옮겼어?</string>
+<string name="voice_example_two">봉분에 왜 병풍석이 없어?</string>
+<string name="voice_example_three">장명등이 뭐야?</string>
+<string name="voice_hold_hint">꾹 누르고 말하기</string>
+<string name="voice_release_hint">손을 떼면 글자를 확인해요 · 위로 밀면 취소</string>
+<string name="voice_recognizing">음성을 글자로 바꾸고 있어요</string>
+<string name="voice_speaking">탭하면 인물의 답변 음성을 멈춰요</string>
+<string name="voice_thinking">근거를 확인하고 답변을 준비하고 있어요</string>
+<string name="voice_keyboard">글자로 질문하기</string>
+<string name="voice_end">끝내기</string>
+<string name="voice_mode">누르고 말하기 모드</string>
+<string name="voice_settings">대화 설정</string>
+<string name="voice_permission_title">목소리로 물어봐도 될까요?</string>
+<string name="voice_allow">마이크 허용하기</string>
+<string name="voice_permission_ready">마이크 버튼을 다시 꾹 눌러 말해 주세요.</string>
+<string name="voice_permission_denied">마이크 권한이 없어 글자로 질문할 수 있어요. 기기 설정에서 권한을 바꿀 수 있어요.</string>
+<string name="voice_unavailable">이 기기에서 음성 인식을 사용할 수 없어요. 글자로 질문해 주세요.</string>
+<string name="voice_input_failed">음성을 인식하지 못했어요. 다시 누르거나 글자로 질문해 주세요.</string>
+<string name="voice_cancelled">음성 입력을 취소했어요.</string>
+<string name="voice_review">인식된 글자를 확인·수정한 뒤 전송해 주세요.</string>
+<string name="voice_setting_mode">말하는 방식</string>
+<string name="voice_setting_auto">자동 대화 · 추후 예정</string>
+<string name="voice_setting_font">자막 크기</string>
+<string name="voice_setting_speed">목소리 속도</string>
+<string name="voice_setting_small">작게</string><string name="voice_setting_normal">보통</string><string name="voice_setting_large">크게</string>
+<string name="voice_apply">적용하기</string>
+<string name="voice_switch">음성으로 질문하기</string>
+<string name="voice_example_four">광통교랑 무슨 사이야?</string>
+<string name="voice_record_hint">마이크를 꾹 누르고 있는 동안 말하면 돼요</string>
+<string name="voice_persona">신덕왕후</string>
+<string name="voice_greeting_bubble">정릉의 이야기가 궁금한가? 궁금한 것은 편히 물어보게나.</string>
+<string name="voice_permission_point_one">버튼을 누르고 있는 동안만 들어요</string>
+<string name="voice_permission_point_two">음성은 인식을 위해 서버로 전송될 수 있어요</string>
+<string name="voice_permission_point_three">유적지 현장 반경에서만 질문을 보내요</string>
+<string name="voice_permission_point_four">인식한 글자는 확인·수정한 뒤 보내요</string>
+<string name="voice_setting_description">첫 출시는 버튼을 누르는 동안에만 들어요.\n자동 대화는 다음 업데이트에서 열릴 예정이에요.</string>
+<string name="voice_push_mode">누르고 말하기</string>
+</resources>
