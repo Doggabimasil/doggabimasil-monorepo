@@ -101,8 +101,8 @@ public class StartActivity extends AppCompatActivity {
 		binding.consentStart.setOnClickListener(v -> finishConsent());
 		consentGroup.restoreState(savedInstanceState, STATE_CONSENTS);
 
-		// 세션이 있으면 스플래시를 유지한 채 서버 회원 여부를 확인하고 바로 다음 화면으로 간다.
-		if (user != null) {
+		// 회원 세션만 조회한다. 익명 UID는 비회원이므로 가입 동의로 보내지 않는다.
+		if (user != null && !user.isAnonymous()) {
 			checkingMember = true;
 			splash.setKeepOnScreenCondition(() -> checkingMember);
 			MemberApi.me(user, result -> {
