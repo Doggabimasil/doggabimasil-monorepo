@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma Won/Audio/Mini (368:17646 · 17685 · 17949 · 17988) -->
+<!-- Yeon Heritage/MiniPlayer: 44:1292, used on 49:1398. Tap row to expand. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -25,6 +25,7 @@
 
         <LinearLayout
             android:id="@+id/mini_row"
+            android:contentDescription="@string/narration_expand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"
@@ -86,26 +87,4 @@
         </LinearLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="32dp"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/mini_ask_button"
-            style="@style/Doggabi.Button"
-            android:layout_width="0dp"
-            android:layout_height="32dp"
-            android:layout_weight="1"
-            tools:text="신덕왕후에게 질문하기" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/expand_button"
-            style="@style/Doggabi.Button"
-            android:layout_width="74dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="8dp"
-            android:text="@string/narration_expand" />
-    </LinearLayout>
 </LinearLayout>
