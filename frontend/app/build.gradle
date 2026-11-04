@@ -1,0 +1,90 @@
+plugins {
+	id 'com.android.application'
+}
+
+// google-services.json은 커밋하지 않으므로, 파일이 있을 때만 Firebase 설정을 적용한다.
+// 파일이 없으면 빌드는 되지만 로그인은 동작하지 않는다 (frontend/README.md 참고).
+if (file('google-services.json').exists()) {
+	apply plugin: 'com.google.gms.google-services'
+} else {
+	logger.warn('app/google-services.json not found: building without Firebase (login disabled).')
+}
+
+// Optional local key: never commit local.properties or print the value.
+def mapLocalProperties = new Properties()
+def mapLocalFile = rootProject.file('local.properties')
+if (mapLocalFile.exists()) {
+    mapLocalFile.withInputStream { mapLocalProperties.load(it) }
+}
+def naverMapKey = (providers.environmentVariable('NAVER_MAP_KEY_ID').orNull
+        ?: mapLocalProperties.getProperty('NAVER_MAP_KEY_ID', '')).trim()
+
+def siteApiBaseUrl = (providers.environmentVariable('SITE_API_BASE_URL').orNull
+        ?: mapLocalProperties.getProperty('SITE_API_BASE_URL', '')).trim()
+// 인물 목소리 음성 API 서버(backend VOICE_API.md). 비우면 답변은 기기 목소리로만 읽는다.
+def voiceApiBaseUrl = (providers.environmentVariable('VOICE_API_BASE_URL').orNull
+        ?: mapLocalProperties.getProperty('VOICE_API_BASE_URL', '')).trim()
+// BuildConfig literals are escaped by Groovy's JSON encoder, not shell interpolation.
+android {
+	namespace 'kr.doggabi.masil'
+	compileSdk 36
+
+	defaultConfig {
+		applicationId 'kr.doggabi.masil'
+		minSdk 29
+		targetSdk 36
+		versionCode 1
+		versionName '0.1.0'
+
+		// 회원 API 서버 주소. -PdoggabiApiBaseUrl=... 또는 gradle.properties로 지정한다.
+		buildConfigField 'String', 'API_BASE_URL', "\"${project.findProperty('doggabiApiBaseUrl') ?: ''}\""
+        buildConfigField 'String', 'SITE_API_BASE_URL', groovy.json.JsonOutput.toJson(siteApiBaseUrl)
+        buildConfigField 'String', 'VOICE_API_BASE_URL', groovy.json.JsonOutput.toJson(voiceApiBaseUrl)
+		resValue 'string', 'naver_map_key_id', naverMapKey
+		manifestPlaceholders = [naverMapKeyId: naverMapKey]
+	}
+
+	buildTypes {
+		debug {
+			// 디버그 기본값: PC에서 backend bootRun(8080) + adb reverse tcp:8080 tcp:8080
+			if (!project.hasProperty('doggabiApiBaseUrl')) {
+				buildConfigField 'String', 'API_BASE_URL', '"http://127.0.0.1:8080"'
+			}
+		}
+		release {
+			minifyEnabled false
+		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	buildFeatures {
+		viewBinding true
+        buildConfig true
+	}
+}
+
+dependencies {
+	implementation 'com.naver.maps:map-sdk:3.24.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+	implementation 'androidx.appcompat:appcompat:1.7.1'
+	implementation 'androidx.activity:activity:1.10.1'
+	implementation 'androidx.core:core-splashscreen:1.0.1'
+	implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+	implementation 'com.google.android.material:material:1.12.0'
+
+	implementation platform('com.google.firebase:firebase-bom:34.4.0')
+	implementation 'com.google.firebase:firebase-auth'
+
+	implementation 'androidx.credentials:credentials:1.5.0'
+	implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+	implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}
