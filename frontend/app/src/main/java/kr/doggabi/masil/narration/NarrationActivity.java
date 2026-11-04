@@ -75,7 +75,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View questionSheet;
 
     private TextView expandedMeta;
-    private WaveformView waveform;
+    private boolean imeVisible;
+    private TextView transcript;
     private TextView speedButton;
     private LinearProgressIndicator expandedProgress;
     private TextView expandedPosition;
@@ -134,8 +135,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
-                    insets.isVisible(WindowInsetsCompat.Type.ime()) ? 0 : Math.round(104 * getResources().getDisplayMetrics().density));
+            imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            updateOverlayChrome();
             v.post(this::syncMapOverlay);
             return WindowInsetsCompat.CONSUMED;
         });
@@ -161,10 +162,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             showSpeed();
         });
         findViewById(R.id.minimize_button).setOnClickListener(v -> setMode(Mode.MINI));
-        findViewById(R.id.expand_button).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
-        findViewById(R.id.mini_ask_button).setOnClickListener(v -> openQuestion());
         findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
         findViewById(R.id.report_button).setOnClickListener(v ->
                 Toast.makeText(this, R.string.answer_report_pending, Toast.LENGTH_SHORT).show());
@@ -220,7 +219,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         questionSheet = findViewById(R.id.question_sheet);
 
         expandedMeta = findViewById(R.id.expanded_meta);
-        waveform = findViewById(R.id.waveform);
+        transcript = findViewById(R.id.expanded_transcript);
         speedButton = findViewById(R.id.speed_button);
         expandedProgress = findViewById(R.id.expanded_progress);
         expandedPosition = findViewById(R.id.expanded_position);
@@ -257,11 +256,48 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.expanded_title)).setText(story.title);
         ((TextView) findViewById(R.id.mini_title)).setText(story.title);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((MaterialButton) findViewById(R.id.mini_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(ask);
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
+        ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona));
+        findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
+        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getAssets().open(story.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
+            StringBuilder text = new StringBuilder();
+            for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
+            transcript.setText(text.toString().trim());
+        } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
+        findViewById(R.id.transcript_size_button).setOnClickListener(v -> {
+            model.largeTranscript = !model.largeTranscript;
+            showTranscriptSize();
+        });
+        showTranscriptSize();
+        findViewById(R.id.narration_photo_credit).setOnClickListener(v -> {
+            TextView credit = new TextView(this);
+            int padding = Math.round(20 * getResources().getDisplayMetrics().density);
+            credit.setPadding(padding, padding, padding, padding);
+            credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
+            credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit)
+                    .setView(credit).setPositiveButton(R.string.map_close, null).show();
+        });
+    }
+
+    private void showTranscriptSize() {
+        transcript.setTextSize(model.largeTranscript ? 21 : 17);
+        ((MaterialButton) findViewById(R.id.transcript_size_button)).setText(
+                model.largeTranscript ? R.string.narration_smaller_text : R.string.narration_larger_text);
+    }
+
+    private void updateOverlayChrome() {
+        if (model == null) return;
+        boolean full = model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION;
+        ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
+                full || imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
+        findViewById(R.id.homeMapHost).setImportantForAccessibility(full
+                ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
 
     private void showConnectionNote() {
@@ -329,6 +365,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void setMode(Mode newMode) {
         model.mode = newMode;
+        updateOverlayChrome();
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
         miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
         questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
@@ -415,7 +452,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             button.setIconResource(icon);
             button.setContentDescription(getString(description));
         }
-        waveform.setActive(playing);
         if (state == NarrationPlayer.State.ERROR) {
             narrationStatus.setText(R.string.narration_error);
             narrationStatus.setVisibility(View.VISIBLE);
@@ -484,6 +520,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         showQuestionError(null);
         switch (model.submit(text)) {
             case SENT:
+                findViewById(R.id.question_empty_hint).setVisibility(View.GONE);
                 myQuestion.setText(model.myQuestion);
                 myQuestion.setVisibility(View.VISIBLE);
                 // 보낸 질문은 말풍선으로 남기고 입력창은 비운다. 재시도는 저장된 요청으로 다시 보낸다.

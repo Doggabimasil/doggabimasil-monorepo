@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma Won/Audio/Question (368:18032). 질문 시트를 열어도 해설 재생 상태는 유지한다. -->
+<!-- Yeon full conversation: 51:1942 / 54:2037. Existing request state is preserved. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/narration_bg_sheet"
+    android:layout_height="match_parent"
+    android:background="@color/narration_bg_base"
+    android:clickable="true" android:focusable="true"
     android:paddingHorizontal="20dp"
     android:paddingTop="12dp"
     android:paddingBottom="16dp">
 
     <View
         android:id="@+id/question_handle"
-        android:layout_width="40dp"
-        android:layout_height="4dp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
         android:background="@drawable/bg_handle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,28 +22,31 @@
 
     <TextView
         android:id="@+id/question_title"
-        style="@style/Doggabi.Text.Heading17"
+        style="@style/Doggabi.Text.Title14Bold"
+        android:textSize="16sp" android:gravity="center"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="@id/question_close"
-        app:layout_constraintEnd_toStartOf="@id/question_close"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginEnd="40dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/question_close"
         app:layout_constraintTop_toTopOf="@id/question_close"
         tools:text="신덕왕후에게 질문하기" />
 
     <ImageButton
         android:id="@+id/question_close"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginTop="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/question_close"
-        android:src="@drawable/ic_close"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:src="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/question_handle" />
 
     <TextView
         android:id="@+id/question_now_playing"
+        android:gravity="center"
         style="@style/Doggabi.Text.Caption11"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -86,9 +90,9 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/chat_scroll"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="8dp"
-        android:fillViewport="false"
+        android:fillViewport="true"
         app:layout_constrainedHeight="true"
         app:layout_constraintBottom_toTopOf="@id/input_bar"
         app:layout_constraintEnd_toEndOf="parent"
@@ -101,6 +105,10 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <TextView android:id="@+id/question_empty_hint" style="@style/Doggabi.Text.Body14"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingTop="32dp" android:paddingBottom="24dp" android:gravity="center"
+                android:textColor="@color/narration_text_muted" android:text="@string/question_empty_hint" />
             <TextView
                 android:id="@+id/my_question"
                 style="@style/Doggabi.Text.Body14"
@@ -258,7 +266,8 @@
     <LinearLayout
         android:id="@+id/input_bar"
         android:layout_width="0dp"
-        android:layout_height="52dp"
+        android:layout_height="wrap_content"
+        android:minHeight="52dp" android:paddingTop="6dp" android:paddingBottom="6dp"
         android:layout_marginTop="8dp"
         android:background="@drawable/bg_input_bar"
         android:gravity="center_vertical"
@@ -271,6 +280,7 @@
 
         <EditText
             android:id="@+id/question_input"
+            android:hint="@string/question_text_hint"
             style="@style/Doggabi.Text.Body14"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -300,7 +310,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_mic" />
+                android:src="@drawable/ic_chevron_right" app:tint="@color/narration_bg_base" />
         </FrameLayout>
     </LinearLayout>
 
