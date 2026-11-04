@@ -20,12 +20,14 @@
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "조사",
-  "date:마감일:start": "2026-11-02",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "상태": "진행 중",
-  "작업명": "스토리 재미 요소 개선안 (자료 추가)",
-  "url": "https://app.notion.com/p/40c1e85ee44d804a8133e14cb98604e9"
+  "상태": "완료",
+  "작업명": "\\[해설·재생\\] 스토리 재미 요소 개선안 (자료 추가)",
+  "url": "https://app.notion.com/p/40c1e85ee44d804a8133e14cb98604e9",
+  "개발 영역": "[\"AI\",\"콘텐츠\"]",
+  "기능 영역": "해설·음성"
 }
 ```
 
@@ -123,13 +125,15 @@
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "예정",
-  "BE": "해당 없음",
-  "UI": "해당 없음",
-  "작업명": "역사 자료 검수·임베딩 적재",
-  "url": "https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 역사 자료 검수·임베딩 적재",
+  "url": "https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -332,13 +336,15 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "예정",
-  "BE": "해당 없음",
-  "UI": "해당 없음",
-  "작업명": "유적지별 RAG 검색·답변 생성",
-  "url": "https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 유적지별 RAG 검색·답변 생성",
+  "url": "https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -411,13 +417,14 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "유적지 검색",
-  "url": "https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 유적지 검색",
+  "url": "https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1",
+  "상태": "할 일"
 }
 ```
 
@@ -477,13 +484,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "예정",
-  "BE": "해당 없음",
-  "UI": "해당 없음",
-  "작업명": "대화 요약 생성",
-  "url": "https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 대화 요약 생성",
+  "url": "https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -534,13 +544,16 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "도감 상세",
-  "url": "https://app.notion.com/p/40c1e85ee44d814aa224cc1cea43ea5c"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 도감 상세",
+  "url": "https://app.notion.com/p/40c1e85ee44d814aa224cc1cea43ea5c",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -600,13 +613,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "해설 파일·음성 설정 제공",
-  "url": "https://app.notion.com/p/40c1e85ee44d814e8f5addc2dcd145a9"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[해설·재생\\] 해설 파일·음성 설정 제공",
+  "url": "https://app.notion.com/p/40c1e85ee44d814e8f5addc2dcd145a9",
+  "상태": "할 일"
 }
 ```
 
@@ -657,13 +671,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "답변 신고 접수·보관",
-  "url": "https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 답변 신고 접수·보관",
+  "url": "https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b",
+  "상태": "할 일"
 }
 ```
 
@@ -714,13 +729,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "도감 저장·조회",
-  "url": "https://app.notion.com/p/40c1e85ee44d8152a737dba0770b1764"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 도감 저장·조회",
+  "url": "https://app.notion.com/p/40c1e85ee44d8152a737dba0770b1764",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -771,13 +789,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "해설 이용 시작 기록",
-  "url": "https://app.notion.com/p/40c1e85ee44d81569b16ccf3942f7780"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[해설·재생\\] 해설 이용 시작 기록",
+  "url": "https://app.notion.com/p/40c1e85ee44d81569b16ccf3942f7780",
+  "상태": "할 일"
 }
 ```
 
@@ -827,14 +846,15 @@ Top 4 검색 정상
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
-  "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "기능 영역": "AI·RAG",
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "답변 음성 재생",
-  "url": "https://app.notion.com/p/40c1e85ee44d815ab853cfb43f58dafb"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 답변 음성 재생",
+  "url": "https://app.notion.com/p/40c1e85ee44d815ab853cfb43f58dafb",
+  "상태": "할 일"
 }
 ```
 
@@ -894,13 +914,16 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "출처 표시·열기",
-  "url": "https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 출처 표시·열기",
+  "url": "https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -960,13 +983,14 @@ Top 4 검색 정상
   "구현 단위": "공통 처리",
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "장소 변경·미저장 확인",
-  "url": "https://app.notion.com/p/40c1e85ee44d8163b73efab72ab9741f"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[공통·운영\\] 장소 변경·미저장 확인",
+  "url": "https://app.notion.com/p/40c1e85ee44d8163b73efab72ab9741f",
+  "상태": "할 일"
 }
 ```
 
@@ -1026,13 +1050,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "예정",
-  "BE": "해당 없음",
-  "UI": "해당 없음",
-  "작업명": "출처 검증·답변 보류",
-  "url": "https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 출처 검증·답변 보류",
+  "url": "https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d",
+  "상태": "할 일"
 }
 ```
 
@@ -1083,13 +1108,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "AI 사용량·동시 요청 제한",
-  "url": "https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] AI 사용량·동시 요청 제한",
+  "url": "https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11",
+  "상태": "할 일"
 }
 ```
 
@@ -1140,13 +1166,14 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "Navbar · 하단 탭",
-  "url": "https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[공통·운영\\] Navbar · 하단 탭",
+  "url": "https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c",
+  "상태": "할 일"
 }
 ```
 
@@ -1270,14 +1297,15 @@ Top 4 검색 정상
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
-  "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "기능 영역": "공통",
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "SQLite 스키마·백업·복원",
-  "url": "https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[공통·운영\\] SQLite 스키마·백업·복원",
+  "url": "https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617",
+  "상태": "할 일"
 }
 ```
 
@@ -1328,13 +1356,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "계정 삭제·개인 데이터 정리",
-  "url": "https://app.notion.com/p/40c1e85ee44d818891ccc40569d2f02e"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 계정 삭제·개인 데이터 정리",
+  "url": "https://app.notion.com/p/40c1e85ee44d818891ccc40569d2f02e",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -1385,13 +1416,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "중복 저장·요약 교체 처리",
-  "url": "https://app.notion.com/p/40c1e85ee44d8191b010efbfb6db7523"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 중복 저장·요약 교체 처리",
+  "url": "https://app.notion.com/p/40c1e85ee44d8191b010efbfb6db7523",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -1441,14 +1475,15 @@ Top 4 검색 정상
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
-  "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "기능 영역": "AI·RAG",
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "예정",
-  "BE": "해당 없음",
-  "UI": "해당 없음",
-  "작업명": "인물별 답변 음성 생성",
-  "url": "https://app.notion.com/p/40c1e85ee44d81ce96d9cad77bc75cee"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 인물별 답변 음성 생성",
+  "url": "https://app.notion.com/p/40c1e85ee44d81ce96d9cad77bc75cee",
+  "상태": "할 일"
 }
 ```
 
@@ -1499,13 +1534,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "개인 기록 접근 권한",
-  "url": "https://app.notion.com/p/40c1e85ee44d81d281fff5159a363660"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 개인 기록 접근 권한",
+  "url": "https://app.notion.com/p/40c1e85ee44d81d281fff5159a363660",
+  "상태": "할 일"
 }
 ```
 
@@ -1556,13 +1592,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "공개 유적지·이야기 조회",
-  "url": "https://app.notion.com/p/40c1e85ee44d81dbbffec6e184bf2a5e"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 공개 유적지·이야기 조회",
+  "url": "https://app.notion.com/p/40c1e85ee44d81dbbffec6e184bf2a5e",
+  "상태": "할 일"
 }
 ```
 
@@ -1608,18 +1645,21 @@ Top 4 검색 정상
   "요구사항 ID": "AUTH01, D06",
   "기능 설명": "Firebase ID 토큰을 검증해 UID로 회원을 식별한다. 이메일 인증·계정 상태를 확인하고 이메일만 같다고 다른 계정을 합치지 않는다.",
   "개발 영역": "[\"백엔드\"]",
-  "관련 PR/링크": "",
+  "관련 PR/링크": "PR #2, PR #26 (back-develop 병합)",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "예정",
-  "UI": "해당 없음",
-  "작업명": "인증 토큰 검증·회원 연결",
-  "url": "https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 인증 토큰 검증·회원 연결",
+  "url": "https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "우선순위": "보통",
+  "상태": "완료"
 }
 ```
 
@@ -1676,14 +1716,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "우선순위": "보통",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "회원 탈퇴·삭제 요청",
-  "url": "https://app.notion.com/p/40c1e85ee44d81e1baf1d5e257b32447"
+  "우선순위": "높음",
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 회원 탈퇴·삭제 요청",
+  "url": "https://app.notion.com/p/40c1e85ee44d81e1baf1d5e257b32447",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "상태": "할 일"
 }
 ```
 
@@ -1743,14 +1785,15 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "보통",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "이메일 인증 안내",
-  "url": "https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 이메일 인증 안내",
+  "url": "https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870",
+  "상태": "할 일"
 }
 ```
 
@@ -1810,14 +1853,15 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "보통",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "비밀번호 재설정",
-  "url": "https://app.notion.com/p/40c1e85ee44d81eaa362e35a9cfcd382"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 비밀번호 재설정",
+  "url": "https://app.notion.com/p/40c1e85ee44d81eaa362e35a9cfcd382",
+  "상태": "할 일"
 }
 ```
 
@@ -1877,13 +1921,14 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "유적지 상세",
-  "url": "https://app.notion.com/p/40c1e85ee44d81fab64afb7b6d78b66e"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 유적지 상세",
+  "url": "https://app.notion.com/p/40c1e85ee44d81fab64afb7b6d78b66e",
+  "상태": "할 일"
 }
 ```
 
@@ -1943,13 +1988,15 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "홈 · 지도",
-  "url": "https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 홈 · 지도",
+  "url": "https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -2011,13 +2058,16 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "이야기 저장·요약 미리보기",
-  "url": "https://app.notion.com/p/40c1e85ee44d8104858ec7d8fe539240"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 이야기 저장·요약 미리보기",
+  "url": "https://app.notion.com/p/40c1e85ee44d8104858ec7d8fe539240",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -2080,13 +2130,16 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "질문·답변 대화 영역",
-  "url": "https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 질문·답변 대화 영역",
+  "url": "https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -2146,14 +2199,15 @@ Top 4 검색 정상
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
-  "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "기능 영역": "AI·RAG",
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "음성 입력·인식문 확인",
-  "url": "https://app.notion.com/p/40c1e85ee44d810cb375f0533d9a5546"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 음성 입력·인식문 확인",
+  "url": "https://app.notion.com/p/40c1e85ee44d810cb375f0533d9a5546",
+  "상태": "할 일"
 }
 ```
 
@@ -2209,19 +2263,21 @@ Top 4 검색 정상
   "요구사항 ID": "AUTH01, D06",
   "기능 설명": "이메일·비밀번호 가입과 만 14세 이상·필수 동의를 처리한다. 입력 오류와 이미 사용 중인 계정을 안내하고 인증 메일 확인으로 이어진다.",
   "개발 영역": "[\"프론트\"]",
-  "관련 PR/링크": "",
+  "관련 PR/링크": "PR #21(front-develop 통합), PR #30(회원 API 연결, 검토 중)",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "회원가입",
-  "url": "https://app.notion.com/p/40c1e85ee44d8122aa8ce48a3bb4ee33"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[계정·마이페이지\\] 회원가입",
+  "url": "https://app.notion.com/p/40c1e85ee44d8122aa8ce48a3bb4ee33",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -2273,13 +2329,16 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "도감 메인",
-  "url": "https://app.notion.com/p/40c1e85ee44d81298d77f901a3ed8a28"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 도감 메인",
+  "url": "https://app.notion.com/p/40c1e85ee44d81298d77f901a3ed8a28",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -2339,13 +2398,15 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "도깨비불 · 해설 화면",
-  "url": "https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[해설·재생\\] 도깨비불 · 해설 화면",
+  "url": "https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -2559,13 +2620,14 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "내 위치 버튼·거리 표시",
-  "url": "https://app.notion.com/p/40c1e85ee44d8170bca7d7ff2e19350e"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 내 위치 버튼·거리 표시",
+  "url": "https://app.notion.com/p/40c1e85ee44d8170bca7d7ff2e19350e",
+  "상태": "할 일"
 }
 ```
 
@@ -2625,13 +2687,14 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "지도·탐색",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "길찾기 버튼",
-  "url": "https://app.notion.com/p/40c1e85ee44d81a58758c3169729079c"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[지도·탐색\\] 길찾기 버튼",
+  "url": "https://app.notion.com/p/40c1e85ee44d81a58758c3169729079c",
+  "상태": "할 일"
 }
 ```
 
@@ -2691,13 +2754,14 @@ Top 4 검색 정상
   "구현 단위": "기능",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "답변 신고",
-  "url": "https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 답변 신고",
+  "url": "https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2",
+  "상태": "할 일"
 }
 ```
 
@@ -2758,13 +2822,14 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "요약 교체 확인",
-  "url": "https://app.notion.com/p/40c1e85ee44d81b0a968cefa0424bd10"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[개인 도감\\] 요약 교체 확인",
+  "url": "https://app.notion.com/p/40c1e85ee44d81b0a968cefa0424bd10",
+  "상태": "할 일"
 }
 ```
 
@@ -2824,13 +2889,16 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "AI 로딩·보류·오류 안내",
-  "url": "https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] AI 로딩·보류·오류 안내",
+  "url": "https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -2891,15 +2959,17 @@ Top 4 검색 정상
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "개발 스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
-  "작업명": "계정 설정",
-  "url": "https://app.notion.com/p/40c1e85ee44d81c4991ed1da7c3a52aa"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "개발 스프린트": null,
+  "작업명": "\\[계정·마이페이지\\] 계정 설정",
+  "url": "https://app.notion.com/p/40c1e85ee44d81c4991ed1da7c3a52aa",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "상태": "할 일"
 }
 ```
 
@@ -2959,13 +3029,15 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "해설 플레이어",
-  "url": "https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[해설·재생\\] 해설 플레이어",
+  "url": "https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -3055,16 +3127,18 @@ Top 4 검색 정상
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "구현 단위": "공통 처리",
   "작업 유형": "기능 개발",
-  "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "기능 영역": "도감",
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "우선순위": "보통",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "개발 스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
-  "작업명": "로그인 후 저장 화면 복귀",
-  "url": "https://app.notion.com/p/40c1e85ee44d81e28713ed5965534e6a"
+  "우선순위": "높음",
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "개발 스프린트": null,
+  "작업명": "\\[개인 도감\\] 로그인 후 저장 화면 복귀",
+  "url": "https://app.notion.com/p/40c1e85ee44d81e28713ed5965534e6a",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "상태": "할 일"
 }
 ```
 
@@ -3125,13 +3199,16 @@ Top 4 검색 정상
   "구현 단위": "컴포넌트",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "작업명": "질문 입력창·전송 버튼",
-  "url": "https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "작업명": "\\[AI 대화\\] 질문 입력창·전송 버튼",
+  "url": "https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "우선순위": "높음",
+  "상태": "할 일"
 }
 ```
 
@@ -3187,20 +3264,22 @@ Top 4 검색 정상
   "요구사항 ID": "AUTH01",
   "기능 설명": "구글 로그인과 이메일·비밀번호 로그인을 제공한다. 진행 중 중복 탭을 막고, 인증 실패와 이메일 미인증을 안내한다.",
   "개발 영역": "[\"프론트\"]",
-  "관련 PR/링크": "",
+  "관련 PR/링크": "PR #21(front-develop 통합), PR #30(회원 API 연결, 검토 중)",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "구현 단위": "화면",
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
-  "AI": "해당 없음",
-  "BE": "해당 없음",
-  "UI": "예정",
-  "개발 스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
-  "작업명": "로그인",
-  "url": "https://app.notion.com/p/40c1e85ee44d81fc8a63dbec1187be33"
+  "AI": null,
+  "BE": null,
+  "UI": null,
+  "개발 스프린트": null,
+  "작업명": "\\[계정·마이페이지\\] 로그인",
+  "url": "https://app.notion.com/p/40c1e85ee44d81fc8a63dbec1187be33",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "상태": "완료"
 }
 ```
 
@@ -3251,14 +3330,16 @@ Top 4 검색 정상
   "요구사항 ID": "",
   "기능 설명": "",
   "개발 영역": "[\"프론트\",\"백엔드\",\"AI\"]",
-  "관련 PR/링크": "",
+  "관련 PR/링크": "https://github.com/Doggabimasil/doggabimasil-monorepo/pull/34",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-INT",
-  "상태": "할 일",
-  "작업명": "정릉 관람 흐름 통합·인수 검증",
-  "url": "https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896"
+  "상태": "진행 중",
+  "작업명": "\\[공통·운영\\] 정릉 관람 흐름 통합·인수 검증",
+  "url": "https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "기능 영역": "공통"
 }
 ```
 
@@ -3301,10 +3382,13 @@ Top 4 검색 정상
 
 ## 검증 결과
 
-- 실행 환경·빌드:
-- 실제 결과와 실패·미확인 조건:
-- 코드 PR·검토·병합·시연 증거:
-- 남은 작업·차단 원인·다음 확인:
+- 실행 환경·빌드: Android Studio · 에뮬레이터 Pixel 9 API 36(Google Play) · AI 서버 미연결(모의 답변)
+  - 1차 11/4 02:10 front-develop PR #21 기준(7d0e739)
+  - 2차 11/4 12:55 front-develop PR #34 기준(640d9a3)
+- 통과: 구글 로그인→동의→홈(1차) / 지도 홈 목록·카드 → 정릉 해설 시작하기 → 해설 화면(2차) / 해설 재생·일시정지·이어 재생 / 질문 시 해설 멈춤 / 답변 글자·출처 / 근거 부족은 글자만 / 15초 시간 초과 / 답변 후 해설 자동 재개 없음
+- 미확인: 서버 회원 API 연결된 실제 로그인(2차부터 필요) / 네이버 지도 배경(지도 키 미설정) / 실제 AI 답변·인물 목소리 답변 음성·질문 차감 / 이메일 가입·로그인 / 이야기 저장→도감 재조회(도감 미구현)
+- 코드 PR·시연 증거: PR #19·#21·#24·#27·#30·#32·#34 · 에뮬레이터 실행 화면
+- 남은 작업·다음 확인: 서버 켜고 실제 로그인 · 지도 키 넣고 지도 배경 · AI 서버 연결 후 실제 답변 · 도감 저장·조회 구현 후 전체 흐름
 
 ## 계획과 참고
 
@@ -3330,13 +3414,14 @@ Top 4 검색 정상
   "기능 설명": "",
   "개발 영역": "[\"공통/운영\"]",
   "관련 PR/링크": "",
-  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\",\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-REVIEW",
-  "상태": "할 일",
-  "작업명": "실행 리뷰·팀 스크럼·회고·주간보고",
-  "url": "https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d"
+  "상태": "진행 중",
+  "작업명": "\\[공통·운영\\] 실행 리뷰·팀 스크럼·회고·주간보고",
+  "url": "https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d",
+  "기능 영역": "공통"
 }
 ```
 
@@ -3488,11 +3573,12 @@ Top 4 검색 정상
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\",\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\",\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-REL",
   "상태": "할 일",
-  "작업명": "출시 계정·테스터·첫 테스트 제출 준비",
-  "url": "https://app.notion.com/p/40b1e85ee44d815d8d41c847959f7617"
+  "작업명": "\\[공통·운영\\] 출시 계정·테스터·첫 테스트 제출 준비",
+  "url": "https://app.notion.com/p/40b1e85ee44d815d8d41c847959f7617",
+  "기능 영역": "공통"
 }
 ```
 
@@ -3566,11 +3652,12 @@ Top 4 검색 정상
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\",\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\",\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\",\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\",\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "조사",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-PROBE",
   "상태": "할 일",
-  "작업명": "앱·서버·인증·지도·AI·음성 연결 실험",
-  "url": "https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9"
+  "작업명": "\\[공통·운영\\] 앱·서버·인증·지도·AI·음성 연결 실험",
+  "url": "https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9",
+  "기능 영역": "공통"
 }
 ```
 
@@ -3722,11 +3809,12 @@ Top 4 검색 정상
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-03",
   "상태": "할 일",
-  "작업명": "단일 재생·화면 전환·늦은 음성 차단",
-  "url": "https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75"
+  "작업명": "\\[해설·재생\\] 단일 재생·화면 전환·늦은 음성 차단",
+  "url": "https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75",
+  "기능 영역": "해설·음성"
 }
 ```
 
@@ -3800,11 +3888,12 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-REL-01",
   "상태": "할 일",
-  "작업명": "삭제 요청·개인정보·백업과 복원 준비",
-  "url": "https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685"
+  "작업명": "\\[계정·마이페이지\\] 삭제 요청·개인정보·백업과 복원 준비",
+  "url": "https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685",
+  "기능 영역": "인증·계정"
 }
 ```
 
@@ -3877,11 +3966,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-02",
   "상태": "할 일",
-  "작업명": "요약 미리보기·최종 저장·교체와 다시 듣기",
-  "url": "https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887"
+  "작업명": "\\[개인 도감\\] 요약 미리보기·최종 저장·교체와 다시 듣기",
+  "url": "https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887",
+  "기능 영역": "도감"
 }
 ```
 
@@ -3956,11 +4046,14 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-02",
   "상태": "할 일",
-  "작업명": "답변 음성 연결과 실패·시간 제한 대체",
-  "url": "https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5"
+  "작업명": "\\[AI 대화\\] 답변 음성 연결과 실패·시간 제한 대체",
+  "url": "https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "기능 영역": "AI·RAG",
+  "우선순위": "높음"
 }
 ```
 
@@ -4034,11 +4127,13 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-02",
-  "상태": "할 일",
-  "작업명": "로그인 질문·출처와 사용량·요청 제어",
-  "url": "https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1"
+  "상태": "완료",
+  "작업명": "\\[AI 대화\\] 로그인 질문·출처와 사용량·요청 제어",
+  "url": "https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "기능 영역": "AI·RAG"
 }
 ```
 
@@ -4118,11 +4213,14 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "작업 유형": "조사",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-01",
-  "상태": "할 일",
-  "작업명": "정릉 근거 자료와 실제 AI 연결 실험",
-  "url": "https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c"
+  "상태": "완료",
+  "작업명": "\\[AI 대화\\] 정릉 근거 자료와 실제 AI 연결 실험",
+  "url": "https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "구현 단위": "기능",
+  "기능 영역": "AI·RAG"
 }
 ```
 
@@ -4222,11 +4320,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-03",
   "상태": "할 일",
-  "작업명": "요약 미리보기·AI 답변 신고 연동",
-  "url": "https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691"
+  "작업명": "\\[AI 대화\\] 요약 미리보기·AI 답변 신고 연동",
+  "url": "https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691",
+  "기능 영역": "AI·RAG"
 }
 ```
 
@@ -4301,11 +4400,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\",\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-CONTRACT",
   "상태": "할 일",
-  "작업명": "공통 식별자·입출력·오류·저장 계약",
-  "url": "https://app.notion.com/p/40b1e85ee44d81a6acd6ef0eee606ccc"
+  "작업명": "\\[공통·운영\\] 공통 식별자·입출력·오류·저장 계약",
+  "url": "https://app.notion.com/p/40b1e85ee44d81a6acd6ef0eee606ccc",
+  "기능 영역": "공통"
 }
 ```
 
@@ -4379,11 +4479,13 @@ S1-PLAN
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-02",
-  "상태": "할 일",
-  "작업명": "정릉 지도·상세와 해설 화면 연결",
-  "url": "https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925"
+  "상태": "완료",
+  "작업명": "\\[지도·탐색\\] 정릉 지도·상세와 해설 화면 연결",
+  "url": "https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925",
+  "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
+  "기능 영역": "지도·탐색"
 }
 ```
 
@@ -4456,11 +4558,12 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-03",
   "상태": "할 일",
-  "작업명": "공통 상태·정릉 통합 빌드·테스트 준비",
-  "url": "https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2"
+  "작업명": "\\[공통·운영\\] 공통 상태·정릉 통합 빌드·테스트 준비",
+  "url": "https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2",
+  "기능 영역": "공통"
 }
 ```
 
@@ -4535,11 +4638,12 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-01",
   "상태": "할 일",
-  "작업명": "정릉 콘텐츠·공개 조회·선택 전달 계약",
-  "url": "https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a"
+  "작업명": "\\[지도·탐색\\] 정릉 콘텐츠·공개 조회·선택 전달 계약",
+  "url": "https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a",
+  "기능 영역": "지도·탐색"
 }
 ```
 
@@ -4612,11 +4716,12 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-02",
   "상태": "할 일",
-  "작업명": "개인 API 소유권 계약과 저장 복귀 검증",
-  "url": "https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1"
+  "작업명": "\\[개인 도감\\] 개인 API 소유권 계약과 저장 복귀 검증",
+  "url": "https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1",
+  "기능 영역": "도감"
 }
 ```
 
@@ -4689,11 +4794,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-01",
   "상태": "할 일",
-  "작업명": "질문 없는 이야기 저장·조회·로그인 복귀",
-  "url": "https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d"
+  "작업명": "\\[개인 도감\\] 질문 없는 이야기 저장·조회·로그인 복귀",
+  "url": "https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d",
+  "기능 영역": "도감"
 }
 ```
 
@@ -4768,11 +4874,14 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-03",
   "상태": "할 일",
-  "작업명": "선택적 위치·장소 전환·캐시 예외 검증",
-  "url": "https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9"
+  "작업명": "\\[지도·탐색\\] 선택적 위치·장소 전환·캐시 예외 검증",
+  "url": "https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "기능 영역": "지도·탐색",
+  "우선순위": "높음"
 }
 ```
 
@@ -4845,11 +4954,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-01",
   "상태": "할 일",
-  "작업명": "구글·이메일 인증과 회원 연결",
-  "url": "https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871"
+  "작업명": "\\[계정·마이페이지\\] 구글·이메일 인증과 회원 연결",
+  "url": "https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871",
+  "기능 영역": "인증·계정"
 }
 ```
 
@@ -4922,11 +5032,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-01",
   "상태": "할 일",
-  "작업명": "정릉 기본 해설 수동 재생과 이어 듣기",
-  "url": "https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970"
+  "작업명": "\\[해설·재생\\] 정릉 기본 해설 수동 재생과 이어 듣기",
+  "url": "https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970",
+  "기능 영역": "해설·음성"
 }
 ```
 
@@ -5000,17 +5111,21 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "문서 관리",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "최종 기획안 자료 수정 및 반영",
-  "url": "https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d"
+  "작업명": "\\[공통·운영\\] 최종 기획안 자료 수정 및 반영",
+  "url": "https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d",
+  "개발 영역": "[\"공통/운영\",\"콘텐츠\"]",
+  "기능 영역": "공통"
 }
 ```
 
 ### 본문
+
+<image source="notion-file-block://40e1e85e-e44d-806c-b235-c5607a7912cd/559a4156-a126-4d11-af07-dfcdb6eb7507?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=9%E1%84%8C%E1%85%AE%E1%84%8E%E1%85%A1_%E1%84%8E%E1%85%AC%E1%84%8C%E1%85%A9%E1%86%BC%E1%84%80%E1%85%B5%E1%84%92%E1%85%AC%E1%86%A8%E1%84%8B%E1%85%A1%E1%86%AB_%E1%84%89%E1%85%AE%E1%84%8C%E1%85%A5%E1%86%BC_%E1%84%8B%E1%85%B5%E1%86%AB%E1%84%91%E1%85%A9%E1%84%80%E1%85%B3%E1%84%85%E1%85%A2%E1%84%91%E1%85%B5%E1%86%A8.png" />
 
 ## 9주차 개인 활동 ② 최종 기획안 자료 수정·반영 — 이지훈
 
@@ -5023,7 +5138,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 | 1차 발표안 대비 변경 사항 정리 | ✅ | 3\~4쪽 변경표 C01\~C08 |
 | 회의록·팀원 조사 결과와 대조 | ✅ 완료 (10/29) | 불일치 9건 → 아래 수정 목록 · 팀 확인 3건 10/30 결정 |
 | 기획안 15쪽 DB 설계(SQLite) 검증 | ✅ 완료 (10/29) | 결과: sqlite\_check\_results.csv |
-| 수정 목록 반영 | ⏳ | 회의록 확정 항목 먼저, 팀 확인 항목은 결정 후 |
+| 수정 목록 반영 | ✅ 11/3 최종본 전달 | 회의록 확정 항목 먼저, 팀 확인 항목은 결정 후 |
 | 최종 Figma 반영·공유 여부 확인 | ✅ 확인 (10/30) | 팀 Figma 노션 공유 완료 · 화면은 아직 1차 범위 기준 → 아래 "Figma 대조" |
 | 지훈 파트 Figma 최종 범위로 수정 | ✅ 완료 (10/30) | 하단 3탭 · 유적지 3곳 · 마실 마당 후속 표시 |
 
@@ -5140,17 +5255,21 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "OAuth 결정 및 계정 생성",
-  "url": "https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564"
+  "작업명": "\\[계정·마이페이지\\] OAuth 결정 및 계정 생성",
+  "url": "https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564",
+  "개발 영역": "[\"공통/운영\"]",
+  "기능 영역": "인증·계정"
 }
 ```
 
 ### 본문
+
+<image source="notion-file-block://40e1e85e-e44d-803d-a112-da16f9f3b857/c25313aa-8c45-4997-9c86-05687b9332b7?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=9%E1%84%8C%E1%85%AE%E1%84%8E%E1%85%A1_OAuth_%E1%84%80%E1%85%A8%E1%84%8C%E1%85%A5%E1%86%BC%E1%84%89%E1%85%A2%E1%86%BC%E1%84%89%E1%85%A5%E1%86%BC_%E1%84%8B%E1%85%B5%E1%86%AB%E1%84%91%E1%85%A9%E1%84%80%E1%85%B3%E1%84%85%E1%85%A2%E1%84%91%E1%85%B5%E1%86%A8.png" />
 
 ## 9주차 개인 활동 ① OAuth 결정 및 계정 생성 — 이지훈
 
@@ -5166,7 +5285,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 | Firebase 프로젝트 생성·로그인 방식 켜기 | ✅ 완료 (10/30) | doggabimasil-4a23a |
 | Firebase에 Android 앱 등록 (google-services.json) | ✅ 완료 (10/30) | kr.doggabi.masil · SHA-1은 10주차 추가 |
 | 팀원 권한 추가 | ✅ 완료 (11/2) |  |
-| Play Console 개발자 계정 | ⏸ 10\~11주차 예정 | 팀 합의로 연기 · 13주차 비공개 테스트 전 본인 인증 완료 |
+| Play Console 개발자 계정 | ⏳ 11/2 결제 완료(\$25, 5명 분담) · 기기 인증 완료 · 신원 확인 대기 | 팀 합의로 연기 · 13주차 비공개 테스트 전 본인 인증 완료 |
 
 ### 결론
 
@@ -5264,13 +5383,14 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "DB 환경설정",
-  "url": "https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541"
+  "작업명": "\\[공통·운영\\] DB 환경설정",
+  "url": "https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541",
+  "기능 영역": "공통"
 }
 ```
 
@@ -5398,13 +5518,15 @@ PR: <link-preview url="https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
   "작업 유형": "조사",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "RAG 모델 조사",
-  "url": "https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f"
+  "작업명": "\\[AI 대화\\] RAG 모델 조사",
+  "url": "https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f",
+  "개발 영역": "[\"AI\"]",
+  "기능 영역": "AI·RAG"
 }
 ```
 
@@ -5886,13 +6008,15 @@ p95 10초 이내
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "조사",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "MAP API 조사",
-  "url": "https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5"
+  "작업명": "\\[지도·탐색\\] MAP API 조사",
+  "url": "https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5",
+  "개발 영역": "[\"프론트\"]",
+  "기능 영역": "지도·탐색"
 }
 ```
 
@@ -5999,13 +6123,15 @@ p95 10초 이내
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "작업 유형": "조사",
-  "date:마감일:start": "2026-11-01",
-  "date:마감일:is_datetime": 0,
+  "date:마감일:start": null,
+  "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "AI 모델 조사",
-  "url": "https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d"
+  "작업명": "\\[AI 대화\\] AI 모델 조사",
+  "url": "https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d",
+  "개발 영역": "[\"AI\"]",
+  "기능 영역": "AI·RAG"
 }
 ```
 
@@ -6141,3 +6267,252 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ---
 
+---
+
+## [지도·탐색] 네이버 지도 배경·마커·외부 길찾기 실기기 검증
+
+<!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395 -->
+
+[노션 원문](https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395)
+
+### 속성
+
+```json
+{
+  "요구사항 ID": "MAP01, MAP02, MAP03",
+  "기능 설명": "",
+  "개발 영역": "[\"프론트\"]",
+  "관련 PR/링크": "",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "지도·탐색",
+  "PRD 작업 ID": "",
+  "우선순위": "높음",
+  "상태": "할 일",
+  "작업명": "\\[지도·탐색\\] 네이버 지도 배경·마커·외부 길찾기 실기기 검증",
+  "url": "https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395"
+}
+```
+
+### 본문
+
+## 사용자 결과와 선행 조건
+
+통합 기록에서 지도 키가 미설정되어 확인하지 못한 네이버 지도 배경과 실기기 탐색을 확인한다. 지도 키가 설정된 테스트 빌드가 필요하다.
+
+## 인수 기준
+
+- [ ] Android 실기기에서 지도 배경과 현재 제공하는 유적지 마커 위치를 확인한다.
+- [ ] 마커 선택부터 상세·해설 진입까지 같은 장소가 전달되는지 확인한다.
+- [ ] 네이버 지도 앱으로 올바른 목적지를 전달하고 외부 앱이 없을 때 대체 안내를 확인한다.
+
+## 9주차 근거와 관련 작업
+
+- <mention url="https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5" />
+- <mention url="https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896" />
+- <mention url="https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247" />
+
+## 검증 기록
+
+실기기·빌드·테스트 결과와 관련 PR을 기록한다.
+
+---
+
+## [AI 대화] 실제 RAG 답변 지연 및 근거 품질 검증
+
+<!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e -->
+
+[노션 원문](https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e)
+
+### 속성
+
+```json
+{
+  "요구사항 ID": "CHAT01, CHAT02, CHAT04",
+  "기능 설명": "",
+  "개발 영역": "[\"AI\",\"백엔드\",\"프론트\"]",
+  "관련 PR/링크": "",
+  "작업 유형": "기능 개발",
+  "기능 영역": "AI·RAG",
+  "PRD 작업 ID": "",
+  "우선순위": "높음",
+  "상태": "할 일",
+  "작업명": "\\[AI 대화\\] 실제 RAG 답변 지연 및 근거 품질 검증",
+  "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e"
+}
+```
+
+### 본문
+
+## 사용자 결과와 선행 조건
+
+모의 응답으로 확인한 질문 흐름을 실제 Gemini 연결과 실제 로그인으로 검증한다. 기존 기록의 Gemini 응답 19\~30초는 앱 제한 15초를 넘겼다.
+
+## 인수 기준
+
+- [ ] 실제 정릉 질문과 자료 밖 질문을 앱에서 각각 실행하고 응답 시간과 근거 표시·보류를 기록한다.
+- [ ] 15초 내 실제 답변이 표시되는지 확인하고 초과 시 검색·생성 단계별 지연과 재시도·미차감 동작을 기록한다.
+- [ ] 신덕왕후 말투 변경 후에도 답변의 사실과 출처가 맞는지 평가한다.
+
+## 9주차 근거와 관련 작업
+
+- <mention url="https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f" />
+- <mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269" />
+- <mention url="https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579" />
+
+## 검증 기록
+
+실기기·빌드·테스트 결과와 관련 PR을 기록한다.
+
+---
+
+## [해설·재생] 정릉 기본 해설 분량·발음 조정 및 실기기 청취
+
+<!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d818da246d89769b10680 -->
+
+[노션 원문](https://app.notion.com/p/40e1e85ee44d818da246d89769b10680)
+
+### 속성
+
+```json
+{
+  "요구사항 ID": "AUDIO01, AUDIO02",
+  "기능 설명": "",
+  "개발 영역": "[\"콘텐츠\",\"프론트\"]",
+  "관련 PR/링크": "",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "해설·음성",
+  "PRD 작업 ID": "",
+  "우선순위": "보통",
+  "상태": "할 일",
+  "작업명": "\\[해설·재생\\] 정릉 기본 해설 분량·발음 조정 및 실기기 청취",
+  "url": "https://app.notion.com/p/40e1e85ee44d818da246d89769b10680"
+}
+```
+
+### 본문
+
+## 사용자 결과와 선행 조건
+
+기존 정릉 음원은 3분 21초다. 대본을 다듬어 음원을 다시 제작하고 실제 휴대폰에서 듣는다.
+
+## 인수 기준
+
+- [ ] 사실과 문장별 근거를 유지하며 재생 시간을 2\~3분으로 조정한다.
+- [ ] 건원릉·사을한리·무석인 등 발음을 검수한다.
+- [ ] 실제 휴대폰에서 재생·일시정지·이어 듣기를 확인하고 빌드와 음원 버전을 기록한다.
+
+## 9주차 근거와 관련 작업
+
+- <mention url="https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf" />
+- <mention url="https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8" />
+
+## 검증 기록
+
+실기기·빌드·테스트 결과와 관련 PR을 기록한다.
+
+---
+
+## [해설·재생] 해설 콘텐츠 추가
+
+<!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8 -->
+
+[노션 원문](https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8)
+
+### 속성
+
+```json
+{
+  "요구사항 ID": "AUDIO01, D08",
+  "기능 설명": "기존 해설 목록에 검수된 이야기와 음성을 추가한다.",
+  "개발 영역": "[\"콘텐츠\",\"백엔드\"]",
+  "관련 PR/링크": "",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "해설·음성",
+  "PRD 작업 ID": "",
+  "우선순위": "보통",
+  "상태": "할 일",
+  "작업명": "\\[해설·재생\\] 해설 콘텐츠 추가",
+  "url": "https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8"
+}
+```
+
+### 본문
+
+## 사용자 결과
+
+기존 해설 목록에 검수된 이야기와 음성을 추가한다.
+
+## 선행 의존
+
+기존 해설 목록·재생 기능과 검수된 대본·음원이 필요하다. 추가 편수와 대상 이야기는 팀에서 정한다.
+
+## 인수 기준
+
+- [ ] 팀에서 합의한 추가 편수를 기존 목록에 반영한다.
+- [ ] 추가한 각 해설의 제목·출처·음성이 올바르게 연결되고 앱에서 재생된다.
+- [ ] 사전 해설과 현장 기본 해설에 각각 기존 접근 조건이 적용된다.
+
+## 추적 기준
+
+관련 PRD AUDIO01, D08 · 저장소 <code>docs/prd/</code> 기능 문서
+
+## 검증 결과
+
+빌드·PR·테스트 증거를 확인 후 기록한다.
+
+---
+
+## [지도·탐색] 지도에서 불필요한 지역명 숨기기
+
+<!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247 -->
+
+[노션 원문](https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247)
+
+### 속성
+
+```json
+{
+  "요구사항 ID": "MAP01",
+  "기능 설명": "지도에서 탐색에 불필요한 지역명 표시를 줄여 유적지 마커를 쉽게 찾을 수 있게 한다.",
+  "개발 영역": "[\"프론트\"]",
+  "관련 PR/링크": "",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "지도·탐색",
+  "PRD 작업 ID": "",
+  "우선순위": "보통",
+  "상태": "할 일",
+  "작업명": "\\[지도·탐색\\] 지도에서 불필요한 지역명 숨기기",
+  "url": "https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247"
+}
+```
+
+### 본문
+
+## 사용자 결과
+
+지도에서 탐색에 불필요한 지역명 표시를 줄여 유적지 마커를 쉽게 찾을 수 있게 한다.
+
+## 선행 의존
+
+기존 지도 화면과 지도 SDK의 라벨 표시 설정을 사용한다. 숨길 라벨 범위는 실제 화면을 보고 확정한다.
+
+## 인수 기준
+
+- [ ] 팀에서 정한 숨김 대상 라벨이 기본 지도와 주요 확대 수준에서 표시되지 않는다.
+- [ ] 유적지 마커와 탐색에 필요한 표시는 확인할 수 있고, 마커를 누르면 상세로 이동한다.
+
+## 추적 기준
+
+관련 PRD MAP01 · 저장소 <code>docs/prd/</code> 기능 문서
+
+## 검증 결과
+
+빌드·PR·테스트 증거를 확인 후 기록한다.
