@@ -139,6 +139,8 @@ public class HeritageMapFragment extends Fragment {
             }
         });
         binding.retryMap.setOnClickListener(v -> connectMap(true));
+        binding.previewScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
+        binding.getRoot().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         connectMap(false);
     }
 
@@ -299,8 +301,8 @@ public class HeritageMapFragment extends Fragment {
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
         if (previewBack != null) previewBack.setEnabled(previewVisible);
         if (selected != null) bindPreview(selected);
-        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        if (landscape && selected != null) binding.mapControls.setVisibility(View.GONE);
+        updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
+        binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, this::onSitePreviewSelected);
             int request = generation;
@@ -326,8 +328,11 @@ public class HeritageMapFragment extends Fragment {
         boolean selected = binding.previewScroll.getVisibility() == View.VISIBLE;
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         int top = binding.resultBar.getBottom();
-        int right = selected && landscape ? dp(320) : dp(landscape ? 120 : 84);
-        int overlayBottom = Math.max(dp(45), narrationOverlayInset - binding.bottomNav.getHeight());
+        boolean horizontalControls = binding.mapControls instanceof android.widget.LinearLayout
+                && ((android.widget.LinearLayout) binding.mapControls).getOrientation() == android.widget.LinearLayout.HORIZONTAL;
+        if (horizontalControls && binding.mapControls.getVisibility() == View.VISIBLE) top += dp(52);
+        int right = selected && landscape ? dp(320) : dp(horizontalControls ? 16 : landscape ? 120 : 84);
+        int overlayBottom = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
         int bottom = selected && !landscape ? binding.previewScroll.getHeight() + overlayBottom : overlayBottom;
         bottom = Math.min(bottom, Math.max(0, binding.naverMapHost.getHeight() - top - dp(80)));
         top = Math.min(top, Math.max(0, binding.naverMapHost.getHeight() - bottom - dp(80)));
@@ -342,15 +347,62 @@ public class HeritageMapFragment extends Fragment {
         if (binding == null || (narrationOverlayInset == pixels && overlayAllowsPreview == allowPreview)) return;
         narrationOverlayInset = pixels;
         overlayAllowsPreview = allowPreview;
-        int margin = Math.max(dp(45), pixels - binding.bottomNav.getHeight() + dp(12));
-        for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
-            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
-            if (params.bottomMargin != margin) {
-                params.bottomMargin = margin;
-                panel.setLayoutParams(params);
+        renderData();
+    }
+
+    private void updateMapControls() {
+        if (binding == null || model == null || binding.getRoot().getHeight() == 0) return;
+        if (model.selection.listMode) { binding.mapControls.setVisibility(View.GONE); return; }
+        int bottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
+        if (binding.previewScroll.getVisibility() == View.VISIBLE) bottom = Math.min(bottom, binding.previewScroll.getTop());
+        if (narrationOverlayInset > 0) bottom = Math.min(bottom, binding.getRoot().getHeight() - narrationOverlayInset);
+        int available = bottom - binding.resultBar.getBottom() - dp(8);
+        if (available < dp(44)) { binding.mapControls.setVisibility(View.GONE); return; }
+        binding.mapControls.setVisibility(View.VISIBLE);
+        if (!(binding.mapControls instanceof android.widget.LinearLayout)) return;
+        android.widget.LinearLayout controls = (android.widget.LinearLayout) binding.mapControls;
+        boolean horizontal = available < dp(208);
+        int orientation = horizontal ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL;
+        if (controls.getOrientation() != orientation) controls.setOrientation(orientation);
+        ViewGroup.LayoutParams outer = binding.mapControls.getLayoutParams();
+        int width = horizontal ? ViewGroup.LayoutParams.WRAP_CONTENT : dp(44);
+        if (outer.width != width) { outer.width = width; binding.mapControls.setLayoutParams(outer); }
+        for (int i = 0; i < controls.getChildCount(); i++) {
+            View child = controls.getChildAt(i);
+            android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) child.getLayoutParams();
+            int gap = i == controls.getChildCount() - 1 ? 0 : dp(8);
+            int end = horizontal ? gap : 0, lower = horizontal ? 0 : gap;
+            if (lp.getMarginEnd() != end || lp.bottomMargin != lower) {
+                lp.setMarginEnd(end); lp.bottomMargin = lower; child.setLayoutParams(lp);
             }
         }
-        renderData();
+    }
+
+    /** A visible card/player docks to the bar; the raised fire button moves inside it. */
+    private void updatePanelDock(boolean docked) {
+        ViewGroup.LayoutParams fire = binding.fireTab.getLayoutParams();
+        int fireHeight = dp(docked ? 66 : 111);
+        if (fire.height != fireHeight) { fire.height = fireHeight; binding.fireTab.setLayoutParams(fire); }
+        setFireGeometry(binding.fireGlow, 108, 108, docked ? -21 : 0);
+        setFireGeometry(binding.fireRing, docked ? 44 : 60, docked ? 44 : 60, docked ? 0 : 24);
+        setFireGeometry(binding.fireIcon, docked ? 24 : 30, docked ? 24 : 30, docked ? 10 : 39);
+        ViewGroup.MarginLayoutParams label = (ViewGroup.MarginLayoutParams) binding.fireLabel.getLayoutParams();
+        int labelTop = dp(docked ? 48 : 94);
+        binding.fireLabel.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), docked ? R.color.text_primary : R.color.text_muted));
+        if (label.topMargin != labelTop) { label.topMargin = labelTop; binding.fireLabel.setLayoutParams(label); }
+        int margin = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
+        if (margin > 0) margin += dp(8); // Separate a candidate card from an existing mini player.
+        for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
+            if (params.bottomMargin != margin) { params.bottomMargin = margin; panel.setLayoutParams(params); }
+        }
+    }
+
+    private void setFireGeometry(View view, int width, int height, int top) {
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        if (params.width == dp(width) && params.height == dp(height) && params.topMargin == dp(top)) return;
+        params.width = dp(width); params.height = dp(height); params.topMargin = dp(top);
+        view.setLayoutParams(params);
     }
 
     private String errorMessage(SiteRepository.State state) {

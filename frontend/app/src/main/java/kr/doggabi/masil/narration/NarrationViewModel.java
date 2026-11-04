@@ -51,6 +51,7 @@ public class NarrationViewModel extends AndroidViewModel
     // 화면을 다시 만들 때 되살릴 상태
     public Mode mode = Mode.HIDDEN;
     public int speedIndex;
+    public boolean largeTranscript;
     public boolean notificationPermissionAsked;
     public String myQuestion;
     private long positionMs;

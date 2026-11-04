@@ -67,4 +67,15 @@
     <string name="answer_report_pending">답변 신고는 아직 연결되지 않았어요.</string>
     <string name="source_chip">출처 %1$d · %2$s 「%3$s」</string>
     <string name="source_open_failed">링크를 열 수 없어요.</string>
+    <string name="narration_transcript_label">해설 대본</string>
+    <string name="narration_transcript_source">검수된 해설 대본 · AI 합성 목소리</string>
+    <string name="narration_larger_text">글자 크게</string>
+    <string name="narration_smaller_text">기본 크기</string>
+    <string name="narration_transcript_unavailable">대본을 불러오지 못했어요. 해설은 계속 들을 수 있어요.</string>
+    <string name="narration_narrator">%1$s가 들려주는 이야기</string>
+    <string name="persona_chat_title">%1$s와 이야기</string>
+    <string name="question_empty_hint">이곳에서 궁금한 점을 물어보세요.
+답변과 함께 출처를 보여드려요.</string>
+    <string name="narration_normal_speed">1.0×</string>
+    <string name="question_text_hint">궁금한 점을 글자로 물어보기</string>
 </resources>
