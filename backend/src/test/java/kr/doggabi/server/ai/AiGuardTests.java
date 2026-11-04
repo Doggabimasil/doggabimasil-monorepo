@@ -1,0 +1,42 @@
+package kr.doggabi.server.ai;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
+import tools.jackson.databind.json.JsonMapper;
+import static org.assertj.core.api.Assertions.*;
+
+class AiGuardTests {
+    @Test void productionAuthenticationIsFailClosedUntilTeamVerifierIsInstalled() {
+        var verifier=new AiConfiguration().aiMemberVerifier(new MockEnvironment());
+        assertThatThrownBy(()->verifier.verify("untrusted-token"))
+                .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AUTH_VERIFIER_NOT_CONFIGURED"));
+    }
+    @Test void fixtureAndDemoModesCannotBeAccidentallyExposed() {
+        var config=new AiConfiguration();var mapper=JsonMapper.builder().build();
+        MockEnvironment ordinary=new MockEnvironment().withProperty("doggabi.ai.rag.mode","fixture");
+        assertThatThrownBy(()->config.aiRagGateway(ordinary,mapper)).isInstanceOf(IllegalStateException.class);
+        MockEnvironment publicDemo=new MockEnvironment().withProperty("doggabi.ai.demo.enabled","true")
+                .withProperty("doggabi.ai.demo.token","synthetic-long-enough-test-token").withProperty("server.address","0.0.0.0");
+        publicDemo.setActiveProfiles("ai-demo");
+        assertThatThrownBy(()->config.aiMemberVerifier(publicDemo)).isInstanceOf(IllegalStateException.class);
+    }
+    @Test void unapprovedEvidenceCannotBecomeProductionDataByChangingOnlyGatewayMode() throws Exception {
+        JsonMapper mapper=JsonMapper.builder().build();
+        try(var in=getClass().getResourceAsStream("/ai-demo/evidence.json")){
+            var manifest=mapper.readTree(in);
+            assertThat(new AiEvidenceCatalog(manifest,false).available("JEONGNEUNG","demo-jeongneung-story")).isFalse();
+            assertThat(new AiEvidenceCatalog(manifest,true).available("JEONGNEUNG","demo-jeongneung-story")).isTrue();
+        }
+    }
+    @Test void knownAnchorOutsideThisQuestionsRetrievedChunksIsRejected() throws Exception {
+        JsonMapper mapper=JsonMapper.builder().build();
+        try(var in=getClass().getResourceAsStream("/ai-demo/evidence.json")) {
+            var catalog=new AiEvidenceCatalog(mapper.readTree(in),true);
+            var answer=new FixtureRagGateway(mapper).execute(new RagGateway.Input("test","JEONGNEUNG",
+                    "demo-jeongneung-story","question",java.util.List.of(),java.time.Instant.now().plusSeconds(15))).answer();
+            ((tools.jackson.databind.node.ObjectNode)answer).putArray("retrievedChunkIds");
+            assertThatThrownBy(()->catalog.validate("JEONGNEUNG","demo-jeongneung-story",answer))
+                    .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
+        }
+    }
+}

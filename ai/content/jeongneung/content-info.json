@@ -1,0 +1,98 @@
+{
+  "contentVersion": "jeongneung-expanded-v3-b936cc946802bd8a",
+  "siteId": "JEONGNEUNG",
+  "storyId": "integration-jeongneung-01",
+  "files": {
+    "index": "index.sqlite3",
+    "corpus": "corpus.json",
+    "catalog": "catalog.json",
+    "manifest": "manifest.json"
+  },
+  "sha256": {
+    "corpus.json": "b0a60e34388d803fcd806581e95ba80045a47bc632fa16b2d8ac928e14144e21",
+    "index.sqlite3": "36e9eeeea56df19f65fa2d47eb40beeb377e94cd527f9374b0d99d4828d2d0e7",
+    "catalog.json": "90aae4ba1814f27c6a3ed1e6fdc943608f62f16a4486d58a961d87e287945ce9",
+    "manifest.json": "b4f2a939578d3fdd517f931ecd8aeb3bf7440a436b1295c83c33b1f000c40630"
+  },
+  "scope": "internal_integration_only",
+  "approvedForProduction": false,
+  "credits": {
+    "dataCollectionAndExpansion": [
+      "민섭",
+      "예림"
+    ],
+    "meaning": "자료 수집·보강 기여 표시이며 개별 저작권·이용 허가를 주장하지 않음"
+  },
+  "mapping": {
+    "synthetic": true,
+    "actualTeamStoryRegistered": false,
+    "note": "내부 통합 전용 합성 매핑. 실제 운영 stories 행이나 운영 콘텐츠 승인으로 사용하지 않음."
+  },
+  "rights": {
+    "clearedForProduction": false,
+    "sourceProductionUseApproved": false,
+    "note": "출처 공개 페이지 확인과 내부 실험 검증은 운영 공개·권리 승인을 대신하지 않음. 공개 저장소 배포 금지."
+  },
+  "runtime": {
+    "package": "doggabi-rag",
+    "packageVersion": "0.1.0",
+    "internalDevelopmentOverrideRequired": true,
+    "backendExperimentalModeRequired": true,
+    "executionScope": "local_experiment_only",
+    "embeddingModel": "gemini-embedding-2",
+    "dimensions": 768,
+    "retrievalTopK": 4,
+    "deadlineSeconds": 15
+  },
+  "counts": {
+    "documents": 37,
+    "chunks": 37,
+    "sources": 27,
+    "anchors": 106
+  },
+  "bytes": {
+    "corpus.json": 90452,
+    "index.sqlite3": 331776,
+    "catalog.json": 70546,
+    "manifest.json": 38756
+  },
+  "sourcePayloadSha256": {
+    "corpus.json": "d9d9f4f40479b90878732fc551836d75659c5e22e4de9f95242740f30d54982b",
+    "index.sqlite3": "55536d9a0ee3b735a6b526e9d13afdc037ff83a032df42988c131995fd88de45",
+    "catalog.json": "df1333284ab5d90342e87f0363583e8062967d1afe4b931fcded5842f4ccbdd7",
+    "manifest.json": "aff8d2442de3b8c660c3b6b0543545dce750ed6b3ab3b4dfa3a769d87a283fe5"
+  },
+  "derivation": {
+    "preserved": [
+      "content version",
+      "document/source/chunk/anchor IDs",
+      "knowledge bodies and constraints",
+      "claim/evidence mappings",
+      "all vector bytes",
+      "review dates and false production/rights approvals"
+    ],
+    "removed": [
+      "personal intake batch labels",
+      "original-file and local-path references",
+      "unused audit provenance and excluded-candidate notes"
+    ],
+    "changed": [
+      "internal synthetic story mapping",
+      "packaging metadata only",
+      "SQLite provenance rewritten and database vacuumed"
+    ]
+  },
+  "verification": {
+    "installedSettingsAcceptedWithExplicitInternalOverride": true,
+    "defaultUnapprovedContentRejected": true,
+    "sqliteIntegrity": "ok",
+    "foreignKeyViolations": 0,
+    "eligibleChunks": 37,
+    "readOnlyTop4Returned": 4,
+    "sourceSemanticRecordsAndVectorsUnchanged": true,
+    "sourceFilesUnchanged": true,
+    "liveModelCalls": 0,
+    "credentialsAccessed": false,
+    "qualityEvaluationPerformed": false
+  }
+}

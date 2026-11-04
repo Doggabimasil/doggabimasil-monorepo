@@ -1,0 +1,98 @@
+package kr.doggabi.server.ai;
+
+import java.net.URI;
+import java.util.*;
+import tools.jackson.databind.JsonNode;
+import static kr.doggabi.server.ai.AiTypes.*;
+
+/** Public source metadata and quotations come exclusively from the operator-reviewed manifest. */
+final class AiEvidenceCatalog {
+    private final JsonNode manifest;
+    private final boolean allowExperimental;
+    AiEvidenceCatalog(JsonNode manifest, boolean allowExperimental) {
+        this.manifest = manifest; this.allowExperimental = allowExperimental;
+    }
+    boolean available(String site, String story) {
+        return manifest != null && (allowExperimental || manifest.path("approvedForProduction").asBoolean(false))
+                && site.equals(manifest.path("stories").path(story).asString(""));
+    }
+    Result validate(String site, String story, JsonNode answer) {
+        try {
+            if (!available(site, story)) throw new IllegalArgumentException();
+            AiJson.fields(answer, Set.of("status","sentences","contentVersion","retrievedChunkIds"));
+            String version = AiJson.text(answer, "contentVersion", 200);
+            if (!version.equals(manifest.path("version").asString())) throw new IllegalArgumentException();
+            Status status = Status.valueOf(AiJson.text(answer, "status", 40));
+            JsonNode retrievedNodes=answer.path("retrievedChunkIds");
+            if(!retrievedNodes.isArray() || retrievedNodes.size()>4)throw new IllegalArgumentException();
+            Set<String> retrieved=new HashSet<>();
+            for(JsonNode node:retrievedNodes) {
+                if(!node.isString() || !retrieved.add(node.asString()))throw new IllegalArgumentException();
+                JsonNode chunk=manifest.path("chunks").path(node.asString());
+                if(!site.equals(chunk.path("siteId").asString()) || !story.equals(chunk.path("storyId").asString()))
+                    throw new IllegalArgumentException();
+            }
+            JsonNode sentences = answer.path("sentences");
+            if (!sentences.isArray() || sentences.size() < 1 || sentences.size() > 3) throw new IllegalArgumentException();
+            List<String> texts = new ArrayList<>();
+            Map<String, Set<String>> chunksBySource = new LinkedHashMap<>();
+            Map<String, Set<String>> quotesBySource = new LinkedHashMap<>();
+            int facts = 0, limits = 0;
+            for (JsonNode sentence : sentences) {
+                String kind = AiJson.text(sentence, "kind", 20);
+                String text = AiJson.text(sentence, "text", 1500);
+                if (text.contains("\n") || text.matches("(?s).*?[.!?。！？]\\s+\\S.*")) throw new IllegalArgumentException();
+                if ("fact".equals(kind)) {
+                    AiJson.fields(sentence, Set.of("kind","text","evidence"));
+                    facts++;
+                    JsonNode evidence = sentence.path("evidence");
+                    if (!evidence.isArray() || evidence.isEmpty() || evidence.size() > 10) throw new IllegalArgumentException();
+                    for (JsonNode ref : evidence) {
+                        AiJson.fields(ref, Set.of("chunkId","anchorId"));
+                        String cid = AiJson.text(ref,"chunkId",200), aid = AiJson.text(ref,"anchorId",200);
+                        if(!retrieved.contains(cid))throw new IllegalArgumentException();
+                        JsonNode chunk = manifest.path("chunks").path(cid);
+                        JsonNode anchor = chunk.path("anchors").path(aid);
+                        if (!site.equals(chunk.path("siteId").asString()) || !story.equals(chunk.path("storyId").asString())
+                                || !anchor.isObject() || !anchor.path("sourceIds").isArray() || anchor.path("sourceIds").isEmpty())
+                            throw new IllegalArgumentException();
+                        String quote = AiJson.text(anchor,"text",3000);
+                        for (JsonNode sidNode : anchor.path("sourceIds")) {
+                            String sid = sidNode.asString();
+                            JsonNode source = manifest.path("sources").path(sid);
+                            if (!source.isObject()) throw new IllegalArgumentException();
+                            URI uri = URI.create(AiJson.text(source,"url",2000));
+                            if (!"https".equals(uri.getScheme()) || uri.getHost() == null) throw new IllegalArgumentException();
+                            chunksBySource.computeIfAbsent(sid,k->new LinkedHashSet<>()).add(cid);
+                            quotesBySource.computeIfAbsent(sid,k->new LinkedHashSet<>()).add(quote);
+                        }
+                    }
+                    texts.add(text);
+                } else if ("limitation".equals(kind)) {
+                    AiJson.fields(sentence, Set.of("kind","text"));
+                    limits++;
+                    texts.add(switch (status) {
+                        case REFUSED -> "그 청은 안전상 답하여 드릴 수 없사옵니다.";
+                        case NEEDS_CLARIFICATION -> "어느 인물이나 어떤 일을 이르는 것인지 조금 더 자세히 말해 주시오.";
+                        default -> "제공된 검수 자료로는 이 부분을 확인할 수 없사옵니다.";
+                    });
+                } else throw new IllegalArgumentException();
+            }
+            if (status == Status.ANSWERED && (facts < 1 || limits != 0)
+                    || status == Status.PARTIAL && (facts < 1 || limits < 1)
+                    || !Set.of(Status.ANSWERED,Status.PARTIAL).contains(status) && (facts != 0 || limits < 1))
+                throw new IllegalArgumentException();
+            List<Source> sources = new ArrayList<>();
+            for (var e : chunksBySource.entrySet()) {
+                JsonNode source = manifest.path("sources").path(e.getKey());
+                sources.add(new Source(e.getKey(), List.copyOf(e.getValue()), AiJson.text(source,"title",500),
+                        AiJson.text(source,"publisher",500), AiJson.text(source,"url",2000),
+                        String.join("\n", quotesBySource.get(e.getKey()))));
+            }
+            boolean eligible = status == Status.ANSWERED || status == Status.PARTIAL;
+            return new Result(UUID.randomUUID().toString(), status, String.join(" ",texts), sources, eligible, eligible, version);
+        } catch (RuntimeException invalid) {
+            throw new AiException(502,"AI_SOURCE_VALIDATION_FAILED");
+        }
+    }
+}
