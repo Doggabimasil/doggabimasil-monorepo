@@ -429,6 +429,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case SENT:
                 myQuestion.setText(model.myQuestion);
                 myQuestion.setVisibility(View.VISIBLE);
+                // 보낸 질문은 말풍선으로 남기고 입력창은 비운다. 재시도는 저장된 요청으로 다시 보낸다.
+                questionInput.setText(null);
                 break;
             case EMPTY:
                 showQuestionError(getString(R.string.question_empty));
@@ -478,8 +480,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case NOT_ON_SITE:
                 noteText = R.string.voice_not_on_site;
                 break;
-            case TOO_LATE:
-                noteText = R.string.voice_too_late;
+            case DEVICE_VOICE:
+                noteText = R.string.voice_device_fallback;
                 break;
             case FAILED:
                 noteText = R.string.voice_failed;
@@ -507,7 +509,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         answerText.setVisibility(View.VISIBLE);
 
         if (result.status.hasAnswer()) {
-            questionInput.setText(null);
             // PARTIAL 본문에는 서버가 확인 불가 부분을 구분한 고정 안내가 포함된다.
             answerText.setText(result.text != null ? result.text : getString(R.string.answer_partial_note));
             List<AnswerSource> sources = result.sources;
@@ -537,8 +538,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 answerText.setText(R.string.answer_not_on_site);
                 break;
             case TIMED_OUT:
-                answerText.setText(canRetry ? getString(R.string.answer_timed_out) + " "
-                        + getString(R.string.answer_failed) : getString(R.string.answer_failed_final));
+                answerText.setText(canRetry ? R.string.answer_timed_out : R.string.answer_failed_final);
                 break;
             case RATE_LIMITED:
                 // 429는 분당·일·월 한도를 서버 오류 코드로 구분한다.

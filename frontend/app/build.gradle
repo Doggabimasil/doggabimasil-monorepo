@@ -21,6 +21,9 @@ def naverMapKey = (providers.environmentVariable('NAVER_MAP_KEY_ID').orNull
 
 def siteApiBaseUrl = (providers.environmentVariable('SITE_API_BASE_URL').orNull
         ?: mapLocalProperties.getProperty('SITE_API_BASE_URL', '')).trim()
+// 인물 목소리 음성 API 서버(backend VOICE_API.md). 비우면 답변은 기기 목소리로만 읽는다.
+def voiceApiBaseUrl = (providers.environmentVariable('VOICE_API_BASE_URL').orNull
+        ?: mapLocalProperties.getProperty('VOICE_API_BASE_URL', '')).trim()
 // BuildConfig literals are escaped by Groovy's JSON encoder, not shell interpolation.
 android {
 	namespace 'kr.doggabi.masil'
@@ -33,6 +36,7 @@ android {
 		versionCode 1
 		versionName '0.1.0'
         buildConfigField 'String', 'SITE_API_BASE_URL', groovy.json.JsonOutput.toJson(siteApiBaseUrl)
+        buildConfigField 'String', 'VOICE_API_BASE_URL', groovy.json.JsonOutput.toJson(voiceApiBaseUrl)
 		resValue 'string', 'naver_map_key_id', naverMapKey
 		manifestPlaceholders = [naverMapKeyId: naverMapKey]
 	}
