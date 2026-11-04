@@ -106,4 +106,6 @@
         <ImageView android:id="@+id/fireIcon" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginTop="39dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire" android:importantForAccessibility="no" />
         <TextView android:id="@+id/fireLabel" style="@style/MapTabLabel" android:layout_marginTop="94dp" android:layout_gravity="top|center_horizontal" android:text="@string/map_fire_tab" android:importantForAccessibility="no" />
     </FrameLayout>
+    <include android:id="@+id/detail" layout="@layout/view_site_detail" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -54,7 +54,7 @@ import kr.doggabi.masil.site.StoryContent;
 
 /**
  * 도깨비불: 선택한 장소의 기본 해설 재생과 인물 질문.
- * Figma 368:17585 기준으로 확장형·미니 플레이어와 질문 시트를 오간다.
+ * 연주 Figma 48:1755 · 51:1942 기준으로 전체 해설·미니·대화를 오간다.
  */
 public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
 
@@ -343,6 +343,21 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(Mode.EXPANDED);
     }
 
+    /** Only the explicit start action on the place detail screen requests playback. */
+    public void startNarration(String siteId) {
+        if (!story.siteId.equals(siteId)) return;
+        showNarration(siteId);
+        if (player.getState() != NarrationPlayer.State.PLAYING) onPlayButton();
+    }
+
+    /** Opening a different full screen pauses audio and never resumes it automatically. */
+    public void onPlaceDetailOpened() {
+        hideKeyboard();
+        questionInput.clearFocus();
+        model.stopForMap();
+        setMode(Mode.HIDDEN);
+    }
+
     /** Browsing another candidate never changes the playing story or AI context. */
     public void onMapCandidateSelected() {
         if (model.mode == Mode.HIDDEN) return;
@@ -491,8 +506,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, story.persona, expandedState));
         miniMeta.setText(getString(R.string.mini_meta, story.persona, stateLabel, time));
-        questionNowPlaying.setText(getString(R.string.question_now_playing,
-                story.siteName, story.title, stateLabel, time));
+        questionNowPlaying.setText(getString(R.string.question_site_context, story.siteName, story.persona));
     }
 
     @StringRes

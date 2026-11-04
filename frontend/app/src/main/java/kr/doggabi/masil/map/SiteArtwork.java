@@ -3,6 +3,18 @@ import kr.doggabi.masil.R;
 
 /** Local Figma media, keyed by stable site ID; these fields are not supplied by the API. */
 public final class SiteArtwork {
+    static String subtitle(kr.doggabi.masil.site.Site site) {
+        if ("JEONGNEUNG".equals(site.siteId)) return "신덕왕후가 잠든 곳 · 서울 성북구";
+        if ("UIREUNG".equals(site.siteId)) return "경종·선의왕후의 왕릉 · 서울 성북구";
+        if ("SIMWOOJANG".equals(site.siteId)) return "만해 한용운이 살던 집 · 서울 성북구";
+        return site.categoryLabel();
+    }
+    static String address(String id) {
+        if ("JEONGNEUNG".equals(id)) return "서울 성북구 아리랑로19길 116";
+        if ("UIREUNG".equals(id)) return "서울 성북구 화랑로32길 146-20";
+        if ("SIMWOOJANG".equals(id)) return "서울 성북구 성북로29길 24";
+        return "주소 확인 중";
+    }
     static int photo(String id) {
         if ("JEONGNEUNG".equals(id)) return R.drawable.site_jeongneung;
         if ("UIREUNG".equals(id)) return R.drawable.site_uireung;

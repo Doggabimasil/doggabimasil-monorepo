@@ -8,7 +8,7 @@
     android:background="@color/narration_bg_base"
     android:clickable="true" android:focusable="true"
     android:paddingHorizontal="20dp"
-    android:paddingTop="12dp"
+    android:paddingTop="0dp"
     android:paddingBottom="16dp">
 
     <View
@@ -46,9 +46,9 @@
 
     <TextView
         android:id="@+id/question_now_playing"
-        android:gravity="center"
+        android:gravity="center" android:background="@drawable/bg_chip_surface" android:paddingHorizontal="10dp" android:paddingVertical="5dp"
         style="@style/Doggabi.Text.Caption11"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:textColor="@color/narration_accent_dokkaebi"
