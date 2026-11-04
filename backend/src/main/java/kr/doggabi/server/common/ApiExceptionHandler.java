@@ -18,7 +18,7 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(ApiException.class)
 	public ResponseEntity<ErrorResponse> handleApi(ApiException e) {
 		return ResponseEntity.status(e.status())
-				.body(new ErrorResponse(e.code(), e.getMessage(), e.retryable(), null));
+				.body(new ErrorResponse(e.code(), e.getMessage(), e.retryable(), e.retryAt()));
 	}
 
 	@ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
