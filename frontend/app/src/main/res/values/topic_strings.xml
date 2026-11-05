@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 장소 상세: 주제별 도슨트 해설 -->
+    <!-- 장소 상세: 주제별 해설(이야기꾼 1인칭) -->
     <string name="topic_section_title">정릉의 역사, 골라 듣기</string>
-    <string name="topic_section_subtitle">궁금한 이야기를 선택해 도슨트 해설을 들어보세요.</string>
+    <string name="topic_section_subtitle">궁금한 이야기를 골라, 이곳의 주인에게 직접 들어보세요.</string>
     <string name="topic_duration">%1$d분 %2$02d초</string>
     <string name="topic_state_playing">재생 중</string>
     <string name="topic_state_paused">일시정지</string>
@@ -12,8 +12,6 @@
     <string name="topic_pending_badge">음성 준비 중</string>
     <string name="topic_play">%1$s 듣기</string>
     <string name="topic_pause">%1$s 일시정지</string>
-    <string name="topic_narrator">AI 도슨트가 들려주는 이야기</string>
-    <string name="topic_narrator_short">AI 도슨트</string>
     <string name="topic_sound_note">배경음악·효과음은 분위기를 위해 직접 만든 연출 음향이에요.</string>
 
     <!-- 오디오 설정 -->

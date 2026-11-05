@@ -294,12 +294,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 지금 해설(기본 해설 또는 주제별 해설)의 제목·해설자·대본을 그린다. */
     private void bindNowPlaying() {
-        NarrationTopic topic = model.currentTopic();
         String title = model.nowPlayingTitle();
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
         ((TextView) findViewById(R.id.mini_title)).setText(title);
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(topic == null
-                ? getString(R.string.narration_narrator, story.persona) : getString(R.string.topic_narrator));
+        // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
                 getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
             StringBuilder text = new StringBuilder();
@@ -316,7 +315,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private String narratorName() {
-        return model.currentTopic() == null ? story.persona : getString(R.string.topic_narrator_short);
+        return story.persona;
     }
 
     private void showTranscriptSize() {

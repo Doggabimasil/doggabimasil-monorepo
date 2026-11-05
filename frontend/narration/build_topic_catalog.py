@@ -92,7 +92,7 @@ def main():
             "audioAsset": audio if has_audio else None,
             "audioUrl": None,
             "durationMs": duration,
-            "voice": "Gemini TTS gemini-3.8-flash-tts · Charon" if has_audio else None,
+            "voice": "Gemini TTS gemini-3.8-flash-tts · Kore(신덕왕후 목소리)" if has_audio else None,
             "bgmAsset": "narration/bgm/%s.wav" % bgm,
             "sfxCues": cues,
             "speech": speech,
