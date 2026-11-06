@@ -1,0 +1,101 @@
+"""Opt-in Responses transport. Existing grounding and public protocol remain unchanged."""
+import http.client
+import json
+import ssl
+import time
+
+MODEL = 'gpt-6-luna'
+MAX_RESPONSE_BYTES = 1024 * 1024
+_connection = None
+
+
+def reset():
+    global _connection
+    if _connection is not None:
+        _connection.close()
+        _connection = None
+
+
+def request_body(payload):
+    config = payload['generationConfig']
+    contents = payload['contents']
+    if not isinstance(contents, list) or not contents:
+        raise ValueError('Expected bounded generation contents')
+    inputs = []
+    for message in contents:
+        if message.get('role') not in ('user', 'model'):
+            raise ValueError('Unsupported generation role')
+        inputs.append({'role': 'assistant' if message['role'] == 'model' else 'user',
+                       'content': ''.join(p['text'] for p in message['parts'])})
+    # This is a wire-format conversion only: preserve instructions, text and schema.
+    value = {'model': MODEL, 'service_tier': 'default', 'store': False, 'stream': False,
+             'instructions': ''.join(p['text'] for p in payload['systemInstruction']['parts']),
+             'input': inputs, 'reasoning': {'effort': 'none'}, 'temperature': 0,
+             'max_output_tokens': config['maxOutputTokens'],
+             'text': {'format': {'type': 'json_schema', 'name': 'rag_output', 'strict': True,
+                                 'schema': config['responseJsonSchema']}}}
+    body = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
+    if len(body) > 256 * 1024:
+        raise ValueError('Generation payload exceeds transport limit')
+    return body
+
+
+def normalize(data):
+    """A refusal, truncation or incomplete response never becomes historical evidence."""
+    if not isinstance(data, dict) or data.get('status') != 'completed' or 'error' in data and data['error']:
+        raise ValueError('Incomplete generation response')
+    messages = [item for item in data.get('output', []) if item.get('type') == 'message']
+    if len(messages) != 1 or messages[0].get('status') != 'completed':
+        raise ValueError('Expected one completed assistant message')
+    parts = messages[0].get('content')
+    if not isinstance(parts, list) or not parts or any(p.get('type') != 'output_text' or not isinstance(p.get('text'), str) for p in parts):
+        raise ValueError('No complete structured output')
+    text = ''.join(p['text'] for p in parts)
+    json.loads(text)  # The existing contract validator additionally checks semantics/IDs.
+    usage = data.get('usage', {})
+    tokens = usage.get('total_tokens') if isinstance(usage, dict) else None
+    return {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': text}]}}],
+            'modelVersion': MODEL, 'usageMetadata': {'totalTokenCount': tokens}}
+
+
+def exchange(body, key, deadline, connect):
+    """Reuse TLS only within one worker request, with no retry and a shared deadline."""
+    global _connection
+    def remaining():
+        value = deadline - time.monotonic()
+        if value <= 0:
+            raise TimeoutError('Generation deadline expired')
+        return value
+    reused = _connection is not None
+    try:
+        if _connection is None:
+            _connection = http.client.HTTPSConnection('api.openai.com', timeout=min(5, remaining()),
+                                                    context=ssl.create_default_context())
+            connect(_connection, deadline)
+        _connection.sock.settimeout(remaining())
+        _connection.request('POST', '/v1/responses', body=body, headers={
+            'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
+        wire = _connection.sock
+        wire.settimeout(remaining())
+        response = _connection.getresponse()
+        declared = response.getheader('Content-Length')
+        if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
+            raise ValueError('Invalid generation response size')
+        output = bytearray()
+        while not response.isclosed():
+            wire.settimeout(remaining())
+            part = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
+            if not part:
+                break
+            output.extend(part)
+            if len(output) > MAX_RESPONSE_BYTES:
+                raise ValueError('Generation response exceeds transport limit')
+        if declared is not None and len(output) != int(declared):
+            raise ValueError('Incomplete generation body')
+        remaining()
+        if response.will_close:
+            reset()
+        return response.status, bytes(output), reused
+    except BaseException:
+        reset()
+        raise

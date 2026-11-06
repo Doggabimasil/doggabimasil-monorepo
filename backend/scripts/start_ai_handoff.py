@@ -123,7 +123,8 @@ def runtime_environment(environ, root, info, files, state, token, hmac, port, py
     # An inherited SPRING_DATASOURCE_URL, DOGGABI_DB_PATH, SERVER_* or direct
     # DOGGABI_AI_* property must never redirect this launcher to another DB/worker.
     env = _base_environment(environ)
-    for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE"):
+    for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
+                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER"):
         if environ.get(key):
             env[key] = environ[key]
     env.update({"AI_DEMO_ENABLED": "true", "AI_DEMO_TOKEN": token, "AI_REQUEST_HMAC_KEY": hmac,
@@ -146,6 +147,11 @@ def _private_file(path):
 
 
 def credentials(environ):
+    if environ.get('RAG_GENERATION_PROVIDER', 'gemini') not in ('gemini', 'openai'):
+        raise HandoffError('Unsupported generation provider.')
+    failover = environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')
+    if failover not in ('true', 'false') or (failover == 'true' and environ.get('RAG_GENERATION_PROVIDER') != 'openai'):
+        raise HandoffError('Invalid internal failover configuration.')
     direct, filename = environ.get("GEMINI_API_KEY"), environ.get("GEMINI_API_KEY_FILE")
     if bool(direct) == bool(filename):
         raise HandoffError("Set exactly one server environment variable: GEMINI_API_KEY or GEMINI_API_KEY_FILE.")
@@ -159,11 +165,25 @@ def credentials(environ):
         if any((parent / ".git").exists() for parent in path.resolve().parents):
             raise HandoffError("GEMINI_API_KEY_FILE must be outside every Git checkout.")
         # The provider alone reads key-file contents when an actual question is sent.
+    if environ.get('RAG_GENERATION_PROVIDER') == 'openai':
+        direct, filename = environ.get('OPENAI_API_KEY'), environ.get('OPENAI_API_KEY_FILE')
+        if bool(direct) == bool(filename):
+            raise HandoffError('Set exactly one OpenAI credential source.')
+        if direct and not re.fullmatch(r'sk-[A-Za-z0-9_-]{30,4000}', direct):
+            raise HandoffError('Invalid OpenAI credential format.')
+        if filename:
+            path = Path(filename)
+            if not path.is_absolute() or not path.exists():
+                raise HandoffError('OpenAI credential file must be an existing absolute file.')
+            _private_file(path)
+            if any((parent / '.git').exists() for parent in path.resolve().parents):
+                raise HandoffError('OpenAI credential file must be outside Git checkouts.')
 
 
 def validate_settings(root, info, files, environ):
     env = {key: value for key, value in environ.items() if key not in
-           ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "AI_DEMO_TOKEN", "AI_REQUEST_HMAC_KEY")}
+           ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
+            "AI_DEMO_TOKEN", "AI_REQUEST_HMAC_KEY")}
     env.update({"RAG_INDEX_PATH": str(files["index"]), "RAG_CORPUS_PATH": str(files["corpus"]),
                 "RAG_CATALOG_PATH": str(files["catalog"]), "RAG_MANIFEST_PATH": str(files["manifest"]),
                 "RAG_CONTENT_VERSION": info["contentVersion"], "RAG_SITE_ID": SITE, "RAG_STORY_ID": STORY,

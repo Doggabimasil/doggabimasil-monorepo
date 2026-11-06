@@ -77,7 +77,8 @@ final class ProcessRagGateway implements RagGateway {
     private static void logTimings(JsonNode usage) {
         JsonNode calls=usage.path("providerCalls");
         if(calls.isMissingNode() || calls.isNull())return;
-        if(!calls.isArray() || calls.size()>3)throw new IllegalArgumentException();
+        // Internal opt-in replacement experiment: two attempts per generation stage + one embedding.
+        if(!calls.isArray() || calls.size()>5)throw new IllegalArgumentException();
         for(JsonNode call:calls) {
             AiJson.fields(call,Set.of("stage","elapsedMs","httpStatus","outcome","connectionReused"));
             if(!Set.of("planning","embedding","answer").contains(call.path("stage").asString())

@@ -11,6 +11,7 @@ import queue
 import threading
 import stat
 import time
+from . import _openai
 
 
 ANSWER_MODEL = "gemini-3.5-flash-lite"
@@ -22,19 +23,22 @@ _calls = {"generateContent": 0, "embedContent": 0}
 _token_counts = []
 _connection = None
 _trace = []
+_logical_generation_calls = 0
 
 
 def set_deadline(deadline):
     """Begin one worker request with an absolute monotonic deadline (at most 15s)."""
-    global _deadline, _calls, _token_counts, _trace
+    global _deadline, _calls, _token_counts, _trace, _logical_generation_calls
     now = time.monotonic()
     if type(deadline) not in (int, float) or not math.isfinite(deadline) or not now < deadline <= now + 15:
         raise TimeoutError("Invalid or expired worker deadline")
     _close_connection()
+    _openai.reset()
     _trace = []
     _deadline = deadline
     _calls = {"generateContent": 0, "embedContent": 0}
     _token_counts = []
+    _logical_generation_calls = 0
 
 
 def usage_snapshot():
@@ -48,7 +52,7 @@ def usage_snapshot():
 
 def provider_error():
     """Expose a fixed failure category only; never provider messages or response bodies."""
-    for event in reversed(_trace):
+    for event in _trace[-1:]:
         if event["httpStatus"] == 429:
             return "AI_PROVIDER_RATE_LIMITED"
         if event["httpStatus"] in (500, 502, 503, 504):
@@ -58,9 +62,13 @@ def provider_error():
 
 def load_key():
     """Use an injected key or an external owner-only 0600 key file; no profile lookup."""
-    direct, filename = os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FILE")
+    return _load_credential('GEMINI_API_KEY', r'(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}')
+
+
+def _load_credential(name, pattern):
+    direct, filename = os.environ.get(name), os.environ.get(name + '_FILE')
     if bool(direct) == bool(filename):
-        raise ValueError("Configure exactly one Gemini credential source")
+        raise ValueError("Configure exactly one provider credential source")
     if filename:
         path = Path(filename)
         if not path.is_absolute() or path.is_symlink() or not path.is_file():
@@ -76,11 +84,28 @@ def load_key():
                     or info.st_uid != os.getuid()):
                 raise ValueError("Credential file must be owned by this user with mode 0600")
             direct = stream.read(4097).strip()
-        if direct.startswith("GEMINI_API_KEY="):
+        if direct.startswith(name + '='):
             direct = direct.partition("=")[2]
-    if not isinstance(direct, str) or not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", direct):
-        raise ValueError("Invalid Gemini credential format")
+    if not isinstance(direct, str) or not re.fullmatch(pattern, direct):
+        raise ValueError("Invalid provider credential format")
     return direct
+
+
+def generation_provider():
+    value = os.environ.get('RAG_GENERATION_PROVIDER', 'gemini')
+    if value not in ('gemini', 'openai'):
+        raise ValueError('Unsupported generation provider')
+    return value
+
+
+def _failover_enabled():
+    value = os.environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')
+    if value not in ('true', 'false'):
+        raise ValueError('Invalid experimental failover configuration')
+    if value == 'true' and (generation_provider() != 'openai' or
+                           os.environ.get('RAG_ALLOW_UNAPPROVED_CONTENT') != 'true'):
+        raise ValueError('Failover is restricted to explicit internal OpenAI experiments')
+    return value == 'true'
 
 
 def _close_connection():
@@ -168,6 +193,49 @@ def _exchange(path, body, key, deadline):
 
 
 def post(model, method, payload, key, *, timeout_seconds=15):
+    """Default: one attempt. Explicit internal experiment: at most one provider replacement."""
+    global _logical_generation_calls
+    # Validate before using or reserving the experiment's physical-attempt budget.
+    if (model, method) not in ((ANSWER_MODEL, 'generateContent'), (EMBED_MODEL, 'embedContent')):
+        raise ValueError('Unsupported provider operation')
+    if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
+            or not 0 < timeout_seconds <= 20 or _deadline is None):
+        raise ValueError('Invalid provider deadline')
+    if time.monotonic() >= _deadline:
+        raise TimeoutError('The worker deadline has expired')
+    enabled = _failover_enabled()
+    if method == 'embedContent':
+        return _attempt(model, method, payload, key, timeout_seconds=timeout_seconds,
+                        use_openai=False, stage='embedding', max_generation=4 if enabled else 2)
+    if _logical_generation_calls >= 2:
+        raise RuntimeError('The logical generation call budget is exhausted')
+    stage = 'planning' if _logical_generation_calls == 0 else 'answer'
+    _logical_generation_calls += 1
+    use_openai = generation_provider() == 'openai'
+    overall_deadline = min(_deadline, time.monotonic() + timeout_seconds)
+    primary_budget = overall_deadline - time.monotonic()
+    if enabled:
+        # Leave room for the replacement. The single shared 15s deadline is never renewed.
+        primary_budget = min(3.0 if stage == 'planning' else 5.0,
+                             max(.01, primary_budget - 2.5))
+    try:
+        meta, result = _attempt(model, method, payload, key, timeout_seconds=primary_budget,
+                                use_openai=use_openai, stage=stage, max_generation=4 if enabled else 2)
+    except TimeoutError:
+        if not enabled or time.monotonic() >= overall_deadline:
+            raise
+    else:
+        # Invalid output/credentials/quota are not capacity failures and are never replaced.
+        if not enabled or meta.get('http_status') != 503:
+            return meta, result
+    remaining = overall_deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError('The shared deadline has expired before replacement')
+    return _attempt(model, method, payload, key, timeout_seconds=remaining,
+                    use_openai=False, stage=stage, max_generation=4)
+
+
+def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage, max_generation):
     """Make one non-retrying, allowlisted call within this request's shared budget."""
     if (model, method) not in ((ANSWER_MODEL, "generateContent"), (EMBED_MODEL, "embedContent")):
         raise ValueError("Unsupported Gemini model or method")
@@ -179,11 +247,15 @@ def post(model, method, payload, key, *, timeout_seconds=15):
     remaining = min(timeout_seconds, _deadline - time.monotonic())
     if remaining <= 0:
         raise TimeoutError("The worker deadline has expired")
-    if _calls[method] >= (2 if method == "generateContent" else 1):
+    if _calls[method] >= (max_generation if method == "generateContent" else 1):
         raise RuntimeError("The request model call budget is exhausted")
     if not isinstance(key, str) or not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", key):
         raise ValueError("Invalid Gemini credential format")
-    body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    if use_openai:
+        key = _load_credential('OPENAI_API_KEY', r'sk-[A-Za-z0-9_-]{30,4000}')
+        body = _openai.request_body(payload)
+    else:
+        body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
     if len(body) > MAX_PAYLOAD_BYTES:
         raise ValueError("Gemini payload exceeded its size limit")
     started = time.monotonic()
@@ -192,14 +264,18 @@ def post(model, method, payload, key, *, timeout_seconds=15):
     _calls[method] += 1
     token_index = len(_token_counts)
     _token_counts.append(None)
-    event = {"stage": "embedding" if method == "embedContent" else "planning" if _calls[method] == 1 else "answer",
-             "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed", "connectionReused": _connection is not None}
+    event = {"stage": stage,
+             "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed",
+             "connectionReused": (_openai._connection if use_openai else _connection) is not None}
     _trace.append(event)
-    meta = {"model": model, "method": method, "attempts": 1, "automatic_retries": 0}
+    meta = {"model": _openai.MODEL if use_openai else model, "method": method, "attempts": 1, "automatic_retries": 0}
     try:
         try:
-            status, raw, reused = _exchange(f"/v1beta/models/{model}:{method}", body, key,
-                                            min(_deadline, started + remaining))
+            if use_openai:
+                status, raw, reused = _openai.exchange(body, key, min(_deadline, started + remaining), _connect)
+            else:
+                status, raw, reused = _exchange(f"/v1beta/models/{model}:{method}", body, key,
+                                                min(_deadline, started + remaining))
             meta.update({"http_status": status, "connection_reused": reused})
             event.update({"httpStatus": status, "connectionReused": reused})
         except TimeoutError:
@@ -217,6 +293,8 @@ def post(model, method, payload, key, *, timeout_seconds=15):
             return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "api_failed"}, None
         try:
             response = json.loads(raw)
+            if use_openai:
+                response = _openai.normalize(response)
         except (ValueError, UnicodeError):
             event["outcome"] = "invalid_response"
             return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "invalid_json_response"}, None

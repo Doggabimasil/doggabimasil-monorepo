@@ -200,6 +200,36 @@ class HandoffLauncherTests(unittest.TestCase):
         self.assertNotIn("_planner", arguments[-2])
         self.assertNotIn("GEMINI_API_KEY", run.call_args.kwargs["env"])
 
+    def test_opt_in_generation_config_and_secrets_reach_only_runtime(self):
+        env={'GEMINI_API_KEY':self.fake_key,'OPENAI_API_KEY':'sk-'+'synthetic'*6,
+             'RAG_GENERATION_PROVIDER':'openai','RAG_EXPERIMENTAL_FAILOVER':'true'}
+        launcher.credentials(env)
+        runtime=launcher.runtime_environment(env,self.root,self.info,self.files,self.root/'state',
+                                             't'*64,'h'*64,8080,self.root/'python')
+        self.assertEqual(runtime['RAG_GENERATION_PROVIDER'],'openai')
+        self.assertEqual(runtime['RAG_EXPERIMENTAL_FAILOVER'],'true')
+        self.assertEqual(runtime['OPENAI_API_KEY'],env['OPENAI_API_KEY'])
+        built=launcher.build_environment(env,Path('/fixture/jdk/bin/java'))
+        self.assertNotIn('OPENAI_API_KEY',built)
+        with patch.object(launcher.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as run:
+            launcher.validate_settings(self.root,self.info,self.files,env)
+        self.assertNotIn('OPENAI_API_KEY',run.call_args.kwargs['env'])
+
+    def test_openai_credentials_cannot_be_missing_duplicated_or_inside_checkout(self):
+        base={'GEMINI_API_KEY':self.fake_key,'RAG_GENERATION_PROVIDER':'openai'}
+        for extra in ({},{'OPENAI_API_KEY':'invalid'},
+                      {'OPENAI_API_KEY':'sk-'+'synthetic'*6,'OPENAI_API_KEY_FILE':'/unused'}):
+            with self.assertRaises(launcher.HandoffError):launcher.credentials({**base,**extra})
+        key=self.root/'private.env';key.write_text('fixture');key.chmod(0o600)
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({**base,'OPENAI_API_KEY_FILE':str(key)})
+
+    def test_invalid_experiment_flags_fail_before_launch(self):
+        for extra in ({'RAG_GENERATION_PROVIDER':'other'}, {'RAG_EXPERIMENTAL_FAILOVER':'yes'},
+                      {'RAG_EXPERIMENTAL_FAILOVER':'true'}):
+            with self.assertRaises(launcher.HandoffError):
+                launcher.credentials({'GEMINI_API_KEY':self.fake_key,**extra})
+
     def test_shutdown_terminates_server_group(self):
         process = Mock(pid=12345)
         process.poll.return_value = None
