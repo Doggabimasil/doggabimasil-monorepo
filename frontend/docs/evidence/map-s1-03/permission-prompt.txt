@@ -1,0 +1,4 @@
+kr.doggabi.masil:id/alertTitle 해설을 들으려면 위치 권한이 필요해요  [154,737][890,806] true
+android:id/message 현재 장소에 있는지 확인하기 위해 정확한 위치 권한을 요청해요. 허용하지 않아도 지도, 장소 정보와 해설 목록은 계속 볼 수 있어요.  [91,848][989,1030] true
+android:id/button2 나중에  [526,1067][694,1193] true
+android:id/button1 권한 허용  [715,1067][926,1193] true

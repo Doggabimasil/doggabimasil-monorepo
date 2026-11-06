@@ -36,8 +36,13 @@ public final class SiteResponse {
             String status = string(row, "coordinateStatus");
             if (!java.util.Arrays.asList("VERIFIED", "PROVISIONAL").contains(status)
                     || (!allowProvisional && !"VERIFIED".equals(status))) throw invalid("coordinateStatus");
+            SiteStory story = null;
+            if (row.has("story") && !row.isNull("story")) {
+                JSONObject metadata = row.getJSONObject("story");
+                story = new SiteStory(string(metadata, "storyId"), string(metadata, "title"));
+            }
             sites.add(new Site(id, string(row, "name"), number(row, "lat", 90),
-                    number(row, "lng", 180), category, string(row, "persona"), status));
+                    number(row, "lng", 180), category, string(row, "persona"), status, story));
         }
         return new SiteResponse(version, sites, json);
     }
