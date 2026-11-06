@@ -56,6 +56,8 @@ public final class CollectionApi {
         ACCOUNT_DELETING,
         /** 모으지 않았거나 없는 이야기 */
         NOT_FOUND,
+        /** 처음 저장인데 고유 청취율 80% 미만 */
+        NOT_ELIGIBLE,
         NETWORK,
         SERVER_ERROR,
         /** 서버 주소가 없는 빌드 */
@@ -96,11 +98,15 @@ public final class CollectionApi {
         call(user, callback, "GET", PATH + "/" + encode(storyId), null, CollectionJson::detail);
     }
 
-    /** 이야기만 저장. 같은 이야기를 다시 보내도 서버는 수집 1개·처음 획득일을 유지한다. */
-    public static void save(FirebaseUser user, String storyId, Callback<Saved> callback) {
+    /**
+     * 이야기만 저장. 사용자가 「도감에 담기」를 눌렀을 때만 부른다.
+     * 같은 이야기를 다시 보내도 서버는 수집 1개·처음 획득일을 유지한다.
+     */
+    public static void save(FirebaseUser user, String storyId, ListeningTracker listening, Callback<Saved> callback) {
         String body;
         try {
-            body = CollectionJson.saveBody(UUID.randomUUID().toString(), storyId);
+            body = CollectionJson.saveBody(UUID.randomUUID().toString(), storyId,
+                    listening.durationMs(), listening.segments());
         } catch (JSONException e) {
             callback.onResult(new Response<>(Outcome.SERVER_ERROR, null));
             return;

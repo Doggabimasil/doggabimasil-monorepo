@@ -43,6 +43,7 @@
             tools:text="심우장 이야기가 남았어" />
 
         <TextView
+            android:id="@+id/empty_body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -52,6 +53,7 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/empty_action"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"

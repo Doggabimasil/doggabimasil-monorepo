@@ -472,7 +472,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
-        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 도감 저장 (지훈 · collection/CollectionSaver)
+        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver)
             kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
                     story.siteName, story.persona, story.title);
         }

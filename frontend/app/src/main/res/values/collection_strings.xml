@@ -17,7 +17,10 @@
     <string name="collection_empty_title">%1$s 이야기가 남았어</string>
     <string name="collection_empty_body">가서 해설을 들으면 불이 켜져</string>
     <string name="collection_empty_action">지도에서 찾기</string>
-    <string name="collection_none_yet">아직 모은 이야기가 없어요. 정릉에서 해설을 끝까지 들으면 첫 도깨비불이 켜져요.</string>
+    <string name="collection_empty_ready_title">%1$s 이야기를 다 들었어요</string>
+    <string name="collection_empty_ready_body">눌러서 도감에 담아 봐</string>
+    <string name="collection_empty_ready_action">도감에 담기</string>
+    <string name="collection_none_yet" formatted="false">아직 모은 이야기가 없어요. 정릉에서 해설을 80% 이상 듣고 도감에 담으면 첫 도깨비불이 켜져요.</string>
 
     <string name="collection_guest">로그인하면 모은 이야기가 도감에 쌓여요. 지금은 둘러보기 중이에요.</string>
     <string name="collection_not_configured">이 빌드에는 서버 주소가 없어 도감을 불러올 수 없어요.</string>
@@ -46,6 +49,16 @@
     <string name="collection_acquired_dodam">잘 넣어뒀어! 도감에서 언제든 다시 볼 수 있어.</string>
     <string name="collection_acquired_open">도감에서 보기</string>
     <string name="collection_acquired_continue">계속 마실하기</string>
+
+    <!-- 도감에 담기 (해설 80%% 이상 들은 뒤 사용자가 선택) -->
+    <string name="collection_offer_title">이야기를 도감에 담을까요?</string>
+    <string name="collection_offer_body">%1$s 「%2$s」 해설을 %3$d%% 들었어요. 도감에 담으면 언제든 다시 볼 수 있어요.</string>
+    <string name="collection_offer_save">도감에 담기</string>
+    <string name="collection_offer_later">나중에</string>
+    <string name="collection_need_more">해설을 80%% 이상 들으면 도감에 담을 수 있어요. (지금 %1$d%%)</string>
+    <string name="collection_save_login">로그인하면 들은 이야기를 도감에 담을 수 있어요.</string>
+    <string name="collection_save_already">이미 도감에 있는 이야기예요.</string>
+    <string name="collection_save_failed">도감에 담지 못했어요. 잠시 후 다시 시도해 주세요.</string>
 
     <string name="collection_nav_map">지도</string>
     <string name="collection_nav_fire">도깨비불</string>

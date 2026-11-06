@@ -60,12 +60,17 @@ public class CollectionJsonTest {
     }
 
     @Test
-    public void saveBodyIsStoryOnly() throws Exception {
-        JSONObject body = new JSONObject(CollectionJson.saveBody("req-1", "JEONGNEUNG-01"));
+    public void saveBodyIsStoryOnlyWithListenedSegments() throws Exception {
+        JSONObject body = new JSONObject(CollectionJson.saveBody("req-1", "JEONGNEUNG-01", 201_000L,
+                java.util.Arrays.asList(new long[] {0, 60_000}, new long[] {75_000, 201_000})));
 
         assertEquals("req-1", body.getString("saveRequestId"));
         assertEquals("JEONGNEUNG-01", body.getString("storyId"));
         assertEquals("STORY_ONLY", body.getString("mode"));
+        JSONObject listening = body.getJSONObject("listening");
+        assertEquals(201_000L, listening.getLong("durationMs"));
+        assertEquals(2, listening.getJSONArray("segments").length());
+        assertEquals(75_000L, listening.getJSONArray("segments").getJSONArray(1).getLong(0));
     }
 
     @Test
@@ -85,6 +90,8 @@ public class CollectionJsonTest {
                 CollectionJson.outcomeForError(403, "{\"code\":\"AUTH_EMAIL_NOT_VERIFIED\"}"));
         assertEquals(CollectionApi.Outcome.NOT_FOUND,
                 CollectionJson.outcomeForError(404, "{\"code\":\"COLL_NOT_FOUND\"}"));
+        assertEquals(CollectionApi.Outcome.NOT_ELIGIBLE,
+                CollectionJson.outcomeForError(403, "{\"code\":\"COLL_NOT_ELIGIBLE\"}"));
         assertEquals(CollectionApi.Outcome.LOGIN_REQUIRED, CollectionJson.outcomeForError(401, ""));
         assertEquals(CollectionApi.Outcome.NETWORK,
                 CollectionJson.outcomeForError(503, "{\"code\":\"AUTH_VERIFICATION_UNAVAILABLE\"}"));

@@ -58,12 +58,22 @@ final class CollectionJson {
         return new Saved(s.getString("result"), s.getString("storyId"), s.getString("siteId"), s.getString("acquiredAt"));
     }
 
-    /** 첫 출시는 이야기만 저장한다. saveRequestId는 같은 저장 시도를 다시 보낼 때 같은 값을 쓴다. */
-    static String saveBody(String saveRequestId, String storyId) throws JSONException {
+    /**
+     * 첫 출시는 이야기만 저장한다. 처음 모을 때 서버가 청취 구간으로 고유 청취율 80%를 다시 확인한다.
+     *
+     * @param segments 실제로 재생된 [시작ms, 끝ms] 목록 (ListeningTracker.segments)
+     */
+    static String saveBody(String saveRequestId, String storyId, long durationMs, List<long[]> segments)
+            throws JSONException {
+        JSONArray list = new JSONArray();
+        for (long[] s : segments) {
+            list.put(new JSONArray().put(s[0]).put(s[1]));
+        }
         return new JSONObject()
                 .put("saveRequestId", saveRequestId)
                 .put("storyId", storyId)
                 .put("mode", "STORY_ONLY")
+                .put("listening", new JSONObject().put("durationMs", durationMs).put("segments", list))
                 .toString();
     }
 
@@ -88,6 +98,8 @@ final class CollectionJson {
                     return CollectionApi.Outcome.EMAIL_NOT_VERIFIED;
                 case "AUTH_ACCOUNT_DELETING":
                     return CollectionApi.Outcome.ACCOUNT_DELETING;
+                case "COLL_NOT_ELIGIBLE":
+                    return CollectionApi.Outcome.NOT_ELIGIBLE;
                 case "COLL_NOT_FOUND":
                 case "COLL_STORY_NOT_FOUND":
                     return CollectionApi.Outcome.NOT_FOUND;

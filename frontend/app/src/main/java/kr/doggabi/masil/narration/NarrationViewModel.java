@@ -187,6 +187,7 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
+        kr.doggabi.masil.collection.ListeningTracker.onProgress(story.storyId, positionMs, durationMs); // 도감 청취율 (지훈)
         if (host != null) host.onProgress(positionMs, durationMs);
     }
 

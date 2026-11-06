@@ -189,8 +189,20 @@ public class CollectionActivity extends AppCompatActivity {
         for (Slot slot : slots) {
             if (slot.collected) continue;
             View empty = inflater.inflate(R.layout.item_collection_empty, cards, false);
-            ((TextView) empty.findViewById(R.id.empty_title)).setText(getString(R.string.collection_empty_title, slot.siteName));
-            empty.setOnClickListener(v -> finish()); // 지도로 돌아가서 그 장소를 찾는다
+            TextView title = empty.findViewById(R.id.empty_title);
+            if (CollectionSaver.canSave(slot.storyId)) {
+                // 80% 이상 들었지만 아직 담지 않은 이야기: 여기서도 사용자가 직접 담을 수 있다.
+                title.setText(getString(R.string.collection_empty_ready_title, slot.siteName));
+                ((TextView) empty.findViewById(R.id.empty_body)).setText(R.string.collection_empty_ready_body);
+                TextView action = empty.findViewById(R.id.empty_action);
+                action.setText(R.string.collection_empty_ready_action);
+                action.setTextColor(getColor(R.color.accent_dokkaebi));
+                empty.setOnClickListener(v -> CollectionSaver.save(this, slot.storyId, slot.siteId, slot.siteName,
+                        slot.persona, slot.storyTitle, this::load));
+            } else {
+                title.setText(getString(R.string.collection_empty_title, slot.siteName));
+                empty.setOnClickListener(v -> finish()); // 지도로 돌아가서 그 장소를 찾는다
+            }
             cards.addView(empty);
         }
     }
