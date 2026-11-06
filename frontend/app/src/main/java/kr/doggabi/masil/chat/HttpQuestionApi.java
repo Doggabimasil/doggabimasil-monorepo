@@ -39,6 +39,19 @@ public final class HttpQuestionApi implements QuestionApi {
     private final PresenceGate presenceGate;
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final java.util.concurrent.atomic.AtomicBoolean identityPrepared = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** Prepare only identity on explicit question-screen entry: no question, quota or RAG call. */
+    public void prepareIdentity() {
+        if (!(tokens instanceof FirebaseQuestionTokenProvider) || !identityPrepared.compareAndSet(false, true)) return;
+        executor.execute(() -> {
+            try { tokens.token(true); }
+            catch (QuestionTokenProvider.Failure unavailable) {
+                // A subsequent explicit send may retry auth; never send or invent an answer here.
+                Log.w(TAG, "identity preparation unavailable");
+            }
+        });
+    }
 
     public HttpQuestionApi(AiDevConfig config, PresenceGate presenceGate) {
         if (config.firebaseAuth) throw new IllegalArgumentException("Firebase token provider required");

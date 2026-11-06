@@ -408,6 +408,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     private void openQuestion() {
+        model.prepareQuestionIdentity();
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);

@@ -7,12 +7,12 @@ import com.google.firebase.auth.FirebaseUser;
 import java.util.concurrent.TimeUnit;
 import kr.doggabi.masil.auth.AuthSession;
 
-/** Anonymous auth is prepared only for an explicit new question. No dummy service member is created. */
+/** Anonymous auth is prepared when the user explicitly opens questions or submits one. No dummy service member is created. */
 public final class FirebaseQuestionTokenProvider implements QuestionTokenProvider {
     private final Context context;
     private final QuestionIdentity identity = new QuestionIdentity();
     public FirebaseQuestionTokenProvider(Context context) { this.context = context.getApplicationContext(); }
-    @Override public String token(boolean allowAnonymous) throws Failure {
+    @Override public synchronized String token(boolean allowAnonymous) throws Failure {
         if (!AuthSession.isConfigured(context)) throw new Failure("AUTH_NOT_CONFIGURED");
         FirebaseAuth auth = FirebaseAuth.getInstance();
         FirebaseUser user = auth.getCurrentUser();

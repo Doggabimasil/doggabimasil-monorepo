@@ -189,6 +189,11 @@ public class NarrationViewModel extends AndroidViewModel
         voice.stop();
     }
 
+    /** 인증 준비를 질문 생성·15초 응답 제한과 분리한다. 자동 질문은 보내지 않는다. */
+    public void prepareQuestionIdentity() {
+        if (questionApi instanceof HttpQuestionApi api) api.prepareIdentity();
+    }
+
     /** 질문 입력을 시작하면 해설을 멈춘다. */
     public void onQuestionInputStarted() {
         player.pause();
