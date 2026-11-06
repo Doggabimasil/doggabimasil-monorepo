@@ -83,24 +83,75 @@ public final class CollectionModels {
         }
     }
 
-    /** 저장 결과. CREATED일 때만 획득 팝업을 띄운다. */
+    /**
+     * 저장 결과. 새로 모았을 때(CREATED)만 획득 팝업을 띄우고, 같은 저장 요청으로는 한 번만 띄운다.
+     * summary: NONE(요약 안 바꿈) · SAVED(처음 저장) · REPLACED(교체). replayed: 같은 요청의 재전송 결과.
+     */
     public static final class Saved {
         public static final String CREATED = "CREATED";
+        public static final String SUMMARY_NONE = "NONE";
+        public static final String SUMMARY_SAVED = "SAVED";
+        public static final String SUMMARY_REPLACED = "REPLACED";
 
         public final String result;
         public final String storyId;
         public final String siteId;
         public final String acquiredAt;
+        public final String summary;
+        public final boolean replayed;
 
-        public Saved(String result, String storyId, String siteId, String acquiredAt) {
+        public Saved(String result, String storyId, String siteId, String acquiredAt, String summary,
+                     boolean replayed) {
             this.result = result;
             this.storyId = storyId;
             this.siteId = siteId;
             this.acquiredAt = acquiredAt;
+            this.summary = summary;
+            this.replayed = replayed;
         }
 
         public boolean created() {
             return CREATED.equals(result);
+        }
+
+        public boolean summaryChanged() {
+            return SUMMARY_SAVED.equals(summary) || SUMMARY_REPLACED.equals(summary);
+        }
+    }
+
+    /** 출처 하나 (요약 미리보기). 원문 링크는 SourceLink.canOpen을 통과할 때만 연다. */
+    public static final class PreviewSource {
+        public final String sourceId;
+        @Nullable public final String title;
+        @Nullable public final String publisher;
+        @Nullable public final String url;
+
+        public PreviewSource(String sourceId, @Nullable String title, @Nullable String publisher, @Nullable String url) {
+            this.sourceId = sourceId;
+            this.title = title;
+            this.publisher = publisher;
+            this.url = url;
+        }
+    }
+
+    /**
+     * 서버가 만든 대화 요약 미리보기 (AI_SUMMARY_REPORT_API.md · 근거 문장 최대 3개 발췌).
+     * 미리보기만으로는 저장되지 않는다. 저장할 때는 previewId만 보낸다 (본문 · 출처를 앱이 보내지 않음).
+     */
+    public static final class SummaryPreview {
+        public final String previewId;
+        public final String storyId;
+        public final String text;
+        public final List<PreviewSource> sources;
+        public final String expiresAt;
+
+        public SummaryPreview(String previewId, String storyId, String text, List<PreviewSource> sources,
+                              String expiresAt) {
+            this.previewId = previewId;
+            this.storyId = storyId;
+            this.text = text;
+            this.sources = Collections.unmodifiableList(sources);
+            this.expiresAt = expiresAt;
         }
     }
 }

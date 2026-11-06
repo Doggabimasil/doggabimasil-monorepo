@@ -59,6 +59,12 @@ public final class QuestionController {
         this.storyId = storyId;
     }
 
+    // 도감 대화 요약 미리보기에 같은 대화 문맥을 넘긴다 (지훈 · collection/CollectionSaver). 읽기 전용.
+    public String contextId() { return contextId; }
+    public String sessionId() { return sessionId; }
+    public String siteId() { return siteId; }
+    public String storyId() { return storyId; }
+
     /** 앞뒤 공백을 지우고 연속 공백·줄바꿈을 한 칸으로 줄인다. */
     public static String normalize(String raw) {
         if (raw == null) return "";

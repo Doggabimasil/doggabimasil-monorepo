@@ -61,12 +61,14 @@ public class CollectionJsonTest {
 
     @Test
     public void saveBodyIsStoryOnlyWithListenedSegments() throws Exception {
-        JSONObject body = new JSONObject(CollectionJson.saveBody("req-1", "JEONGNEUNG-01", 201_000L,
-                java.util.Arrays.asList(new long[] {0, 60_000}, new long[] {75_000, 201_000})));
+        SaveAttempt attempt = SaveAttempt.storyOnly("u1", "JEONGNEUNG-01", 201_000L,
+                java.util.Arrays.asList(new long[] {0, 60_000}, new long[] {75_000, 201_000}), 7);
+        JSONObject body = new JSONObject(CollectionJson.saveBody(attempt));
 
-        assertEquals("req-1", body.getString("saveRequestId"));
+        assertEquals(attempt.saveRequestId, body.getString("saveRequestId"));
         assertEquals("JEONGNEUNG-01", body.getString("storyId"));
         assertEquals("STORY_ONLY", body.getString("mode"));
+        assertFalse(body.has("summaryPreviewId"));
         JSONObject listening = body.getJSONObject("listening");
         assertEquals(201_000L, listening.getLong("durationMs"));
         assertEquals(2, listening.getJSONArray("segments").length());
@@ -74,14 +76,84 @@ public class CollectionJsonTest {
     }
 
     @Test
+    public void summarySaveSendsOnlyPreviewIdAndReplaceKeepsTheSameRequestId() throws Exception {
+        SaveAttempt attempt = SaveAttempt.withSummary("u1", "JEONGNEUNG-01", 10_000L,
+                java.util.Collections.singletonList(new long[] {0, 10_000}), 7, "preview-1");
+        JSONObject body = new JSONObject(CollectionJson.saveBody(attempt));
+        assertEquals("WITH_SUMMARY", body.getString("mode"));
+        assertEquals("preview-1", body.getString("summaryPreviewId"));
+        assertFalse(body.getBoolean("replaceConfirmed"));
+        assertFalse(body.has("text"));      // 요약 본문 · 출처는 앱이 보내지 않는다
+        assertFalse(body.has("sources"));
+
+        JSONObject replace = new JSONObject(CollectionJson.saveBody(attempt.confirmReplace()));
+        assertEquals(attempt.saveRequestId, replace.getString("saveRequestId"));
+        assertTrue(replace.getBoolean("replaceConfirmed"));
+    }
+
+    @Test
     public void savedResultDecidesPopup() throws Exception {
         Saved created = CollectionJson.saved("{\"result\":\"CREATED\",\"storyId\":\"JEONGNEUNG-01\","
-                + "\"siteId\":\"JEONGNEUNG\",\"acquiredAt\":\"2026-11-04T05:12:00Z\",\"replayed\":false}");
+                + "\"siteId\":\"JEONGNEUNG\",\"acquiredAt\":\"2026-11-04T05:12:00Z\",\"summary\":\"SAVED\",\"replayed\":false}");
         Saved again = CollectionJson.saved("{\"result\":\"ALREADY_COLLECTED\",\"storyId\":\"JEONGNEUNG-01\","
+                + "\"siteId\":\"JEONGNEUNG\",\"acquiredAt\":\"2026-11-04T05:12:00Z\",\"summary\":\"REPLACED\",\"replayed\":true}");
+        Saved old = CollectionJson.saved("{\"result\":\"ALREADY_COLLECTED\",\"storyId\":\"JEONGNEUNG-01\","
                 + "\"siteId\":\"JEONGNEUNG\",\"acquiredAt\":\"2026-11-04T05:12:00Z\",\"replayed\":false}");
 
         assertTrue(created.created());
+        assertTrue(created.summaryChanged());
         assertFalse(again.created());
+        assertTrue(again.replayed);
+        assertEquals(Saved.SUMMARY_REPLACED, again.summary);
+        assertEquals(Saved.SUMMARY_NONE, old.summary);   // summary가 없는 응답은 NONE
+    }
+
+    @Test
+    public void previewReadsExcerptAndSources() throws Exception {
+        CollectionModels.SummaryPreview preview = CollectionJson.preview("{\"previewId\":\"p1\",\"contextId\":\"c\","
+                + "\"chatSessionId\":\"s\",\"siteId\":\"JEONGNEUNG\",\"storyId\":\"JEONGNEUNG-01\","
+                + "\"text\":\"근거 문장\",\"sources\":[{\"sourceId\":\"src-1\",\"chunkIds\":[\"c1\"],"
+                + "\"title\":\"서울 정릉\",\"publisher\":\"국가유산청\",\"url\":\"https://example.org\",\"evidence\":\"e\"}],"
+                + "\"answerIds\":[\"a1\"],\"contentVersion\":\"v1\",\"expiresAt\":\"2026-11-06T09:30:00.000Z\","
+                + "\"strategy\":\"VERIFIED_FACT_EXTRACT_V1\"}");
+        assertEquals("p1", preview.previewId);
+        assertEquals("근거 문장", preview.text);
+        assertEquals(1, preview.sources.size());
+        assertEquals("국가유산청", preview.sources.get(0).publisher);
+    }
+
+    @Test
+    public void previewBodyUsesTheQuestionContextAsIs() throws Exception {
+        SummaryContext context = new SummaryContext("u1", "ctx", "session", "JEONGNEUNG", "JEONGNEUNG-01");
+        JSONObject body = new JSONObject(CollectionJson.previewBody("req-1", context));
+        assertEquals("req-1", body.getString("clientRequestId"));
+        assertEquals("ctx", body.getString("contextId"));
+        assertEquals("session", body.getString("chatSessionId"));
+        assertEquals("JEONGNEUNG-01", body.getString("storyId"));
+        assertFalse(body.has("answerIds"));
+        // 이야기 ID를 바꾸지 않는다: 내부 실험용 이야기는 도감 이야기와 맞지 않는다
+        assertFalse(new SummaryContext("u1", "c", "s", "JEONGNEUNG", "integration-jeongneung-01")
+                .matches("JEONGNEUNG", "JEONGNEUNG-01"));
+    }
+
+    @Test
+    public void previewErrorsMapToChoices() {
+        assertEquals(SummaryApi.Kind.NO_ANSWERS, CollectionJson.previewFailure(409,
+                "{\"requestId\":null,\"error\":{\"code\":\"AI_SUMMARY_NO_VALID_ANSWERS\"}}").kind);
+        assertEquals(SummaryApi.Kind.NO_ANSWERS, CollectionJson.previewFailure(409,
+                "{\"error\":{\"code\":\"AI_CONTEXT_UNAVAILABLE\"}}").kind);
+        assertEquals(SummaryApi.Kind.BUSY, CollectionJson.previewFailure(409,
+                "{\"error\":{\"code\":\"AI_REQUEST_IN_PROGRESS\"}}").kind);
+        assertEquals(SummaryApi.Kind.INVALID, CollectionJson.previewFailure(410,
+                "{\"error\":{\"code\":\"AI_SUMMARY_PREVIEW_INVALID\"}}").kind);
+        SummaryApi.Failure limited = CollectionJson.previewFailure(429,
+                "{\"error\":{\"code\":\"AI_SUMMARY_DAILY_LIMIT\",\"retryAt\":\"2026-11-06T15:00:00Z\"}}");
+        assertEquals(SummaryApi.Kind.LIMITED, limited.kind);
+        assertEquals("2026-11-06T15:00:00Z", limited.retryAt);
+        assertEquals(SummaryApi.Kind.LOGIN_REQUIRED, CollectionJson.previewFailure(403,
+                "{\"error\":{\"code\":\"AUTH_REGISTRATION_REQUIRED\"}}").kind);
+        assertEquals(SummaryApi.Kind.NETWORK, CollectionJson.previewFailure(503, "").kind);
+        assertEquals(SummaryApi.Kind.SERVER_ERROR, CollectionJson.previewFailure(500, "not json").kind);
     }
 
     @Test
@@ -92,6 +164,12 @@ public class CollectionJsonTest {
                 CollectionJson.outcomeForError(404, "{\"code\":\"COLL_NOT_FOUND\"}"));
         assertEquals(CollectionApi.Outcome.NOT_ELIGIBLE,
                 CollectionJson.outcomeForError(403, "{\"code\":\"COLL_NOT_ELIGIBLE\"}"));
+        assertEquals(CollectionApi.Outcome.REPLACE_CONFIRM_REQUIRED,
+                CollectionJson.outcomeForError(409, "{\"code\":\"COLL_REPLACE_CONFIRM_REQUIRED\"}"));
+        assertEquals(CollectionApi.Outcome.PREVIEW_INVALID,
+                CollectionJson.outcomeForError(410, "{\"code\":\"COLL_PREVIEW_INVALID\"}"));
+        assertEquals(CollectionApi.Outcome.REQUEST_ID_REUSED,
+                CollectionJson.outcomeForError(409, "{\"code\":\"COLL_REQUEST_ID_REUSED\"}"));
         assertEquals(CollectionApi.Outcome.LOGIN_REQUIRED, CollectionJson.outcomeForError(401, ""));
         assertEquals(CollectionApi.Outcome.NETWORK,
                 CollectionJson.outcomeForError(503, "{\"code\":\"AUTH_VERIFICATION_UNAVAILABLE\"}"));

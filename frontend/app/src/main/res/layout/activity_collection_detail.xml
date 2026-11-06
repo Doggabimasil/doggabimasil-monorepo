@@ -244,7 +244,17 @@
                     android:layout_marginStart="2dp"
                     android:layout_marginTop="12dp"
                     android:visibility="gone"
-                    tools:text="출처 · 국가유산청 궁능유적본부 「서울 정릉」"
+                    tools:text="출처"
+                    tools:visibility="visible" />
+
+                <!-- 출처 제목 · 원문 링크 (요약과 함께 저장한 검증 출처 스냅샷) -->
+                <LinearLayout
+                    android:id="@+id/detail_source_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:orientation="vertical"
+                    android:visibility="gone"
                     tools:visibility="visible" />
             </LinearLayout>
         </LinearLayout>

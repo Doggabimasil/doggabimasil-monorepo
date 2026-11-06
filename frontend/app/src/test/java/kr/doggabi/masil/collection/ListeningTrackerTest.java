@@ -4,6 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+
+import org.junit.After;
 import org.junit.Test;
 
 /** 고유 청취율: 실제로 재생된 서로 다른 구간만 센다 (D11 · COLL01). */
@@ -74,5 +80,83 @@ public class ListeningTrackerTest {
         int g = t.generation();
         t.progress(5_000, DURATION); // 멈춘 상태의 같은 위치
         assertEquals(g, t.generation());
+    }
+
+    // --- 미저장 기록은 지금 세션 · 회원 · 이야기에만 묶인다 (민섭 1번) ---
+
+    private static final String JN = "JEONGNEUNG-01";
+
+    @After
+    public void clear() {
+        ListeningTracker.resetAll();
+    }
+
+    /** 세션(ViewModel)을 통해 250ms 진행 신호를 보낸다. */
+    private static void listen(Object session, String uid, String story, long from, long to) {
+        for (long p = from; p <= to; p += 250) ListeningTracker.onProgress(session, uid, story, p, DURATION);
+    }
+
+    @Test
+    public void rotationPauseAndQuestionsKeepTheSameSessionRecord() {
+        Object viewModel = new Object();   // 화면을 다시 만들어도 같은 ViewModel
+        listen(viewModel, "u1", JN, 0, 50_000);
+        ListeningTracker first = ListeningTracker.current("u1", JN);
+        // 일시정지 · 질문: 진행 신호가 같은 위치로 멈췄다가 이어진다
+        ListeningTracker.onProgress(viewModel, "u1", JN, 50_000, DURATION);
+        listen(viewModel, "u1", JN, 50_000, 80_000);
+        assertSame(first, ListeningTracker.current("u1", JN));
+        assertTrue(ListeningTracker.current("u1", JN).eligible());
+    }
+
+    @Test
+    public void newSessionAccountOrStoryStartsOver() {
+        Object viewModel = new Object();
+        listen(viewModel, "u1", JN, 0, 90_000);
+        long token = ListeningTracker.current("u1", JN).token;
+
+        // 다른 회원에게는 보이지 않는다 (로그아웃 → null, 다른 회원 → u2)
+        assertNull(ListeningTracker.current(null, JN));
+        assertNull(ListeningTracker.current("u2", JN));
+
+        // 해설 화면을 닫음(세션 종료) → 이어받지 않는다
+        ListeningTracker.endSession(viewModel);
+        assertNull(ListeningTracker.current("u1", JN));
+        assertFalse(ListeningTracker.isCurrent(token));
+
+        // 새 세션은 0부터
+        Object next = new Object();
+        listen(next, "u1", JN, 0, 10_000);
+        assertEquals(10, ListeningTracker.current("u1", JN).percent());
+
+        // 다른 이야기로 바뀌면 이전 이야기 기록은 사라진다
+        listen(next, "u1", "UIREUNG-01", 0, 1_000);
+        assertNull(ListeningTracker.current("u1", JN));
+        assertNotNull(ListeningTracker.current("u1", "UIREUNG-01"));
+    }
+
+    @Test
+    public void accountChangeMidSessionDoesNotCarryEligibility() {
+        Object viewModel = new Object();
+        listen(viewModel, null, JN, 0, 90_000);            // 비회원으로 90%
+        ListeningTracker guest = ListeningTracker.current(null, JN);
+        assertTrue(guest.eligible());
+        listen(viewModel, "u1", JN, 90_000, 91_000);       // 로그인 후 같은 화면에서 이어 들음
+        ListeningTracker member = ListeningTracker.current("u1", JN);
+        assertNotSame(guest, member);
+        assertFalse(member.eligible());
+        assertFalse(ListeningTracker.isCurrent(guest.token)); // 이전 저장 응답은 무시 대상
+    }
+
+    @Test
+    public void discardOnlyDropsThatRecordAndSavedIsRemembered() {
+        Object viewModel = new Object();
+        listen(viewModel, "u1", JN, 0, 85_000);
+        ListeningTracker t = ListeningTracker.current("u1", JN);
+        t.markSaved();
+        assertTrue(ListeningTracker.current("u1", JN).saved());
+        ListeningTracker.discard(t.token + 1);              // 다른 기록 번호 → 그대로
+        assertNotNull(ListeningTracker.current("u1", JN));
+        ListeningTracker.discard(t.token);
+        assertNull(ListeningTracker.current("u1", JN));
     }
 }

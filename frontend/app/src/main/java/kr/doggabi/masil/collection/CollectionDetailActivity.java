@@ -1,11 +1,16 @@
 package kr.doggabi.masil.collection;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -17,11 +22,9 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseUser;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
+import kr.doggabi.masil.chat.SourceLink;
 import kr.doggabi.masil.collection.CollectionModels.Detail;
 import kr.doggabi.masil.collection.CollectionModels.Source;
 import kr.doggabi.masil.ui.SystemInsets;
@@ -109,6 +112,14 @@ public class CollectionDetailActivity extends AppCompatActivity {
         });
     }
 
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.collection_detail_source_missing, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void showMessage(@StringRes int text, boolean canRetry) {
         message.setText(text);
         message.setVisibility(View.VISIBLE);
@@ -137,16 +148,30 @@ public class CollectionDetailActivity extends AppCompatActivity {
         }
         card.setVisibility(View.VISIBLE);
 
-        TextView sources = findViewById(R.id.detail_sources);
-        List<String> titles = new ArrayList<>();
+        // 출처: 제목과 원문 링크. 공개 웹 주소(SourceLink)만 열고, 없으면 「원문 링크 없음」.
+        TextView sourcesTitle = findViewById(R.id.detail_sources);
+        LinearLayout list = findViewById(R.id.detail_source_list);
+        list.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
         for (Source s : detail.sources) {
-            if (s.title != null && !s.title.isEmpty()) titles.add("「" + s.title + "」");
+            if (s.title == null || s.title.isEmpty()) continue;
+            View row = inflater.inflate(R.layout.item_collection_source, list, false);
+            ((TextView) row.findViewById(R.id.source_title)).setText("「" + s.title + "」");
+            TextView open = row.findViewById(R.id.source_open);
+            if (SourceLink.canOpen(s.url)) {
+                row.setOnClickListener(v -> openLink(s.url));
+                row.setContentDescription(s.title + ", " + getString(R.string.collection_detail_source_open));
+            } else {
+                open.setText(R.string.collection_detail_source_missing);
+                open.setTextColor(getColor(R.color.text_muted));
+                row.setClickable(false);
+                row.setBackground(null);
+            }
+            list.addView(row);
         }
-        if (titles.isEmpty()) {
-            sources.setVisibility(View.GONE);
-        } else {
-            sources.setText(getString(R.string.collection_detail_sources, String.join(" · ", titles)));
-            sources.setVisibility(View.VISIBLE);
-        }
+        boolean any = list.getChildCount() > 0;
+        sourcesTitle.setText(R.string.collection_detail_sources_title);
+        sourcesTitle.setVisibility(any ? View.VISIBLE : View.GONE);
+        list.setVisibility(any ? View.VISIBLE : View.GONE);
     }
 }

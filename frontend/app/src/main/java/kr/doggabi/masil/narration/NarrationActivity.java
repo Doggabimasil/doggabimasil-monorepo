@@ -119,9 +119,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
             else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
-            else {
-                model.stopForMap();
-                setMode(Mode.HIDDEN);
+            else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
+                kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
+                        story.siteName, story.persona, story.title,
+                        () -> { model.stopForMap(); setMode(Mode.HIDDEN); }, () -> setMode(Mode.EXPANDED));
             }
         }
     };

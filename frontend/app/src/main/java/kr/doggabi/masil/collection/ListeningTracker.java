@@ -1,47 +1,105 @@
 package kr.doggabi.masil.collection;
 
+import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
 /**
  * 고유 청취율 측정 (D11 · COLL01): 실제로 재생된 서로 다른 음원 구간만 모은다.
  * <ul>
  *   <li>해설 플레이어의 진행 신호(250ms마다)가 조금씩 앞으로 갈 때만 "들은 구간"으로 센다</li>
- *   <li>건너뛰기(⟩ 15초)·탐색처럼 크게 뛴 구간, 뒤로 감기는 세지 않는다</li>
+ *   <li>건너뛰기(15초)·탐색처럼 크게 뛴 구간, 뒤로 감기는 세지 않는다</li>
  *   <li>같은 구간을 다시 들어도 한 번만 센다 (구간 합집합)</li>
  * </ul>
- * 저장 초안처럼 앱 메모리에만 두고, 앱 프로세스가 끝나면 사라진다 (D03·D04). 서버가 같은 계산으로 다시 검산한다.
+ * 미저장 청취 기록은 <b>지금 해설 세션 · 지금 회원 · 지금 이야기</b> 하나에만 묶인다.
+ * <ul>
+ *   <li>해설 세션 = 해설 화면의 ViewModel. 화면 회전 · 일시정지 · 질문으로는 바뀌지 않아 기록이 유지된다</li>
+ *   <li>세션이 끝나거나(화면 종료) · 회원이 바뀌거나(로그아웃 · 다른 회원 · 로그인) · 이야기가 바뀌면
+ *       이전 기록을 이어받지 않고 새로 센다</li>
+ * </ul>
+ * 앱 메모리에만 두고 서버에는 저장할 때만 보낸다. 서버가 같은 계산으로 다시 검산한다.
  */
 public final class ListeningTracker {
 
     /** 1.5배속(250ms → 375ms)과 진행 신호 지연까지 허용하고, 15초 건너뛰기는 제외하는 간격. */
     static final long MAX_NATURAL_STEP_MS = 1_500;
 
-    private static final Map<String, ListeningTracker> BY_STORY = new HashMap<>();
+    private static ListeningTracker active;
+    private static long nextToken = 1;
 
-    public static synchronized ListeningTracker of(String storyId) {
-        ListeningTracker tracker = BY_STORY.get(storyId);
-        if (tracker == null) {
-            tracker = new ListeningTracker();
-            BY_STORY.put(storyId, tracker);
+    /**
+     * 해설 플레이어 진행 신호 (NarrationViewModel.onProgress → CollectionHooks).
+     *
+     * @param session   해설 세션 (NarrationViewModel). 다른 세션이면 새로 센다
+     * @param memberUid 등록 회원 UID. 비회원 · 익명이면 null
+     */
+    static synchronized void onProgress(Object session, @Nullable String memberUid, String storyId,
+                                        long positionMs, long durationMs) {
+        if (session == null || storyId == null) return;
+        if (active == null || !active.belongsTo(session, memberUid, storyId)) {
+            active = new ListeningTracker(session, memberUid, storyId);
         }
-        return tracker;
+        active.progress(positionMs, durationMs);
     }
 
-    /** 해설 플레이어 진행 신호. NarrationViewModel.onProgress에서 부른다 (화면이 꺼져 있어도 재생 중이면 들어온다). */
-    public static void onProgress(String storyId, long positionMs, long durationMs) {
-        if (storyId == null) return;
-        of(storyId).progress(positionMs, durationMs);
+    /** 지금 회원 · 이야기의 미저장 청취 기록. 다른 회원 · 다른 이야기 · 끝난 세션이면 null (0%로 본다). */
+    @Nullable
+    static synchronized ListeningTracker current(@Nullable String memberUid, String storyId) {
+        if (active == null || active.session.get() == null) return null;
+        if (!Objects.equals(active.uid, memberUid) || !active.storyId.equals(storyId)) return null;
+        return active;
     }
+
+    /** 저장 요청을 보낸 뒤 장소 · 세션 · 회원이 바뀌었는지 (늦게 온 응답을 무시할 때). */
+    static synchronized boolean isCurrent(long token) {
+        return active != null && active.token == token && active.session.get() != null;
+    }
+
+    /** 「버리기」. 해당 기록만 지운다. */
+    static synchronized void discard(long token) {
+        if (active != null && active.token == token) active = null;
+    }
+
+    /** 해설 세션 종료 (NarrationViewModel.onCleared). */
+    static synchronized void endSession(Object session) {
+        if (active != null && active.session.get() == session) active = null;
+    }
+
+    /** 회원이 바뀌면 이전 회원의 기록은 모두 버린다. */
+    static synchronized void resetAll() {
+        active = null;
+    }
+
+    final long token;
+    private final WeakReference<Object> session;
+    @Nullable private final String uid;
+    private final String storyId;
 
     private final List<long[]> merged = new ArrayList<>();
     private long durationMs;
     private long last = -1;
     private int generation;
+    private boolean saved;
 
+    /** 단위 테스트용: 세션 · 회원 없이 구간 계산만 확인한다. */
     ListeningTracker() {
+        this(new Object(), null, "test");
+    }
+
+    private ListeningTracker(Object session, @Nullable String uid, String storyId) {
+        synchronized (ListeningTracker.class) {
+            this.token = nextToken++;
+        }
+        this.session = new WeakReference<>(session);
+        this.uid = uid;
+        this.storyId = storyId;
+    }
+
+    private boolean belongsTo(Object session, @Nullable String uid, String storyId) {
+        return this.session.get() == session && Objects.equals(this.uid, uid) && this.storyId.equals(storyId);
     }
 
     synchronized void progress(long positionMs, long durationMs) {
@@ -87,7 +145,7 @@ public final class ListeningTracker {
         return durationMs <= 0 ? 0 : (int) Math.min(100, coveredMs() * 100 / durationMs);
     }
 
-    /** 서버로 보낼 [시작ms, 끝ms] 목록 (이미 합쳐진 상태). */
+    /** 서버로 보낼 [시작ms, 끝ms] 목록 (이미 합쳐진 상태, 복사본). */
     public synchronized List<long[]> segments() {
         List<long[]> copy = new ArrayList<>(merged.size());
         for (long[] seg : merged) copy.add(new long[] {seg[0], seg[1]});
@@ -97,5 +155,18 @@ public final class ListeningTracker {
     /** 새로 들은 구간이 생길 때마다 바뀐다. 같은 청취에 대해 담기 제안을 두 번 띄우지 않는 데 쓴다. */
     synchronized int generation() {
         return generation;
+    }
+
+    /** 이 기록으로 도감 저장이 끝났는지. 끝났으면 장소 변경 · 종료 때 다시 묻지 않는다. */
+    synchronized boolean saved() {
+        return saved;
+    }
+
+    synchronized void markSaved() {
+        saved = true;
+    }
+
+    String storyId() {
+        return storyId;
     }
 }
