@@ -1,0 +1,152 @@
+package kr.doggabi.masil.collection;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import kr.doggabi.masil.R;
+import kr.doggabi.masil.auth.AuthSession;
+import kr.doggabi.masil.collection.CollectionModels.Detail;
+import kr.doggabi.masil.collection.CollectionModels.Source;
+import kr.doggabi.masil.ui.SystemInsets;
+
+/**
+ * 02 도감 상세: 내가 모은 이야기 하나와 저장한 대화 요약·출처.
+ * 해설 재생·다시 듣기 진입은 두지 않는다 (PRD v1.1). 요약이 없으면 없다고 안내하고 생성하지 않는다.
+ */
+public class CollectionDetailActivity extends AppCompatActivity {
+
+    private static final String EXTRA_SITE_ID = "collection.siteId";
+    private static final String EXTRA_STORY_ID = "collection.storyId";
+
+    public static Intent intent(Context context, String siteId, String storyId) {
+        return new Intent(context, CollectionDetailActivity.class)
+                .putExtra(EXTRA_SITE_ID, siteId)
+                .putExtra(EXTRA_STORY_ID, storyId);
+    }
+
+    private String storyId;
+    private View loading;
+    private View card;
+    private View retry;
+    private TextView message;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        SystemInsets.enableDarkEdgeToEdge(this);
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_collection_detail);
+        View root = findViewById(R.id.detail_root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        String siteId = getIntent().getStringExtra(EXTRA_SITE_ID);
+        storyId = getIntent().getStringExtra(EXTRA_STORY_ID);
+        if (siteId == null || storyId == null) {
+            finish();
+            return;
+        }
+        loading = findViewById(R.id.detail_loading);
+        card = findViewById(R.id.detail_card);
+        retry = findViewById(R.id.detail_retry);
+        message = findViewById(R.id.detail_message);
+
+        // 응답 전에도 장소 사진·이름은 바로 보여 준다.
+        ((ImageView) findViewById(R.id.detail_photo)).setImageResource(CollectionArt.photo(siteId));
+        ((ImageView) findViewById(R.id.detail_avatar)).setImageResource(CollectionArt.persona(siteId));
+        ((TextView) findViewById(R.id.detail_subtitle)).setText(CollectionArt.subtitle(siteId));
+        findViewById(R.id.detail_back).setOnClickListener(v -> finish());
+        // 지도에서 보기: 이미 열려 있는 지도(홈) 위의 도감 화면들을 닫고 그 지도로 돌아간다 (새로 만들지 않음).
+        findViewById(R.id.detail_map).setOnClickListener(v -> {
+            startActivity(new Intent(this, kr.doggabi.masil.HomeActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
+        retry.setOnClickListener(v -> load());
+        load();
+    }
+
+    private void load() {
+        FirebaseUser user = AuthSession.currentUser(this);
+        if (user == null || user.isAnonymous()) {
+            showMessage(R.string.collection_guest, false);
+            return;
+        }
+        loading.setVisibility(View.VISIBLE);
+        message.setVisibility(View.GONE);
+        retry.setVisibility(View.GONE);
+        CollectionApi.detail(user, storyId, response -> {
+            if (isFinishing() || isDestroyed()) return;
+            loading.setVisibility(View.GONE);
+            if (response.ok()) {
+                render(response.value);
+            } else if (response.outcome == CollectionApi.Outcome.NOT_FOUND) {
+                showMessage(R.string.collection_detail_not_found, false);
+            } else if (response.outcome == CollectionApi.Outcome.NOT_CONFIGURED) {
+                showMessage(R.string.collection_not_configured, false);
+            } else {
+                showMessage(R.string.collection_load_failed, true);
+            }
+        });
+    }
+
+    private void showMessage(@StringRes int text, boolean canRetry) {
+        message.setText(text);
+        message.setVisibility(View.VISIBLE);
+        retry.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+    }
+
+    private void render(Detail detail) {
+        ((TextView) findViewById(R.id.detail_title)).setText(detail.siteName);
+        ((TextView) findViewById(R.id.detail_badge)).setText(
+                getString(R.string.collection_detail_badge, CollectionArt.fullDate(detail.acquiredAt)));
+        ((MaterialButton) findViewById(R.id.detail_map)).setText(getString(R.string.collection_detail_map, detail.siteName));
+        ((TextView) findViewById(R.id.detail_site_tag)).setText(detail.siteName);
+        ((TextView) findViewById(R.id.detail_heading)).setText(detail.storyTitle);
+        ((TextView) findViewById(R.id.detail_footer)).setText(getString(R.string.collection_detail_footer, detail.storyTitle));
+
+        TextView chip = findViewById(R.id.detail_chip);
+        TextView summary = findViewById(R.id.detail_summary);
+        if (detail.summaryText != null) {
+            chip.setText(getString(R.string.collection_detail_chip, detail.persona));
+            summary.setText(detail.summaryText);
+            summary.setTextColor(getColor(R.color.text_primary));
+        } else {
+            chip.setText(getString(R.string.collection_detail_story_chip, detail.persona));
+            summary.setText(getString(R.string.collection_detail_no_summary, detail.persona));
+            summary.setTextColor(getColor(R.color.text_muted));
+        }
+        card.setVisibility(View.VISIBLE);
+
+        TextView sources = findViewById(R.id.detail_sources);
+        List<String> titles = new ArrayList<>();
+        for (Source s : detail.sources) {
+            if (s.title != null && !s.title.isEmpty()) titles.add("「" + s.title + "」");
+        }
+        if (titles.isEmpty()) {
+            sources.setVisibility(View.GONE);
+        } else {
+            sources.setText(getString(R.string.collection_detail_sources, String.join(" · ", titles)));
+            sources.setVisibility(View.VISIBLE);
+        }
+    }
+}

@@ -472,6 +472,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
+        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 도감 저장 (지훈 · collection/CollectionSaver)
+            kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
+                    story.siteName, story.persona, story.title);
+        }
         boolean enabled = state != NarrationPlayer.State.LOADING
                 && state != NarrationPlayer.State.IDLE;
         boolean playing = state == NarrationPlayer.State.PLAYING;

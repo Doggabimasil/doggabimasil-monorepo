@@ -132,7 +132,7 @@ public class HeritageMapFragment extends Fragment {
         binding.mapTab.setSelected(true);
         binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
-        binding.collectionTab.setOnClickListener(v -> notice(R.string.map_collection_pending));
+        binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
         binding.zoomIn.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
         binding.zoomOut.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });

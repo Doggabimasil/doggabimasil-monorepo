@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 도깨비 도감 (지훈 · Figma 도감 v2 「도깨비불 밝히기」) -->
+<resources>
+    <string name="collection_title">도깨비 도감</string>
+    <string name="collection_subtitle">마실 다녀온 곳마다 도깨비불이 켜지고 이야기 카드가 남아요</string>
+    <string name="collection_panel_title">성북 마실 · 밝힌 도깨비불</string>
+    <string name="collection_count">%1$d / %2$d</string>
+    <string name="collection_slot_lit">%1$s 밝힘</string>
+    <string name="collection_slot_dim">아직</string>
+    <string name="collection_slot_lit_description">%1$s, 도깨비불을 켰어요. 이야기 보기</string>
+    <string name="collection_slot_dim_description">%1$s, 아직 도깨비불을 켜지 않았어요</string>
+    <string name="collection_cards_title">모은 이야기 카드</string>
+    <string name="collection_cards_count">%1$d장</string>
+    <string name="collection_card_chip">%1$s의 이야기</string>
+    <string name="collection_card_meta">%1$s · %2$s</string>
+    <string name="collection_card_meta_summary">%1$s · %2$s · 대화 요약 있음</string>
+    <string name="collection_empty_title">%1$s 이야기가 남았어</string>
+    <string name="collection_empty_body">가서 해설을 들으면 불이 켜져</string>
+    <string name="collection_empty_action">지도에서 찾기</string>
+    <string name="collection_none_yet">아직 모은 이야기가 없어요. 정릉에서 해설을 끝까지 들으면 첫 도깨비불이 켜져요.</string>
+
+    <string name="collection_guest">로그인하면 모은 이야기가 도감에 쌓여요. 지금은 둘러보기 중이에요.</string>
+    <string name="collection_not_configured">이 빌드에는 서버 주소가 없어 도감을 불러올 수 없어요.</string>
+    <string name="collection_load_failed">도감을 불러오지 못했어요.</string>
+    <string name="collection_retry">다시 시도</string>
+    <string name="collection_email_not_verified">이메일 인증을 마치면 도감을 볼 수 있어요.</string>
+    <string name="collection_registration_required">가입 동의를 마치면 도감을 볼 수 있어요.</string>
+    <string name="collection_account_deleting">삭제 요청이 접수된 계정이라 도감을 볼 수 없어요.</string>
+    <string name="collection_login_required">다시 로그인하면 도감을 볼 수 있어요.</string>
+
+    <string name="collection_detail_back">뒤로</string>
+    <string name="collection_detail_badge">✓ 도깨비불 밝힘 · %1$s</string>
+    <string name="collection_detail_chip">%1$s에게 물어본 이야기</string>
+    <string name="collection_detail_story_chip">%1$s의 이야기</string>
+    <string name="collection_detail_no_summary">저장한 대화 요약이 없어요. 다음엔 %1$s에게 궁금한 걸 물어보고 요약을 남겨 봐.</string>
+    <string name="collection_detail_footer">들은 해설 「%1$s」</string>
+    <string name="collection_detail_sources">출처 · %1$s</string>
+    <string name="collection_detail_map">지도에서 %1$s 보기</string>
+    <string name="collection_detail_not_found">도감에 없는 이야기예요.</string>
+
+    <string name="collection_acquired_title">새로운 이야기를 모았어!</string>
+    <string name="collection_acquired_subtitle">%1$s · %2$s의 이야기</string>
+    <string name="collection_acquired_number">No.%1$02d</string>
+    <string name="collection_acquired_storyteller">이야기꾼 · %1$s</string>
+    <string name="collection_acquired_dodam_name">도담</string>
+    <string name="collection_acquired_dodam">잘 넣어뒀어! 도감에서 언제든 다시 볼 수 있어.</string>
+    <string name="collection_acquired_open">도감에서 보기</string>
+    <string name="collection_acquired_continue">계속 마실하기</string>
+
+    <string name="collection_nav_map">지도</string>
+    <string name="collection_nav_fire">도깨비불</string>
+    <string name="collection_nav_collection">도감</string>
+</resources>
