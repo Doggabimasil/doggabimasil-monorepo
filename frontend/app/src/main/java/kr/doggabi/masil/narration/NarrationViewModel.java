@@ -14,6 +14,7 @@ import kr.doggabi.masil.chat.MockQuestionApi;
 import kr.doggabi.masil.chat.QuestionApi;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
+import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.Scheduler;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
@@ -38,12 +39,16 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 화면이 받는 재생·질문 이벤트. */
     public interface Host extends NarrationPlayer.Listener, QuestionController.Listener {
+        default void onConversationCleared() { }
         void onVoiceChanged(boolean available, boolean speaking, VoiceNote note);
     }
 
+    public final ConversationLog conversation = new ConversationLog(SystemClock::elapsedRealtime);
     public final StoryContent story = StoryContent.jeongneung();
     public final NarrationPlayer player;
-    public final QuestionController questions;
+    public QuestionController questions;
+    private final QuestionApi questionApi;
+    private final String questionSiteId, questionStoryId;
     public final PresenceGate presenceGate;
     /** 개발 설정으로 실제 질문 서버에 연결했는지. false면 모의 응답. */
     public final boolean usingServer;
@@ -65,6 +70,7 @@ public class NarrationViewModel extends AndroidViewModel
     private final AnswerVoice voice;
     private boolean foreground;
     private long sentAtMs;
+    private Scheduler.Task sessionExpiry;
     private VoiceNote voiceNote = VoiceNote.NONE;
 
     private Host host;
@@ -76,6 +82,9 @@ public class NarrationViewModel extends AndroidViewModel
         usingServer = config != null;
         QuestionApi api = usingServer ? new HttpQuestionApi(config, presenceGate)
                 : new MockQuestionApi(scheduler);
+        questionApi = api;
+        questionSiteId = usingServer ? config.siteId : story.siteId;
+        questionStoryId = usingServer ? config.storyId : story.storyId;
         // 개발 설정이 있으면 서버의 내부 연동용 이야기 매핑을 쓴다.
         questions = new QuestionController(api, scheduler, this,
                 usingServer ? config.siteId : story.siteId,
@@ -108,6 +117,8 @@ public class NarrationViewModel extends AndroidViewModel
     @Override
     protected void onCleared() {
         questions.close();
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.clear();
         voice.release();
         player.release();
     }
@@ -135,6 +146,7 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     public QuestionController.SubmitResult submit(String text) {
+        expireConversationIfIdle();
         QuestionController.SubmitResult result = questions.submit(text);
         if (result == QuestionController.SubmitResult.SENT) {
             myQuestion = QuestionController.normalize(text);
@@ -169,7 +181,23 @@ public class NarrationViewModel extends AndroidViewModel
     /** 화면이 전면에 있는지. 벗어나면 답변 음성을 멈추고 돌아와도 자동 재생하지 않는다. */
     public void setForeground(boolean foreground) {
         this.foreground = foreground;
+        if (foreground) expireConversationIfIdle();
         if (!foreground) voice.stop();
+    }
+
+    private void expireConversationIfIdle() {
+        if (!questions.isSending() && conversation.expireIfIdle()) {
+            questions.close();
+            questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+            myQuestion = null; lastResult = null; lastCanRetry = false; slow = false;
+            voice.stop();
+            if (host != null) host.onConversationCleared();
+        }
+    }
+
+    private void scheduleSessionExpiry() {
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        sessionExpiry = scheduler.schedule(this::expireConversationIfIdle, ConversationLog.IDLE_LIMIT_MS + 1);
     }
 
     // --- 해설 ---
@@ -193,6 +221,13 @@ public class NarrationViewModel extends AndroidViewModel
     // --- 질문 ---
 
     @Override
+    public void onRequestStarted(kr.doggabi.masil.chat.QuestionRequest request, boolean retry) {
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.start(request, retry);
+        myQuestion = request.question;
+    }
+
+    @Override
     public void onSendingChanged(boolean sending) {
         this.sending = sending;
         if (sending) {
@@ -213,7 +248,9 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     public void onResult(QuestionResult result, boolean canRetry) {
-        lastResult = result.status == AnswerStatus.CANCELLED ? null : result;
+        conversation.complete(result);
+        scheduleSessionExpiry();
+        lastResult = result;
         lastCanRetry = canRetry;
         if (host != null) {
             host.onResult(result, canRetry);

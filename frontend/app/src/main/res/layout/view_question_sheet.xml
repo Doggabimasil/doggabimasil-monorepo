@@ -5,13 +5,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/narration_bg_base"
+    android:background="@drawable/bg_question_glow"
     android:clickable="true" android:focusable="true"
-    android:paddingHorizontal="20dp" android:clipToPadding="false" android:clipChildren="false"
+    android:paddingHorizontal="20dp" android:clipToPadding="true" android:clipChildren="true"
     android:paddingTop="0dp"
     android:paddingBottom="16dp">
 
-    <ImageView android:layout_width="480dp" android:layout_height="480dp" android:src="@drawable/yeon_voice_glow" android:importantForAccessibility="no" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" android:layout_marginTop="-88dp" />
+
     <View
         android:id="@+id/question_handle"
         android:layout_width="0dp"
@@ -90,7 +90,7 @@
         tools:visibility="visible" />
 
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/chat_scroll"
+        android:id="@+id/chat_scroll" android:clipToPadding="true" android:clipChildren="true"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
@@ -132,6 +132,8 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView android:id="@+id/voice_partial" style="@style/Doggabi.Text.Body14" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:layout_marginStart="48dp" android:background="@drawable/bg_bubble_me" android:padding="12dp" android:textColor="@color/narration_bg_base" android:visibility="gone"  />
+            <LinearLayout android:id="@+id/chat_history" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
             <TextView
                 android:id="@+id/my_question"
                 style="@style/Doggabi.Text.Body14"
@@ -179,6 +181,9 @@
                         android:textColor="@color/narration_accent_dokkaebi"
                         tools:text="신덕왕후" />
 
+                    <TextView android:id="@+id/answer_status" style="@style/Doggabi.Text.Caption11"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:accessibilityLiveRegion="polite" />
                     <FrameLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -200,7 +205,7 @@
                             app:trackThickness="2dp" />
 
                         <TextView
-                            android:id="@+id/answer_text"
+                            android:id="@+id/answer_text" android:textIsSelectable="true"
                             style="@style/Doggabi.Text.Body14"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -315,6 +320,9 @@
             android:textColorHint="@color/narration_text_muted"
             tools:hint="신덕왕후에게 글자로 물어보기" />
 
+        <TextView android:id="@+id/question_counter" style="@style/Doggabi.Text.Caption11"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp" android:importantForAccessibility="no" />
         <ImageButton android:id="@+id/voice_switch" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_circle_dokkaebi" android:src="@drawable/ic_mic" android:padding="10dp" android:contentDescription="@string/voice_switch" />
         <FrameLayout
             android:id="@+id/send_button"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/narration_bg_base" /></shape></item>
+    <item android:width="480dp" android:height="480dp" android:gravity="top|center_horizontal" android:top="-88dp">
+        <bitmap android:src="@drawable/yeon_voice_glow" android:gravity="fill" />
+    </item>
+</layer-list>
