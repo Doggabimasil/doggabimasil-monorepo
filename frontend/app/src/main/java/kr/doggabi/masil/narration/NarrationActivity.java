@@ -316,8 +316,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showConnectionNote() {
         TextView note = findViewById(R.id.connection_note);
-        @StringRes int text = !model.usingServer ? R.string.connection_mock
-                : model.presenceGate.isInternalTest() ? R.string.connection_internal_test : 0;
+        @StringRes int text = !model.usingServer ? R.string.connection_unavailable
+                : model.presenceGate.isInternalTest() ? (model.usingFirebaseAuth ? R.string.connection_firebase_test : R.string.connection_internal_test) : 0;
         note.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
         if (text != 0) note.setText(text);
     }
@@ -664,13 +664,22 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @Override public void onConversationCleared() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
+    }
+
+    @Override public void onIdentityChanged() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_identity_changed, Toast.LENGTH_LONG).show();
+    }
+
+    private void clearConversationViews() {
         if (sourceDetails != null) sourceDetails.dismiss();
         renderHistory();
         myQuestion.setText(null); myQuestion.setVisibility(View.GONE);
         answerRow.setVisibility(View.GONE); questionInput.setText(null);
         voiceQuestion.close();
         if (model.mode == Mode.QUESTION) voiceQuestion.open(false);
-        Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
     }
 
     private void renderHistory() {

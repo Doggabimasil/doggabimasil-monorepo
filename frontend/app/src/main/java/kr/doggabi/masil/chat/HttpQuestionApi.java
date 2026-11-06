@@ -35,15 +35,21 @@ public final class HttpQuestionApi implements QuestionApi {
     private static final int READ_TIMEOUT_MS = 5_000;
 
     private final String baseUrl;
-    private final String token;
+    private final QuestionTokenProvider tokens;
     private final PresenceGate presenceGate;
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Handler main = new Handler(Looper.getMainLooper());
 
     public HttpQuestionApi(AiDevConfig config, PresenceGate presenceGate) {
+        if (config.firebaseAuth) throw new IllegalArgumentException("Firebase token provider required");
         this.baseUrl = config.baseUrl;
-        this.token = config.token;
+        this.tokens = allowed -> config.token;
         this.presenceGate = presenceGate;
+    }
+
+    public HttpQuestionApi(String baseUrl, PresenceGate presenceGate, QuestionTokenProvider tokens) {
+        if (!QuestionEndpoint.allowed(baseUrl, kr.doggabi.masil.BuildConfig.DEBUG)) throw new IllegalArgumentException("Invalid API origin");
+        this.baseUrl = baseUrl.replaceAll("/+$", ""); this.presenceGate = presenceGate; this.tokens = tokens;
     }
 
     private static final class Response {
@@ -108,12 +114,12 @@ public final class HttpQuestionApi implements QuestionApi {
                 String body = QuestionJson.questionBody(request, presenceGate.currentPresence());
                 Response response;
                 try {
-                    response = request("POST", PREFIX + "/questions", body);
+                    response = request("POST", PREFIX + "/questions", body, () -> !stopped);
                 } catch (IOException lost) {
                     // 응답 유실일 수 있으므로 같은 clientRequestId로 한 번만 다시 확인한다.
                     Thread.sleep(RESEND_DELAY_MS);
                     if (stopped) return;
-                    response = request("POST", PREFIX + "/questions", body);
+                    response = request("POST", PREFIX + "/questions", body, () -> !stopped);
                 }
                 if (!response.ok()) {
                     deliver(QuestionJson.fromFailure(request, response.code, response.body));
@@ -130,7 +136,7 @@ public final class HttpQuestionApi implements QuestionApi {
                     if (stopped) return;
                     Response poll;
                     try {
-                        poll = request("GET", PREFIX + "/questions/" + view.getString("requestId"), null);
+                        poll = request("GET", PREFIX + "/questions/" + view.getString("requestId"), null, () -> !stopped);
                     } catch (IOException transient_) {
                         continue; // 15초 안에서는 계속 조회한다.
                     }
@@ -205,6 +211,17 @@ public final class HttpQuestionApi implements QuestionApi {
     }
 
     private Response request(String method, String path, String json) throws IOException {
+        return request(method, path, json, () -> true);
+    }
+
+    private Response request(String method, String path, String json, java.util.function.BooleanSupplier active) throws IOException {
+        if (!active.getAsBoolean()) throw new IOException("Request stopped");
+        String token;
+        try { token = tokens.token("POST".equals(method) && path.equals(PREFIX + "/questions")); }
+        catch (QuestionTokenProvider.Failure failure) {
+            return new Response(401, "{\"error\":{\"code\":\"" + failure.code + "\",\"retryable\":false}}");
+        }
+        if (!active.getAsBoolean()) throw new IOException("Request stopped");
         HttpURLConnection connection = (HttpURLConnection) new URL(baseUrl + path).openConnection();
         try {
             connection.setRequestMethod(method);

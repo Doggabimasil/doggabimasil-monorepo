@@ -2,6 +2,13 @@ package kr.doggabi.masil.narration;
 
 import android.app.Application;
 import android.os.SystemClock;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import kr.doggabi.masil.BuildConfig;
+import kr.doggabi.masil.auth.AuthSession;
+import kr.doggabi.masil.chat.FirebaseQuestionTokenProvider;
+import kr.doggabi.masil.chat.QuestionEndpoint;
+import kr.doggabi.masil.chat.UnavailableQuestionApi;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -10,7 +17,6 @@ import kr.doggabi.masil.chat.AiDevConfig;
 import kr.doggabi.masil.chat.AnswerStatus;
 import kr.doggabi.masil.chat.HttpQuestionApi;
 import kr.doggabi.masil.chat.MainThreadScheduler;
-import kr.doggabi.masil.chat.MockQuestionApi;
 import kr.doggabi.masil.chat.QuestionApi;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
@@ -40,6 +46,7 @@ public class NarrationViewModel extends AndroidViewModel
     /** 화면이 받는 재생·질문 이벤트. */
     public interface Host extends NarrationPlayer.Listener, QuestionController.Listener {
         default void onConversationCleared() { }
+        default void onIdentityChanged() { }
         void onVoiceChanged(boolean available, boolean speaking, VoiceNote note);
     }
 
@@ -47,11 +54,16 @@ public class NarrationViewModel extends AndroidViewModel
     public final StoryContent story = StoryContent.jeongneung();
     public final NarrationPlayer player;
     public QuestionController questions;
-    private final QuestionApi questionApi;
+    private QuestionApi questionApi;
+    private final String endpoint;
+    private FirebaseAuth firebaseAuth;
+    private FirebaseAuth.AuthStateListener authListener;
+    private String observedUid;
     private final String questionSiteId, questionStoryId;
     public final PresenceGate presenceGate;
-    /** 개발 설정으로 실제 질문 서버에 연결했는지. false면 모의 응답. */
+    /** 인증 방식과 질문 서버 주소가 구성되어 있는지. 실제 호출 성공과는 구분한다. */
     public final boolean usingServer;
+    public final boolean usingFirebaseAuth;
 
     // 화면을 다시 만들 때 되살릴 상태
     public Mode mode = Mode.HIDDEN;
@@ -79,20 +91,56 @@ public class NarrationViewModel extends AndroidViewModel
         super(application);
         AiDevConfig config = AiDevConfig.load(application);
         presenceGate = PresenceGate.forBuild(config);
-        usingServer = config != null;
-        QuestionApi api = usingServer ? new HttpQuestionApi(config, presenceGate)
-                : new MockQuestionApi(scheduler);
-        questionApi = api;
-        questionSiteId = usingServer ? config.siteId : story.siteId;
-        questionStoryId = usingServer ? config.storyId : story.storyId;
-        // 개발 설정이 있으면 서버의 내부 연동용 이야기 매핑을 쓴다.
-        questions = new QuestionController(api, scheduler, this,
-                usingServer ? config.siteId : story.siteId,
-                usingServer ? config.storyId : story.storyId);
+        endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
+        usingFirebaseAuth = (config == null || config.firebaseAuth)
+                && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
+                && AuthSession.isConfigured(application);
+        usingServer = config != null && !config.firebaseAuth || usingFirebaseAuth;
+        questionApi = usingFirebaseAuth ? firebaseApi()
+                : config != null && !config.firebaseAuth ? new HttpQuestionApi(config, presenceGate)
+                : new UnavailableQuestionApi(scheduler);
+        questionSiteId = config != null ? config.siteId : story.siteId;
+        questionStoryId = config != null ? config.storyId : story.storyId;
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         player = new NarrationPlayer(application, this);
         player.load(story.audioAsset, story.siteName + " · " + story.title);
+        if (usingFirebaseAuth) {
+            firebaseAuth = FirebaseAuth.getInstance();
+            observedUid = uid(firebaseAuth.getCurrentUser());
+            authListener = auth -> {
+                FirebaseUser user = auth.getCurrentUser();
+                String next = uid(user), previous = observedUid;
+                observedUid = next;
+                if (java.util.Objects.equals(previous, next)) return;
+                // First anonymous identity belongs to this explicit first question.
+                if (previous == null && user != null && user.isAnonymous()) return;
+                resetIdentity();
+            };
+            firebaseAuth.addAuthStateListener(authListener);
+        }
+    }
+
+    private static String uid(FirebaseUser user) { return user == null ? null : user.getUid(); }
+
+    private QuestionApi firebaseApi() {
+        return new HttpQuestionApi(endpoint, presenceGate, new FirebaseQuestionTokenProvider(getApplication()));
+    }
+
+    private void resetIdentity() {
+        questions.close();
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.clear();
+        myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
+        voice.stop(); player.pause();
+        questionApi = firebaseApi();
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        if (host != null) {
+            host.onSendingChanged(false);
+            host.onIdentityChanged();
+        }
+        notifyVoice();
     }
 
     /** 새 화면을 연결하고 지금까지의 상태를 한 번에 보낸다. */
@@ -116,6 +164,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     protected void onCleared() {
+        if (firebaseAuth != null && authListener != null) firebaseAuth.removeAuthStateListener(authListener);
         questions.close();
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();
