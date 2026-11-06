@@ -1,7 +1,10 @@
 package kr.doggabi.server.collection;
 
+import kr.doggabi.server.ai.AiSummaryBridge;
+import kr.doggabi.server.ai.AiTypes;
 import kr.doggabi.server.auth.TokenVerifier;
 import kr.doggabi.server.auth.VerifiedToken;
+import org.mockito.invocation.InvocationOnMock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,13 +17,22 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willReturn;
@@ -51,8 +63,22 @@ class CollectionApiTests {
 	@Autowired
 	JdbcTemplate jdbc;
 
+	/**
+	 * 요약 미리보기 검증은 AI 담당(AiApiTests)이 확인한다. 여기서는 브리지 계약만 흉내 낸다:
+	 * 트랜잭션을 열고 → 재전송 확인 → 미리보기(본인 · 이야기) 확인 → 쓰기 → 커밋 성공 후에만 미리보기 소비.
+	 */
+	@MockitoBean
+	AiSummaryBridge bridge;
+
+	@Autowired
+	PlatformTransactionManager transactionManager;
+
+	private final Map<String, AiSummaryBridge.Preview> previews = new ConcurrentHashMap<>();
+	private final Map<String, String> previewOwners = new ConcurrentHashMap<>();
+
 	@BeforeEach
 	void clean() {
+		jdbc.update("DELETE FROM collection_save_requests");
 		jdbc.update("DELETE FROM chat_summaries");
 		jdbc.update("DELETE FROM collection");
 		jdbc.update("DELETE FROM rag_chunks WHERE chunk_id LIKE 'test-%'");
@@ -65,6 +91,73 @@ class CollectionApiTests {
 				  ('SIMWOOJANG-01', 'SIMWOOJANG', 1, '북쪽을 향한 집', 't'),
 				  ('test-demo', 'JEONGNEUNG', 999, '연동 테스트용', 't')""");
 		given(tokenVerifier.verify(anyString())).willThrow(new TokenVerifier.InvalidTokenException("bad", null));
+		previews.clear();
+		previewOwners.clear();
+		given(bridge.commit(anyString(), anyString(), anyString(), any(), any())).willAnswer(this::fakeCommit);
+	}
+
+	@SuppressWarnings("unchecked")
+	private Object fakeCommit(InvocationOnMock call) {
+		String uid = call.getArgument(0);
+		String storyId = call.getArgument(1);
+		String previewId = call.getArgument(2);
+		Supplier<Optional<Object>> replay = call.getArgument(3);
+		Function<AiSummaryBridge.Preview, Object> write = call.getArgument(4);
+		boolean[] consumed = {false};
+		Object result = new TransactionTemplate(transactionManager).execute(status -> {
+			Optional<Object> previous = replay.get();
+			if (previous.isPresent()) {
+				return previous.get();
+			}
+			AiSummaryBridge.Preview p = previews.get(previewId);
+			if (p == null || !uid.equals(previewOwners.get(previewId)) || !p.storyId().equals(storyId)) {
+				throw invalidPreview();
+			}
+			Object saved = write.apply(p);
+			consumed[0] = true;
+			return saved;
+		});
+		if (consumed[0]) {
+			previews.remove(previewId);
+		}
+		return result;
+	}
+
+	/** 브리지의 InvalidPreview는 생성자가 패키지 전용이라 테스트에서는 리플렉션으로 만든다. */
+	private static RuntimeException invalidPreview() {
+		try {
+			var constructor = AiSummaryBridge.InvalidPreview.class.getDeclaredConstructor();
+			constructor.setAccessible(true);
+			return constructor.newInstance();
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** 서버가 발급한 것처럼 미리보기를 만든다. 본문 · 출처는 앱이 보내지 않고 서버 값만 저장돼야 한다. */
+	private void preview(String previewId, String ownerUid, String text) {
+		previews.put(previewId, new AiSummaryBridge.Preview(previewId, "context-1", "session-1", "JEONGNEUNG", JN, text,
+				List.of(new AiTypes.Source("src-jn-01", List.of("chunk-a", "chunk-b"), "서울 정릉", "국가유산청",
+						"https://example.org/jeongneung", "검수 근거 발췌")),
+				List.of("answer-1"), "content-v1", "2099-01-01T00:00:00.000Z", "VERIFIED_FACT_EXTRACT_V1"));
+		previewOwners.put(previewId, ownerUid);
+	}
+
+	private static String withSummary(String saveRequestId, String previewId, boolean replaceConfirmed, String segments) {
+		return """
+				{"saveRequestId":"%s","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"%s",
+				 "replaceConfirmed":%s,"listening":{"durationMs":10000,"segments":%s}}"""
+				.formatted(saveRequestId, JN, previewId, replaceConfirmed, segments);
+	}
+
+	private static String storyOnlyWithId(String saveRequestId, String segments) {
+		return """
+				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
+				 "listening":{"durationMs":10000,"segments":%s}}""".formatted(saveRequestId, JN, segments);
+	}
+
+	private int count(String sql) {
+		return jdbc.queryForObject(sql, Integer.class);
 	}
 
 	/** 등록 회원 + 토큰 준비. 회원 등록 API는 MemberApiTests에서 확인하므로 여기서는 행을 바로 넣는다. */
@@ -180,9 +273,13 @@ class CollectionApiTests {
 		// 연동 테스트용 이야기(seq 999)는 도감 칸이 아니므로 저장할 수 없다
 		save("t1", storyOnly("test-demo")).andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("COLL_STORY_NOT_FOUND"));
+		// 요약 저장인데 미리보기 ID가 없거나, 이야기만 저장인데 미리보기 ID가 있으면 형식 오류
 		save("t1", """
-				{"saveRequestId":"r1","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"p1"}""".formatted(JN))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("COLL_MODE_UNSUPPORTED"));
+				{"saveRequestId":"r1","storyId":"%s","mode":"WITH_SUMMARY"}""".formatted(JN))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
+		save("t1", """
+				{"saveRequestId":"r1","storyId":"%s","mode":"STORY_ONLY","summaryPreviewId":"p1"}""".formatted(JN))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
 		save("t1", """
 				{"saveRequestId":"r2","storyId":"%s","mode":"SOMETHING"}""".formatted(JN))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
@@ -257,6 +354,7 @@ class CollectionApiTests {
 		save("t1", storyOnly(JN)).andExpect(status().isCreated());
 		jdbc.update("DELETE FROM users WHERE uid = 'u1'");
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection", Integer.class)).isZero();
+		assertThat(count("SELECT COUNT(*) FROM collection_save_requests")).isZero();
 	}
     @Test
     void summarySourceSnapshotUsesManifestSourceIdWithoutAChunkRow() throws Exception {
@@ -269,5 +367,155 @@ class CollectionApiTests {
                 .andExpect(jsonPath("$.summary.sources[0].title").value("검증 출처"))
                 .andExpect(jsonPath("$.summary.sources[0].url").value("https://example.org/reviewed"));
     }
+
+	// --- 재전송 · 중복 저장 (민섭 6번) ---
+
+	@Test
+	void resendingTheSameSaveReturnsFirstResultOnce() throws Exception {
+		member("t1", "u1", true);
+		String body = storyOnlyWithId("same-1", "[[0,10000]]");
+		save("t1", body).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.result").value("CREATED"))
+				.andExpect(jsonPath("$.summary").value("NONE"))
+				.andExpect(jsonPath("$.replayed").value(false));
+		String acquiredAt = jdbc.queryForObject("SELECT acquired_at FROM collection WHERE uid = 'u1'", String.class);
+		// 응답만 끊긴 경우의 재전송 · 두 번 탭: 같은 결과(CREATED)지만 replayed=true → 앱은 팝업을 다시 띄우지 않는다
+		save("t1", body).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.result").value("CREATED"))
+				.andExpect(jsonPath("$.acquiredAt").value(acquiredAt))
+				.andExpect(jsonPath("$.replayed").value(true));
+		assertThat(count("SELECT COUNT(*) FROM collection")).isEqualTo(1);
+		assertThat(count("SELECT COUNT(*) FROM collection_save_requests")).isEqualTo(1);
+	}
+
+	@Test
+	void sameRequestIdWithDifferentContentIsRejected() throws Exception {
+		member("t1", "u1", true);
+		save("t1", storyOnlyWithId("same-2", "[[0,10000]]")).andExpect(status().isCreated());
+		save("t1", storyOnlyWithId("same-2", "[[0,9000]]"))
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("COLL_REQUEST_ID_REUSED"));
+		save("t1", """
+				{"saveRequestId":"same-2","storyId":"UIREUNG-01","listening":{"durationMs":10000,"segments":[[0,10000]]}}""")
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("COLL_REQUEST_ID_REUSED"));
+		// 다른 회원은 같은 ID를 써도 서로 영향이 없다
+		member("t2", "u2", true);
+		save("t2", storyOnlyWithId("same-2", "[[0,10000]]")).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.replayed").value(false));
+	}
+
+	@Test
+	void failedSaveIsNotRecordedSoTheSameIdCanBeRetried() throws Exception {
+		member("t1", "u1", true);
+		save("t1", storyOnlyWithId("retry-1", "[[0,7900]]")).andExpect(status().isForbidden());
+		assertThat(count("SELECT COUNT(*) FROM collection_save_requests")).isZero();
+		save("t1", storyOnlyWithId("retry-1", "[[0,8000]]")).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.result").value("CREATED"));
+	}
+
+	// --- 대화 요약도 저장 (민섭 5 · 7 · 8번) ---
+
+	@Test
+	void summarySaveStoresServerPreviewWithSourcesAndShowsThemAgain() throws Exception {
+		member("t1", "u1", true);
+		preview("preview-1", "u1", "정릉은 처음에 도성 안 정동에 있었어요.");
+		save("t1", withSummary("sum-1", "preview-1", false, "[[0,10000]]")).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.result").value("CREATED"))
+				.andExpect(jsonPath("$.summary").value("SAVED"))
+				.andExpect(jsonPath("$.replayed").value(false));
+
+		var row = jdbc.queryForMap("SELECT summary, source_ids, sources_json, preview_id FROM chat_summaries WHERE uid = 'u1'");
+		assertThat(row.get("summary")).isEqualTo("정릉은 처음에 도성 안 정동에 있었어요.");
+		assertThat(row.get("source_ids")).isEqualTo("[\"src-jn-01\"]");
+		assertThat((String) row.get("sources_json")).contains("\"publisher\":\"국가유산청\"").contains("chunk-a");
+		assertThat(row.get("preview_id")).isEqualTo("preview-1");
+
+		list("t1").andExpect(jsonPath("$.slots[0].summary.updatedAt").exists());
+		detail("t1", JN).andExpect(status().isOk())
+				.andExpect(jsonPath("$.summary.text").value("정릉은 처음에 도성 안 정동에 있었어요."))
+				.andExpect(jsonPath("$.summary.sources.length()").value(1))
+				.andExpect(jsonPath("$.summary.sources[0].sourceId").value("src-jn-01"))
+				.andExpect(jsonPath("$.summary.sources[0].title").value("서울 정릉"))
+				.andExpect(jsonPath("$.summary.sources[0].url").value("https://example.org/jeongneung"));
+
+		// 미리보기는 소비됐지만, 같은 요청의 재전송은 재전송 기록으로 처음 결과를 돌려받는다 (410이 아님)
+		assertThat(previews).doesNotContainKey("preview-1");
+		save("t1", withSummary("sum-1", "preview-1", false, "[[0,10000]]")).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.summary").value("SAVED"))
+				.andExpect(jsonPath("$.replayed").value(true));
+		// 소비된 미리보기를 새 요청으로 다시 쓰면 거절
+		save("t1", withSummary("sum-2", "preview-1", true, "[[0,10000]]"))
+				.andExpect(status().isGone()).andExpect(jsonPath("$.code").value("COLL_PREVIEW_INVALID"));
+		assertThat(count("SELECT COUNT(*) FROM chat_summaries")).isEqualTo(1);
+	}
+
+	@Test
+	void replacingSummaryNeedsConfirmationAndCancelKeepsTheOldOne() throws Exception {
+		member("t1", "u1", true);
+		preview("preview-old", "u1", "처음 남긴 요약");
+		save("t1", withSummary("rep-1", "preview-old", false, "[[0,10000]]")).andExpect(status().isCreated());
+		jdbc.update("UPDATE collection SET acquired_at = '2026-11-01T09:00:00Z' WHERE uid = 'u1'");
+		jdbc.update("UPDATE chat_summaries SET updated_at = '2026-11-01T09:00:00Z' WHERE uid = 'u1'");
+
+		// 교체 확인 없이 보내면 409, 기존 요약은 그대로 (사용자가 「취소」를 고른 경우와 같다)
+		preview("preview-new", "u1", "새로 남긴 요약");
+		save("t1", withSummary("rep-2", "preview-new", false, "[[0,10000]]"))
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("COLL_REPLACE_CONFIRM_REQUIRED"));
+		assertThat(jdbc.queryForObject("SELECT summary FROM chat_summaries WHERE uid = 'u1'", String.class))
+				.isEqualTo("처음 남긴 요약");
+		assertThat(previews).containsKey("preview-new");   // 롤백 → 미리보기는 아직 쓸 수 있다
+
+		// 「바꾸기」를 고르면 교체. 획득일은 처음 값, 요약 갱신일만 바뀐다. 이미 모은 이야기라 다시 들을 필요 없음
+		save("t1", """
+				{"saveRequestId":"rep-2","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"preview-new","replaceConfirmed":true}"""
+				.formatted(JN))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.result").value("ALREADY_COLLECTED"))
+				.andExpect(jsonPath("$.summary").value("REPLACED"))
+				.andExpect(jsonPath("$.acquiredAt").value("2026-11-01T09:00:00Z"));
+		var row = jdbc.queryForMap("SELECT summary, preview_id, updated_at FROM chat_summaries WHERE uid = 'u1'");
+		assertThat(row.get("summary")).isEqualTo("새로 남긴 요약");
+		assertThat(row.get("preview_id")).isEqualTo("preview-new");
+		assertThat(row.get("updated_at")).isNotEqualTo("2026-11-01T09:00:00Z");
+	}
+
+	@Test
+	void invalidOrForeignPreviewIsRejectedButStoryOnlyStillWorks() throws Exception {
+		member("t1", "u1", true);
+		member("t2", "u2", true);
+		preview("preview-u2", "u2", "다른 회원의 요약");
+		// 신고 · 만료 · 세션 종료로 사라진 미리보기, 남의 미리보기는 모두 같은 410
+		save("t1", withSummary("inv-1", "preview-gone", false, "[[0,10000]]"))
+				.andExpect(status().isGone()).andExpect(jsonPath("$.code").value("COLL_PREVIEW_INVALID"));
+		save("t1", withSummary("inv-2", "preview-u2", false, "[[0,10000]]"))
+				.andExpect(status().isGone()).andExpect(jsonPath("$.code").value("COLL_PREVIEW_INVALID"));
+		assertThat(count("SELECT COUNT(*) FROM collection")).isZero();
+		assertThat(count("SELECT COUNT(*) FROM chat_summaries")).isZero();
+		// 무효가 되어도 이야기만 저장은 할 수 있다
+		save("t1", storyOnly(JN)).andExpect(status().isCreated()).andExpect(jsonPath("$.summary").value("NONE"));
+	}
+
+	@Test
+	void summarySaveOfANewStoryStillNeedsEightyPercent() throws Exception {
+		member("t1", "u1", true);
+		preview("preview-79", "u1", "요약");
+		save("t1", withSummary("lis-1", "preview-79", false, "[[0,7900]]"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+		assertThat(previews).containsKey("preview-79");
+		assertThat(count("SELECT COUNT(*) FROM chat_summaries")).isZero();
+		save("t1", withSummary("lis-1", "preview-79", false, "[[0,8000]]")).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.summary").value("SAVED"));
+	}
+
+	@Test
+	void storyOnlySaveNeverTouchesAnExistingSummary() throws Exception {
+		member("t1", "u1", true);
+		preview("preview-keep", "u1", "남겨 둔 요약");
+		save("t1", withSummary("keep-1", "preview-keep", false, "[[0,10000]]")).andExpect(status().isCreated());
+		save("t1", storyOnly(JN)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.result").value("ALREADY_COLLECTED"))
+				.andExpect(jsonPath("$.summary").value("NONE"));
+		assertThat(jdbc.queryForObject("SELECT summary FROM chat_summaries WHERE uid = 'u1'", String.class))
+				.isEqualTo("남겨 둔 요약");
+	}
 
 }

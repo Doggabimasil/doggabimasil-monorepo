@@ -19,10 +19,25 @@ final class CollectionErrors {
 		return new ApiException(HttpStatus.NOT_FOUND, "COLL_STORY_NOT_FOUND", "없는 이야기예요.");
 	}
 
-	/** 대화 요약 저장(WITH_SUMMARY)은 요약 미리보기 계약(민섭)이 정해진 뒤 연다. */
-	static ApiException modeUnsupported() {
-		return new ApiException(HttpStatus.BAD_REQUEST, "COLL_MODE_UNSUPPORTED",
-				"대화 요약 저장은 아직 준비 중이에요. 이야기만 저장해 주세요.");
+	/** 같은 saveRequestId로 다른 내용을 보냄 → 앱은 새 저장이면 새 ID를 만든다 (재시도는 같은 ID · 같은 내용). */
+	static ApiException requestIdReused() {
+		return new ApiException(HttpStatus.CONFLICT, "COLL_REQUEST_ID_REUSED",
+				"이미 다른 내용으로 처리한 저장 요청이에요.");
+	}
+
+	/** 이미 저장한 대화 요약이 있는데 교체 확인 없이 새 요약을 보냄 → 앱은 「바꿀까요?」를 묻는다. 기존 요약은 그대로. */
+	static ApiException replaceConfirmRequired() {
+		return new ApiException(HttpStatus.CONFLICT, "COLL_REPLACE_CONFIRM_REQUIRED",
+				"이미 저장한 대화 요약이 있어요. 새 요약으로 바꿀지 확인해 주세요.");
+	}
+
+	/**
+	 * 요약 미리보기가 만료 · 신고 · 세션 종료 · 다른 사용자 것이라 저장할 수 없음.
+	 * 앱은 미리보기를 버리고 「이야기만 저장」 또는 사용자가 고르는 새 요약 생성을 보여 준다 (자동 재생성 없음).
+	 */
+	static ApiException previewInvalid() {
+		return new ApiException(HttpStatus.GONE, "COLL_PREVIEW_INVALID",
+				"이 요약 미리보기는 더 이상 저장할 수 없어요. 이야기만 저장하거나 요약을 새로 만들어 주세요.");
 	}
 
 	/** 처음 모으는데 고유 청취율이 80% 미만이거나 청취 기록이 없음 → 앱은 저장 버튼을 잠근다 (T-COLL-02). */
