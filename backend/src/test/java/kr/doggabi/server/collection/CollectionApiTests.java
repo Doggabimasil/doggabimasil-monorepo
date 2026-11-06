@@ -89,9 +89,15 @@ class CollectionApiTests {
 				.contentType(MediaType.APPLICATION_JSON).content(json));
 	}
 
+	/** 음원 10초 중 처음부터 끝까지 들은 저장 요청. */
 	private static String storyOnly(String storyId) {
+		return listened(storyId, "[[0,10000]]");
+	}
+
+	private static String listened(String storyId, String segments) {
 		return """
-				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY"}""".formatted(UUID.randomUUID(), storyId);
+				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
+				 "listening":{"durationMs":10000,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, segments);
 	}
 
 	@Test
@@ -190,8 +196,48 @@ class CollectionApiTests {
 	void modeDefaultsToStoryOnly() throws Exception {
 		member("t1", "u1", true);
 		save("t1", """
-				{"saveRequestId":"r1","storyId":"%s"}""".formatted(JN))
+				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":10000,"segments":[[0,10000]]}}""".formatted(JN))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
+	}
+
+	@Test
+	void firstSaveNeedsEightyPercentOfDistinctAudio() throws Exception {
+		member("t1", "u1", true);
+		// 청취 기록 없이 API를 직접 불러도 저장되지 않는다
+		save("t1", """
+				{"saveRequestId":"r1","storyId":"%s","mode":"STORY_ONLY"}""".formatted(JN))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+		// 79% → 저장 불가 (T-COLL-02)
+		save("t1", listened(JN, "[[0,7900]]"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+		// 앞부분을 여러 번 들어도 한 번만 센다 (50%를 세 번 = 50%)
+		save("t1", listened(JN, "[[0,5000],[0,5000],[1000,5000]]"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection", Integer.class)).isZero();
+		// 건너뛴 구간이 있어도 서로 다른 구간 합이 80%면 저장 (0~3초 + 5~10초 = 8초)
+		save("t1", listened(JN, "[[5000,10000],[0,3000]]"))
+				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
+	}
+
+	@Test
+	void alreadyCollectedStoryDoesNotNeedListeningAgain() throws Exception {
+		member("t1", "u1", true);
+		save("t1", storyOnly(JN)).andExpect(status().isCreated());
+		save("t1", """
+				{"saveRequestId":"r2","storyId":"%s","mode":"STORY_ONLY"}""".formatted(JN))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.result").value("ALREADY_COLLECTED"));
+	}
+
+	@Test
+	void malformedListeningIsRejected() throws Exception {
+		member("t1", "u1", true);
+		save("t1", listened(JN, "[[0,20000]]"))   // 음원 길이를 넘는 구간
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
+		save("t1", listened(JN, "[[5000,1000]]"))  // 끝이 시작보다 앞
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
+		save("t1", listened(JN, "[[0]]"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection", Integer.class)).isZero();
 	}
 
 	@Test

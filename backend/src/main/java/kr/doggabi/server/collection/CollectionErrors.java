@@ -25,7 +25,12 @@ final class CollectionErrors {
 				"대화 요약 저장은 아직 준비 중이에요. 이야기만 저장해 주세요.");
 	}
 
-	static ApiException modeInvalid() {
+	/** 처음 모으는데 고유 청취율이 80% 미만이거나 청취 기록이 없음 → 앱은 저장 버튼을 잠근다 (T-COLL-02). */
+	static ApiException notEligible() {
+		return new ApiException(HttpStatus.FORBIDDEN, "COLL_NOT_ELIGIBLE", "해설을 80% 이상 들으면 도감에 담을 수 있어요.");
+	}
+
+	static ApiException requestInvalid() {
 		return new ApiException(HttpStatus.BAD_REQUEST, "REQUEST_INVALID", "요청 형식을 확인해 주세요.");
 	}
 }

@@ -7,7 +7,8 @@
 | 포함 | 아직 안 함 (이유) |
 |---|---|
 | 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 대화 요약 저장(WITH_SUMMARY): 민섭 요약 미리보기 계약 확정 후 |
-| 저장된 대화 요약·출처 **조회** (chat_summaries가 있으면 보여 줌) | 청취 80% 서버 재확인: 원섭 청취 기록 계약 후 (명세 9장) |
+| 저장된 대화 요약·출처 **조회** (chat_summaries가 있으면 보여 줌) | 서버가 재생 자체를 확인하는 것: 음원이 앱 안에서 재생되므로 앱이 보낸 청취 구간을 검산한다 |
+| 처음 저장할 때 **고유 청취율 80%** 검사 (COLL01 · D11) | |
 | 재저장 시 수집 1개 · 획득일 유지 (PK + `ON CONFLICT DO NOTHING`) | `save_requests` 재전송 기록: 요약 저장을 열 때 함께 |
 
 ## GET /api/v1/collection
@@ -49,18 +50,27 @@
 
 ## POST /api/v1/collection/saves
 
+사용자가 「도감에 담기」를 눌렀을 때만 보낸다 (자동 저장 없음).
+
 ```json
-{ "saveRequestId": "6f1c7f2e-…", "storyId": "JEONGNEUNG-01", "mode": "STORY_ONLY" }
+{
+  "saveRequestId": "6f1c7f2e-…",
+  "storyId": "JEONGNEUNG-01",
+  "mode": "STORY_ONLY",
+  "listening": { "durationMs": 201000, "segments": [[0, 60000], [75000, 201000]] }
+}
 ```
 
-`mode`를 빼면 STORY_ONLY. `saveRequestId`는 필수(최대 64자)이며 요약 저장을 열 때 재전송 판별에 쓴다.
+- `mode`를 빼면 STORY_ONLY. `saveRequestId`는 필수(최대 64자)이며 요약 저장을 열 때 재전송 판별에 쓴다.
+- `listening`: 음원 전체 길이와 **실제로 재생된 구간** [시작ms, 끝ms]. 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 구간을 합집합으로 합쳐(같은 구간을 여러 번 들어도 한 번) 고유 청취율을 계산하고, **80% 이상일 때만 처음 저장**한다(79%는 거절). 이미 모은 이야기는 `listening` 없이 재저장해도 `ALREADY_COLLECTED`.
 
 | HTTP | result / code | 앱 처리 |
 |---|---|---|
 | 201 | `CREATED` | 획득 팝업 (도깨비불 켜짐) |
 | 200 | `ALREADY_COLLECTED` | 팝업 없음. 수집·획득일·요약 변경 없음 |
+| 403 | `COLL_NOT_ELIGIBLE` | 처음 저장인데 청취 기록 없음·고유 청취율 80% 미만 → 저장 버튼 잠금 |
 | 400 | `COLL_MODE_UNSUPPORTED` | WITH_SUMMARY는 아직 미지원 → 이야기만 저장 |
-| 400 | `REQUEST_INVALID` | 본문 확인 (saveRequestId·storyId 누락, 모르는 mode) |
+| 400 | `REQUEST_INVALID` | 본문 확인 (saveRequestId·storyId 누락, 모르는 mode, 길이를 넘거나 거꾸로 된 청취 구간) |
 | 404 | `COLL_STORY_NOT_FOUND` | 목록 다시 불러오기 |
 | 401 / 403 | `AUTH_*` | 공통 인증 처리 (AUTH_API.md) |
 
