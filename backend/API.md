@@ -2,7 +2,7 @@
 
 계약 v0.1.0 · 요구사항 CHAT01·CHAT02·CHAT04, D01·D05·D10. 민섭의 질문/글자/출처 API와 원섭의 음성 생성·재생을 분리한다. 이 API는 음성 파일·공급자 키를 반환하지 않는다.
 
-**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 공통 Firebase 토큰 검증 어댑터와 비회원 질문 주체를 연결했다. 실 Firebase 프로젝트·앱 인수, 현장 실측 데이터·배포 주소는 별도 검증 대상이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
+**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 공통 Firebase 토큰 검증 어댑터와 비회원 질문 주체를 연결했다. 실제 Firebase 익명 인증을 통한 정릉 질문·출처 표시·수신 확인 차감을 내부 앱에서 확인했다. 현장 실측 데이터·배포 주소·지연/실패율과 전체 인수는 별도 검증 대상이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
 
 [원섭 인수 순서·직접 호출 예제](HANDOFF.md)를 먼저 참고한다.
 
@@ -118,7 +118,7 @@ fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixtu
 
 실제 운영 연결 조건:
 
-1. 연주의 Firebase 토큰 검증을 `AiMemberVerifier` bean으로 주입한다. invalid token은 null, 유효 토큰은 검증된 UID/emailVerified, 인증 서비스 장애는 VerificationUnavailable로 구분한다. 클라이언트 UID·자체 회원 저장소를 만들지 않는다.
+1. 공통 `TokenVerifier`를 `FirebaseAiMemberVerifier`가 기본 연결한다. 실제 서버에는 팀 Firebase 서비스 계정을 설정하고, 비회원 질문을 제공하는 프로젝트에는 Anonymous 로그인 제공자를 활성화한다. invalid token은 거절하고, 인증 서비스 장애는 `AUTH_VERIFIER_UNAVAILABLE`로 구분한다. 클라이언트 UID를 신뢰하거나 질문을 위해 가짜 서비스 회원을 만들지 않는다.
 2. 실제 stories ID, 승인된 관람 지점/정확도·신선도 설정, 사용 조건을 통과한 콘텐츠 manifest를 준비한다.
 3. AI_RAG_MODE=process, AI_RAG_PYTHON/AI_RAG_WORKER/AI_CONTENT_MANIFEST를 절대 경로로 지정한다. production에서는 manifest의 approvedForProduction=true가 필요하다.
 4. AI_PRESENCE_CONFIG는 approved=true와 실제 sites별 관람 허용 지점 목록·반경·maxAgeSeconds·maxAccuracyMeters·maxFutureSkewSeconds를 제공한다. 추천 수치를 실측 완료 값으로 취급하지 않는다.
