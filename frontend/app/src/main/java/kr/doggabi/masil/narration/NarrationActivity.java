@@ -652,7 +652,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
         answerRow.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.VISIBLE);
-        ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result.status));
+        ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result));
         answerText.setText(answerMessage(result, canRetry));
         sourceList.removeAllViews();
         if (result.status.hasAnswer()) {
@@ -696,7 +696,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
             QuestionResult result = turn.result;
             if (result != null) {
-                ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result.status));
+                ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
                 ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
                 if (result.status.hasAnswer()) {
                     LinearLayout sources = row.findViewById(R.id.archive_sources);
@@ -705,6 +705,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
             history.addView(row);
         }
+    }
+
+    @StringRes private int statusLabel(QuestionResult result) {
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
+        return statusLabel(result.status);
     }
 
     @StringRes private int statusLabel(AnswerStatus status) {
@@ -725,6 +731,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private String answerMessage(QuestionResult result, boolean canRetry) {
         if (result.status.hasAnswer()) return result.text == null ? getString(R.string.answer_partial_note) : result.text;
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return getString(R.string.chat_provider_busy);
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return getString(R.string.chat_provider_limit);
         switch (result.status) {
             case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);
             case REFUSED: return result.text != null ? result.text : getString(R.string.answer_refused);
