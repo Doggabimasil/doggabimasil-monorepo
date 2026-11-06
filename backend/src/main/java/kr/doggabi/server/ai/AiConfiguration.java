@@ -38,8 +38,12 @@ class AiConfiguration {
         return token -> { throw new kr.doggabi.server.auth.TokenVerifier.InvalidTokenException("Real Firebase authentication is disabled in ai-demo", null); };
     }
     @Bean @ConditionalOnMissingBean(AiMemberVerifier.class)
-    AiMemberVerifier aiMemberVerifier(Environment env) {
-        if(!demo(env)) return token->{throw new AiException(503,"AUTH_VERIFIER_NOT_CONFIGURED");};
+    AiMemberVerifier aiMemberVerifier(Environment env, org.springframework.beans.factory.ObjectProvider<kr.doggabi.server.auth.TokenVerifier> shared) {
+        if(!demo(env)) {
+            var verifier = shared.getIfAvailable();
+            if (verifier == null) return token->{throw new AiException(503,"AUTH_VERIFIER_NOT_CONFIGURED");};
+            return new FirebaseAiMemberVerifier(verifier);
+        }
         guardDemo(env);
         byte[] expected=env.getRequiredProperty("doggabi.ai.demo.token").getBytes(StandardCharsets.UTF_8);
         return token->{

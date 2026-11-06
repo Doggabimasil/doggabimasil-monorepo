@@ -35,14 +35,16 @@ class AiRepository {
     List<Row> expired(String now) {
         return jdbc.query("SELECT * FROM ai_question_requests WHERE expires_at<=?", this::row, now);
     }
+    /** Only invoked after Firebase ID-token verification. Anonymous users are not fake members. */
     void member(String uid) {
-        var found = jdbc.queryForList("SELECT status,age_confirmed FROM users WHERE uid=?", uid);
-        if (found.isEmpty()) throw new AiException(403, "AUTH_MEMBER_REQUIRED");
-        if (!"active".equals(found.get(0).get("status"))) throw new AiException(403, "AUTH_ACCOUNT_DELETING");
-        if (((Number) found.get(0).get("age_confirmed")).intValue() != 1) throw new AiException(403, "AUTH_MEMBER_REQUIRED");
+        var found = jdbc.queryForList("SELECT status FROM users WHERE uid=?", uid);
+        if (!found.isEmpty() && !"active".equals(found.get(0).get("status")))
+            throw new AiException(403, "AUTH_ACCOUNT_DELETING");
+        jdbc.update("INSERT INTO ai_principals(uid,member_uid) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET member_uid=excluded.member_uid",
+                uid, found.isEmpty() ? null : uid);
     }
     boolean active(String uid) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE uid=? AND status='active'", Integer.class, uid) == 1;
+        return jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals p LEFT JOIN users u ON u.uid=p.uid WHERE p.uid=? AND (u.uid IS NULL OR u.status='active')", Integer.class, uid) == 1;
     }
     void story(String site, String story) {
         if (jdbc.queryForObject("SELECT COUNT(*) FROM stories WHERE story_id=? AND site_id=?", Integer.class, story, site) != 1)
@@ -108,5 +110,6 @@ class AiRepository {
         jdbc.update("DELETE FROM ai_question_requests WHERE expires_at<=?", now);
         jdbc.update("DELETE FROM ai_question_daily_usage WHERE day_key<?", day);
         jdbc.update("DELETE FROM ai_generation_monthly_usage WHERE month_key<?", month);
+        jdbc.update("DELETE FROM ai_principals WHERE member_uid IS NULL AND NOT EXISTS (SELECT 1 FROM ai_question_requests r WHERE r.uid=ai_principals.uid) AND NOT EXISTS (SELECT 1 FROM ai_question_daily_usage d WHERE d.uid=ai_principals.uid)");
     }
 }

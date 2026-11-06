@@ -69,7 +69,6 @@ class AiQuestionController {
         catch(RuntimeException invalid) {throw new AiException(401,"AUTH_REQUIRED");}
         if(member==null || member.uid()==null || member.uid().isBlank() || member.uid().length()>128)
             throw new AiException(401,"AUTH_REQUIRED");
-        if(!member.emailVerified())throw new AiException(403,"AUTH_EMAIL_NOT_VERIFIED");
         return member.uid();
     }
     private JsonNode body(HttpServletRequest request) {

@@ -169,8 +169,6 @@ class AiApiTests {
     @Test void authenticationMembershipAndOwnershipFailBeforeGeneration() throws Exception {
         String body=mapper.writeValueAsString(question("질문"));
         mvc.perform(post("/api/v1/ai/questions").contentType("application/json").content(body)).andExpect(status().isUnauthorized());
-        for(String token:List.of("test-unverified-auth","test-missing-member"))
-            mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer "+token).contentType("application/json").content(body)).andExpect(status().isForbidden());
         jdbc.update("UPDATE users SET status='deletion_pending' WHERE uid='alice'");
         mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json").content(body))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.error.code").value("AUTH_ACCOUNT_DELETING"));
@@ -342,5 +340,47 @@ class AiApiTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_requests WHERE uid='alice'",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_daily_usage WHERE uid='alice'",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_generation_attempts",Integer.class)).isZero();
+    }
+
+    @Test void verifiedGuestHasOwnQuotaWithoutCreatingAFakeMemberAndLinksOnRegistration() throws Exception {
+        var q=question("질문");
+        JsonNode created=json(mvc.perform(post("/api/v1/ai/questions")
+                .header("Authorization","Bearer test-missing-member").contentType("application/json")
+                .content(mapper.writeValueAsString(q))).andExpect(status().isAccepted()).andReturn());
+        String id=created.path("requestId").asString();
+        JsonNode answer=created;
+        for(int i=0;i<100 && answer.path("state").asString().equals("PROCESSING");i++) {
+            Thread.sleep(10);
+            answer=json(mvc.perform(get("/api/v1/ai/questions/"+id).header("Authorization","Bearer test-missing-member"))
+                    .andExpect(status().isOk()).andReturn());
+        }
+        assertThat(answer.path("state").asString()).isEqualTo("DELIVERY_PENDING");
+        String receipt=mapper.writeValueAsString(Map.of("deliveryId",answer.path("deliveryId").asString()));
+        for(int i=0;i<2;i++) mvc.perform(post("/api/v1/ai/questions/"+id+"/receipts")
+                .header("Authorization","Bearer test-missing-member").contentType("application/json").content(receipt))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.questionCharge").value("CHARGED"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT charged FROM ai_question_daily_usage WHERE uid='missing'",Integer.class)).isEqualTo(1);
+        mvc.perform(get("/api/v1/ai/questions/"+id).header("Authorization","Bearer test-bob-auth")).andExpect(status().isNotFound());
+        jdbc.update("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at,age_confirmed,status) VALUES('missing','guest-upgraded','email','test','2026-11-03T00:00:00Z',1,'active')");
+        assertThat(jdbc.queryForObject("SELECT member_uid FROM ai_principals WHERE uid='missing'",String.class)).isEqualTo("missing");
+        assertThat(jdbc.queryForObject("SELECT charged FROM ai_question_daily_usage WHERE uid='missing'",Integer.class)).isEqualTo(1);
+        jdbc.update("DELETE FROM users WHERE uid='missing'");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_requests WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForList("PRAGMA foreign_key_check")).isEmpty();
+    }
+    @Test void unverifiedEmailCanAskButDoesNotBypassMembershipEndpoints() throws Exception {
+        mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-unverified-auth")
+                .contentType("application/json").content(mapper.writeValueAsString(question("질문"))))
+                .andExpect(status().isAccepted());
+        assertThat(repo.active("alice")).isTrue();
+    }
+
+    @Test void unusedGuestIdentityIsPurgedWithoutDeletingRegisteredMembers() {
+        repo.member("orphan-guest");
+        repo.purge("2026-11-04T00:00:00Z","2026-11-04","2026-11");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='orphan-guest'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='alice'",Integer.class)).isEqualTo(1);
     }
 }

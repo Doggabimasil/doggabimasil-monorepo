@@ -2,7 +2,7 @@
 
 계약 v0.1.0 · 요구사항 CHAT01·CHAT02·CHAT04, D01·D05·D10. 민섭의 질문/글자/출처 API와 원섭의 음성 생성·재생을 분리한다. 이 API는 음성 파일·공급자 키를 반환하지 않는다.
 
-**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 실제 Firebase 인증 어댑터·현장 실측 데이터·배포 주소는 연결 전이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
+**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 공통 Firebase 토큰 검증 어댑터와 비회원 질문 주체를 연결했다. 실 Firebase 프로젝트·앱 인수, 현장 실측 데이터·배포 주소는 별도 검증 대상이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
 
 [원섭 인수 순서·직접 호출 예제](HANDOFF.md)를 먼저 참고한다.
 
@@ -18,7 +18,7 @@
 | POST | /api/v1/ai/questions/{requestId}/cancel | 완료 전 취소. 본문 없음 |
 | POST | /api/v1/ai/sessions/{chatSessionId}/close | 이야기·계정 전환 전에 세션 원문 폐기. 본문 없음·반복 가능 |
 
-모든 요청은 `Authorization: Bearer <Firebase ID token>`을 사용한다. UID는 요청에 넣지 않는다. Firebase 토큰 검증 후 users의 active·회원 등록·나이 확인 상태를 검사한다. 토큰의 이메일 인증도 필요하다.
+모든 요청은 `Authorization: Bearer <Firebase ID token>`을 사용한다. UID는 요청에 넣지 않는다. 공통 Firebase verifier로 서명·만료·폐기/정지를 검증한 UID를 사용한다. 익명·미인증 이메일도 질문 가능하며, 회원의 삭제 대기 상태는 차단한다. 질문 이용 주체는 `ai_principals`, 선택적 회원 관계는 `users`로 분리한다. 질문만 하려고 가짜 회원을 만들지 않는다. 저장·도감·요약·회원 API의 권한은 완화하지 않는다. 동일 UID가 회원으로 가입하면 질문 한도를 유지한다.
 
 1. 새 질문은 현재 장소·이야기·세션·contextId를 고정해 보낸다. 수동 재시도와 응답 유실 재전송을 구분한다.
 2. GET을 짧게 폴링한다. 500ms는 초기 실험값이며 앱은 최초 전송부터 15초를 넘겨 기다리지 않는다.

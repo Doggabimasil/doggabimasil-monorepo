@@ -10,7 +10,7 @@ final class AiException extends RuntimeException {
     }
     AiTypes.Error error() {
         String message = switch (code) {
-            case "AUTH_REQUIRED" -> "로그인이 필요해요.";
+            case "AUTH_REQUIRED" -> "이용자 정보를 확인하지 못했어요. 다시 연결해 주세요.";
             case "AUTH_EMAIL_NOT_VERIFIED" -> "이메일 인증을 완료해 주세요.";
             case "AUTH_ACCOUNT_DELETING" -> "탈퇴 처리 중인 계정이에요.";
             case "AUTH_MEMBER_REQUIRED" -> "회원 등록을 완료해 주세요.";
