@@ -46,11 +46,13 @@ class AiApiTests {
         final FixtureRagGateway fixture; final AtomicInteger calls=new AtomicInteger();
         volatile CountDownLatch gate;
         volatile Input last;
+        volatile String error;
         Gateway(JsonMapper mapper){fixture=new FixtureRagGateway(mapper);}
         public boolean ready(){return true;}
         public Execution execute(Input input) throws Exception {
             last=input;calls.incrementAndGet();
             CountDownLatch g=gate;if(g!=null)g.await();
+            if(error!=null)return new Execution(null,2,1,42L,error);
             var output=fixture.execute(input);
             return new Execution(output.answer(),2,1,42L);
         }
@@ -238,6 +240,19 @@ class AiApiTests {
         assertThat(failed.path("result").isNull()).isTrue();
         assertThat(failed.path("questionCharge").asString()).isEqualTo("NOT_CHARGED");
         assertThat(jdbc.queryForObject("SELECT generation_calls FROM ai_generation_attempts",Integer.class)).isEqualTo(2);
+    }
+    @Test void upstreamCapacityAndQuotaFailuresReleaseUserQuotaWithoutAutomaticRetry() throws Exception {
+        for(String code:List.of("AI_PROVIDER_UNAVAILABLE","AI_PROVIDER_RATE_LIMITED")) {
+            gateway.error=code;
+            var failed=await(create(question("질문")).path("requestId").asString());
+            assertThat(failed.path("state").asString()).isEqualTo("FAILED");
+            assertThat(failed.path("error").path("code").asString()).isEqualTo(code);
+            assertThat(failed.path("error").path("retryable").asBoolean()).isTrue();
+            assertThat(failed.path("questionCharge").asString()).isEqualTo("NOT_CHARGED");
+            assertThat(failed.path("result").isNull()).isTrue();
+            assertThat(jdbc.queryForObject("SELECT charged+reserved FROM ai_question_daily_usage WHERE uid='alice'",Integer.class)).isZero();
+        }
+        assertThat(gateway.calls.get()).isEqualTo(2);
     }
     @Test void retryIsManualSameSemanticInputAndOnlyOneAttempt() throws Exception {
         var original=question("fixture:timeout");JsonNode failed=await(create(original).path("requestId").asString());

@@ -84,9 +84,8 @@ def tools(environ):
     if os.name != "posix" or platform.system() not in ("Darwin", "Linux") or sys.version_info < (3, 11):
         raise HandoffError("Use Python 3.11 or later on macOS/Linux.")
     java = Path(environ["JAVA_HOME"]) / "bin/java" if environ.get("JAVA_HOME") else shutil.which("java")
-    curl = shutil.which("curl")
-    if not java or not curl or not Path(java).is_file() or not os.access(java, os.X_OK):
-        raise HandoffError("Install JDK 17 and curl, and configure JAVA_HOME/PATH.")
+    if not java or not Path(java).is_file() or not os.access(java, os.X_OK):
+        raise HandoffError("Install JDK 17 and configure JAVA_HOME/PATH.")
     java = Path(java).resolve()
     try:
         probe_env = _base_environment(environ)

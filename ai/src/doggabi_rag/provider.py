@@ -1,13 +1,15 @@
-"""Bounded Gemini curl transport; request text and credentials stay off argv and disk."""
+"""Bounded, request-local Gemini HTTPS transport; no retries or private diagnostic bodies."""
 
 import json
 import math
 import os
 from pathlib import Path
 import re
-import selectors
+import http.client
+import ssl
+import queue
+import threading
 import stat
-import subprocess
 import time
 
 
@@ -18,14 +20,18 @@ MAX_RESPONSE_BYTES = 1024 * 1024
 _deadline = None
 _calls = {"generateContent": 0, "embedContent": 0}
 _token_counts = []
+_connection = None
+_trace = []
 
 
 def set_deadline(deadline):
     """Begin one worker request with an absolute monotonic deadline (at most 15s)."""
-    global _deadline, _calls, _token_counts
+    global _deadline, _calls, _token_counts, _trace
     now = time.monotonic()
     if type(deadline) not in (int, float) or not math.isfinite(deadline) or not now < deadline <= now + 15:
         raise TimeoutError("Invalid or expired worker deadline")
+    _close_connection()
+    _trace = []
     _deadline = deadline
     _calls = {"generateContent": 0, "embedContent": 0}
     _token_counts = []
@@ -33,8 +39,21 @@ def set_deadline(deadline):
 
 def usage_snapshot():
     """Count attempted transports, including attempts that raised before engine tracing."""
-    return {"generationCalls": _calls["generateContent"], "embeddingCalls": _calls["embedContent"],
-            "totalTokens": sum(_token_counts) if all(type(n) is int and n >= 0 for n in _token_counts) else None}
+    value = {"generationCalls": _calls["generateContent"], "embeddingCalls": _calls["embedContent"],
+             "totalTokens": sum(_token_counts) if all(type(n) is int and n >= 0 for n in _token_counts) else None}
+    if _trace:
+        value["providerCalls"] = [dict(event) for event in _trace]
+    return value
+
+
+def provider_error():
+    """Expose a fixed failure category only; never provider messages or response bodies."""
+    for event in reversed(_trace):
+        if event["httpStatus"] == 429:
+            return "AI_PROVIDER_RATE_LIMITED"
+        if event["httpStatus"] in (500, 502, 503, 504):
+            return "AI_PROVIDER_UNAVAILABLE"
+    return "AI_PROVIDER_FAILED"
 
 
 def load_key():
@@ -64,46 +83,88 @@ def load_key():
     return direct
 
 
-def _exchange(arguments, config, deadline):
-    """Pump bounded pipes without writing prompts, responses, or secrets to files."""
-    output, offset = bytearray(), 0
-    with subprocess.Popen(arguments, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as process:
+def _close_connection():
+    global _connection
+    if _connection is not None:
+        _connection.close()
+        _connection = None
+
+
+def _remaining(deadline):
+    value = deadline - time.monotonic()
+    if value <= 0:
+        raise TimeoutError("Gemini request exceeded the worker deadline")
+    return value
+
+
+def _connect(connection, deadline):
+    """Bound DNS as well as TLS; an abandoned daemon cannot send or retain a late connection."""
+    result = queue.Queue(maxsize=1)
+    abandoned = threading.Event()
+    def connect():
         try:
-            with selectors.DefaultSelector() as selector:
-                os.set_blocking(process.stdin.fileno(), False)
-                os.set_blocking(process.stdout.fileno(), False)
-                selector.register(process.stdin, selectors.EVENT_WRITE)
-                selector.register(process.stdout, selectors.EVENT_READ)
-                while selector.get_map():
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        raise TimeoutError("Gemini request exceeded the worker deadline")
-                    for event, _mask in selector.select(remaining):
-                        if event.fileobj is process.stdin:
-                            try:
-                                offset += os.write(process.stdin.fileno(), config[offset:offset + 65536])
-                            except BrokenPipeError:
-                                offset = len(config)
-                            if offset == len(config):
-                                selector.unregister(process.stdin)
-                                process.stdin.close()
-                        else:
-                            data = os.read(process.stdout.fileno(), min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
-                            if not data:
-                                selector.unregister(process.stdout)
-                            else:
-                                output.extend(data)
-                                if len(output) > MAX_RESPONSE_BYTES:
-                                    raise ValueError("Gemini response exceeded its size limit")
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise TimeoutError("Gemini response arrived after the worker deadline")
-                return process.wait(timeout=remaining), bytes(output)
+            connection.connect()
+            result.put(None)
+        except BaseException as error:
+            result.put(error)
         finally:
-            if process.poll() is None:
-                process.kill()
-            process.wait()
+            if abandoned.is_set():
+                connection.close()
+    thread = threading.Thread(target=connect, name="rag-provider-connect", daemon=True)
+    thread.start()
+    try:
+        error = result.get(timeout=min(5, _remaining(deadline)))
+    except queue.Empty:
+        abandoned.set()
+        connection.close()
+        if time.monotonic() >= deadline:
+            raise TimeoutError("Gemini request deadline expired during connection") from None
+        raise OSError("Gemini connection unavailable") from None
+    if error is not None:
+        if isinstance(error, TimeoutError) and time.monotonic() < deadline:
+            raise OSError("Gemini connection unavailable") from None
+        raise error
+
+
+def _exchange(path, body, key, deadline):
+    """Reuse TLS only inside this worker request; a broken connection is never replayed."""
+    global _connection
+    reused = _connection is not None
+    try:
+        if _connection is None:
+            _connection = http.client.HTTPSConnection("generativelanguage.googleapis.com",
+                    timeout=min(5, _remaining(deadline)), context=ssl.create_default_context())
+            _connect(_connection, deadline)
+        _connection.sock.settimeout(_remaining(deadline))
+        _connection.request("POST", path, body=body, headers={
+            "Content-Type": "application/json", "x-goog-api-key": key})
+        _connection.sock.settimeout(_remaining(deadline))
+        wire_socket = _connection.sock
+        response = _connection.getresponse()
+        declared = response.getheader("Content-Length")
+        if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
+            raise ValueError("Gemini response size is invalid")
+        output = bytearray()
+        while True:
+            if response.isclosed():
+                break
+            wire_socket.settimeout(_remaining(deadline))
+            data = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
+            if not data:
+                break
+            output.extend(data)
+            if len(output) > MAX_RESPONSE_BYTES:
+                raise ValueError("Gemini response exceeded its size limit")
+        if declared is not None and len(output) != int(declared):
+            raise ValueError("Incomplete Gemini response")
+        _remaining(deadline)
+        status = response.status
+        if response.will_close:
+            _close_connection()
+        return status, bytes(output), reused
+    except BaseException:
+        _close_connection()
+        raise
 
 
 def post(model, method, payload, key, *, timeout_seconds=15):
@@ -122,49 +183,54 @@ def post(model, method, payload, key, *, timeout_seconds=15):
         raise RuntimeError("The request model call budget is exhausted")
     if not isinstance(key, str) or not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", key):
         raise ValueError("Invalid Gemini credential format")
-    body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-    if len(body.encode("utf-8")) > MAX_PAYLOAD_BYTES:
+    body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    if len(body) > MAX_PAYLOAD_BYTES:
         raise ValueError("Gemini payload exceeded its size limit")
-    # curl reads the secret header AND JSON request from stdin config, never argv.
-    config = ("header = " + json.dumps("x-goog-api-key: " + key) + "\n"
-              + "data-binary = " + json.dumps(body, ensure_ascii=False) + "\n").encode("utf-8")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}"
-    arguments = ["curl", "--disable", "--silent", "--show-error", "--proto", "=https",
-                 "--connect-timeout", str(min(5, remaining)), "--max-time", str(remaining),
-                 "--max-filesize", str(MAX_RESPONSE_BYTES), "--request", "POST", url,
-                 "--header", "Content-Type: application/json", "--config", "-",
-                 "--write-out", "\n%{http_code}"]
     started = time.monotonic()
     if started >= _deadline:
         raise TimeoutError("The worker deadline expired before transport")
     _calls[method] += 1
     token_index = len(_token_counts)
     _token_counts.append(None)
+    event = {"stage": "embedding" if method == "embedContent" else "planning" if _calls[method] == 1 else "answer",
+             "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed", "connectionReused": _connection is not None}
+    _trace.append(event)
     meta = {"model": model, "method": method, "attempts": 1, "automatic_retries": 0}
     try:
-        code, raw = _exchange(arguments, config, min(_deadline, started + remaining))
-    except subprocess.TimeoutExpired as exc:
-        raise TimeoutError("The Gemini call exceeded its deadline") from exc
-    meta["elapsed_ms"] = round((time.monotonic() - started) * 1000)
-    if time.monotonic() >= _deadline or code == 28:
-        raise TimeoutError("The Gemini call exceeded its deadline")
-    if code:
-        return {**meta, "status": "transport_failed", "curl_exit": code}, None
-    body_bytes, separator, status = raw.rpartition(b"\n")
-    if not separator or not status.isdigit():
-        return {**meta, "status": "invalid_http_response"}, None
-    meta["http_status"] = int(status)
-    try:
-        response = json.loads(body_bytes)
-    except (ValueError, UnicodeError):
-        return {**meta, "status": "invalid_json_response"}, None
-    if not isinstance(response, dict):
-        return {**meta, "status": "invalid_json_response"}, None
-    if status != b"200" or "error" in response:
-        # Provider error bodies may echo user content or credentials: never retain them.
-        return {**meta, "status": "api_failed"}, None
-    usage = response.get("usageMetadata", response.get("usage"))
-    tokens = usage.get("totalTokenCount") if isinstance(usage, dict) else None
-    if type(tokens) is int and tokens >= 0:
-        _token_counts[token_index] = tokens
-    return {**meta, "status": "response_received"}, response
+        try:
+            status, raw, reused = _exchange(f"/v1beta/models/{model}:{method}", body, key,
+                                            min(_deadline, started + remaining))
+            meta.update({"http_status": status, "connection_reused": reused})
+            event.update({"httpStatus": status, "connectionReused": reused})
+        except TimeoutError:
+            event["outcome"] = "timeout"
+            raise
+        except (OSError, http.client.HTTPException):
+            return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "transport_failed"}, None
+        except ValueError:
+            event["outcome"] = "invalid_response"
+            return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "invalid_http_response"}, None
+        _remaining(_deadline)
+        if status != 200:
+            # Do not parse or retain error bodies, which may echo prompts or credentials.
+            event["outcome"] = "api_failed"
+            return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "api_failed"}, None
+        try:
+            response = json.loads(raw)
+        except (ValueError, UnicodeError):
+            event["outcome"] = "invalid_response"
+            return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "invalid_json_response"}, None
+        if not isinstance(response, dict) or "error" in response:
+            event["outcome"] = "invalid_response"
+            return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "invalid_json_response"}, None
+        usage = response.get("usageMetadata", response.get("usage"))
+        tokens = usage.get("totalTokenCount") if isinstance(usage, dict) else None
+        if type(tokens) is int and tokens >= 0:
+            _token_counts[token_index] = tokens
+        event["outcome"] = "response_received"
+        return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "response_received"}, response
+    except TimeoutError:
+        event["outcome"] = "timeout"
+        raise
+    finally:
+        event["elapsedMs"] = round((time.monotonic() - started) * 1000)

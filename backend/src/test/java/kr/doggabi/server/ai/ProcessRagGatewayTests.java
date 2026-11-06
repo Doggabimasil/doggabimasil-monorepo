@@ -32,6 +32,20 @@ class ProcessRagGatewayTests {
         assertThat(result.totalTokens()).isEqualTo(42);
         assertThat(result.answer().path("status").asString()).isEqualTo("INSUFFICIENT_EVIDENCE");
     }
+    @Test void acceptsSanitizedTransportTimingsAndUpstreamCapacityCodeWithoutExposingDiagnostics() throws Exception {
+        String json="{\"protocolVersion\":1,\"result\":null,\"error\":\"AI_PROVIDER_UNAVAILABLE\",\"usage\":{\"generationCalls\":1,\"embeddingCalls\":0,\"totalTokens\":null,\"providerCalls\":[{\"stage\":\"planning\",\"elapsedMs\":120,\"httpStatus\":503,\"outcome\":\"api_failed\",\"connectionReused\":false}]}}";
+        var gateway=worker("System.out.print("+mapper.writeValueAsString(json)+");");
+        var result=gateway.execute(input(Instant.now().plusSeconds(15)));
+        assertThat(result.errorCode()).isEqualTo("AI_PROVIDER_UNAVAILABLE");
+        assertThat(result.generationCalls()).isEqualTo(1);
+        assertThat(result.answer().isNull()).isTrue();
+    }
+    @Test void rejectsUntrustedDiagnosticTextInsteadOfLoggingIt() throws Exception {
+        String json="{\"protocolVersion\":1,\"result\":null,\"error\":\"AI_PROVIDER_FAILED\",\"usage\":{\"providerCalls\":[{\"stage\":\"private-question-text\",\"elapsedMs\":1,\"httpStatus\":503,\"outcome\":\"api_failed\",\"connectionReused\":false}]}}";
+        var gateway=worker("System.out.print("+mapper.writeValueAsString(json)+");");
+        assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15))))
+                .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
+    }
     @Test void deadlineStopsTheLocalWorkerWithoutRetry() throws Exception {
         var gateway=worker("Thread.sleep(10000);");
         long start=System.nanoTime();

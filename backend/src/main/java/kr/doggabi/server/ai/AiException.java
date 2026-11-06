@@ -28,11 +28,13 @@ final class AiException extends RuntimeException {
             case "AI_RESULT_UNAVAILABLE" -> "답변을 복구할 수 없어요. 질문 횟수는 차감하지 않아요.";
             case "AI_INVALID_RECEIPT" -> "수신 확인 정보를 확인해 주세요.";
             case "AI_BODY_TOO_LARGE" -> "요청 내용이 너무 커요.";
+            case "AI_PROVIDER_UNAVAILABLE" -> "AI 제공 서버가 일시적으로 혼잡해요. 잠시 후 다시 시도해 주세요.";
+            case "AI_PROVIDER_RATE_LIMITED" -> "AI 제공 서비스의 이용 한도에 도달했어요. 잠시 후 다시 시도해 주세요.";
             case "AI_PROVIDER_FAILED" -> "답변을 처리하지 못했어요.";
             case "AI_SERVER_BUSY" -> "서버가 혼잡해요. 잠시 후 다시 시도해 주세요.";
             default -> "아직 연결 준비가 완료되지 않았어요.";
         };
-        boolean retryable = code.equals("AI_PROVIDER_FAILED") || code.equals("AI_TIMEOUT") || code.equals("AI_SERVER_BUSY")
+        boolean retryable = code.equals("AI_PROVIDER_FAILED") || code.equals("AI_PROVIDER_UNAVAILABLE") || code.equals("AI_PROVIDER_RATE_LIMITED") || code.equals("AI_TIMEOUT") || code.equals("AI_SERVER_BUSY")
                 || code.equals("AI_SOURCE_VALIDATION_FAILED") || code.equals("AI_RESULT_UNAVAILABLE");
         return new AiTypes.Error(code, message, retryable, retryAt);
     }
