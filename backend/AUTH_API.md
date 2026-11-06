@@ -57,7 +57,7 @@ POST 예시:
 
 현재 대상은 back-develop이다. AI-develop으로 공통 서버를 승격한 것으로 취급하지 않는다.
 
-- 이 PR의 `V3__member_optional_consents.sql`과 ai-develop의 `V3__ai_question_requests.sql`은 번호가 겹친다. **AI와 단순 병합해 같은 classpath에 두면 안 된다.** 실제 파트 통합 전에 적용 이력·최종 새 번호를 조율하고 별도 통합 DB에서 마이그레이션을 검증한다. 기존 DB·Flyway 이력을 자동 삭제/repair하거나 이미 적용한 파일을 임의로 덮어쓰지 않는다.
+- 통합 main은 회원 동의 V3를 유지하고 AI 요청 테이블을 V4로 분리했다. 기존 회원 DB → V4의 데이터 보존을 검증한다. 구 AI 전용 V3 DB 처리와 개발 모드의 인증 분리는 [통합 실행 안내](../docs/guides/04-integration.md)를 따른다. 기존 DB·Flyway 이력을 자동 삭제/repair하지 않는다.
 - 일반 프로필의 실제 Firebase 설정과 guarded ai-demo의 개발 인증 실행 조건을 구분한다. 회원 검증기를 가져왔다는 이유로 기존 AI verifier가 연결되거나 익명 주체가 지원된다고 가정하지 않는다.
 - 앱 MemberStore의 동의/닉네임 임시 보관을 회원 API 응답 중심으로 바꾸는 작업, 실제 사용자 토큰·재로그인·메일 인증 갱신 확인은 연주의 후속 앱 연결이다.
 - 실제 사용자 계정 생성·변경 없이 SDK/토큰 대역과 격리 SQLite로 검증한 결과를 실제 Firebase 계정 통합 성공으로 기록하지 않는다.

@@ -10,6 +10,7 @@ import com.google.firebase.auth.AuthErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,6 +24,7 @@ import java.util.Map;
  * Firebase 토큰 폐기·계정 정지와 서비스의 삭제 대기 상태를 각각 확인한다.
  */
 @Component
+@Profile("!ai-demo")
 public class FirebaseTokenVerifier implements TokenVerifier {
 
 	private final FirebaseAuth auth;
