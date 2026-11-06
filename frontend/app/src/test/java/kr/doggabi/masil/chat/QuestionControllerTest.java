@@ -277,4 +277,20 @@ public class QuestionControllerTest {
         assertEquals(session, api.closedSessions.get(0));
         assertEquals(QuestionController.SubmitResult.CLOSED, controller.submit("새 질문"));
     }
+
+    @Test public void unicodeSpacesMatchServerNormalization() {
+        assertEquals("정릉 질문", QuestionController.normalize("\u3000정릉\u00a0\u2007질문\u202f"));
+        assertEquals(QuestionController.SubmitResult.EMPTY, controller.submit("\u00a0\u3000"));
+        assertEquals(0, api.requests.size());
+    }
+    @Test public void limitCountsUnicodeCodePointsInsteadOfUtf16Units() {
+        assertEquals(QuestionController.SubmitResult.SENT, controller.submit("😀".repeat(500)));
+        controller.cancel();
+        assertEquals(QuestionController.SubmitResult.TOO_LONG, controller.submit("😀".repeat(501)));
+        assertEquals(1, api.requests.size());
+    }
+    @Test public void rejectsControlCharacterBeforeApiCall() {
+        assertEquals(QuestionController.SubmitResult.INVALID, controller.submit("정릉\u0000질문"));
+        assertEquals(0, api.requests.size());
+    }
 }
