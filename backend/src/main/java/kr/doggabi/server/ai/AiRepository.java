@@ -11,6 +11,7 @@ import static kr.doggabi.server.ai.AiTypes.*;
 class AiRepository {
     final JdbcTemplate jdbc;
     AiRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    JdbcTemplate jdbc() { return jdbc; }
     private Row row(ResultSet r, int ignored) throws SQLException {
         String status = r.getString("result_status");
         return new Row(r.getString("request_id"), r.getString("uid"), r.getString("client_request_id"),
@@ -76,10 +77,10 @@ class AiRepository {
             jdbc.update("UPDATE ai_question_daily_usage SET charged=charged-1 WHERE uid=? AND day_key=?", r.uid(), r.quotaDay());
     }
     int minute(String uid, String after) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_requests WHERE uid=? AND created_at>?", Integer.class, uid, after);
+        return jdbc.queryForObject("SELECT (SELECT COUNT(*) FROM ai_question_requests WHERE uid=? AND created_at>?) + (SELECT COUNT(*) FROM ai_summary_requests WHERE uid=? AND created_at>?)", Integer.class, uid, after, uid, after);
     }
     String oldestInMinute(String uid,String after) {
-        return jdbc.queryForObject("SELECT MIN(created_at) FROM ai_question_requests WHERE uid=? AND created_at>?",String.class,uid,after);
+        return jdbc.queryForObject("SELECT MIN(created_at) FROM (SELECT created_at FROM ai_question_requests WHERE uid=? AND created_at>? UNION ALL SELECT created_at FROM ai_summary_requests WHERE uid=? AND created_at>?)",String.class,uid,after,uid,after);
     }
     int monthly(String month) {
         var values = jdbc.queryForList("SELECT attempts FROM ai_generation_monthly_usage WHERE month_key=?", month);
@@ -107,9 +108,11 @@ class AiRepository {
     void retryAt(String id,String at) {jdbc.update("UPDATE ai_question_requests SET retry_at=? WHERE request_id=?",at,id);}
     String retryAt(String id) {return jdbc.queryForObject("SELECT retry_at FROM ai_question_requests WHERE request_id=?",String.class,id);}
     void purge(String now, String day, String month) {
+        jdbc.update("DELETE FROM reports WHERE purge_at<=?",now);
+        jdbc.update("DELETE FROM ai_summary_requests WHERE expires_at<=?",now);
         jdbc.update("DELETE FROM ai_question_requests WHERE expires_at<=?", now);
         jdbc.update("DELETE FROM ai_question_daily_usage WHERE day_key<?", day);
         jdbc.update("DELETE FROM ai_generation_monthly_usage WHERE month_key<?", month);
-        jdbc.update("DELETE FROM ai_principals WHERE member_uid IS NULL AND NOT EXISTS (SELECT 1 FROM ai_question_requests r WHERE r.uid=ai_principals.uid) AND NOT EXISTS (SELECT 1 FROM ai_question_daily_usage d WHERE d.uid=ai_principals.uid)");
+        jdbc.update("DELETE FROM ai_principals WHERE member_uid IS NULL AND NOT EXISTS (SELECT 1 FROM ai_question_requests r WHERE r.uid=ai_principals.uid) AND NOT EXISTS (SELECT 1 FROM ai_question_daily_usage d WHERE d.uid=ai_principals.uid) AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.principal_uid=ai_principals.uid)");
     }
 }

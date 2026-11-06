@@ -26,7 +26,9 @@ final class AiQuestionService {
     private final JsonMapper mapper;
     private final TransactionTemplate tx;
     private final Map<String,String> active=new HashMap<>();
-    private final Map<String,Memory> memory=new HashMap<>();
+    private final Map<String,Memory> memory=new LinkedHashMap<>();
+    private final Map<String,AiSummaryBridge.Preview> previews=new HashMap<>();
+    private final Map<String,String> previewOwners=new HashMap<>();
     private final Map<String,String> answerIndex=new HashMap<>();
     private final Map<SessionKey,Session> sessions=new HashMap<>();
     private final ThreadPoolExecutor executor=new ThreadPoolExecutor(3,3,0,TimeUnit.SECONDS,
@@ -37,7 +39,7 @@ final class AiQuestionService {
         Session(Question q,Instant now) { context=q.contextId();site=q.siteId();story=q.storyId();touched=now; }
     }
     private static final class Memory {
-        final String uid; final Question question; Instant touched; Result result; boolean reported;
+        final String uid; final Question question; Instant touched; Result result; boolean reported; List<AiEvidenceCatalog.Fact> facts=List.of();
         Memory(String uid,Question q,Instant now) { this.uid=uid;question=q;touched=now; }
     }
     AiQuestionService(AiRepository repo,RagGateway gateway,AiEvidenceCatalog catalog,AiPresencePolicy presence,
@@ -128,14 +130,168 @@ final class AiQuestionService {
             memory.remove(entry.getKey());
         }
         sessions.remove(new SessionKey(uid,sessionId));
+        invalidatePreviews(uid,sessionId,null);
     }
     /** Call only after the team's report transaction commits successfully. No public bypass endpoint. */
     synchronized void excludeReportedAnswer(String uid,String answerId) {
         String id=answerIndex.get(answerId);Memory m=id==null?null:memory.get(id);
         if(m==null || !m.uid.equals(uid)) return;
         m.reported=true;
+        invalidatePreviews(uid,m.question.chatSessionId(),answerId);
         Session session=sessions.get(new SessionKey(uid,m.question.chatSessionId()));
         if(session!=null) session.revision++;
+    }
+    private void invalidatePreviews(String uid,String sessionId,String answerId) {
+        for(var p:new ArrayList<>(previews.values())) {
+            if(uid.equals(previewOwners.get(p.previewId())) && sessionId.equals(p.chatSessionId())
+                    && (answerId==null || p.answerIds().contains(answerId))) {
+                previews.remove(p.previewId());previewOwners.remove(p.previewId());
+            }
+        }
+    }
+    synchronized AiSummaryBridge.Preview summarize(String uid,String clientId,String context,String sessionId,String site,String story) {
+        sweep();requireSummaryMember(uid);
+        String fingerprint=summaryFingerprint(context,sessionId,site,story);
+        var old=repo.jdbc().queryForList("SELECT fingerprint,preview_id FROM ai_summary_requests WHERE uid=? AND client_request_id=?",uid,clientId);
+        if(!old.isEmpty()) {
+            if(!fingerprint.equals(old.get(0).get("fingerprint")))throw new AiException(409,"AI_REQUEST_ID_REUSED");
+            return preview(uid,(String)old.get(0).get("preview_id"));
+        }
+        Session session=sessions.get(new SessionKey(uid,sessionId));
+        if(session==null || !session.context.equals(context) || !session.site.equals(site) || !session.story.equals(story))
+            throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
+        if(active.containsKey(uid))throw new AiException(409,"AI_REQUEST_IN_PROGRESS");
+        // Newest delivered, unreported facts first; chronological order within an answer.
+        var entries=new ArrayList<>(memory.entrySet());Collections.reverse(entries);
+        List<String> texts=new ArrayList<>(),answerIds=new ArrayList<>();
+        LinkedHashMap<String,Source> sources=new LinkedHashMap<>();
+        String version=null;
+        for(var e:entries) {
+            Memory m=e.getValue();Row r=repo.find(uid,e.getKey());
+            if(r==null || r.state()!=State.COMPLETED || !m.uid.equals(uid) || m.reported || m.result==null
+                    || !m.result.summaryEligible() || !m.question.chatSessionId().equals(sessionId)
+                    || !m.question.contextId().equals(context) || !m.question.siteId().equals(site)
+                    || !m.question.storyId().equals(story))continue;
+            if(!catalog.currentVersion(m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
+            if(version==null)version=m.result.contentVersion();
+            if(!version.equals(m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
+            boolean used=false;
+            for(var fact:m.facts) {
+                if(texts.contains(fact.text()))continue;
+                texts.add(fact.text());used=true;
+                for(Source source:fact.sources()) sources.merge(source.sourceId(),source,(a,b)->{
+                    var chunks=new LinkedHashSet<>(a.chunkIds());chunks.addAll(b.chunkIds());
+                    var quotes=new LinkedHashSet<>(List.of(a.evidence().split("\\n")));quotes.addAll(List.of(b.evidence().split("\\n")));
+                    return new Source(a.sourceId(),List.copyOf(chunks),a.title(),a.publisher(),a.url(),String.join("\n",quotes));
+                });
+                if(texts.size()==3)break;
+            }
+            if(used)answerIds.add(m.result.answerId());
+            if(texts.size()==3)break;
+        }
+        if(texts.isEmpty())throw new AiException(409,"AI_SUMMARY_NO_VALID_ANSWERS");
+        Instant now=clock.instant();String day=day(now);
+        String id=UUID.randomUUID().toString();
+        var p=new AiSummaryBridge.Preview(id,context,sessionId,site,story,String.join(" ",texts),List.copyOf(sources.values()),
+                List.copyOf(answerIds),version,time(now.plus(settings.sessionIdle())),"VERIFIED_FACT_EXTRACT_V1");
+        tx.executeWithoutResult(s->{
+            requireSummaryMember(uid);
+            int count=repo.jdbc().queryForObject("SELECT COUNT(*) FROM ai_summary_requests WHERE uid=? AND quota_day=?",Integer.class,uid,day);
+            if(count>=5)throw new AiException(429,"AI_SUMMARY_DAILY_LIMIT",time(now.atZone(KST).toLocalDate().plusDays(1).atStartOfDay(KST).toInstant()));
+            if(repo.minute(uid,time(now.minusSeconds(60)))>=settings.minuteLimit())throw new AiException(429,"AI_RATE_LIMIT",time(Instant.parse(repo.oldestInMinute(uid,time(now.minusSeconds(60)))).plusSeconds(60)));
+            repo.jdbc().update("INSERT INTO ai_summary_requests VALUES(?,?,?,?,?,?,?)",uid,clientId,fingerprint,id,day,time(now),time(now.plus(settings.metadataRetention())));
+        });
+        previews.put(id,p);previewOwners.put(id,uid);session.touched=now;
+        for(String answerId:answerIds){Memory m=memory.get(answerIndex.get(answerId));if(m!=null)m.touched=now;}
+        return p;
+    }
+    private String summaryFingerprint(String context,String session,String site,String story) {
+        try {
+            if(settings.fingerprintKey().length==0)throw new IllegalStateException();
+            Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(settings.fingerprintKey(),"HmacSHA256"));
+            return HexFormat.of().formatHex(mac.doFinal(mapper.writeValueAsBytes(List.of(context,session,site,story))));
+        }catch(Exception invalid){throw new AiException(503,"AI_NOT_CONFIGURED");}
+    }
+    private void requireSummaryMember(String uid) {
+        var rows=repo.jdbc().queryForList("SELECT status FROM users WHERE uid=?",uid);
+        if(rows.isEmpty())throw new AiException(403,"AUTH_MEMBER_REQUIRED");
+        if(!"active".equals(rows.get(0).get("status")))throw new AiException(403,"AUTH_ACCOUNT_DELETING");
+    }
+    synchronized AiSummaryBridge.Preview preview(String uid,String id) {
+        sweep();requireSummaryMember(uid);
+        var p=previews.get(id);
+        if(p==null || !uid.equals(previewOwners.get(id)) || !validPreview(uid,p))throw new AiException(410,"AI_SUMMARY_PREVIEW_INVALID");
+        return p;
+    }
+    private boolean validPreview(String uid,AiSummaryBridge.Preview p) {
+        Session s=sessions.get(new SessionKey(uid,p.chatSessionId()));
+        if(s==null || !clock.instant().isBefore(Instant.parse(p.expiresAt())) || !catalog.currentVersion(p.contentVersion()))return false;
+        for(String aid:p.answerIds()) {
+            String id=answerIndex.get(aid);Memory m=id==null?null:memory.get(id);Row r=id==null?null:repo.find(uid,id);
+            if(m==null || m.reported || r==null || r.state()!=State.COMPLETED || m.result==null || !m.result.summaryEligible()
+                    || !m.uid.equals(uid) || !r.storyId().equals(p.storyId()) || !r.contextId().equals(p.contextId())
+                    || !r.chatSessionId().equals(p.chatSessionId()) || !r.siteId().equals(p.siteId()))return false;
+        }
+        return !p.answerIds().isEmpty();
+    }
+    synchronized <T> T commitPreview(String uid,String story,String id,java.util.function.Function<AiSummaryBridge.Preview,T> write) {
+        return commitPreview(uid,story,id,Optional::empty,write);
+    }
+    synchronized <T> T commitPreview(String uid,String story,String id,
+                                     java.util.function.Supplier<Optional<T>> replay,
+                                     java.util.function.Function<AiSummaryBridge.Preview,T> write) {
+        // One lock order everywhere: session monitor -> DB transaction. No check-then-save HTTP gap.
+        if(org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("Call summary bridge before opening a collection transaction");
+        sweep();boolean[] consumed={false};
+        T result=tx.execute(s->{
+            requireSummaryMember(uid);
+            Optional<T> previous=replay.get();
+            if(previous.isPresent())return previous.get();
+            AiSummaryBridge.Preview p=previews.get(id);
+            if(p==null || !uid.equals(previewOwners.get(id)) || !p.storyId().equals(story) || !validPreview(uid,p))
+                throw new AiSummaryBridge.InvalidPreview();
+            T saved=write.apply(p);consumed[0]=true;return saved;
+        });
+        if(consumed[0]){previews.remove(id);previewOwners.remove(id);}
+        return result;
+    }
+    record Report(String reportId,String answerId,String state,boolean replayed,String reviewDueAt,String purgeAt) {}
+    synchronized Report report(String uid,String clientId,String answerId,String reason,String detail) {
+        sweep();repo.member(uid);
+        var prior=repo.jdbc().queryForList("SELECT report_id,answer_id,reason,detail,created_at,purge_at FROM reports WHERE principal_uid=? AND client_report_id=?",uid,clientId);
+        if(!prior.isEmpty()) {
+            var r=prior.get(0);
+            if(!answerId.equals(r.get("answer_id")) || !reason.equals(r.get("reason")) || !Objects.equals(detail,r.get("detail")))
+                throw new AiException(409,"AI_REQUEST_ID_REUSED");
+            return reportView(r,true);
+        }
+        String requestId=answerIndex.get(answerId);Memory m=requestId==null?null:memory.get(requestId);
+        Row row=requestId==null?null:repo.find(uid,requestId);
+        if(m==null || !m.uid.equals(uid) || row==null || row.state()!=State.COMPLETED || m.result==null)
+            throw new AiException(404,"AI_ANSWER_NOT_FOUND");
+        var existing=repo.jdbc().queryForList("SELECT report_id,answer_id,reason,detail,created_at,purge_at FROM reports WHERE principal_uid=? AND answer_id=?",uid,answerId);
+        if(!existing.isEmpty()) {
+            var r=existing.get(0);
+            if(!reason.equals(r.get("reason")) || !Objects.equals(detail,r.get("detail")))throw new AiException(409,"AI_ANSWER_ALREADY_REPORTED");
+            throw new AiException(409,"AI_ANSWER_ALREADY_REPORTED");
+        }
+        if(!Set.of("wrong_fact","no_source","inappropriate","etc").contains(reason))throw new AiException(400,"AI_INVALID_REPORT");
+        Instant now=clock.instant();
+        String sources=mapper.writeValueAsString(m.result.sources());
+        var sourceIds=mapper.writeValueAsString(m.result.sources().stream().map(Source::sourceId).toList());
+        tx.executeWithoutResult(s->{
+            repo.member(uid);
+            repo.jdbc().update("INSERT INTO reports(uid,site_id,story_id,answer_text,source_ids,reason,detail,created_at,purge_at,principal_uid,client_report_id,answer_id,sources_json) VALUES((SELECT uid FROM users WHERE uid=?),?,?,?,?,?,?,?,?,?,?,?,?)",
+                    uid,row.siteId(),row.storyId(),m.result.text(),sourceIds,reason,detail,time(now),time(now.plus(Duration.ofDays(90))),uid,clientId,answerId,sources);
+        });
+        // Exclusion happens only after the insert transaction commits; stored summaries are untouched.
+        excludeReportedAnswer(uid,answerId);
+        return reportView(repo.jdbc().queryForList("SELECT report_id,answer_id,reason,detail,created_at,purge_at FROM reports WHERE principal_uid=? AND client_report_id=?",uid,clientId).get(0),false);
+    }
+    private Report reportView(Map<String,Object> r,boolean replayed) {
+        return new Report(r.get("report_id").toString(),r.get("answer_id").toString(),"RECEIVED",replayed,
+                time(Instant.parse(r.get("created_at").toString()).plus(Duration.ofDays(3))),r.get("purge_at").toString());
     }
     private void run(String uid,String id) {
         RagGateway.Input input;
@@ -169,6 +325,7 @@ final class AiQuestionService {
                 String delivery=UUID.randomUUID().toString();
                 tx.executeWithoutResult(s->repo.state(r,State.DELIVERY_PENDING,result.status(),Charge.PENDING,delivery,null));
                 m.result=result;
+                m.facts=catalog.facts(r.siteId(),r.storyId(),execution.answer());
                 active.remove(uid,id);
             }
         } catch(Exception failure) {
@@ -248,9 +405,15 @@ final class AiQuestionService {
                 if(m.result!=null)answerIndex.remove(m.result.answerId());entries.remove();
             }
         }
+        for(var p:new ArrayList<>(previews.values())) {
+            String uid=previewOwners.get(p.previewId());
+            if(uid==null || !repo.active(uid) || !validPreview(uid,p)) {
+                previews.remove(p.previewId());previewOwners.remove(p.previewId());
+            }
+        }
         sessions.entrySet().removeIf(e->!now.isBefore(e.getValue().touched.plus(settings.sessionIdle())) || !repo.active(e.getKey().uid()));
     }
     private static String day(Instant now) {return now.atZone(KST).toLocalDate().toString();}
     private static String month(Instant now) {return now.atZone(KST).toLocalDate().toString().substring(0,7);}
-    @PreDestroy synchronized void close() {executor.shutdownNow();memory.clear();answerIndex.clear();sessions.clear();}
+    @PreDestroy synchronized void close() {executor.shutdownNow();memory.clear();answerIndex.clear();sessions.clear();previews.clear();previewOwners.clear();}
 }

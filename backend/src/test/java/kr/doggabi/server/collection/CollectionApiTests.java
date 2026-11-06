@@ -258,4 +258,16 @@ class CollectionApiTests {
 		jdbc.update("DELETE FROM users WHERE uid = 'u1'");
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection", Integer.class)).isZero();
 	}
+    @Test
+    void summarySourceSnapshotUsesManifestSourceIdWithoutAChunkRow() throws Exception {
+        member("snapshot-user-token", "snapshot-user", true);
+        jdbc.update("INSERT INTO collection(uid,story_id) VALUES('snapshot-user',?)", JN);
+        jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary,source_ids,sources_json,preview_id) VALUES('snapshot-user',?,'검증된 요약','[\"manifest-source-01\"]',?, 'preview-test')", JN,
+                "[{\"sourceId\":\"manifest-source-01\",\"title\":\"검증 출처\",\"url\":\"https://example.org/reviewed\"}]");
+        detail("snapshot-user-token", JN).andExpect(status().isOk())
+                .andExpect(jsonPath("$.summary.sources[0].sourceId").value("manifest-source-01"))
+                .andExpect(jsonPath("$.summary.sources[0].title").value("검증 출처"))
+                .andExpect(jsonPath("$.summary.sources[0].url").value("https://example.org/reviewed"));
+    }
+
 }

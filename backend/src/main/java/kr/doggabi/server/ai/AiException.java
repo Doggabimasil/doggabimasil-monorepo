@@ -14,6 +14,12 @@ final class AiException extends RuntimeException {
             case "AUTH_EMAIL_NOT_VERIFIED" -> "이메일 인증을 완료해 주세요.";
             case "AUTH_ACCOUNT_DELETING" -> "탈퇴 처리 중인 계정이에요.";
             case "AUTH_MEMBER_REQUIRED" -> "회원 등록을 완료해 주세요.";
+            case "AI_SUMMARY_PREVIEW_INVALID" -> "요약 미리보기가 만료되거나 무효가 됐어요. 이야기만 저장하거나 새 요약을 선택해 주세요.";
+            case "AI_SUMMARY_NO_VALID_ANSWERS" -> "요약할 수 있는 답변이 없어요. 이야기만 저장할 수 있어요.";
+            case "AI_SUMMARY_DAILY_LIMIT" -> "오늘의 요약 생성 한도에 도달했어요. 이야기만 저장할 수 있어요.";
+            case "AI_ANSWER_NOT_FOUND" -> "신고할 답변을 찾을 수 없어요.";
+            case "AI_ANSWER_ALREADY_REPORTED" -> "이미 신고한 답변이에요.";
+            case "AI_INVALID_REPORT" -> "신고 사유를 확인해 주세요.";
             case "AI_NOT_ON_SITE" -> "장소에 도착하면 질문할 수 있어요.";
             case "AI_PRESENCE_UNVERIFIED" -> "현재 위치를 정확히 확인하지 못했어요.";
             case "AI_INVALID_QUESTION" -> "질문과 요청 형식을 확인해 주세요.";

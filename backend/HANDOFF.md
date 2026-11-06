@@ -86,3 +86,7 @@ API는 recentTurns에 앞 답변 ID 최대3개만 받고, 본인·같은 세션/
 - 민섭: 최종 RAG/콘텐츠 버전 대조·최근 대화 연결·실제 자료 회귀 결과.
 - 원섭: 기본 해설 대본 초안·사실/출처 검수·음성 제작, 앱/답변 음성 연결 결과. 배포 주소·TLS·실기기 네트워크는 추후 팀 통합.
 - 신고·요약·도감 저장 전체 구현은 이 질문 API 인수 범위 밖이며 기존 PRD의 출시 필수 요구는 유지한다.
+
+## 도감 요약·신고 연결
+
+도감 담당은 [AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)의 미리보기 생성·조회·신고 API와 `AiSummaryBridge.commit`을 연결한다. 미리보기 성공은 최종 도감 저장이 아니다. `CollectionService.WITH_SUMMARY`와 저장 요청 멱등성·교체 UI는 후속 연결 범위이며, 요약은 추가 외부 AI 호출 없이 유효 근거 문장을 발췌한다.

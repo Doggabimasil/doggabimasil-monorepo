@@ -129,3 +129,7 @@ RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG
 ### 실제 Firebase 내부 연결 검증
 
 `ai-integration` 프로필은 미승인 실험 콘텐츠와 합성 위치를 이용해 **실제 Firebase 토큰** 연결을 검증하는 내부 전용 모드다. `--doggabi.ai.integration.enabled=true`와 `--server.address=127.0.0.1`(또는 `::1`)이 모두 필요하며 `ai-demo`와 동시 사용하면 시작을 거부한다. 일반 실행의 콘텐츠 승인·현장 설정 요구사항은 유지한다. 실제 Firebase 서비스 계정과 사용자가 발급받은 ID 토큰을 사용하며 개발 토큰·가짜 회원을 생성하지 않는다. DB는 기존 개발 DB를 재사용하지 않고 별도의 테스트 DB로 지정한다. 이 모드의 통과를 콘텐츠 공개 승인·실제 현장 검증·운영 배포 완료로 보고하지 않는다.
+
+## 요약 미리보기·신고
+
+`POST /api/v1/ai/summary-previews`, `GET /api/v1/ai/summary-previews/{previewId}`, `POST /api/v1/ai/reports`와 도감 저장 검증 함수는 [요약·신고 계약](AI_SUMMARY_REPORT_API.md)을 따른다. 요약은 회원 전용·검증 문장 발췌 방식이며 외부 생성 호출을 추가하지 않는다. 신고는 검증된 익명 UID도 이용한다. 최종 도감 저장은 별도 연결한다.
