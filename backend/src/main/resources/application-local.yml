@@ -2,3 +2,5 @@
 doggabi:
   db:
     path: ${DB_PATH:./data/doggabimasil.db}   # bootRun 기준 backend/data/
+  firebase:
+    credentials: ${FIREBASE_CREDENTIALS:./secrets/doggabimasil-firebase-key.json}

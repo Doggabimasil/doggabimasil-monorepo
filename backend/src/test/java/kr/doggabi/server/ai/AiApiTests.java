@@ -120,6 +120,16 @@ class AiApiTests {
         while(gateway.calls.get()<number && System.nanoTime()<end)Thread.sleep(5);
         assertThat(gateway.calls.get()).isEqualTo(number);
     }
+    @Test void syntheticAiCredentialCannotAuthorizeMemberOrVoiceEndpoints() throws Exception {
+        mvc.perform(get("/api/v1/members/me")
+                .header("Authorization", "Bearer synthetic-demo-token-not-a-real-secret"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+        mvc.perform(post("/api/v1/voice/speech").contentType("application/json")
+                .header("Authorization", "Bearer synthetic-demo-token-not-a-real-secret")
+                .content("{\"siteId\":\"JEONGNEUNG\",\"text\":\"검증 문장\"}"))
+                .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
+    }
+
     @Test void deliveryChargesOnceAndStoresNoQuestionLocationOrToken() throws Exception {
         String text="private-question-sentinel-한글";
         var q=question(text);String id=create(q).path("requestId").asString();JsonNode answer=await(id);

@@ -1,6 +1,6 @@
 """Offline launcher safety tests; no JVM, model, real credentials or network."""
 
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout, closing
 import hashlib
 import importlib.util
 import io
@@ -38,6 +38,19 @@ class HandoffLauncherTests(unittest.TestCase):
         self.info_path.write_text(json.dumps(self.info), encoding="utf-8")
         self.files = {kind: folder / name for kind, name in names.items()}
         self.fake_key = "AIza" + "validation-only-not-a-real-key-123456"
+
+    def test_old_ai_only_v3_is_rejected_without_mutating_database(self):
+        state = self.root / "legacy"
+        state.mkdir()
+        database = state / "handoff.db"
+        with closing(sqlite3.connect(database)) as connection:
+            connection.execute("CREATE TABLE flyway_schema_history(version TEXT,script TEXT,success INTEGER)")
+            connection.execute("INSERT INTO flyway_schema_history VALUES('3','V3__ai_question_requests.sql',1)")
+            connection.commit()
+        before = database.read_bytes()
+        with self.assertRaisesRegex(launcher.HandoffError, "Legacy AI-only V3"):
+            launcher.check_migration_history(state)
+        self.assertEqual(database.read_bytes(), before)
 
     def test_content_hashes_and_internal_scope_are_required(self):
         self.assertEqual(launcher.content(self.root)[0]["storyId"], launcher.STORY)

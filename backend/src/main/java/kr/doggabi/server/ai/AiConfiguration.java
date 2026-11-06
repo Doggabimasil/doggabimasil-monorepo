@@ -31,6 +31,12 @@ class AiConfiguration {
                 || env.getProperty("doggabi.ai.demo.token","").length()<24)
             throw new IllegalStateException("AI demo requires explicit enable, loopback binding and a 24+ character token");
     }
+    /** Synthetic AI credentials never authorize the member or speech endpoints. */
+    @Bean @Profile("ai-demo")
+    kr.doggabi.server.auth.TokenVerifier demoRejectingFirebaseVerifier(Environment env) {
+        guardDemo(env);
+        return token -> { throw new kr.doggabi.server.auth.TokenVerifier.InvalidTokenException("Real Firebase authentication is disabled in ai-demo", null); };
+    }
     @Bean @ConditionalOnMissingBean(AiMemberVerifier.class)
     AiMemberVerifier aiMemberVerifier(Environment env) {
         if(!demo(env)) return token->{throw new AiException(503,"AUTH_VERIFIER_NOT_CONFIGURED");};
