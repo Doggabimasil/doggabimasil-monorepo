@@ -124,7 +124,7 @@ def runtime_environment(environ, root, info, files, state, token, hmac, port, py
     # DOGGABI_AI_* property must never redirect this launcher to another DB/worker.
     env = _base_environment(environ)
     for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
-                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL"):
+                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING"):
         if environ.get(key):
             env[key] = environ[key]
     env.update({"AI_DEMO_ENABLED": "true", "AI_DEMO_TOKEN": token, "AI_REQUEST_HMAC_KEY": hmac,
@@ -151,6 +151,8 @@ def credentials(environ):
         raise HandoffError('Unsupported RAG pipeline.')
     if environ.get('RAG_OPENAI_MODEL', 'gpt-6-luna') not in ('gpt-6-luna', 'gpt-6-sol'):
         raise HandoffError('Unsupported OpenAI model.')
+    if environ.get('RAG_OPENAI_REASONING', 'none') not in ('none', 'low') or (environ.get('RAG_OPENAI_REASONING') == 'low' and environ.get('RAG_OPENAI_MODEL') != 'gpt-6-sol'):
+        raise HandoffError('Unsupported reasoning configuration.')
     if environ.get('RAG_GENERATION_PROVIDER', 'gemini') not in ('gemini', 'openai'):
         raise HandoffError('Unsupported generation provider.')
     failover = environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')

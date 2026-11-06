@@ -17,6 +17,13 @@ def selected_model():
     return value
 
 
+def selected_reasoning():
+    value = os.environ.get('RAG_OPENAI_REASONING', 'none')
+    if value not in ('none', 'low') or (value == 'low' and selected_model() != 'gpt-6-sol'):
+        raise ValueError('Unsupported OpenAI reasoning configuration')
+    return value
+
+
 def reset():
     global _connection
     if _connection is not None:
@@ -38,10 +45,12 @@ def request_body(payload):
     # This is a wire-format conversion only: preserve instructions, text and schema.
     value = {'model': selected_model(), 'service_tier': 'default', 'store': False, 'stream': False,
              'instructions': ''.join(p['text'] for p in payload['systemInstruction']['parts']),
-             'input': inputs, 'reasoning': {'effort': 'none'}, 'temperature': 0,
+             'input': inputs, 'reasoning': {'effort': selected_reasoning()}, 'temperature': 0,
              'max_output_tokens': config['maxOutputTokens'],
              'text': {'format': {'type': 'json_schema', 'name': 'rag_output', 'strict': True,
                                  'schema': config['responseJsonSchema']}}}
+    if selected_reasoning() != 'none':
+        value.pop('temperature')
     body = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()
     if len(body) > 256 * 1024:
         raise ValueError('Generation payload exceeds transport limit')

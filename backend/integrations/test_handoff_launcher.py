@@ -84,6 +84,12 @@ class HandoffLauncherTests(unittest.TestCase):
             with self.assertRaises(launcher.HandoffError):
                 launcher.credentials({"GEMINI_API_KEY": self.fake_key, name: "unsupported"})
 
+    def test_low_reasoning_requires_explicit_sol_model(self):
+        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+                              "RAG_OPENAI_MODEL": "gpt-6-sol", "RAG_OPENAI_REASONING": "low"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_OPENAI_REASONING": "low"})
+
     def test_key_file_is_never_read_and_permissions_and_location_are_checked(self):
         key = Path(self.temp.name) / "fixture.key"
         key.write_text("not read by launcher")

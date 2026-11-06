@@ -64,6 +64,58 @@ class CompactPipelineTests(unittest.TestCase):
             self.assertEqual(result['status'], status)
             self.assertEqual(result['sentences'][0]['citations'], [])
 
+    def test_bare_polarity_stays_with_same_evidence_without_weakening_folklore_checks(self):
+        matches = self.matches(); matches[0]['classification'] = self.compact._contract.LEGEND
+        value = self.candidate(text='아니옵니다. 그렇게 전해지는 이야기이옵니다.')
+        result = self.compact.validate_output(value, matches, 'q')
+        self.assertEqual(len(result['sentences']), 1)
+        self.assertEqual(result['sentences'][0]['text'], '아니옵니다, 그렇게 전해지는 이야기이옵니다.')
+        for text in ['아니옵니다. 확인한 사실입니다.',
+                     '아니옵니다. 첫 전승입니다. 둘째 전승입니다. 셋째 전승입니다. 넷째 전승입니다.']:
+            with self.assertRaises(ValueError):
+                self.compact.validate_output(self.candidate(text=text), matches, 'q')
+        separate = self.candidate(text='아니옵니다.')
+        separate['sentences'].append(self.candidate(text='전해지는 이야기입니다.')['sentences'][0])
+        with self.assertRaises(ValueError):self.compact.validate_output(separate, matches, 'q')
+
+    def test_comparison_can_link_only_previously_selected_reviewed_context(self):
+        anchors = {
+            'a': ({'chunk_id': 'chunk-a'}, {'text': '보관실은 물건을 보관한다.'}),
+            'b': ({'chunk_id': 'chunk-b'}, {'text': '휴게실은 잠시 쉬는 곳이다.'}),
+            'unused': ({'chunk_id': 'chunk-c'}, {'text': '보관실의 다른 설명.'}),
+        }
+        sentences = [
+            {'kind': 'fact', 'text': '보관실은 물건을 보관합니다.',
+             'citations': [{'chunk_id': 'chunk-a', 'anchor_id': 'a'}]},
+            {'kind': 'fact', 'text': '휴게실은 보관실과 달리 잠시 쉬는 곳입니다.',
+             'citations': [{'chunk_id': 'chunk-b', 'anchor_id': 'b'}]},
+        ]
+        result = self.compact.bind_comparison_context(sentences, anchors)
+        self.assertEqual([c['anchor_id'] for c in result[1]['citations']], ['b', 'a'])
+        self.assertNotIn('unused', str(result))
+        self.compact.bind_comparison_context(sentences, anchors)
+        self.assertEqual(len(result[1]['citations']), 2)
+        # No earlier selected anchor: never invent a reference or borrow another answer.
+        isolated = [{'kind': 'fact', 'text': '보관실처럼 다른 곳입니다.',
+                     'citations': [{'chunk_id': 'chunk-b', 'anchor_id': 'b'}]}]
+        self.assertEqual(len(self.compact.bind_comparison_context(isolated, anchors)[0]['citations']), 1)
+
+    def test_unbound_person_questions_do_not_call_embedding_or_generation(self):
+        with patch('doggabi_rag.settings.load_settings', return_value=self.settings):
+            engine = self.compact.CompactAnswerEngine(Mock(), '/synthetic/index')
+        with patch.object(self.compact.AnswerEngine, 'answer', side_effect=AssertionError('no network')):
+            for question in ['그 인물은 어디에서 살았어?', '저 사람의 생애가 궁금해', '이 분은 언제 태어났어?']:
+                result = engine.answer(question)
+                self.assertEqual(result['result']['status'], 'NEEDS_CLARIFICATION')
+                self.assertEqual(result['retrieval']['matches'], [])
+                self.assertEqual(engine.generation_calls, 0)
+                self.assertEqual(result['result']['sentences'][0]['citations'], [])
+        with patch.object(self.compact.AnswerEngine, 'answer', return_value={'state': 'FAILED'}) as normal:
+            for question in ['신덕왕후는 언제 죽었어?', '그런데 정릉은 어디에 처음 있었어?',
+                             '그분(태조)은 어디에 묻혔어?', '그분은 태조인데 정릉에 묻혔어?', '이 사람은 신덕왕후야?']:
+                self.assertEqual(engine.answer(question), {'state': 'FAILED'})
+            self.assertEqual(normal.call_count, 5)
+
     def test_mode_is_opt_in_and_one_generation_uses_answer_budget(self):
         with patch('doggabi_rag.settings.load_settings', return_value=self.settings), \
              patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
@@ -77,6 +129,25 @@ class CompactPipelineTests(unittest.TestCase):
              patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
              patch.dict(os.environ, {'RAG_PIPELINE': 'unknown'}), self.assertRaises(ValueError):
             self.planner.create_engine()
+
+    def test_partial_review_failure_and_deadline_do_not_expose_unreviewed_text(self):
+        from copy import deepcopy
+        with patch('doggabi_rag.settings.load_settings', return_value=self.settings):
+            engine = self.compact.CompactAnswerEngine(Mock(), '/synthetic/index')
+        draft = {'state': 'LOCAL_RESULT_READY', 'result': {'status': 'PARTIAL', 'sentences': [
+            {'kind': 'fact', 'text': '초안입니다.', 'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-one'}]},
+            {'kind': 'limitation', 'text': '현재 자료에서 확인할 수 없습니다.', 'citations': []}]},
+            'retrieval': {'question': '질문', 'matches': self.matches()}}
+        with patch.object(self.compact.AnswerEngine, 'answer', side_effect=lambda q: deepcopy(draft)), \
+             patch.object(engine, '_remaining', return_value=5), \
+             patch.object(engine, '_generate', return_value=({}, None)) as generate:
+            value = engine.answer('명시한 대상의 질문')
+            self.assertEqual(value['state'], 'FAILED');self.assertIsNone(value['result'])
+            self.assertEqual(generate.call_count, 1)
+        with patch.object(self.compact.AnswerEngine, 'answer', side_effect=lambda q: deepcopy(draft)), \
+             patch.object(engine, '_remaining', side_effect=TimeoutError()):
+            value = engine.answer('명시한 대상의 질문')
+            self.assertEqual(value['error'], 'AI_TIMEOUT');self.assertIsNone(value['result'])
 
     def test_default_planner_and_unimplemented_persona_do_not_silently_change(self):
         with patch.dict(os.environ):

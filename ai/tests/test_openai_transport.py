@@ -44,6 +44,15 @@ class OpenAiTransportTests(unittest.TestCase):
         self.assertEqual(data['reasoning'],{'effort':'none'})
         self.assertEqual(data['service_tier'],'default')
 
+    def test_sol_low_reasoning_is_opt_in_and_omits_sampling_override(self):
+        with patch.dict(os.environ, {'RAG_OPENAI_MODEL': 'gpt-6-sol', 'RAG_OPENAI_REASONING': 'low'}):
+            value = json.loads(o.request_body(PAYLOAD))
+            self.assertEqual(value['reasoning'], {'effort': 'low'})
+            self.assertNotIn('temperature', value)
+        for settings in ({'RAG_OPENAI_MODEL': 'gpt-6-luna', 'RAG_OPENAI_REASONING': 'low'},
+                         {'RAG_OPENAI_REASONING': 'unbounded'}):
+            with patch.dict(os.environ, settings), self.assertRaises(ValueError):o.request_body(PAYLOAD)
+
     def test_generation_google_embedding_generation_keep_separate_origins_credentials_and_tls(self):
         Connection.responses=[Response(body=json.dumps(completed()).encode()),Response(),
                               Response(body=json.dumps(completed()).encode())]
