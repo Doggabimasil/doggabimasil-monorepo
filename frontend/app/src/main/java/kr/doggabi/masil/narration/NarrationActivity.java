@@ -1,11 +1,8 @@
 package kr.doggabi.masil.narration;
 
-import android.content.ActivityNotFoundException;
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -40,12 +37,12 @@ import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.DecimalFormat;
-import java.util.List;
 import java.util.Locale;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.narration.NarrationViewModel.Mode;
 import kr.doggabi.masil.chat.AnswerSource;
+import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.AnswerStatus;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
@@ -101,6 +98,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
+    private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -198,6 +196,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
             @Override
             public void afterTextChanged(Editable s) {
+                updateComposer();
             }
         });
         retryButton.setOnClickListener(v -> {
@@ -221,6 +220,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         for (View overlay : new View[]{expandedPlayer, miniPlayer, questionSheet}) {
             overlay.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, oright, ob) -> syncMapOverlay());
         }
+        renderHistory();
+        updateComposer();
         setMode(model.mode);
         if (model.mode == Mode.QUESTION) voiceQuestion.open(model.myQuestion != null);
         model.attach(this);
@@ -315,8 +316,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showConnectionNote() {
         TextView note = findViewById(R.id.connection_note);
-        @StringRes int text = !model.usingServer ? R.string.connection_mock
-                : model.presenceGate.isInternalTest() ? R.string.connection_internal_test : 0;
+        @StringRes int text = !model.usingServer ? R.string.connection_unavailable
+                : model.presenceGate.isInternalTest() ? (model.usingFirebaseAuth ? R.string.connection_firebase_test : R.string.connection_internal_test) : 0;
         note.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
         if (text != 0) note.setText(text);
     }
@@ -338,6 +339,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     protected void onDestroy() {
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
+        if (sourceDetails != null) sourceDetails.dismiss();
         if (voiceQuestion != null) voiceQuestion.destroy();
         model.detach(this);
     }
@@ -406,6 +408,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     private void openQuestion() {
+        model.prepareQuestionIdentity();
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
@@ -569,10 +572,26 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 showQuestionError(getString(R.string.question_too_long,
                         QuestionController.MAX_LENGTH));
                 break;
+            case INVALID:
+                showQuestionError(getString(R.string.question_invalid));
+                break;
             case BUSY:
             case CLOSED:
                 break;
         }
+    }
+
+    private void updateComposer() {
+        String raw = questionInput.getText() == null ? "" : questionInput.getText().toString();
+        String normalized = QuestionController.normalize(raw);
+        int count = normalized.codePointCount(0, normalized.length());
+        ((TextView)findViewById(R.id.question_counter)).setText(getString(R.string.question_count, count, QuestionController.MAX_LENGTH));
+        QuestionController.SubmitResult validity = QuestionController.validate(raw);
+        boolean enabled = validity == QuestionController.SubmitResult.SENT && !model.questions.isSending();
+        sendButton.setEnabled(enabled); sendButton.setAlpha(enabled ? 1f : .45f);
+        if (validity == QuestionController.SubmitResult.TOO_LONG) showQuestionError(getString(R.string.question_too_long, QuestionController.MAX_LENGTH));
+        else if (validity == QuestionController.SubmitResult.INVALID) showQuestionError(getString(R.string.question_invalid));
+        else showQuestionError(null);
     }
 
     private void showQuestionError(String message) {
@@ -583,10 +602,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     public void onSendingChanged(boolean sending) {
         if (voiceQuestion != null) voiceQuestion.sending(sending);
-        sendButton.setEnabled(!sending);
-        sendButton.setAlpha(sending ? 0.5f : 1f);
+        updateComposer();
         cancelButton.setVisibility(sending ? View.VISIBLE : View.GONE);
         if (!sending) return;
+        renderHistory();
+        myQuestion.setText(model.myQuestion);
+        myQuestion.setVisibility(View.VISIBLE);
+        ((TextView)findViewById(R.id.answer_status)).setText(R.string.chat_status_loading);
         answerRow.setVisibility(View.VISIBLE);
         sendingIndicator.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.GONE);
@@ -598,6 +620,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onSlow() {
+        sendingIndicator.setVisibility(View.GONE);
+        ((TextView)findViewById(R.id.answer_status)).setText(R.string.chat_status_slow);
         answerText.setText(R.string.answer_slow);
         answerText.setVisibility(View.VISIBLE);
     }
@@ -629,75 +653,115 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     public void onResult(QuestionResult result, boolean canRetry) {
         sendingIndicator.setVisibility(View.GONE);
-        sourceList.removeAllViews();
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
-        if (result.status == AnswerStatus.CANCELLED) {
-            answerText.setText(R.string.question_cancelled);
-            answerText.setVisibility(View.VISIBLE);
-            sourceRow.setVisibility(View.GONE);
-            return;
-        }
         answerRow.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.VISIBLE);
-
+        ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result));
+        answerText.setText(answerMessage(result, canRetry));
+        sourceList.removeAllViews();
         if (result.status.hasAnswer()) {
-            // PARTIAL 본문에는 서버가 확인 불가 부분을 구분한 고정 안내가 포함된다.
-            answerText.setText(result.text != null ? result.text : getString(R.string.answer_partial_note));
-            List<AnswerSource> sources = result.sources;
-            for (int i = 0; i < sources.size(); i++) {
-                sourceList.addView(sourceView(i + 1, sources.get(i)));
+            for (int i = 0; i < result.sources.size(); i++) {
+                sourceList.addView(sourceView(i + 1, result.sources.get(i)));
             }
-            sourceRow.setVisibility(View.VISIBLE);
-            scrollChatToBottom();
-            return;
         }
-        sourceRow.setVisibility(View.GONE);
-        switch (result.status) {
-            // 근거 부족·거절·명확화는 글자만 보여준다. 서버 안내 문구가 있으면 그대로 쓴다.
-            case INSUFFICIENT_EVIDENCE:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_insufficient));
-                break;
-            case REFUSED:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_refused));
-                break;
-            case NEEDS_CLARIFICATION:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_clarify));
-                break;
-            case NOT_ON_SITE:
-                answerText.setText(R.string.answer_not_on_site);
-                break;
-            case TIMED_OUT:
-                answerText.setText(canRetry ? R.string.answer_timed_out : R.string.answer_failed_final);
-                break;
-            case RATE_LIMITED:
-                // 429는 분당·일·월 한도를 서버 오류 코드로 구분한다.
-                answerText.setText("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
-                        : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited
-                        : R.string.answer_too_fast);
-                break;
-            case AUTH_REQUIRED:
-                answerText.setText(R.string.answer_auth_required);
-                break;
-            default:
-                answerText.setText(canRetry ? R.string.answer_failed : R.string.answer_failed_final);
-                break;
-        }
+        sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
         scrollChatToBottom();
+    }
+
+    @Override public void onConversationCleared() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
+    }
+
+    @Override public void onIdentityChanged() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_identity_changed, Toast.LENGTH_LONG).show();
+    }
+
+    private void clearConversationViews() {
+        if (sourceDetails != null) sourceDetails.dismiss();
+        renderHistory();
+        myQuestion.setText(null); myQuestion.setVisibility(View.GONE);
+        answerRow.setVisibility(View.GONE); questionInput.setText(null);
+        voiceQuestion.close();
+        if (model.mode == Mode.QUESTION) voiceQuestion.open(false);
+    }
+
+    private void renderHistory() {
+        LinearLayout history = findViewById(R.id.chat_history);
+        history.removeAllViews();
+        for (ConversationLog.Turn turn : model.conversation.previous()) {
+            View row = LayoutInflater.from(this).inflate(R.layout.item_chat_turn, history, false);
+            ((TextView)row.findViewById(R.id.archive_question)).setText(turn.question);
+            float size = answerText.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
+            ((TextView)row.findViewById(R.id.archive_question)).setTextSize(size);
+            ((TextView)row.findViewById(R.id.archive_answer)).setTextSize(size);
+            ((TextView)row.findViewById(R.id.archive_persona)).setText(story.persona);
+            ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
+            QuestionResult result = turn.result;
+            if (result != null) {
+                ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
+                ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
+                if (result.status.hasAnswer()) {
+                    LinearLayout sources = row.findViewById(R.id.archive_sources);
+                    for (int i = 0; i < result.sources.size(); i++) sources.addView(sourceView(i + 1, result.sources.get(i)));
+                }
+            }
+            history.addView(row);
+        }
+    }
+
+    @StringRes private int statusLabel(QuestionResult result) {
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
+        return statusLabel(result.status);
+    }
+
+    @StringRes private int statusLabel(AnswerStatus status) {
+        switch (status) {
+            case ANSWERED: return R.string.chat_status_answer;
+            case PARTIAL: return R.string.chat_status_partial;
+            case INSUFFICIENT_EVIDENCE: return R.string.chat_status_insufficient;
+            case REFUSED: return R.string.chat_status_refused;
+            case NEEDS_CLARIFICATION: return R.string.chat_status_clarify;
+            case NOT_ON_SITE: return R.string.chat_status_location;
+            case TIMED_OUT: return R.string.chat_status_timeout;
+            case RATE_LIMITED: return R.string.chat_status_limit;
+            case AUTH_REQUIRED: return R.string.chat_status_auth;
+            case CANCELLED: return R.string.chat_status_cancelled;
+            default: return R.string.chat_status_failed;
+        }
+    }
+
+    private String answerMessage(QuestionResult result, boolean canRetry) {
+        if (result.status.hasAnswer()) return result.text == null ? getString(R.string.answer_partial_note) : result.text;
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return getString(R.string.chat_provider_busy);
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return getString(R.string.chat_provider_limit);
+        switch (result.status) {
+            case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);
+            case REFUSED: return result.text != null ? result.text : getString(R.string.answer_refused);
+            case NEEDS_CLARIFICATION: return result.text != null ? result.text : getString(R.string.answer_clarify);
+            case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
+            case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
+            case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
+                    : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited : R.string.answer_too_fast);
+            case AUTH_REQUIRED: return getString(R.string.answer_auth_required);
+            case CANCELLED: return getString(R.string.question_cancelled);
+            case RESULT_UNAVAILABLE: return getString(canRetry ? R.string.chat_unavailable : R.string.chat_failed);
+            default: return getString("AI_SOURCE_VALIDATION_FAILED".equals(result.errorCode) ? R.string.chat_source_failed
+                    : canRetry ? R.string.answer_failed : R.string.chat_failed);
+        }
     }
 
     private View sourceView(int number, AnswerSource source) {
         View view = LayoutInflater.from(this).inflate(R.layout.item_source, sourceList, false);
         ((TextView) view.findViewById(R.id.source_title)).setText(
                 getString(R.string.source_chip, number, source.publisher, source.title));
+        view.setContentDescription(getString(R.string.source_chip, number, source.publisher, source.title));
         view.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(source.url)));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, R.string.source_open_failed, Toast.LENGTH_SHORT).show();
-            }
+            hideKeyboard();
+            if (sourceDetails != null) sourceDetails.dismiss();
+            sourceDetails = SourceDetailsDialog.show(this, source);
         });
         return view;
     }
