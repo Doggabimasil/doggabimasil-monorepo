@@ -923,7 +923,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "할 일"
+  "상태": "진행 중"
 }
 ```
 
@@ -2156,7 +2156,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "할 일"
+  "상태": "진행 중"
 }
 ```
 
@@ -2915,7 +2915,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "할 일"
+  "상태": "진행 중"
 }
 ```
 
@@ -3241,7 +3241,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "할 일"
+  "상태": "진행 중"
 }
 ```
 
