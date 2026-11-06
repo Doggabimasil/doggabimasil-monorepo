@@ -9,14 +9,14 @@ import sys
 import time
 from uuid import UUID
 
-from .provider import set_deadline, usage_snapshot
+from .provider import set_deadline, usage_snapshot, provider_error
 from .settings import IDENTITY, _invalid_constant, _unique_object, load_settings, read_document
 
 
 MAX_INPUT_BYTES = 65536
 MAX_OUTPUT_BYTES = 131072
 REQUEST_FIELDS = {"protocolVersion", "requestId", "siteId", "storyId", "question", "recentTurns", "deadlineAt"}
-ERRORS = {"AI_TIMEOUT", "AI_PROVIDER_FAILED", "AI_SOURCE_VALIDATION_FAILED", "AI_CONTEXT_UNAVAILABLE"}
+ERRORS = {"AI_TIMEOUT", "AI_PROVIDER_FAILED", "AI_PROVIDER_UNAVAILABLE", "AI_PROVIDER_RATE_LIMITED", "AI_SOURCE_VALIDATION_FAILED", "AI_CONTEXT_UNAVAILABLE"}
 STATUSES = {"ANSWERED", "PARTIAL", "INSUFFICIENT_EVIDENCE", "REFUSED", "NEEDS_CLARIFICATION"}
 UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z\Z")
 
@@ -165,7 +165,7 @@ def _run(request):
             error = outcome.get("error")
             if error == "AI_OUTPUT_VALIDATION_FAILED":
                 error = "AI_SOURCE_VALIDATION_FAILED"
-            return response(error=error if error in ERRORS else "AI_PROVIDER_FAILED", engine=engine)
+            return response(error=error if error in ERRORS else provider_error(), engine=engine)
         result = _public_result(outcome, settings, manifest)
         if time.monotonic() >= deadline:
             raise TimeoutError("Late result discarded")
@@ -175,7 +175,7 @@ def _run(request):
     except SourceValidationError:
         return response(error="AI_SOURCE_VALIDATION_FAILED", engine=engine)
     except Exception:
-        error = "AI_TIMEOUT" if deadline is not None and time.monotonic() >= deadline else "AI_PROVIDER_FAILED"
+        error = "AI_TIMEOUT" if deadline is not None and time.monotonic() >= deadline else provider_error() if engine is not None else "AI_PROVIDER_FAILED"
         return response(error=error, engine=engine)
 
 
