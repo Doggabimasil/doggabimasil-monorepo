@@ -95,13 +95,16 @@ public class CollectionRepository {
 				uid, storyId).stream().findFirst();
 	}
 
-	/** 요약의 근거 ID(JSON 배열)를 저장 순서대로 풀어 출처 제목·주소를 붙인다. 자료가 지워졌으면 제목·주소는 null. */
+	/** 요약의 근거 ID(JSON 배열)를 저장 순서대로 풀어 출처 제목·주소를 붙인다. 새 요약은 검증 출처 스냅샷을 사용하고, 기존 요약만 rag_chunks ID 조회로 호환한다. */
 	List<Source> summarySources(String uid, String storyId) {
 		return jdbc.query("""
-				SELECT j.value AS source_id, r.source_title, r.source_url
+				SELECT j.value AS source_id,
+                       CASE WHEN json_array_length(cs.sources_json)>0 THEN json_extract(snap.value,'$.title') ELSE r.source_title END AS source_title,
+                       CASE WHEN json_array_length(cs.sources_json)>0 THEN json_extract(snap.value,'$.url') ELSE r.source_url END AS source_url
 				FROM chat_summaries cs
 				JOIN json_each(cs.source_ids) AS j
-				LEFT JOIN rag_chunks r ON r.chunk_id = j.value
+				LEFT JOIN rag_chunks r ON r.chunk_id = j.value AND r.site_id = (SELECT site_id FROM stories WHERE story_id=cs.story_id)
+                LEFT JOIN json_each(cs.sources_json) AS snap ON json_extract(snap.value,'$.sourceId')=j.value
 				WHERE cs.uid = ? AND cs.story_id = ?
 				ORDER BY j.key""",
 				(rs, i) -> new Source(rs.getString("source_id"), rs.getString("source_title"), rs.getString("source_url")),

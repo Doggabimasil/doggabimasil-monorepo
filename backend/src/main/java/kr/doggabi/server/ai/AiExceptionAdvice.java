@@ -8,6 +8,11 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 @RestControllerAdvice(assignableTypes=AiQuestionController.class)
 class AiExceptionAdvice {
     record Failure(String requestId,AiTypes.Error error) {}
+    @ExceptionHandler(kr.doggabi.server.common.ApiException.class)
+    ResponseEntity<Failure> member(kr.doggabi.server.common.ApiException e) {
+        return ResponseEntity.status(e.status()).body(new Failure(null,
+                new AiTypes.Error(e.code(),e.getMessage(),e.retryable(),e.retryAt())));
+    }
     @ExceptionHandler(AiException.class)
     ResponseEntity<Failure> ai(AiException e) {
         return ResponseEntity.status(e.http).body(new Failure(null,e.error()));

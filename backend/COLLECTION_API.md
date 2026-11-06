@@ -6,7 +6,7 @@
 
 | 포함 | 아직 안 함 (이유) |
 |---|---|
-| 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 대화 요약 저장(WITH_SUMMARY): 민섭 요약 미리보기 계약 확정 후 |
+| 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 대화 요약 저장(WITH_SUMMARY): [요약·신고 계약](AI_SUMMARY_REPORT_API.md)의 `AiSummaryBridge.commit` 연결 후 |
 | 저장된 대화 요약·출처 **조회** (chat_summaries가 있으면 보여 줌) | 서버가 재생 자체를 확인하는 것: 음원이 앱 안에서 재생되므로 앱이 보낸 청취 구간을 검산한다 |
 | 처음 저장할 때 **고유 청취율 80%** 검사 (COLL01 · D11) | |
 | 재저장 시 수집 1개 · 획득일 유지 (PK + `ON CONFLICT DO NOTHING`) | `save_requests` 재전송 기록: 요약 저장을 열 때 함께 |
@@ -79,3 +79,7 @@
 - 새 테이블·마이그레이션 없음. V1의 `collection` · `chat_summaries`를 그대로 쓴다. 회원 삭제 시 `ON DELETE CASCADE`로 함께 지워진다.
 - 도감 칸은 `stories.seq = 1`인 이야기다. 이야기 콘텐츠는 해설 담당의 콘텐츠 반영 경로로 들어오며, 그 전에는 목록이 0칸이다.
 - 로컬 실행(`./gradlew bootRun`, local 프로필)에서만 `CollectionLocalSeed`가 임시 이야기 3개(`JEONGNEUNG-01` · `UIREUNG-01` · `SIMWOOJANG-01`)를 `INSERT OR IGNORE`로 넣는다. 운영·테스트 DB에는 넣지 않는다. 실제 이야기와 ID가 정해지면 이 임시값을 맞추거나 지운다.
+
+## 요약 저장 선행 계약
+
+미리보기·저장 직전 검증·신고 API는 [AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)에 구현 계약을 정리했다. V6는 `chat_summaries.sources_json`과 `preview_id`를 추가한다. 새 요약은 manifest sourceId와 전체 출처 스냅샷을 함께 저장하며 조회는 스냅샷을 우선한다. `WITH_SUMMARY`, 저장 요청 재전송 기록·교체 확인의 최종 연결은 아직 도감 담당 범위다.
