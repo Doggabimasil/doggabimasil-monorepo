@@ -25,6 +25,15 @@ class AiConfiguration {
         return new TransactionTemplate(manager);
     }
     private boolean demo(Environment env) {return Arrays.asList(env.getActiveProfiles()).contains("ai-demo");}
+    /** Real Firebase + experimental content: opt-in loopback test only, never a public deployment. */
+    private boolean integration(Environment env) {
+        boolean enabled = Arrays.asList(env.getActiveProfiles()).contains("ai-integration");
+        if (enabled && (demo(env)
+                || !env.getProperty("doggabi.ai.integration.enabled",Boolean.class,false)
+                || !java.util.Set.of("127.0.0.1","::1").contains(env.getProperty("server.address",""))))
+            throw new IllegalStateException("AI integration requires explicit enable, loopback binding and real Firebase authentication");
+        return enabled;
+    }
     private void guardDemo(Environment env) {
         if(!env.getProperty("doggabi.ai.demo.enabled",Boolean.class,false)
                 || !java.util.Set.of("127.0.0.1","::1").contains(env.getProperty("server.address",""))
@@ -39,6 +48,7 @@ class AiConfiguration {
     }
     @Bean @ConditionalOnMissingBean(AiMemberVerifier.class)
     AiMemberVerifier aiMemberVerifier(Environment env, org.springframework.beans.factory.ObjectProvider<kr.doggabi.server.auth.TokenVerifier> shared) {
+        integration(env);
         if(!demo(env)) {
             var verifier = shared.getIfAvailable();
             if (verifier == null) return token->{throw new AiException(503,"AUTH_VERIFIER_NOT_CONFIGURED");};
@@ -57,11 +67,11 @@ class AiConfiguration {
             guardDemo(env);
             try(var in=getClass().getResourceAsStream("/ai-demo/evidence.json")) {manifest=mapper.readTree(in);}
         } else manifest=readOptional(env,"doggabi.ai.rag.manifest",mapper);
-        return new AiEvidenceCatalog(manifest,demo(env));
+        return new AiEvidenceCatalog(manifest,demo(env) || integration(env));
     }
     @Bean AiPresencePolicy aiPresencePolicy(Environment env,JsonMapper mapper) throws java.io.IOException {
-        if(demo(env)) {
-            guardDemo(env);
+        if(demo(env) || integration(env)) {
+            if(demo(env)) guardDemo(env);
             return new AiPresencePolicy(mapper.readTree("""
                 {"approved":true,"maxAgeSeconds":30,"maxAccuracyMeters":50,"maxFutureSkewSeconds":5,
                  "sites":{"JEONGNEUNG":[{"latitude":37.0,"longitude":127.0,"radiusMeters":150}]}}
