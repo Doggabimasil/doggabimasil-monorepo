@@ -59,6 +59,23 @@ class ProcessRagGatewayTests {
                     .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
         }
     }
+    @Test void acceptsOnlyFixedPhaseDiagnosticsAndRejectsPrivateOrUnboundedFields() throws Exception {
+        for(String variant:List.of("valid","private","negative","orphan")) {
+            Map<String,Object> call=new HashMap<>(Map.of("stage","embedding","elapsedMs",120,
+                    "outcome","transport_failed","connectionReused",false));
+            call.put("httpStatus",null);
+            call.put("phaseTimings",Map.of("connect",variant.equals("negative")?-1:120));
+            call.put("failurePhase","connect");
+            if(!variant.equals("orphan"))call.put("failureKind",variant.equals("private")?"private-secret":"dns");
+            String json=mapper.writeValueAsString(Map.of("protocolVersion",1,"error","AI_PROVIDER_FAILED",
+                    "usage",Map.of("embeddingCalls",1,"providerCalls",List.of(call))));
+            var gateway=worker("System.out.print("+mapper.writeValueAsString(json)+");");
+            if(variant.equals("valid"))assertThat(gateway.execute(input(Instant.now().plusSeconds(15))).errorCode())
+                    .isEqualTo("AI_PROVIDER_FAILED");
+            else assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15))))
+                    .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
+        }
+    }
     @Test void deadlineStopsTheLocalWorkerWithoutRetry() throws Exception {
         var gateway=worker("Thread.sleep(10000);");
         long start=System.nanoTime();

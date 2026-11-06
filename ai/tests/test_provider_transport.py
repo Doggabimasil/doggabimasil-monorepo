@@ -2,6 +2,7 @@
 import http.client
 import json
 import ssl
+import socket
 import time
 import unittest
 from unittest.mock import patch
@@ -57,6 +58,7 @@ class TransportTests(unittest.TestCase):
         Connection.responses=[Response(),http.client.RemoteDisconnected('private-data')]
         self.call();meta,result=self.call('embedContent')
         self.assertIsNone(result);self.assertEqual(meta['status'],'transport_failed')
+        self.assertEqual(p.usage_snapshot()['providerCalls'][-1]['failureKind'],'disconnected')
         self.assertEqual(len(Connection.instances),1);self.assertEqual(len(Connection.instances[0].requests),2)
         self.assertTrue(Connection.instances[0].closed)
     def test_oversized_response_is_rejected_and_connection_closed(self):
@@ -88,6 +90,40 @@ class TransportTests(unittest.TestCase):
         self.call();self.assertTrue(Connection.instances[0].closed);self.call('embedContent')
         self.assertEqual(len(Connection.instances),2)
         self.assertEqual([e['connectionReused'] for e in p.usage_snapshot()['providerCalls']],[False,False])
+    def test_network_failures_have_fixed_phase_and_kind_without_secret_or_replay(self):
+        for error,kind in [(socket.gaierror(-2,'secret-host'), 'dns'),
+                           (ssl.SSLCertVerificationError(1,'secret-cert'), 'certificate'),
+                           (ConnectionResetError('secret-reset'), 'reset')]:
+            p.set_deadline(time.monotonic()+15)
+            with patch.object(Connection,'connect',side_effect=error):
+                meta,result=self.call('embedContent')
+            event=p.usage_snapshot()['providerCalls'][0]
+            self.assertIsNone(result);self.assertEqual(meta['status'],'transport_failed')
+            self.assertEqual((event['failurePhase'],event['failureKind']),('connect',kind))
+            self.assertEqual(p.usage_snapshot()['embeddingCalls'],1)
+            self.assertNotIn('secret',json.dumps(p.usage_snapshot()))
+    def test_headers_and_body_faults_are_separate_and_do_not_become_success(self):
+        for location in ['headers','body']:
+            p.set_deadline(time.monotonic()+15)
+            response=Response()
+            if location=='body':
+                response.read1=lambda size: (_ for _ in ()).throw(ConnectionResetError('secret'))
+                Connection.responses=[response]
+            else:Connection.responses=[TimeoutError('secret')]
+            if location=='headers':
+                with self.assertRaises(TimeoutError):self.call()
+            else:self.assertIsNone(self.call()[1])
+            event=p.usage_snapshot()['providerCalls'][0]
+            self.assertEqual(event['failurePhase'],location)
+            self.assertIn(location,event['phaseTimings'])
+            self.assertNotIn('secret',json.dumps(event))
+            self.assertEqual(p.usage_snapshot()['generationCalls'],1)
+    def test_success_phase_timings_do_not_contain_private_data(self):
+        Connection.responses=[Response()];self.call()
+        event=p.usage_snapshot()['providerCalls'][0]
+        self.assertEqual(set(event['phaseTimings']),{'connect','send','headers','body'})
+        self.assertNotIn('failureKind',event)
+        self.assertTrue(all(type(v) is int and v>=0 for v in event['phaseTimings'].values()))
     def test_expired_deadline_and_call_cap_prevent_more_requests(self):
         Connection.responses=[Response(),Response()];self.call();self.call()
         with self.assertRaises(RuntimeError):self.call()

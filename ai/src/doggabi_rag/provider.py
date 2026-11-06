@@ -12,6 +12,7 @@ import threading
 import stat
 import time
 from . import _openai
+from ._transport import ConnectTimeout, phase
 
 
 ANSWER_MODEL = "gemini-3.5-flash-lite"
@@ -144,44 +145,49 @@ def _connect(connection, deadline):
         connection.close()
         if time.monotonic() >= deadline:
             raise TimeoutError("Gemini request deadline expired during connection") from None
-        raise OSError("Gemini connection unavailable") from None
+        raise ConnectTimeout("Provider connection unavailable") from None
     if error is not None:
         if isinstance(error, TimeoutError) and time.monotonic() < deadline:
-            raise OSError("Gemini connection unavailable") from None
+            raise ConnectTimeout("Provider connection unavailable") from error
         raise error
 
 
-def _exchange(path, body, key, deadline):
+def _exchange(path, body, key, deadline, event=None):
     """Reuse TLS only inside this worker request; a broken connection is never replayed."""
     global _connection
     reused = _connection is not None
+    event = {} if event is None else event
     try:
         if _connection is None:
-            _connection = http.client.HTTPSConnection("generativelanguage.googleapis.com",
-                    timeout=min(5, _remaining(deadline)), context=ssl.create_default_context())
-            _connect(_connection, deadline)
+            with phase(event, "connect"):
+                _connection = http.client.HTTPSConnection("generativelanguage.googleapis.com",
+                        timeout=min(5, _remaining(deadline)), context=ssl.create_default_context())
+                _connect(_connection, deadline)
         _connection.sock.settimeout(_remaining(deadline))
-        _connection.request("POST", path, body=body, headers={
-            "Content-Type": "application/json", "x-goog-api-key": key})
+        with phase(event, "send"):
+            _connection.request("POST", path, body=body, headers={
+                "Content-Type": "application/json", "x-goog-api-key": key})
         _connection.sock.settimeout(_remaining(deadline))
         wire_socket = _connection.sock
-        response = _connection.getresponse()
-        declared = response.getheader("Content-Length")
-        if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
-            raise ValueError("Gemini response size is invalid")
-        output = bytearray()
-        while True:
-            if response.isclosed():
-                break
-            wire_socket.settimeout(_remaining(deadline))
-            data = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
-            if not data:
-                break
-            output.extend(data)
-            if len(output) > MAX_RESPONSE_BYTES:
-                raise ValueError("Gemini response exceeded its size limit")
-        if declared is not None and len(output) != int(declared):
-            raise ValueError("Incomplete Gemini response")
+        with phase(event, "headers"):
+            response = _connection.getresponse()
+        with phase(event, "body"):
+            declared = response.getheader("Content-Length")
+            if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
+                raise ValueError("Gemini response size is invalid")
+            output = bytearray()
+            while True:
+                if response.isclosed():
+                    break
+                wire_socket.settimeout(_remaining(deadline))
+                data = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
+                if not data:
+                    break
+                output.extend(data)
+                if len(output) > MAX_RESPONSE_BYTES:
+                    raise ValueError("Gemini response exceeded its size limit")
+            if declared is not None and len(output) != int(declared):
+                raise ValueError("Incomplete Gemini response")
         _remaining(deadline)
         status = response.status
         if response.will_close:
@@ -274,10 +280,10 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
     try:
         try:
             if use_openai:
-                status, raw, reused = _openai.exchange(body, key, min(_deadline, started + remaining), _connect)
+                status, raw, reused = _openai.exchange(body, key, min(_deadline, started + remaining), _connect, event)
             else:
                 status, raw, reused = _exchange(f"/v1beta/models/{model}:{method}", body, key,
-                                                min(_deadline, started + remaining))
+                                                min(_deadline, started + remaining), event)
             meta.update({"http_status": status, "connection_reused": reused})
             event.update({"httpStatus": status, "connectionReused": reused})
         except TimeoutError:

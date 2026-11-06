@@ -107,5 +107,8 @@ story-map은 `{"JEONGNEUNG":"confirmed-story-id"}`처럼 선택한 장소의 **�
 
 - 한 worker의 질문 정리·임베딩·최종 답변 호출은 같은 검증된 HTTPS 연결을 재사용한다. 질문 사이의 연결·질문 벡터·답변 캐시는 만들지 않는다. 전송 실패를 자동 재생성하거나 다른 모델로 바꾸지 않는다.
 - 공급자 HTTP 500/502/503/504는 `AI_PROVIDER_UNAVAILABLE`, 429는 `AI_PROVIDER_RATE_LIMITED`로 구분한다. 앱 사용자 자신의 질문 한도 초과·자료 부족과 구분하며, 실패 시 미차감과 사용자 선택 재시도 1회 정책은 유지한다.
-- `usage.providerCalls`는 선택적 내부 계측이다. 최대 3개 항목에 `stage`(planning/embedding/answer), `elapsedMs`, `httpStatus`(없으면 null), `outcome`(response_received/api_failed/invalid_response/transport_failed/timeout), `connectionReused`만 허용한다. 서버는 허용 값 검증 후 운영 계측으로 남기고 앱 답변에는 노출하지 않는다. 질문·답변·키·토큰·UID·원문 오류 메시지를 포함하지 않는다.
+- `usage.providerCalls`는 선택적 내부 계측이다. 기본 호출 예산에서는 최대 3개이며, 명시적으로 허용한 내부 공급자 대체 실험은 최대 5개다. `stage`(planning/embedding/answer), `elapsedMs`, `httpStatus`(없으면 null), `outcome`(response_received/api_failed/invalid_response/transport_failed/timeout), `connectionReused`를 기록한다.
+- 선택적 `phaseTimings`는 `connect`·`send`·`headers`·`body`별 0~30,000ms 정수다. `connect`에는 DNS·TCP·TLS·인증서 준비가 포함되고, `headers`는 응답 헤더 수신까지의 대기이므로 공급자의 순수 추론 시간과 동일하지 않다. 단계끼리 중복 합산하지 않는다.
+- 통신·응답 실패 시 `failurePhase`(connect/send/headers/body)와 `failureKind`(dns/certificate/tls/timeout/reset/refused/disconnected/http_protocol/io/invalid_response)를 함께 기록할 수 있다. 값은 고정 분류만 허용하며 원문 예외 메시지를 기록하지 않는다. DNS·인증서 실패와 HTTP 429·503은 구분한다. 연결 제한 시간 초과는 전체 15초 만료와 구분하되, 자동 재전송·추가 차감은 하지 않는다.
+- 서버는 전체 계측 필드·값을 검증한 뒤 운영 계측으로 남기고 앱 답변에는 노출하지 않는다. 질문·답변·키·토큰·UID·원문 오류 메시지를 포함하지 않는다. 이전 worker 계측도 허용하지만, 새 선택 필드를 보내는 worker는 이 필드를 허용하는 서버와 함께 반영한다. 이전 서버에 새 worker만 교체하면 엄격한 필드 검증에서 거부된다.
 - 새 worker를 설치할 때 서버의 가상환경에 패키지를 다시 설치한다. 소스 변경만으로 이미 설치된 worker가 바뀐 것으로 판단하지 않는다. 제한된 실측 결과를 100회·동시 3요청의 p95 목표 통과로 간주하지 않는다.

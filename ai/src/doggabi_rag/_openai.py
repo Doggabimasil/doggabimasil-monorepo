@@ -4,6 +4,7 @@ import json
 import ssl
 import time
 import os
+from ._transport import phase
 
 MODEL = 'gpt-6-luna'
 MAX_RESPONSE_BYTES = 1024 * 1024
@@ -75,7 +76,7 @@ def normalize(data):
             'modelVersion': selected_model(), 'usageMetadata': {'totalTokenCount': tokens}}
 
 
-def exchange(body, key, deadline, connect):
+def exchange(body, key, deadline, connect, event=None):
     """Reuse TLS only within one worker request, with no retry and a shared deadline."""
     global _connection
     def remaining():
@@ -84,31 +85,36 @@ def exchange(body, key, deadline, connect):
             raise TimeoutError('Generation deadline expired')
         return value
     reused = _connection is not None
+    event = {} if event is None else event
     try:
         if _connection is None:
-            _connection = http.client.HTTPSConnection('api.openai.com', timeout=min(5, remaining()),
-                                                    context=ssl.create_default_context())
-            connect(_connection, deadline)
+            with phase(event, 'connect'):
+                _connection = http.client.HTTPSConnection('api.openai.com', timeout=min(5, remaining()),
+                                                        context=ssl.create_default_context())
+                connect(_connection, deadline)
         _connection.sock.settimeout(remaining())
-        _connection.request('POST', '/v1/responses', body=body, headers={
-            'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
+        with phase(event, 'send'):
+            _connection.request('POST', '/v1/responses', body=body, headers={
+                'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
         wire = _connection.sock
         wire.settimeout(remaining())
-        response = _connection.getresponse()
-        declared = response.getheader('Content-Length')
-        if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
-            raise ValueError('Invalid generation response size')
-        output = bytearray()
-        while not response.isclosed():
-            wire.settimeout(remaining())
-            part = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
-            if not part:
-                break
-            output.extend(part)
-            if len(output) > MAX_RESPONSE_BYTES:
-                raise ValueError('Generation response exceeds transport limit')
-        if declared is not None and len(output) != int(declared):
-            raise ValueError('Incomplete generation body')
+        with phase(event, 'headers'):
+            response = _connection.getresponse()
+        with phase(event, 'body'):
+            declared = response.getheader('Content-Length')
+            if declared is not None and (not declared.isdigit() or int(declared) > MAX_RESPONSE_BYTES):
+                raise ValueError('Invalid generation response size')
+            output = bytearray()
+            while not response.isclosed():
+                wire.settimeout(remaining())
+                part = response.read1(min(65536, MAX_RESPONSE_BYTES + 1 - len(output)))
+                if not part:
+                    break
+                output.extend(part)
+                if len(output) > MAX_RESPONSE_BYTES:
+                    raise ValueError('Generation response exceeds transport limit')
+            if declared is not None and len(output) != int(declared):
+                raise ValueError('Incomplete generation body')
         remaining()
         if response.will_close:
             reset()

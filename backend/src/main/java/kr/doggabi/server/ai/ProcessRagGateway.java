@@ -80,11 +80,27 @@ final class ProcessRagGateway implements RagGateway {
         // Internal opt-in replacement experiment: two attempts per generation stage + one embedding.
         if(!calls.isArray() || calls.size()>5)throw new IllegalArgumentException();
         for(JsonNode call:calls) {
-            AiJson.fields(call,Set.of("stage","elapsedMs","httpStatus","outcome","connectionReused"));
+            AiJson.fields(call,Set.of("stage","elapsedMs","httpStatus","outcome","connectionReused","phaseTimings","failurePhase","failureKind"));
             if(!Set.of("planning","embedding","answer").contains(call.path("stage").asString())
                     || !call.path("elapsedMs").isIntegralNumber() || call.path("elapsedMs").asLong()<0 || call.path("elapsedMs").asLong()>30000
                     || !Set.of("response_received","api_failed","invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())
                     || !call.path("connectionReused").isBoolean())throw new IllegalArgumentException();
+            JsonNode timings=call.path("phaseTimings");
+            if(!timings.isMissingNode()) {
+                AiJson.fields(timings,Set.of("connect","send","headers","body"));
+                for(JsonNode timing:timings) {
+                    if(!timing.isIntegralNumber() || timing.asLong()<0 || timing.asLong()>30000)
+                        throw new IllegalArgumentException();
+                }
+            }
+            JsonNode failurePhase=call.path("failurePhase"),failureKind=call.path("failureKind");
+            if(failurePhase.isMissingNode()!=failureKind.isMissingNode())throw new IllegalArgumentException();
+            if(!failurePhase.isMissingNode() &&
+                    (!Set.of("connect","send","headers","body").contains(failurePhase.asString())
+                    || !Set.of("dns","certificate","tls","timeout","reset","refused","disconnected",
+                               "http_protocol","io","invalid_response").contains(failureKind.asString())
+                    || !Set.of("invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())))
+                throw new IllegalArgumentException();
             JsonNode status=call.path("httpStatus");
             if(!status.isNull() && (!status.isInt() || status.asInt()<100 || status.asInt()>599))throw new IllegalArgumentException();
         }
