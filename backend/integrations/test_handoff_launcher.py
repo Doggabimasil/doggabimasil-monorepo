@@ -77,6 +77,13 @@ class HandoffLauncherTests(unittest.TestCase):
             self.assertNotIn(self.fake_key, str(caught.exception))
         launcher.credentials({"GEMINI_API_KEY": self.fake_key})
 
+    def test_compact_mode_and_model_are_explicit_and_bounded(self):
+        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+                              "RAG_PIPELINE": "compact-hybrid-v1", "RAG_OPENAI_MODEL": "gpt-6-sol"})
+        for name in ("RAG_PIPELINE", "RAG_OPENAI_MODEL"):
+            with self.assertRaises(launcher.HandoffError):
+                launcher.credentials({"GEMINI_API_KEY": self.fake_key, name: "unsupported"})
+
     def test_key_file_is_never_read_and_permissions_and_location_are_checked(self):
         key = Path(self.temp.name) / "fixture.key"
         key.write_text("not read by launcher")

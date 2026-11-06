@@ -192,12 +192,14 @@ def _exchange(path, body, key, deadline):
         raise
 
 
-def post(model, method, payload, key, *, timeout_seconds=15):
+def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=None):
     """Default: one attempt. Explicit internal experiment: at most one provider replacement."""
     global _logical_generation_calls
     # Validate before using or reserving the experiment's physical-attempt budget.
     if (model, method) not in ((ANSWER_MODEL, 'generateContent'), (EMBED_MODEL, 'embedContent')):
         raise ValueError('Unsupported provider operation')
+    if generation_stage not in (None, 'planning', 'answer') or (method != 'generateContent' and generation_stage is not None):
+        raise ValueError('Invalid generation stage')
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 20 or _deadline is None):
         raise ValueError('Invalid provider deadline')
@@ -209,7 +211,7 @@ def post(model, method, payload, key, *, timeout_seconds=15):
                         use_openai=False, stage='embedding', max_generation=4 if enabled else 2)
     if _logical_generation_calls >= 2:
         raise RuntimeError('The logical generation call budget is exhausted')
-    stage = 'planning' if _logical_generation_calls == 0 else 'answer'
+    stage = generation_stage or ('planning' if _logical_generation_calls == 0 else 'answer')
     _logical_generation_calls += 1
     use_openai = generation_provider() == 'openai'
     overall_deadline = min(_deadline, time.monotonic() + timeout_seconds)
@@ -268,7 +270,7 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
              "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed",
              "connectionReused": (_openai._connection if use_openai else _connection) is not None}
     _trace.append(event)
-    meta = {"model": _openai.MODEL if use_openai else model, "method": method, "attempts": 1, "automatic_retries": 0}
+    meta = {"model": _openai.selected_model() if use_openai else model, "method": method, "attempts": 1, "automatic_retries": 0}
     try:
         try:
             if use_openai:

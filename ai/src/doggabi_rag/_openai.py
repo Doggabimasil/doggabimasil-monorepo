@@ -3,10 +3,18 @@ import http.client
 import json
 import ssl
 import time
+import os
 
 MODEL = 'gpt-6-luna'
 MAX_RESPONSE_BYTES = 1024 * 1024
 _connection = None
+
+
+def selected_model():
+    value = os.environ.get('RAG_OPENAI_MODEL', MODEL)
+    if value not in ('gpt-6-luna', 'gpt-6-sol'):
+        raise ValueError('Unsupported OpenAI generation model')
+    return value
 
 
 def reset():
@@ -28,7 +36,7 @@ def request_body(payload):
         inputs.append({'role': 'assistant' if message['role'] == 'model' else 'user',
                        'content': ''.join(p['text'] for p in message['parts'])})
     # This is a wire-format conversion only: preserve instructions, text and schema.
-    value = {'model': MODEL, 'service_tier': 'default', 'store': False, 'stream': False,
+    value = {'model': selected_model(), 'service_tier': 'default', 'store': False, 'stream': False,
              'instructions': ''.join(p['text'] for p in payload['systemInstruction']['parts']),
              'input': inputs, 'reasoning': {'effort': 'none'}, 'temperature': 0,
              'max_output_tokens': config['maxOutputTokens'],
@@ -55,7 +63,7 @@ def normalize(data):
     usage = data.get('usage', {})
     tokens = usage.get('total_tokens') if isinstance(usage, dict) else None
     return {'candidates': [{'finishReason': 'STOP', 'content': {'parts': [{'text': text}]}}],
-            'modelVersion': MODEL, 'usageMetadata': {'totalTokenCount': tokens}}
+            'modelVersion': selected_model(), 'usageMetadata': {'totalTokenCount': tokens}}
 
 
 def exchange(body, key, deadline, connect):
