@@ -2,6 +2,7 @@
 <!-- Figma Voice/ChatBubble GuideSourced의 출처 칩. 누르면 원문을 연다. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:minHeight="40dp" android:clickable="true" android:focusable="true"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginBottom="4dp"

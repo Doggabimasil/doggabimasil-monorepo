@@ -18,8 +18,20 @@ if (mapLocalFile.exists()) {
 }
 def naverMapKey = (providers.environmentVariable('NAVER_MAP_KEY_ID').orNull
         ?: mapLocalProperties.getProperty('NAVER_MAP_KEY_ID', '')).trim()
+// Public team map appearance, separate from ignored client credentials.
+// Missing or rejected styles fall back to Basic + transit with labels visible.
+def mapStyleProperties = new Properties()
+def mapStyleFile = rootProject.file('map-style.properties')
+if (mapStyleFile.exists()) {
+    mapStyleFile.withInputStream { mapStyleProperties.load(it) }
+}
+// Environment/local values override the shared, published team style.
+def naverMapStyleId = (providers.environmentVariable('NAVER_MAP_STYLE_ID').orNull
+        ?: mapLocalProperties.getProperty('NAVER_MAP_STYLE_ID')
+        ?: mapStyleProperties.getProperty('NAVER_MAP_STYLE_ID', '')).trim()
 
-def siteApiBaseUrl = (providers.environmentVariable('SITE_API_BASE_URL').orNull
+def siteApiBaseUrl = (project.findProperty('doggabiSiteApiBaseUrl')
+        ?: providers.environmentVariable('SITE_API_BASE_URL').orNull
         ?: mapLocalProperties.getProperty('SITE_API_BASE_URL', '')).trim()
 // 인물 목소리 음성 API 서버(backend VOICE_API.md). 비우면 답변은 기기 목소리로만 읽는다.
 def voiceApiBaseUrl = (providers.environmentVariable('VOICE_API_BASE_URL').orNull
@@ -40,6 +52,7 @@ android {
 		buildConfigField 'String', 'API_BASE_URL', "\"${project.findProperty('doggabiApiBaseUrl') ?: ''}\""
         buildConfigField 'String', 'SITE_API_BASE_URL', groovy.json.JsonOutput.toJson(siteApiBaseUrl)
         buildConfigField 'String', 'VOICE_API_BASE_URL', groovy.json.JsonOutput.toJson(voiceApiBaseUrl)
+        buildConfigField 'String', 'NAVER_MAP_STYLE_ID', groovy.json.JsonOutput.toJson(naverMapStyleId)
 		resValue 'string', 'naver_map_key_id', naverMapKey
 		manifestPlaceholders = [naverMapKeyId: naverMapKey]
 	}

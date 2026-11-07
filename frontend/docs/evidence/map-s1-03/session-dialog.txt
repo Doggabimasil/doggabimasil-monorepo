@@ -1,0 +1,5 @@
+kr.doggabi.masil:id/alertTitle 의릉(으)로 장소를 바꿀까요?  [154,611][705,680] true
+android:id/message 장소를 바꾸면 현재 대화와 미저장 청취 기록이 사라져요. 자동으로 저장되지 않으니 기록을 유지하려면 취소해 주세요.  [91,722][989,904] true
+android:id/button1 버리고 변경  [681,941][926,1067] true
+android:id/button2 취소  [758,1067][926,1193] true
+android:id/button3 기존 해설로 돌아가기  [535,1193][926,1319] true

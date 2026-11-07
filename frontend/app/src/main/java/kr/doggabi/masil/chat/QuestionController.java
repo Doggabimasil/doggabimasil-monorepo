@@ -19,9 +19,11 @@ public final class QuestionController {
     public static final long TIMEOUT_MS = 15_000;
     public static final long SLOW_NOTICE_MS = 6_000;
 
-    public enum SubmitResult { SENT, EMPTY, TOO_LONG, BUSY, CLOSED }
+    public enum SubmitResult { SENT, EMPTY, TOO_LONG, INVALID, BUSY, CLOSED }
 
     public interface Listener {
+        default void onRequestStarted(QuestionRequest request, boolean retry) { }
+
         void onSendingChanged(boolean sending);
 
         /** 6초 이상 기다리는 중. */
@@ -57,9 +59,35 @@ public final class QuestionController {
         this.storyId = storyId;
     }
 
+    // 도감 대화 요약 미리보기에 같은 대화 문맥을 넘긴다 (지훈 · collection/CollectionSaver). 읽기 전용.
+    public String contextId() { return contextId; }
+    public String sessionId() { return sessionId; }
+    public String siteId() { return siteId; }
+    public String storyId() { return storyId; }
+
     /** 앞뒤 공백을 지우고 연속 공백·줄바꿈을 한 칸으로 줄인다. */
     public static String normalize(String raw) {
-        return raw == null ? "" : raw.trim().replaceAll("\\s+", " ");
+        if (raw == null) return "";
+        StringBuilder out = new StringBuilder();
+        boolean gap = false;
+        for (int i = 0; i < raw.length();) {
+            int cp = raw.codePointAt(i); i += Character.charCount(cp);
+            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) {
+                gap = out.length() > 0;
+            } else {
+                if (gap) out.append(' ');
+                out.appendCodePoint(cp); gap = false;
+            }
+        }
+        return out.toString();
+    }
+
+    public static SubmitResult validate(String raw) {
+        String value = normalize(raw);
+        if (value.isEmpty()) return SubmitResult.EMPTY;
+        if (value.codePointCount(0, value.length()) > MAX_LENGTH) return SubmitResult.TOO_LONG;
+        if (value.codePoints().anyMatch(Character::isISOControl)) return SubmitResult.INVALID;
+        return SubmitResult.SENT;
     }
 
     public boolean isSending() {
@@ -69,9 +97,9 @@ public final class QuestionController {
     public SubmitResult submit(String rawQuestion) {
         if (closed) return SubmitResult.CLOSED;
         if (isSending()) return SubmitResult.BUSY;
+        SubmitResult validity = validate(rawQuestion);
+        if (validity != SubmitResult.SENT) return validity;
         String question = normalize(rawQuestion);
-        if (question.isEmpty()) return SubmitResult.EMPTY;
-        if (question.codePointCount(0, question.length()) > MAX_LENGTH) return SubmitResult.TOO_LONG;
 
         retryUsed = false;
         failedRequest = null;
@@ -102,6 +130,8 @@ public final class QuestionController {
     public void cancel() {
         if (current == null) return;
         String clientRequestId = current.clientRequestId;
+        // Invalidate first: transport cancellation may synchronously call back.
+        current = null;
         if (call != null) call.cancel();
         finish();
         listener.onResult(QuestionResult.of(clientRequestId, AnswerStatus.CANCELLED, null), false);
@@ -127,10 +157,12 @@ public final class QuestionController {
 
     private void send(QuestionRequest request) {
         current = request;
+        listener.onRequestStarted(request, retryUsed);
         listener.onSendingChanged(true);
         timeout = scheduler.schedule(() -> {
             if (current != request) return;
             String requestId = call == null ? null : call.requestId();
+            current = null;
             if (call != null) call.stop();
             deliver(new QuestionResult(request.clientRequestId, requestId, AnswerStatus.TIMED_OUT,
                     null, null, null, false, "APP_TIMEOUT", true), request);
@@ -138,11 +170,12 @@ public final class QuestionController {
         slowNotice = scheduler.schedule(() -> {
             if (current == request) listener.onSlow();
         }, SLOW_NOTICE_MS);
-        call = api.ask(request, result -> {
+        QuestionApi.Call started = api.ask(request, result -> {
             // 시간 초과·취소·새 요청·화면 종료 이후 도착한 결과는 표시하지 않는다.
-            if (current != request || !request.clientRequestId.equals(result.clientRequestId)) return;
+            if (closed || current != request || !request.clientRequestId.equals(result.clientRequestId)) return;
             deliver(result, request);
         });
+        if (current == request) call = started;
     }
 
     private void deliver(QuestionResult result, QuestionRequest request) {

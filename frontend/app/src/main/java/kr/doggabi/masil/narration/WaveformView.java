@@ -23,6 +23,21 @@ public class WaveformView extends View {
             28, 36, 24, 16, 30, 20, 12, 22, 16, 10, 8, 6};
     private static final float MAX_BAR = 36f;
 
+    private boolean listening;
+    private float inputLevel = .12f;
+
+    public void setListening(boolean value) {
+        listening = value;
+        paint.setColor(ContextCompat.getColor(getContext(), value ? R.color.narration_accent_dokkaebi : R.color.accent_lantern));
+        invalidate();
+    }
+
+    /** Recognition RMS controls input bars; output bars are decorative, not a measured amplitude. */
+    public void setInputLevel(float rms) {
+        inputLevel = Math.max(.12f, Math.min(1f, (rms + 2f) / 12f));
+        invalidate();
+    }
+
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float barWidth;
     private final float gap;
@@ -56,7 +71,7 @@ public class WaveformView extends View {
         float scale = getHeight() / MAX_BAR;
         float x = 0;
         for (int h : BAR_HEIGHTS) {
-            float half = Math.min(getHeight(), h * scale) / 2f;
+            float half = Math.min(getHeight(), h * scale * (listening ? inputLevel : 1f)) / 2f;
             canvas.drawRoundRect(x, centerY - half, x + barWidth, centerY + half, radius, radius, paint);
             x += barWidth + gap;
         }

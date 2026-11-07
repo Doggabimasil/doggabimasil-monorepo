@@ -25,6 +25,7 @@ public final class AiDevConfig {
 
     public final String baseUrl;
     public final String token;
+    public final boolean firebaseAuth;
     public final String siteId;
     public final String storyId;
     public final double latitude;
@@ -32,9 +33,10 @@ public final class AiDevConfig {
     public final double accuracyMeters;
 
     private AiDevConfig(String baseUrl, String token, String siteId, String storyId,
-                        double latitude, double longitude, double accuracyMeters) {
+                        double latitude, double longitude, double accuracyMeters, boolean firebaseAuth) {
         this.baseUrl = baseUrl;
         this.token = token;
+        this.firebaseAuth = firebaseAuth;
         this.siteId = siteId;
         this.storyId = storyId;
         this.latitude = latitude;
@@ -42,7 +44,7 @@ public final class AiDevConfig {
         this.accuracyMeters = accuracyMeters;
     }
 
-    /** 디버그 빌드에서 설정 파일이 있으면 읽고, 없거나 잘못됐으면 null(서버 없이 모의 응답). */
+    /** 디버그 빌드에서 설정 파일이 있으면 읽고, 없거나 잘못됐으면 null(공통 서버·Firebase 설정 사용). */
     public static AiDevConfig load(Context context) {
         if (!BuildConfig.DEBUG) return null;
         File file = new File(context.getFilesDir(), FILE_NAME);
@@ -58,15 +60,17 @@ public final class AiDevConfig {
         JSONObject root = new JSONObject(json);
         String baseUrl = root.getString("baseUrl");
         // 개발 토큰은 loopback(adb reverse)으로만 보낸다.
-        if (!baseUrl.startsWith("http://127.0.0.1:") && !baseUrl.startsWith("http://localhost:")) {
+        if (!QuestionEndpoint.allowed(baseUrl, true) || !baseUrl.startsWith("http://")) {
             throw new IllegalArgumentException("loopback only");
         }
         JSONObject auth = root.getJSONObject("auth");
         JSONObject presence = root.getJSONObject("presence");
-        return new AiDevConfig(baseUrl.replaceAll("/+$", ""), auth.getString("developmentToken"),
+        String mode = auth.optString("mode", "developmentToken");
+        if (!mode.equals("firebase") && !mode.equals("developmentToken")) throw new IllegalArgumentException("Unknown auth mode");
+        return new AiDevConfig(baseUrl.replaceAll("/+$", ""), mode.equals("firebase") ? null : auth.getString("developmentToken"),
                 root.getString("siteId"), root.getString("storyId"),
                 presence.getDouble("latitude"), presence.getDouble("longitude"),
-                presence.getDouble("accuracyMeters"));
+                presence.getDouble("accuracyMeters"), mode.equals("firebase"));
     }
 
     private static String read(InputStream in) throws IOException {

@@ -60,6 +60,7 @@ public final class AnswerVoice {
     private final TextToSpeech tts;
     private final AudioManager audioManager;
     private final AudioFocusRequest focusRequest;
+    private float speed = 1f;
     private boolean ready;
     private boolean unavailable;
     /** 기기 TTS 초기화를 기다리는 문장. */
@@ -177,6 +178,7 @@ public final class AnswerVoice {
             if (player != p || !id.equals(currentId)) return;
             audioManager.requestAudioFocus(focusRequest);
             p.start();
+            p.setPlaybackParams(p.getPlaybackParams().setSpeed(speed));
             listener.onVoiceStarted(id, Kind.PERSONA);
         });
         mp.setOnCompletionListener(p -> {
@@ -211,7 +213,16 @@ public final class AnswerVoice {
         }
     }
 
+    public void setSpeed(float value) {
+        speed = Math.max(.8f, Math.min(1.2f, value));
+        tts.setSpeechRate(speed);
+        if (player != null && player.isPlaying()) {
+            player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
+        }
+    }
+
     private void speakNow(String text, String id) {
+        tts.setSpeechRate(speed);
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) {
             fail(id);
         }
