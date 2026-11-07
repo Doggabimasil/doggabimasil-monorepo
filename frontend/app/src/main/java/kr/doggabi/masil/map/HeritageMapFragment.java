@@ -67,10 +67,14 @@ public class HeritageMapFragment extends Fragment {
     private NaverMapSdk sdk;
     private NaverMapSdk.OnAuthFailedListener authListener;
     private NaverMap.OnLoadListener loadListener;
+    private NaverMap.OnCameraChangeListener heritageCameraListener;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int generation;
     private MapViewModel model;
     private SiteMarkerRenderer markers;
+    private HeritagePointRenderer heritageMarkers;
+    private List<HeritagePoint> heritagePoints = Collections.emptyList();
+    private androidx.appcompat.app.AlertDialog heritageDialog;
     private SiteRepository.State data;
     private List<Site> visibleSites = Collections.emptyList();
     private CameraPosition restoredCamera;
@@ -96,6 +100,18 @@ public class HeritageMapFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         model = new ViewModelProvider(this).get(MapViewModel.class);
         markers = new SiteMarkerRenderer(requireContext());
+        try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-viewpoints-v1.json")) {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            heritagePoints = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
+            heritagePoints = Collections.emptyList();
+            android.util.Log.w("HeritageMap", "Internal landmark data unavailable");
+        }
+        heritageMarkers = new HeritagePointRenderer(requireContext(), heritagePoints, this::showHeritagePoint);
+        binding.heritageAttribution.setOnClickListener(v -> showHeritageSources(null));
         if (savedInstanceState != null) {
             selectedStorySiteId = savedInstanceState.getString("selectedStorySiteId");
             selectedStoryId = savedInstanceState.getString("selectedStoryId");
@@ -241,6 +257,8 @@ public class HeritageMapFragment extends Fragment {
         child.getMapAsync(ready -> {
             if (!current(request) || authFailed) return;
             map = ready;
+            heritageCameraListener = (reason, animated) -> updateHeritageAttribution();
+            ready.addOnCameraChangeListener(heritageCameraListener);
             ready.setLocale(java.util.Locale.KOREAN);
             applyBuiltInWayfinding(ready);
             applyWayfindingStyle(ready, request);
@@ -366,6 +384,8 @@ public class HeritageMapFragment extends Fragment {
         boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible;
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
         binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
+        if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints());
+        updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
             if (child != binding.detail.getRoot()) child.setImportantForAccessibility(detailVisible
@@ -425,11 +445,57 @@ public class HeritageMapFragment extends Fragment {
                 : binding.mapHeader.getBottom();
     }
 
+    private boolean showHeritagePoints() {
+        return binding != null && model != null && map != null && !authFailed && !mapProblem
+                && !model.selection.listMode && overlayAllowsPreview && detailSiteId == null
+                && "JEONGNEUNG".equals(model.selection.candidateSiteId)
+                && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+    }
+
+    private void updateHeritageAttribution() {
+        if (binding == null) return;
+        binding.heritageAttribution.setVisibility(showHeritagePoints()
+                && map.getCameraPosition().zoom >= HeritagePointRenderer.MIN_ZOOM ? View.VISIBLE : View.GONE);
+    }
+
+    private void showHeritagePoint(HeritagePoint point) {
+        if (!showHeritagePoints() || !point.siteId.equals(model.selection.candidateSiteId)) return;
+        if (heritageDialog != null) heritageDialog.dismiss();
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
+                .setMessage(point.description + "\n\n" + getString(R.string.map_heritage_location_note))
+                .setNeutralButton(R.string.map_heritage_sources, (dialog, which) -> showHeritageSources(point))
+                .setPositiveButton(R.string.map_close, null).create();
+        heritageDialog.show();
+    }
+
+    private void showHeritageSources(@Nullable HeritagePoint point) {
+        String links = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors · ODbL</a>";
+        if (point != null) links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">지도 위치 자료</a>"
+                + "<br><br><a href=\"" + point.descriptionSourceUrl + "\">서울시 내 손안에 서울 · 설명 근거</a>";
+        TextView credit = new TextView(requireContext());
+        credit.setPadding(dp(24), dp(12), dp(24), dp(12));
+        credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));
+        credit.setMovementMethod(LinkMovementMethod.getInstance());
+        if (heritageDialog != null) heritageDialog.dismiss();
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.map_heritage_sources)
+                .setView(credit).setPositiveButton(R.string.map_close, null).create();
+        heritageDialog.show();
+    }
+
     private void focusSelectedPlace() {
         if (binding == null || map == null || authFailed || model.selection.listMode) return;
         Site site = MapSelection.find(visibleSites, model.selection.candidateSiteId);
         if (site == null) return;
         updateMapPadding();
+        if ("JEONGNEUNG".equals(site.siteId) && !heritagePoints.isEmpty()) {
+            List<LatLng> positions = new ArrayList<>();
+            for (HeritagePoint point : heritagePoints) positions.add(new LatLng(point.lat, point.lng));
+            LatLngBounds bounds = LatLngBounds.from(positions);
+            double zoom = Math.min(18, com.naver.maps.map.util.CameraUtils.getFittableZoom(map, bounds, dp(24)));
+            map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(bounds.getCenter(), zoom)));
+            model.selection.cameraFitted = true;
+            return;
+        }
         double zoom = Math.max(SELECTED_SITE_ZOOM, map.getCameraPosition().zoom);
         map.moveCamera(CameraUpdate.scrollAndZoomTo(new LatLng(site.lat, site.lng), zoom));
         model.selection.cameraFitted = true;
@@ -698,10 +764,12 @@ public class HeritageMapFragment extends Fragment {
         handler.removeCallbacksAndMessages(null);
         if (map != null) {
             if (loadListener != null) map.removeOnLoadListener(loadListener);
+            if (heritageCameraListener != null) map.removeOnCameraChangeListener(heritageCameraListener);
             map.setOnMapClickListener(null);
         }
         if (sdk != null && sdk.getOnAuthFailedListener() == authListener) sdk.setOnAuthFailedListener(null);
         loadListener = null;
+        heritageCameraListener = null;
         authListener = null;
     }
 
@@ -735,6 +803,10 @@ public class HeritageMapFragment extends Fragment {
         initialFitScheduled = false;
         if (map != null) restoredCamera = map.getCameraPosition();
         if (markers != null) markers.clear();
+        if (heritageMarkers != null) heritageMarkers.clear();
+        if (heritageDialog != null) heritageDialog.dismiss();
+        heritageDialog = null;
+        heritageMarkers = null;
         markers = null;
         releaseListeners();
         map = null;
