@@ -611,7 +611,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
-        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver)
+        // 기본 해설을 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver). 주제별 해설이 끝난 것은 제안하지 않는다.
+        if (state == NarrationPlayer.State.COMPLETED && story != null && model.currentTopic() == null) {
             kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
                     story.siteName, story.persona, story.title);
         }

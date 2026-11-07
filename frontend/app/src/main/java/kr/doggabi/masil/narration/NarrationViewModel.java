@@ -463,7 +463,10 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
-        kr.doggabi.masil.collection.CollectionHooks.onNarrationProgress(getApplication(), this, story.storyId, positionMs, durationMs); // 도감 청취율 (지훈)
+        // 도감 청취율은 기본 해설만 센다 (지훈). 주제별 해설은 다른 음원이라 기본 해설 청취로 기록하지 않는다.
+        if (currentTopic == null) {
+            kr.doggabi.masil.collection.CollectionHooks.onNarrationProgress(getApplication(), this, story.storyId, positionMs, durationMs);
+        }
         if (host != null) host.onProgress(positionMs, durationMs);
         publishTopic();
     }
