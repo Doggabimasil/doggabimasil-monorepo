@@ -24,12 +24,19 @@ def snapshot(source, target, ledger=None):
         out.execute("PRAGMA foreign_keys=ON")
         with out:
             for job in deletions:
+                if job[4] is None:
+                    continue  # Grace-period records must remain recoverable.
                 uid = job[0]
                 for table in PERSONAL_TABLES:
                     out.execute(f"DELETE FROM {table} WHERE uid=?", (uid,))
             # Request ledger is operational state; backups must not prolong its UID retention.
             out.execute("DELETE FROM account_deletions")
             if ledger:
+                out.execute("UPDATE users SET status='active', deletion_requested_at=NULL WHERE status='deletion_pending'")
+                out.executemany(
+                    "UPDATE users SET status='deletion_pending', deletion_requested_at=? WHERE uid=?",
+                    ((job[1], job[0]) for job in deletions if job[4] is None),
+                )
                 out.executemany("INSERT INTO account_deletions(uid,requested_at,active_deadline,backup_deadline,completed_at,attempts) VALUES (?,?,?,?,?,?)", deletions)
         if out.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise RuntimeError("Backup integrity check failed")

@@ -21,6 +21,7 @@ class BackupTest(unittest.TestCase):
             old = backup(source, root / "backups", now)
             with closing(sqlite3.connect(source)) as db, db:
                 db.execute("INSERT INTO account_deletions(uid,requested_at,active_deadline,backup_deadline) VALUES ('a','now','7days','30days')")
+                db.execute("UPDATE account_deletions SET completed_at='done' WHERE uid='a'")
             target = root / "restored.db"
             snapshot(old, target, source)
             with closing(sqlite3.connect(target)) as db:
