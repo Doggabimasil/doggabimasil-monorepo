@@ -57,6 +57,7 @@ public class HeritageMapFragment extends Fragment {
     // Display viewport only; never used as a heritage marker, entrance, or AI location.
     private static final CameraPosition INITIAL_CAMERA =
             new CameraPosition(new LatLng(37.60, 127.02), 12);
+    private static final double SELECTED_SITE_ZOOM = 17;
     // Initial UX threshold only, separate from GPS and HTTP timeouts.
     private static final long MAP_WAIT_MS = 10_000L;
 
@@ -384,6 +385,10 @@ public class HeritageMapFragment extends Fragment {
                 binding.naverMapHost.post(() -> {
                     initialFitScheduled = false;
                     if (!current(request) || map == null || model.selection.cameraFitted) return;
+                    if (MapSelection.find(visibleSites, model.selection.candidateSiteId) != null) {
+                        focusSelectedPlace();
+                        return;
+                    }
                     List<LatLng> positions = new ArrayList<>();
                     for (Site site : all) positions.add(new LatLng(site.lat, site.lng));
                     if (positions.size() == 1) map.moveCamera(CameraUpdate.scrollAndZoomTo(positions.get(0), 15));
@@ -399,7 +404,7 @@ public class HeritageMapFragment extends Fragment {
         if (binding == null || map == null) return;
         boolean selected = binding.previewScroll.getVisibility() == View.VISIBLE;
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        int top = binding.resultBar.getBottom();
+        int top = mapHeaderBottom();
         boolean horizontalControls = binding.mapControls instanceof android.widget.LinearLayout
                 && ((android.widget.LinearLayout) binding.mapControls).getOrientation() == android.widget.LinearLayout.HORIZONTAL;
         if (horizontalControls && binding.mapControls.getVisibility() == View.VISIBLE) top += dp(52);
@@ -412,6 +417,22 @@ public class HeritageMapFragment extends Fragment {
             paddingTop = top; paddingRight = right; paddingBottom = bottom;
             map.setContentPadding(0, top, right, bottom);
         }
+    }
+
+    private int mapHeaderBottom() {
+        return binding.resultBar.getVisibility() == View.VISIBLE
+                ? Math.max(binding.mapHeader.getBottom(), binding.resultBar.getBottom())
+                : binding.mapHeader.getBottom();
+    }
+
+    private void focusSelectedPlace() {
+        if (binding == null || map == null || authFailed || model.selection.listMode) return;
+        Site site = MapSelection.find(visibleSites, model.selection.candidateSiteId);
+        if (site == null) return;
+        updateMapPadding();
+        double zoom = Math.max(SELECTED_SITE_ZOOM, map.getCameraPosition().zoom);
+        map.moveCamera(CameraUpdate.scrollAndZoomTo(new LatLng(site.lat, site.lng), zoom));
+        model.selection.cameraFitted = true;
     }
 
     /** Keep map controls and place cards above the actual player/sheet bounds. */
@@ -428,7 +449,7 @@ public class HeritageMapFragment extends Fragment {
         int bottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
         if (binding.previewScroll.getVisibility() == View.VISIBLE) bottom = Math.min(bottom, binding.previewScroll.getTop());
         if (narrationOverlayInset > 0) bottom = Math.min(bottom, binding.getRoot().getHeight() - narrationOverlayInset);
-        int available = bottom - binding.resultBar.getBottom() - dp(8);
+        int available = bottom - mapHeaderBottom() - dp(8);
         if (available < dp(44)) { binding.mapControls.setVisibility(View.GONE); return; }
         binding.mapControls.setVisibility(View.VISIBLE);
         if (!(binding.mapControls instanceof android.widget.LinearLayout)) return;
@@ -548,6 +569,12 @@ public class HeritageMapFragment extends Fragment {
         previewSuppressed = false;
         if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onMapCandidateSelected();
         hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
+        String siteId = model.selection.candidateSiteId;
+        int request = generation;
+        // Measure the selected card before centering in the uncovered map area.
+        androidx.core.view.OneShotPreDrawListener.add(binding.getRoot(), () -> {
+            if (current(request) && siteId.equals(model.selection.candidateSiteId)) focusSelectedPlace();
+        });
     }
 
     private void bindPreview(Site site) {
