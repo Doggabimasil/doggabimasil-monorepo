@@ -112,3 +112,7 @@ FAILED/TIMED_OUT/RESULT_UNAVAILABLE에서 재시도 자격과 retryable/retryAt�
 - 실행할 서버에서 설치·설정 차단·worker 입출력·호출 예산·기한과 정상/보류/잘못된 근거/시간 초과의 API 동작을 확인한다.
 - 인증·현장 설정이 연결된 서버에서 앱의 글자·출처·차감·취소·늦은 응답·음성 연결을 확인한다.
 - 자료 이용 조건·공개 범위와 승인, 의릉·심우장, 최근 대화는 완료 여부를 따로 관리한다.
+
+## 도감 이야기 식별자
+
+정릉 패키지의 이야기 ID는 앱·도감과 같은 `JEONGNEUNG-01`이다. `content-info.json`의 버전을 corpus·manifest·SQLite index/embed 버전에 함께 적용한다. 기존 내부 `integration-jeongneung-01` 세션·미리보기는 새 이야기로 변환하지 말고 종료 후 새 세션을 연다. 본문·근거·벡터는 변경하지 않았으며, 공개/권리 승인 false와 내부 개발 모드 요구는 유지한다. 같은 콘텐츠 manifest를 worker와 서버에 설정하고 별도 내부 DB의 canonical stories 행을 확인한다. 실제 회원 요약 저장은 공통 Firebase 인증 서버로 검증하며 guarded ai-demo 토큰은 회원 기능을 허가하지 않는다.
