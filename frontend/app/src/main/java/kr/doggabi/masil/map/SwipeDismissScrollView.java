@@ -28,6 +28,8 @@ public class SwipeDismissScrollView extends NestedScrollView {
     @Nullable private VelocityTracker velocity;
     private float downX, downY;
     private boolean dragging;
+    /** 사라지는 애니메이션이 도는 중인지. 도중에 멈추면 끝난 것으로 처리한다. */
+    private boolean dismissing;
 
     public SwipeDismissScrollView(@NonNull Context context) { this(context, null); }
 
@@ -42,7 +44,7 @@ public class SwipeDismissScrollView extends NestedScrollView {
     @Override
     public boolean onInterceptTouchEvent(MotionEvent ev) {
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            animate().cancel();
+            settle();
             downX = ev.getRawX();
             downY = ev.getRawY();
             dragging = false;
@@ -83,10 +85,8 @@ public class SwipeDismissScrollView extends NestedScrollView {
                 boolean dismiss = ev.getActionMasked() == MotionEvent.ACTION_UP
                         && (getTranslationY() > getHeight() * DISMISS_FRACTION || speed > dismissVelocity);
                 if (dismiss) {
-                    animate().translationY(getHeight()).setDuration(180).withEndAction(() -> {
-                        if (listener != null) listener.onDismissed();
-                        setTranslationY(0f);
-                    }).start();
+                    dismissing = true;
+                    animate().translationY(getHeight()).setDuration(180).withEndAction(this::finishDismiss).start();
                 } else {
                     animate().translationY(0f).setDuration(180).start();
                 }
@@ -95,6 +95,23 @@ public class SwipeDismissScrollView extends NestedScrollView {
                 break;
         }
         return true;
+    }
+
+    /**
+     * 카드가 움직이는 도중 다시 누르면 애니메이션을 멈추고 위치를 정리한다. 애니메이션을 취소하면 끝 동작이 돌지 않으므로
+     * 사라지던 카드는 바로 닫고, 돌아오던 카드는 제자리에 둔다. 그래야 카드가 밀린 위치에 멈춰 있지 않는다.
+     */
+    private void settle() {
+        animate().cancel();
+        if (dismissing) finishDismiss();
+        else setTranslationY(0f);
+    }
+
+    private void finishDismiss() {
+        if (!dismissing) return;
+        dismissing = false;
+        if (listener != null) listener.onDismissed();
+        setTranslationY(0f);
     }
 
     private boolean shouldStartDrag(MotionEvent ev) {
