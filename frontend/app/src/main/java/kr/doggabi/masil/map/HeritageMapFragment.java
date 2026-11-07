@@ -164,6 +164,7 @@ public class HeritageMapFragment extends Fragment {
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
         binding.accountButton.setOnClickListener(v -> showAccount());
         binding.mapTab.setSelected(true);
+        binding.mapTab.setOnClickListener(v -> showMainMap());
         binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
@@ -749,6 +750,19 @@ public class HeritageMapFragment extends Fragment {
         renderData();
         binding.detail.detailScroll.scrollTo(0, 0);
         binding.detail.detailBack.requestFocus();
+    }
+
+    /**
+     * 하단 '지도' 탭: 목록·상세·미리보기 카드를 닫고 메인 지도 화면으로 돌아간다. 듣던 해설은 미니 플레이어로 계속된다.
+     * 선택한 장소는 지우지 않아 도깨비불 탭으로 바로 열 수 있다(카드만 닫기 버튼과 같이 숨긴다).
+     */
+    private void showMainMap() {
+        model.mapFocus.cancel();
+        hideKeyboard();
+        model.selection.listMode = false;
+        if (detailSiteId != null) closeDetail();
+        previewSuppressed = true;
+        renderData();
     }
 
     private void closeDetail() {
