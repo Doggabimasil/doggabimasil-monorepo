@@ -1,12 +1,12 @@
 <resources>
  <string name="account_title">계정 설정</string>
  <string name="account_guest">로그인하지 않고 둘러보는 중이에요.</string>
- <string name="account_delete">회원 탈퇴 · 삭제 요청</string>
- <string name="account_delete_info">본인 확인 후 삭제 요청을 접수합니다. 접수 즉시 계정 이용이 차단됩니다. 계정·개인 기록·신고는 7일 이내 삭제되며 백업은 요청일부터 30일 이내 만료됩니다.</string>
- <string name="account_confirm">본인 확인 후 삭제 요청</string>
+ <string name="account_delete">회원탈퇴</string>
+ <string name="account_delete_info">탈퇴하면 바로 로그아웃돼요. 7일 안에 같은 계정으로 다시 로그인하고 확인하면 탈퇴를 취소할 수 있어요. 취소하지 않으면 7일이 지난 뒤 계정과 도감 등 개인 기록, 제출한 신고가 삭제돼요.</string>
+ <string name="account_confirm">회원탈퇴</string>
  <string name="account_password">비밀번호 확인</string>
- <string name="account_retry">본인 확인 또는 요청에 실패했어요. 네트워크와 계정을 확인한 뒤 다시 시도해 주세요.</string>
- <string name="account_accepted">삭제 요청이 접수됐어요</string>
- <string name="account_accepted_info">현재 계정 이용은 차단됐습니다. 실제 삭제 완료와는 다르며, 계정·개인 기록·신고는 7일 이내 정리됩니다. 백업은 요청일부터 30일 이내 만료됩니다.</string>
+ <string name="account_retry">회원탈퇴를 진행하지 못했어요. 계정과 네트워크를 확인한 뒤 다시 시도해 주세요.</string>
+ <string name="account_accepted">회원탈퇴가 접수됐어요</string>
+ <string name="account_accepted_info">7일 안에 같은 계정으로 다시 로그인하고 확인하면 탈퇴를 취소할 수 있어요. 7일이 지나면 계정과 개인 기록을 복구할 수 없어요.</string>
  <string name="account_wait">처리 중…</string>
 </resources>

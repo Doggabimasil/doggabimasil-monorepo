@@ -86,6 +86,33 @@ public final class AuthSession {
 				});
 	}
 
+    static void showDeletingAccountPrompt(Activity activity, FirebaseUser user) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.member_deleting)
+                .setMessage(R.string.member_deleting_retry)
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> signOut(activity))
+                .setOnCancelListener(dialog -> signOut(activity))
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        MemberApi.cancelDeletion(user, result -> {
+                            FirebaseUser current = currentUser(activity);
+                            if (current == null || !user.getUid().equals(current.getUid())) return;
+                            if (result.isMember() && result.member != null
+                                    && user.getUid().equals(result.member.uid)) {
+                                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                    routeSignedIn(activity, current, result.member.nickname);
+                                    activity.finish();
+                                }
+                            } else {
+                                signOut(activity);
+                                int message = result.outcome == MemberApi.Outcome.REAUTHENTICATION_REQUIRED
+                                        ? R.string.member_deletion_reauth : memberMessage(result.outcome);
+                                android.widget.Toast.makeText(activity, message, android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        }))
+                .show();
+    }
+
 	/** 회원 API 실패를 사용자 안내 문구로 바꾼다. */
 	public static int memberMessage(MemberApi.Outcome outcome) {
 		switch (outcome) {
@@ -122,6 +149,10 @@ public final class AuthSession {
             return;
         }
         signOut(activity);
+        openStartClearingTask(activity);
+    }
+
+    static void openStartClearingTask(Activity activity) {
 		Intent start = new Intent(activity, StartActivity.class);
 		start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(start);

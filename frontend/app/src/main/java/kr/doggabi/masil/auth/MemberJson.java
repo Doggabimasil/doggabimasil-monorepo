@@ -44,6 +44,8 @@ public final class MemberJson {
 		}
 		if (code != null) {
 			switch (code) {
+				case "AUTH_REAUTHENTICATION_REQUIRED":
+					return MemberApi.Outcome.REAUTHENTICATION_REQUIRED;
 				case "AUTH_REQUIRED":
 					return MemberApi.Outcome.AUTH_REQUIRED;
 				case "AUTH_REGISTRATION_REQUIRED":

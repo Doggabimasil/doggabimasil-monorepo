@@ -48,6 +48,7 @@ public final class MemberApi {
 		ACCOUNT_DELETING,
 		/** 토큰을 믿을 수 없음 → 로그아웃 후 다시 로그인 */
 		AUTH_REQUIRED,
+		REAUTHENTICATION_REQUIRED,
 		/** Google·이메일 외 로그인 */
 		PROVIDER_UNSUPPORTED,
 		/** 앱 약관 버전이 서버와 다름 → 업데이트 안내 */
@@ -123,6 +124,10 @@ public final class MemberApi {
 
 	public static void requestDeletion(FirebaseUser user, Callback callback) {
         withToken(user, callback, true, token -> request("POST", PATH + "/me/deletion-requests", token, "{}"));
+    }
+
+    static void cancelDeletion(FirebaseUser user, Callback callback) {
+        withToken(user, callback, true, token -> request("POST", PATH + "/me/deletion-requests/cancel", token, null));
     }
 
     private interface Call {
