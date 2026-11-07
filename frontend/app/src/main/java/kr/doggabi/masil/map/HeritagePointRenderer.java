@@ -5,6 +5,7 @@ import androidx.core.content.ContextCompat;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.overlay.Marker;
+import com.naver.maps.map.overlay.Align;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -24,26 +25,30 @@ final class HeritagePointRenderer {
         for (HeritagePoint point : points) {
             Marker marker = new Marker(new LatLng(point.lat, point.lng));
             float density = context.getResources().getDisplayMetrics().density;
-            if (point.isFacility()) {
-                android.widget.ImageView icon = new android.widget.ImageView(context);
-                int size = Math.round(24 * density);
-                icon.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
-                icon.setImageResource("TOILET".equals(point.kind) ? R.drawable.map_facility_toilet : R.drawable.map_facility_ticket);
-                marker.setIcon(com.naver.maps.map.overlay.OverlayImage.fromView(icon));
-                marker.setWidth(size);
-                marker.setHeight(size);
-            } else {
-                marker.setWidth(Math.round(20 * density));
-                marker.setHeight(Math.round(28 * density));
-                marker.setIconTintColor(ContextCompat.getColor(context, R.color.text_primary));
-            }
+            android.widget.ImageView icon = new android.widget.ImageView(context);
+            int size = Math.round((point.isFacility() ? 22 : 24) * density);
+            icon.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+            icon.setImageResource(!point.isFacility() ? R.drawable.map_landmark_point
+                    : "TOILET".equals(point.kind) ? R.drawable.map_facility_toilet : R.drawable.map_facility_ticket);
+            marker.setIcon(com.naver.maps.map.overlay.OverlayImage.fromView(icon));
+            marker.setWidth(size);
+            marker.setHeight(size);
+            marker.setAnchor(new android.graphics.PointF(0.5f, 0.5f));
             marker.setIconPerspectiveEnabled(false);
             marker.setCaptionText(point.name);
-            marker.setCaptionTextSize(12);
+            marker.setCaptionTextSize(11);
+            marker.setCaptionOffset(Math.round(2 * density));
+            if ("JEONGNEUNG-GEUMCHEONGYO".equals(point.id))
+                marker.setCaptionAligns(Align.Left, Align.Top, Align.Bottom, Align.Right);
+            else if (point.isFacility())
+                marker.setCaptionAligns(Align.Right, Align.Bottom, Align.Top, Align.Left);
+            else
+                marker.setCaptionAligns(Align.Top, Align.Left, Align.Right, Align.Bottom);
+            marker.setHideCollidedCaptions(true);
             marker.setCaptionColor(ContextCompat.getColor(context, point.isFacility() ? R.color.accent_dokkaebi : R.color.text_primary));
             marker.setCaptionHaloColor(ContextCompat.getColor(context, R.color.bg_base));
             marker.setMinZoom(MIN_ZOOM);
-            marker.setHideCollidedSymbols(false);
+            marker.setHideCollidedSymbols(true);
             marker.setZIndex(2);
             marker.setOnClickListener(overlay -> { select.accept(point); return true; });
             markers.put(point, marker);

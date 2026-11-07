@@ -38,6 +38,7 @@ final class SiteMarkerRenderer {
                 marker.setHideCollidedSymbols(true);
                 marker.setForceShowIcon(true);
                 marker.setForceShowCaption(true);
+                marker.setHideCollidedCaptions(true);
                 marker.setIconPerspectiveEnabled(false);
                 marker.setCaptionPerspectiveEnabled(false);
                 marker.setFlat(false);
