@@ -468,7 +468,7 @@ public class HeritageMapFragment extends Fragment {
         if (!canReadHeritagePoints() || !point.siteId.equals(model.selection.candidateSiteId)) return;
         if (heritageDialog != null) heritageDialog.dismiss();
         heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
-                .setMessage(point.description + "\n\n" + getString(R.string.map_heritage_location_note))
+                .setMessage(point.description)
                 .setNeutralButton(R.string.map_heritage_sources, (dialog, which) -> showHeritageSources(point))
                 .setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
@@ -491,36 +491,6 @@ public class HeritageMapFragment extends Fragment {
         heritageDialog.show();
     }
 
-    private void showHeritagePointList() {
-        if (!canReadHeritagePoints()) return;
-        List<HeritagePoint> points = new ArrayList<>(heritagePoints);
-        String[] labels = new String[points.size()];
-        for (int i = 0; i < points.size(); i++) labels[i] = getString(points.get(i).isFacility()
-                ? R.string.map_facility_item : R.string.map_landmark_item, points.get(i).name);
-        if (heritageDialog != null) heritageDialog.dismiss();
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.map_nearby_title)
-                .setItems(labels, (dialog, which) -> showHeritagePoint(points.get(which)))
-                .setPositiveButton(R.string.map_close, null);
-        if (map != null && !authFailed && !mapProblem) builder.setNeutralButton(R.string.map_nearby_on_map,
-                (dialog, which) -> focusRelatedPlaces());
-        heritageDialog = builder.create();
-        heritageDialog.show();
-    }
-
-    /** Only the explicit 'show together on map' action moves/zooms to the points. */
-    private void focusRelatedPlaces() {
-        if (!showHeritagePoints()) return;
-        updateMapPadding();
-        List<LatLng> positions = new ArrayList<>();
-        for (HeritagePoint point : heritagePoints) positions.add(new LatLng(point.lat, point.lng));
-        LatLngBounds bounds = LatLngBounds.from(positions);
-        double zoom = Math.min(17, com.naver.maps.map.util.CameraUtils.getFittableZoom(map, bounds, dp(32)));
-        map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(bounds.getCenter(), zoom))
-                .animate(com.naver.maps.map.CameraAnimation.Easing, 350));
-        model.selection.cameraFitted = true;
-    }
-
     /** Keep map controls and place cards above the actual player/sheet bounds. */
     public void setNarrationOverlayInset(int pixels, boolean allowPreview) {
         if (binding == null || (narrationOverlayInset == pixels && overlayAllowsPreview == allowPreview)) return;
@@ -535,6 +505,19 @@ public class HeritageMapFragment extends Fragment {
         int bottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
         if (binding.previewScroll.getVisibility() == View.VISIBLE) bottom = Math.min(bottom, binding.previewScroll.getTop());
         if (narrationOverlayInset > 0) bottom = Math.min(bottom, binding.getRoot().getHeight() - narrationOverlayInset);
+        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams creditParams =
+                (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) binding.heritageAttribution.getLayoutParams();
+        int creditVisibleBottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
+        if (getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE
+                && binding.previewScroll.getVisibility() == View.VISIBLE)
+            creditVisibleBottom = Math.min(creditVisibleBottom, binding.previewScroll.getTop());
+        if (narrationOverlayInset > 0)
+            creditVisibleBottom = Math.min(creditVisibleBottom, binding.getRoot().getHeight() - narrationOverlayInset);
+        int creditBottom = Math.max(0, binding.getRoot().getHeight() - binding.bottomNav.getHeight() - creditVisibleBottom) + dp(30);
+        if (creditParams.bottomMargin != creditBottom) {
+            creditParams.bottomMargin = creditBottom;
+            binding.heritageAttribution.setLayoutParams(creditParams);
+        }
         int available = bottom - mapHeaderBottom() - dp(8);
         if (available < dp(44)) { binding.mapControls.setVisibility(View.GONE); return; }
         binding.mapControls.setVisibility(View.VISIBLE);
@@ -670,10 +653,7 @@ public class HeritageMapFragment extends Fragment {
             hideKeyboard();
             renderData();
         });
-        boolean related = "JEONGNEUNG".equals(site.siteId) && !heritagePoints.isEmpty();
-        binding.preview.nearbyPoints.setVisibility(related ? View.VISIBLE : View.GONE);
-        binding.preview.nearbyPoints.setText(getString(R.string.map_nearby_count, heritagePoints.size()));
-        binding.preview.nearbyPoints.setOnClickListener(v -> showHeritagePointList());
+
     }
 
     private void openDetail(String siteId) {
