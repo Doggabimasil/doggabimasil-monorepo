@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original hanok landmark symbol; not an architectural survey. -->
+<!-- App-authored symbolic landmark, not a survey or exact building plan. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="64dp" android:height="56dp" android:viewportWidth="64" android:viewportHeight="56">
-    <path android:fillColor="@color/bg_base" android:fillAlpha="0.6" android:pathData="M3,49 Q32,44 61,49 Q60,54 32,54 Q4,54 3,49Z" />
-    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M9,27 H55 V46 H9Z M6,46 H58 V50 H6Z" />
-    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:strokeLineJoin="round" android:pathData="M3,28 Q15,23 21,13 H43 Q49,23 61,28 L54,32 H10Z" />
-    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M21,13 H43 L45,16 H19Z M5,28 Q32,32 59,28 L54,31 H10Z" />
-    <path android:strokeColor="@color/bg_base" android:strokeWidth="1" android:pathData="M24,17 L19,26 M30,17 L28,28 M36,17 L38,28 M42,17 L47,26" />
-    <path android:fillColor="@color/accent_dokkaebi_soft" android:pathData="M14,34 H25 V43 H14Z M39,34 H50 V43 H39Z M29,33 H35 V46 H29Z" />
-    <path android:strokeColor="@color/text_primary" android:strokeWidth="0.8" android:pathData="M19.5,34 V43 M14,38.5 H25 M44.5,34 V43 M39,38.5 H50 M32,33 V45" />
-    <path android:strokeColor="@color/bg_base" android:strokeWidth="2" android:pathData="M11,32 V46 M27,32 V46 M37,32 V46 M53,32 V46" />
-    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1" android:pathData="M27,48 H37 V51 H27Z M24,51 H40 V54 H24Z" />
+    android:width="40dp" android:height="36dp" android:viewportWidth="64" android:viewportHeight="56">
+    <path android:fillColor="@color/bg_base" android:fillAlpha="0.5" android:pathData="M4,47 Q32,41 60,47 Q56,52 32,52 Q8,52 4,47Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M10,28 L25,32 V46 L10,41Z M25,32 L55,27 V42 L25,47Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:strokeLineJoin="round" android:pathData="M5,28 L17,16 L48,13 Q52,22 60,24 L26,32Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M17,16 L48,13 L49,16 L19,19Z M5,28 L26,32 L60,24 L56,28 L26,35 L9,31Z" />
+    <path android:strokeColor="@color/bg_surface" android:strokeWidth="1" android:pathData="M23,19 L28,29 M31,18 L36,28 M40,17 L45,26" />
+    <path android:fillColor="@color/bg_surface" android:pathData="M14,32 L20,34 V40 L14,38Z M29,36 L35,35 V43 L29,44Z M39,34 L45,33 V42 L39,43Z M49,32 L53,31 V40 L49,41Z" />
+    <path android:strokeColor="@color/text_primary" android:strokeWidth="0.8" android:pathData="M32,36 V43 M42,34 V42 M29,39 L35,38 M39,38 L45,37" />
+    <path android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M25,34 V47 M37,34 V45 M47,32 V43" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1" android:pathData="M8,42 L25,47 L56,42 V46 L25,51 L8,46Z" />
 </vector>
