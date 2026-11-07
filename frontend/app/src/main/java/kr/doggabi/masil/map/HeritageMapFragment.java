@@ -175,7 +175,6 @@ public class HeritageMapFragment extends Fragment {
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
         binding.accountButton.setOnClickListener(v -> showAccount());
         binding.mapTab.setSelected(true);
-        binding.mapTab.setOnClickListener(v -> showMainMap());
         binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
@@ -779,15 +778,6 @@ public class HeritageMapFragment extends Fragment {
         if (MapSelection.find(all, siteId) == null) return false;
         openDetail(siteId);
         return true;
-    }
-
-    /** 하단 '지도' 탭: 목록·상세·미리보기를 모두 닫고 메인 지도 화면으로 돌아간다. 듣던 해설은 미니 플레이어로 계속된다. */
-    private void showMainMap() {
-        hideKeyboard();
-        model.selection.listMode = false;
-        model.selection.candidateSiteId = null;
-        if (detailSiteId != null) closeDetail();
-        else { previewSuppressed = false; renderData(); }
     }
 
     private void closeDetail() {
