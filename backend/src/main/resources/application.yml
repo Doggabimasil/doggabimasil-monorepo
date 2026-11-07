@@ -1,4 +1,14 @@
 doggabi:
+  ai:
+    request-hmac-key: ${AI_REQUEST_HMAC_KEY:}
+    presence:
+      config: ${AI_PRESENCE_CONFIG:}
+    rag:
+      mode: ${AI_RAG_MODE:disabled}
+      python: ${AI_RAG_PYTHON:}
+      worker: ${AI_RAG_WORKER:}
+      manifest: ${AI_CONTENT_MANIFEST:}
+      context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
   db:
     # DB 파일 위치: 배포 VM에서는 DB_PATH 환경변수로 영구 디스크의 절대 경로를 반드시 지정 (미지정 시 시작 실패)
     # 로컬 기본값은 application-local.yml
@@ -9,6 +19,19 @@ doggabi:
   terms:
     # 앱이 보여 주는 약관 버전 (앱 Consents.TERMS_VERSION과 같아야 가입 가능). 약관 확정 시 함께 올린다.
     version: draft-2026-11
+  voice:
+    # 인물 목소리 음성(Gemini TTS). 키는 서버 환경에만 두고 둘 중 하나만 설정한다(없으면 음성 API만 503).
+    api-key: ${GEMINI_API_KEY:}
+    api-key-file: ${GEMINI_API_KEY_FILE:}   # 저장소 밖 키 파일의 절대 경로
+    endpoint: https://generativelanguage.googleapis.com/v1beta
+    model: ${VOICE_MODEL:gemini-3.8-flash-tts}
+    timeout-seconds: 20                      # 답변 첫 음성 20초 대체 정책과 같은 상한
+    max-chars: 500                           # 답변(최대 3문장)·해설 문단 단위
+    per-minute: 6                            # 사용자별 생성 시도 한도 (캐시 재생은 제외)
+    per-day: 60
+    cache-entries: 64                        # 같은 문장 재생용 메모리 캐시 개수
+    personas:
+      jeongneung: ${VOICE_JEONGNEUNG:Kore}   # 정릉 신덕왕후 목소리(Gemini 기본 목소리 이름)
 
 spring:
   application:

@@ -47,6 +47,10 @@ secrets/
 *firebase-adminsdk*.json
 serviceAccountKey.json
 
+
 # Python operations tooling
+### Python RAG adapter / local API store lock ###
 __pycache__/
 *.pyc
+*.py[cod]
+*.ai.lock
