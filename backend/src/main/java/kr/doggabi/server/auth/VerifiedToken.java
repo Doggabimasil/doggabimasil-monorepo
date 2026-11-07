@@ -6,7 +6,8 @@ package kr.doggabi.server.auth;
  * @param provider "google" · "email" (그 밖의 로그인 방식은 null)
  * @param name     Google 계정 이름 (없으면 null)
  */
-public record VerifiedToken(String uid, String email, boolean emailVerified, String provider, String name) {
+public record VerifiedToken(String uid, String email, boolean emailVerified, String provider, String name, long authenticatedAt) {
+ public VerifiedToken(String uid, String email, boolean emailVerified, String provider, String name) { this(uid,email,emailVerified,provider,name,0); }
 
 	public static final String PROVIDER_GOOGLE = "google";
 	public static final String PROVIDER_EMAIL = "email";
