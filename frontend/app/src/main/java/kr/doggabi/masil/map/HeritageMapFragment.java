@@ -449,12 +449,11 @@ public class HeritageMapFragment extends Fragment {
     private boolean showHeritagePoints() {
         return binding != null && model != null && map != null && !authFailed && !mapProblem
                 && !model.selection.listMode && overlayAllowsPreview && detailSiteId == null
-                && "JEONGNEUNG".equals(model.selection.candidateSiteId)
                 && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
     }
 
     private boolean canReadHeritagePoints() {
-        return binding != null && model != null && "JEONGNEUNG".equals(model.selection.candidateSiteId)
+        return binding != null && model != null
                 && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
     }
 
@@ -465,7 +464,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void showHeritagePoint(HeritagePoint point) {
-        if (!canReadHeritagePoints() || !point.siteId.equals(model.selection.candidateSiteId)) return;
+        if (!canReadHeritagePoints() || MapSelection.find(visibleSites, point.siteId) == null) return;
         if (heritageDialog != null) heritageDialog.dismiss();
         heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
                 .setMessage(point.description)
