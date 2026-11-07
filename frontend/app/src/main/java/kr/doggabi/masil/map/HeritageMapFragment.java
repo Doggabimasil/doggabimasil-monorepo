@@ -157,6 +157,8 @@ public class HeritageMapFragment extends Fragment {
             }
         });
         binding.retryMap.setOnClickListener(v -> connectMap(true));
+        // 미리보기 카드를 아래로 밀면 닫는다(지도 빈 곳을 누른 것과 같은 결과).
+        binding.previewScroll.setOnDismissListener(() -> { model.selection.candidateSiteId = null; renderData(); });
         binding.previewScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         binding.getRoot().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         connectMap(false);
