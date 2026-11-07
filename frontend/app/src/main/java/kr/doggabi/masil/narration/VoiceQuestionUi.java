@@ -306,6 +306,12 @@ final class VoiceQuestionUi {
         apply.setOnClickListener(v -> {
             ((TextView)activity.findViewById(R.id.answer_text)).setTextSize(size[0]);
             ((TextView)activity.findViewById(R.id.my_question)).setTextSize(size[0]);
+            LinearLayout history = activity.findViewById(R.id.chat_history);
+            for (int i = 0; i < history.getChildCount(); i++) {
+                View turn = history.getChildAt(i);
+                ((TextView)turn.findViewById(R.id.archive_question)).setTextSize(size[0]);
+                ((TextView)turn.findViewById(R.id.archive_answer)).setTextSize(size[0]);
+            }
             fontSize = size[0]; voiceSpeed = rate[0]; host.speed(rate[0]); dialog.dismiss();
         });
         dialog.show();

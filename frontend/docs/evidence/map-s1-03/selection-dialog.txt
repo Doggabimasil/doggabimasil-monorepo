@@ -1,0 +1,4 @@
+kr.doggabi.masil:id/alertTitle 의릉(으)로 장소를 바꿀까요?  [154,765][705,834] true
+android:id/message 변경을 확인한 뒤 선택한 장소로 이동해요. 해설은 자동으로 시작되지 않아요.  [91,876][989,994] true
+android:id/button2 취소  [536,1039][704,1165] true
+android:id/button1 변경하기  [725,1039][926,1165] true

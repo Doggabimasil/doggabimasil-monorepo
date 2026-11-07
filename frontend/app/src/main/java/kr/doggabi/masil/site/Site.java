@@ -4,10 +4,11 @@ package kr.doggabi.masil.site;
 public final class Site {
     public final String siteId, name, categoryCode, persona, coordinateStatus;
     public final double lat, lng;
+    public final SiteStory story;
 
-    Site(String id, String name, double lat, double lng, String category, String persona, String status) {
+    Site(String id, String name, double lat, double lng, String category, String persona, String status, SiteStory story) {
         this.siteId = id; this.name = name; this.lat = lat; this.lng = lng;
-        this.categoryCode = category; this.persona = persona; this.coordinateStatus = status;
+        this.categoryCode = category; this.persona = persona; this.coordinateStatus = status; this.story = story;
     }
     public boolean provisional() { return "PROVISIONAL".equals(coordinateStatus); }
     public String categoryLabel() { return "ROYAL_TOMB".equals(categoryCode) ? "왕릉" : "역사 공간"; }

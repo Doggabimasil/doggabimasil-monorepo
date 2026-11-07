@@ -44,6 +44,7 @@ import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.NaverMapSdk;
 
 import kr.doggabi.masil.HomeActivity;
+import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.auth.StartActivity;
@@ -62,22 +63,25 @@ public class HeritageMapFragment extends Fragment {
     // Initial UX threshold only, separate from GPS and HTTP timeouts.
     private static final long MAP_WAIT_MS = 10_000L;
 
+    private String selectedStorySiteId, selectedStoryId;
     private FragmentHeritageMapBinding binding;
     private NaverMap map;
     private NaverMapSdk sdk;
     private NaverMapSdk.OnAuthFailedListener authListener;
     private NaverMap.OnLoadListener loadListener;
+    private NaverMap.OnCameraChangeListener heritageCameraListener;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int generation;
     private MapViewModel model;
     private SiteMarkerRenderer markers;
+    private HeritagePointRenderer heritageMarkers;
+    private List<HeritagePoint> heritagePoints = Collections.emptyList();
+    private androidx.appcompat.app.AlertDialog heritageDialog;
     private SiteRepository.State data;
     private List<Site> visibleSites = Collections.emptyList();
     private CameraPosition restoredCamera;
     private boolean mapProblem, initialFitScheduled;
     private OnBackPressedCallback previewBack;
-    /** 상세에서 해설로 넘어갈 때의 스크롤 위치. 해설에서 돌아오면 같은 자리를 보여준다. */
-    private int detailReturnScrollY;
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
     private boolean authFailed;
     private boolean previewSuppressed, overlayAllowsPreview = true;
@@ -87,6 +91,9 @@ public class HeritageMapFragment extends Fragment {
     private NarrationViewModel narration;
     private final List<View> topicCards = new ArrayList<>();
     private String topicSiteId;
+    private androidx.appcompat.app.AlertDialog placeChangeDialog;
+    private boolean collectionPlaceChangePending;
+    private long scheduledMapFocus = -1;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -104,9 +111,25 @@ public class HeritageMapFragment extends Fragment {
             narration.topicPlayback().observe(getViewLifecycleOwner(), this::renderTopics);
         }
         markers = new SiteMarkerRenderer(requireContext());
+        try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-map-points-v2.json")) {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+            heritagePoints = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
+            heritagePoints = Collections.emptyList();
+            android.util.Log.w("HeritageMap", "Internal landmark data unavailable");
+        }
+        heritageMarkers = new HeritagePointRenderer(requireContext(), heritagePoints, this::showHeritagePoint);
+        binding.heritageAttribution.setOnClickListener(v -> showHeritageSources());
         if (savedInstanceState != null) {
+            selectedStorySiteId = savedInstanceState.getString("selectedStorySiteId");
+            selectedStoryId = savedInstanceState.getString("selectedStoryId");
             previewSuppressed = savedInstanceState.getBoolean("previewSuppressed");
             detailSiteId = savedInstanceState.getString("detailSiteId");
+            String pendingFocus = savedInstanceState.getString("pendingMapFocus");
+            if (pendingFocus != null) model.mapFocus.request(pendingFocus);
             model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
@@ -122,6 +145,7 @@ public class HeritageMapFragment extends Fragment {
         binding.searchInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (binding.searchInput.hasFocus()) model.mapFocus.cancel();
                 model.selection.query = s.toString(); renderData();
             }
             public void afterTextChanged(Editable text) { }
@@ -137,7 +161,15 @@ public class HeritageMapFragment extends Fragment {
             }
         };
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), previewBack);
-        model.state().observe(getViewLifecycleOwner(), state -> { data = state; renderData(); });
+        model.state().observe(getViewLifecycleOwner(), state -> {
+            if (data != null && data.response != state.response) {
+                cancelLocationStart();
+                cancelPlaceChange();
+            }
+            data = state; renderData();
+        });
+        getParentFragmentManager().setFragmentResultListener(HomeActivity.MAP_FOCUS_RESULT,
+                getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(HomeActivity.EXTRA_MAP_SITE_ID)));
         binding.categoryAll.setOnClickListener(v -> selectCategory(0, true));
         binding.categoryTombs.setOnClickListener(v -> selectCategory(1, true));
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
@@ -146,10 +178,10 @@ public class HeritageMapFragment extends Fragment {
         binding.mapTab.setOnClickListener(v -> showMainMap());
         binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
-        binding.collectionTab.setOnClickListener(v -> notice(R.string.map_collection_pending));
+        binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
-        binding.zoomIn.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
-        binding.zoomOut.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
+        binding.zoomIn.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
+        binding.zoomOut.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
         binding.north.setOnClickListener(v -> {
             if (map != null) {
                 CameraPosition camera = map.getCameraPosition();
@@ -166,6 +198,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void selectCategory(int next, boolean announce) {
+        if (announce) model.mapFocus.cancel();
         model.selection.category = next;
         TextView[] chips = {binding.categoryAll, binding.categoryTombs, binding.categoryHistoric};
         for (int i = 0; i < chips.length; i++) {
@@ -233,6 +266,10 @@ public class HeritageMapFragment extends Fragment {
         }
         if (child == null) {
             NaverMapOptions options = new NaverMapOptions()
+                    .locale(java.util.Locale.KOREAN)
+                    .mapType(NaverMap.MapType.Basic)
+                    .nightModeEnabled(true)
+                    .symbolScale(1f)
                     .camera(previousCamera == null ? INITIAL_CAMERA : previousCamera);
             child = MapFragment.newInstance(options);
             fm.beginTransaction().add(R.id.naverMapHost, child).commitNow();
@@ -240,8 +277,17 @@ public class HeritageMapFragment extends Fragment {
         child.getMapAsync(ready -> {
             if (!current(request) || authFailed) return;
             map = ready;
-            ready.setMapType(NaverMap.MapType.Navi);
-            ready.setNightModeEnabled(true);
+            heritageCameraListener = (reason, animated) -> {
+                if (reason == CameraUpdate.REASON_GESTURE) {
+                    model.selection.cameraFitted = true;
+                    model.mapFocus.cancel();
+                }
+                updateHeritageAttribution();
+            };
+            ready.addOnCameraChangeListener(heritageCameraListener);
+            ready.setLocale(java.util.Locale.KOREAN);
+            applyBuiltInWayfinding(ready);
+            applyWayfindingStyle(ready, request);
             ready.getUiSettings().setZoomControlEnabled(false);
             ready.getUiSettings().setCompassEnabled(false);
             ready.getUiSettings().setLocationButtonEnabled(false);
@@ -250,7 +296,7 @@ public class HeritageMapFragment extends Fragment {
             if (restoredCamera != null) {
                 ready.moveCamera(CameraUpdate.toCameraPosition(restoredCamera)); restoredCamera = null;
             }
-            ready.setOnMapClickListener((point, position) -> { model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
+            ready.setOnMapClickListener((point, position) -> { model.mapFocus.cancel(); model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
             renderData();
             controlsEnabled(true);
             loadListener = () -> {
@@ -280,6 +326,43 @@ public class HeritageMapFragment extends Fragment {
         binding.searchInput.clearFocus();
     }
 
+    /** A useful map remains available even when a published style is absent or unavailable. */
+    private void applyBuiltInWayfinding(NaverMap ready) {
+        ready.setCustomStyleId("");
+        // Navi does not support the transit layer. Basic supports walking context and transit.
+        ready.setMapType(NaverMap.MapType.Basic);
+        ready.setNightModeEnabled(true);
+        ready.setLocale(java.util.Locale.KOREAN);
+        ready.setSymbolScale(1f);
+        ready.setIndoorEnabled(false);
+        ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
+        ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRANSIT, true);
+    }
+
+    private void applyWayfindingStyle(NaverMap ready, int request) {
+        String styleId = BuildConfig.NAVER_MAP_STYLE_ID;
+        if (styleId.isEmpty()) {
+            if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Built-in wayfinding labels enabled");
+            return;
+        }
+        // The published team style controls category visibility. Keep built-in labels while loading.
+        // Custom styles override map type/layers/night mode; configure their transit categories in the editor.
+        ready.setCustomStyleId(styleId, new NaverMap.OnCustomStyleLoadCallback() {
+            @Override public void onCustomStyleLoaded() {
+                if (!current(request) || map != ready) return;
+                ready.setLocale(java.util.Locale.KOREAN);
+                ready.setSymbolScale(1f);
+                if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Published wayfinding style loaded; labels enabled");
+            }
+            @Override public void onCustomStyleLoadFailed(@NonNull Exception exception) {
+                if (!current(request) || map != ready) return;
+                applyBuiltInWayfinding(ready);
+                if (BuildConfig.DEBUG) android.util.Log.w("MapWayfinding", "Published style unavailable; built-in wayfinding labels enabled");
+                notice(R.string.map_region_labels_failed);
+            }
+        });
+    }
+
     private void renderData() {
         if (binding == null || model == null) return;
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
@@ -290,11 +373,15 @@ public class HeritageMapFragment extends Fragment {
                 ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
         binding.refreshSites.setEnabled(data != null && !data.loading);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
+        // Keep recovery/list navigation available when the map or data fails, without
+        // covering the normal map with development counts and refresh controls.
+        binding.resultBar.setVisibility(mapProblem || model.selection.listMode
+                || (data != null && data.error != null) ? View.VISIBLE : View.GONE);
         List<String> notices = new ArrayList<>();
-        if (model.fixture) notices.add(getString(R.string.site_dev));
-        else if (all.stream().anyMatch(Site::provisional)) notices.add(getString(R.string.site_provisional));
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
+        if (data != null && !data.loading && data.error != null && data.response == null)
+            notices.add(getString(R.string.site_no_cache));
         if (data != null && data.cacheWriteFailed) notices.add(getString(R.string.site_cache_failed));
         binding.dataNotice.setText(android.text.TextUtils.join("\n", notices));
         binding.dataNotice.setVisibility(notices.isEmpty() ? View.GONE : View.VISIBLE);
@@ -323,6 +410,8 @@ public class HeritageMapFragment extends Fragment {
         boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible;
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
         binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
+        if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints(), visibleSites);
+        updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
             if (child != binding.detail.getRoot()) child.setImportantForAccessibility(detailVisible
@@ -334,7 +423,7 @@ public class HeritageMapFragment extends Fragment {
         updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
-            markers.render(map, visibleSites, model.selection.candidateSiteId, this::onSitePreviewSelected);
+            markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
             int request = generation;
             binding.naverMapHost.post(() -> { if (current(request)) updateMapPadding(); });
             if (!all.isEmpty() && !model.selection.cameraFitted && !initialFitScheduled) {
@@ -343,13 +432,71 @@ public class HeritageMapFragment extends Fragment {
                     initialFitScheduled = false;
                     if (!current(request) || map == null || model.selection.cameraFitted) return;
                     List<LatLng> positions = new ArrayList<>();
-                    for (Site site : all) positions.add(new LatLng(site.lat, site.lng));
+                    for (Site site : all) {
+                        SiteMapCoordinates.Position position = SiteMapCoordinates.resolve(site, heritagePoints);
+                        positions.add(new LatLng(position.lat, position.lng));
+                    }
                     if (positions.size() == 1) map.moveCamera(CameraUpdate.scrollAndZoomTo(positions.get(0), 15));
                     else map.moveCamera(CameraUpdate.fitBounds(LatLngBounds.from(positions), dp(44)));
                     model.selection.cameraFitted = true;
                 });
             }
+            scheduleMapFocus(all);
         }
+    }
+
+    private void browseFromCollection(String siteId) {
+        if (!MapFocusRequest.isKnownSite(siteId)) return;
+        model.mapFocus.cancel();
+        cancelPlaceChange();
+        cancelLocationStart();
+        detailSiteId = null;
+        previewSuppressed = true;
+        model.selection.listMode = false;
+        model.selection.query = "";
+        selectCategory(0, false);
+        binding.searchInput.setText("");
+        model.selection.cameraFitted = true;
+        model.mapFocus.request(siteId);
+        if (getActivity() instanceof NarrationActivity) ((NarrationActivity) getActivity()).onMapCandidateSelected();
+        hideKeyboard();
+        renderData();
+    }
+
+    private void scheduleMapFocus(List<Site> all) {
+        if (model.mapFocus.pendingSiteId() == null || mapProblem || !map.isLoaded()) return;
+        Site target = model.mapFocus.resolve(all);
+        if (target == null) {
+            if (data != null && !data.loading && data.response != null) {
+                model.mapFocus.cancel();
+                notice(R.string.site_error);
+            }
+            return;
+        }
+        long ticket = model.mapFocus.ticket();
+        if (scheduledMapFocus == ticket) return;
+        scheduledMapFocus = ticket;
+        int request = generation;
+        androidx.core.view.OneShotPreDrawListener.add(binding.getRoot(), () -> {
+            if (!current(request) || map == null || authFailed || mapProblem
+                    || model.mapFocus.pendingSiteId() == null || model.mapFocus.ticket() != ticket) {
+                if (scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                return;
+            }
+            updateMapPadding();
+            SiteMapCoordinates.Position position = SiteMapCoordinates.resolve(target, heritagePoints);
+            map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(new LatLng(position.lat, position.lng), 16))
+                    .animate(com.naver.maps.map.CameraAnimation.Easing, 350)
+                    .finishCallback(() -> {
+                        if (current(request)) {
+                            model.mapFocus.consume(ticket);
+                            if (scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                        }
+                    })
+                    .cancelCallback(() -> {
+                        if (current(request) && scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                    }));
+        });
     }
 
     private int paddingTop = -1, paddingRight = -1, paddingBottom = -1;
@@ -357,7 +504,7 @@ public class HeritageMapFragment extends Fragment {
         if (binding == null || map == null) return;
         boolean selected = binding.previewScroll.getVisibility() == View.VISIBLE;
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        int top = binding.resultBar.getBottom();
+        int top = mapHeaderBottom();
         boolean horizontalControls = binding.mapControls instanceof android.widget.LinearLayout
                 && ((android.widget.LinearLayout) binding.mapControls).getOrientation() == android.widget.LinearLayout.HORIZONTAL;
         if (horizontalControls && binding.mapControls.getVisibility() == View.VISIBLE) top += dp(52);
@@ -370,6 +517,72 @@ public class HeritageMapFragment extends Fragment {
             paddingTop = top; paddingRight = right; paddingBottom = bottom;
             map.setContentPadding(0, top, right, bottom);
         }
+    }
+
+    private int mapHeaderBottom() {
+        return binding.resultBar.getVisibility() == View.VISIBLE
+                ? Math.max(binding.mapHeader.getBottom(), binding.resultBar.getBottom())
+                : binding.mapHeader.getBottom();
+    }
+
+    private boolean showHeritagePoints() {
+        return binding != null && model != null && map != null && !authFailed && !mapProblem
+                && !model.selection.listMode && overlayAllowsPreview && detailSiteId == null
+                && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+    }
+
+    private boolean canReadHeritagePoints() {
+        return binding != null && model != null
+                && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+    }
+
+    private void updateHeritageAttribution() {
+        if (binding == null) return;
+        binding.heritageAttribution.setVisibility(showHeritagePoints()
+                && map.getCameraPosition().zoom >= HeritagePointRenderer.MIN_ZOOM ? View.VISIBLE : View.GONE);
+    }
+
+    private void showHeritagePoint(HeritagePoint point) {
+        if (!canReadHeritagePoints() || MapSelection.find(visibleSites, point.siteId) == null) return;
+        if (heritageDialog != null) heritageDialog.dismiss();
+        kr.doggabi.masil.databinding.DialogHeritagePointBinding content =
+                kr.doggabi.masil.databinding.DialogHeritagePointBinding.inflate(getLayoutInflater());
+        content.description.setText(point.description);
+        int photo = HeritagePointArtwork.photo(point.id);
+        if (photo != 0) {
+            content.photo.setImageResource(photo);
+            content.photo.setContentDescription(point.name);
+            content.photo.setVisibility(View.VISIBLE);
+        } else {
+            android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) content.description.getLayoutParams();
+            params.topMargin = 0;
+            content.description.setLayoutParams(params);
+        }
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
+                .setView(content.getRoot())
+                .setPositiveButton(R.string.map_close, null).create();
+        heritageDialog.show();
+    }
+
+    private void showHeritageSources() {
+        String links = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors · ODbL</a>";
+        for (HeritagePoint point : heritagePoints)
+            links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">"
+                    + android.text.TextUtils.htmlEncode(point.name) + " · 지도 위치</a>";
+        links += "<br><br><a href=\"https://mediahub.seoul.go.kr/archives/1278554\">서울시 내 손안에 서울 · 관람 지점 설명</a>"
+                + "<br><br>홍살문 " + HeritagePointArtwork.credit("JEONGNEUNG-HONGSALMUN")
+                + "<br><br>정자각 " + HeritagePointArtwork.credit("JEONGNEUNG-JEONGJAGAK")
+                + "<br><br>사진은 축소본을 사용하며 화면에서 원본 비율을 유지해 표시합니다.";
+        TextView credit = new TextView(requireContext());
+        credit.setPadding(dp(24), dp(12), dp(24), dp(12));
+        credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));
+        credit.setMovementMethod(LinkMovementMethod.getInstance());
+        androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(requireContext());
+        scroll.addView(credit);
+        if (heritageDialog != null) heritageDialog.dismiss();
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.map_heritage_sources)
+                .setView(scroll).setPositiveButton(R.string.map_close, null).create();
+        heritageDialog.show();
     }
 
     /** Keep map controls and place cards above the actual player/sheet bounds. */
@@ -386,7 +599,20 @@ public class HeritageMapFragment extends Fragment {
         int bottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
         if (binding.previewScroll.getVisibility() == View.VISIBLE) bottom = Math.min(bottom, binding.previewScroll.getTop());
         if (narrationOverlayInset > 0) bottom = Math.min(bottom, binding.getRoot().getHeight() - narrationOverlayInset);
-        int available = bottom - binding.resultBar.getBottom() - dp(8);
+        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams creditParams =
+                (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) binding.heritageAttribution.getLayoutParams();
+        int creditVisibleBottom = binding.getRoot().getHeight() - binding.bottomNav.getHeight();
+        if (getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE
+                && binding.previewScroll.getVisibility() == View.VISIBLE)
+            creditVisibleBottom = Math.min(creditVisibleBottom, binding.previewScroll.getTop());
+        if (narrationOverlayInset > 0)
+            creditVisibleBottom = Math.min(creditVisibleBottom, binding.getRoot().getHeight() - narrationOverlayInset);
+        int creditBottom = Math.max(0, binding.getRoot().getHeight() - binding.bottomNav.getHeight() - creditVisibleBottom) + dp(30);
+        if (creditParams.bottomMargin != creditBottom) {
+            creditParams.bottomMargin = creditBottom;
+            binding.heritageAttribution.setLayoutParams(creditParams);
+        }
+        int available = bottom - mapHeaderBottom() - dp(8);
         if (available < dp(44)) { binding.mapControls.setVisibility(View.GONE); return; }
         binding.mapControls.setVisibility(View.VISIBLE);
         if (!(binding.mapControls instanceof android.widget.LinearLayout)) return;
@@ -443,8 +669,68 @@ public class HeritageMapFragment extends Fragment {
         return getString(R.string.site_error);
     }
 
+    private void onMapMarkerSelected(String id) {
+        model.mapFocus.cancel();
+        requestPlaceSelection(id);
+    }
+
     private void onSitePreviewSelected(String id) {
-        model.selection.select(visibleSites, id);
+        model.mapFocus.cancel();
+        requestPlaceSelection(id);
+    }
+
+    private void requestPlaceSelection(String id) {
+        cancelPlaceChange();
+        if (!model.selection.stage(visibleSites, id)) return;
+        long ticket = model.selection.pendingTicket();
+        NarrationActivity host = getActivity() instanceof NarrationActivity ? (NarrationActivity) getActivity() : null;
+        boolean discard = host != null && host.hasSessionForOtherPlace(id);
+        boolean changed = model.selection.candidateSiteId != null && !id.equals(model.selection.candidateSiteId);
+        Runnable commit = () -> {
+            if (binding == null || !model.selection.commitStaged(visibleSites, ticket)) return;
+            collectionPlaceChangePending = false;
+            if (discard) host.discardForPlaceChange();
+            if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
+            applyPlaceSelection();
+        };
+        Runnable cancelled = () -> {
+            if (model != null && model.selection.pendingTicket() == ticket) {
+                collectionPlaceChangePending = false;
+                model.selection.cancelStaged();
+            }
+        };
+        if (!changed && !discard) { commit.run(); return; }
+        if (host != null) host.pauseForPlaceChange();
+        if (discard) {
+            // Collection owns save eligibility and the save/discard/cancel result. Selection is
+            // unchanged while loading, previewing or saving, and changes only after success/discard.
+            collectionPlaceChangePending = true;
+            host.confirmPlaceChange(commit, cancelled);
+            return;
+        }
+        Site target = MapSelection.find(visibleSites, id);
+        placeChangeDialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.site_change_title, target.name))
+                .setMessage(R.string.site_change_body)
+                .setNegativeButton(R.string.site_change_cancel, (d, which) -> cancelled.run())
+                .setPositiveButton(R.string.site_change_confirm, (d, which) -> commit.run())
+                .create();
+        placeChangeDialog.setOnDismissListener(d -> { cancelled.run(); placeChangeDialog = null; });
+        placeChangeDialog.show();
+    }
+
+    private void cancelPlaceChange() {
+        if (model != null) model.selection.cancelStaged();
+        boolean cancelCollection = collectionPlaceChangePending;
+        collectionPlaceChangePending = false;
+        if (cancelCollection && getActivity() instanceof NarrationActivity) {
+            ((NarrationActivity) getActivity()).cancelPendingPlaceChange();
+        }
+        if (placeChangeDialog != null) placeChangeDialog.dismiss();
+        placeChangeDialog = null;
+    }
+
+    private void applyPlaceSelection() {
         previewSuppressed = false;
         if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onMapCandidateSelected();
         hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
@@ -458,9 +744,16 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
+        binding.preview.closePreview.setOnClickListener(v -> {
+            previewSuppressed = true;
+            hideKeyboard();
+            renderData();
+        });
+
     }
 
     private void openDetail(String siteId) {
+        model.mapFocus.cancel();
         if (siteId == null) { notice(R.string.map_select_for_narration); return; }
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
         if (MapSelection.find(all, siteId) == null) { notice(R.string.site_error); return; }
@@ -472,14 +765,19 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailBack.requestFocus();
     }
 
-    /** 해설 플레이어에서 뒤로 왔을 때, 해설을 열었던 장소 상세를 같은 스크롤 위치로 다시 연다. */
+    /**
+     * 해설 플레이어에서 뒤로 왔을 때 해설을 열었던 장소 상세를 보여준다.
+     * 해설은 상세를 열어 둔 채 그 위에 뜨므로, 상세가 열려 있으면 플레이어만 내려 같은 스크롤 위치가 그대로 보인다.
+     */
     public boolean returnToDetail(String siteId) {
         if (binding == null) return false;
+        if (siteId.equals(detailSiteId)) {
+            if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onPlaceDetailOpened();
+            return true;
+        }
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
         if (MapSelection.find(all, siteId) == null) return false;
         openDetail(siteId);
-        int y = detailReturnScrollY;
-        binding.detail.detailScroll.post(() -> { if (binding != null) binding.detail.detailScroll.scrollTo(0, y); });
         return true;
     }
 
@@ -493,6 +791,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void closeDetail() {
+        cancelLocationStart();
         detailSiteId = null;
         previewSuppressed = false;
         renderData();
@@ -500,14 +799,16 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void bindDetail(Site site) {
-        boolean ready = "JEONGNEUNG".equals(site.siteId);
+        boolean ready = site.story != null && site.story.hasBundledAudio(site.siteId);
+        boolean selected = ready && site.siteId.equals(selectedStorySiteId) && site.story.storyId.equals(selectedStoryId);
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
         binding.detail.detailName.setText(site.name);
         binding.detail.detailSubtitle.setText(SiteArtwork.subtitle(site));
         binding.detail.detailAddress.setText(SiteArtwork.address(site.siteId));
         binding.detail.detailBannerTitle.setText(getString(R.string.site_detail_banner, site.name));
-        binding.detail.detailChapterTitle.setText(ready ? kr.doggabi.masil.site.StoryContent.jeongneung().title : getString(R.string.site_story_pending));
-        binding.detail.detailChapterMeta.setText(ready ? R.string.site_story_ready : R.string.map_narration_not_ready);
+        binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
+        binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_choose_story) : R.string.map_narration_not_ready);
+        binding.detail.detailChapter.setSelected(selected);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
@@ -516,7 +817,7 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailSave.setOnClickListener(v -> savePending(site));
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
-        binding.detail.detailChapter.setOnClickListener(v -> openNarration(site.siteId));
+        binding.detail.detailChapter.setOnClickListener(v -> { selectedStorySiteId = site.siteId; selectedStoryId = site.story.storyId; bindDetail(site); });
         bindTopics(site.siteId, ready);
     }
 
@@ -557,11 +858,7 @@ public class HeritageMapFragment extends Fragment {
             return;
         }
         hideKeyboard();
-        detailReturnScrollY = binding.detail.detailScroll.getScrollY();
-        detailSiteId = null;
-        previewSuppressed = true;
-        model.selection.listMode = false;
-        renderData();
+        // 기본 해설과 같이 상세·목록은 그대로 두고 플레이어를 그 위에 띄운다.
         ((NarrationActivity) requireActivity()).startTopic(topic.narrationId);
     }
 
@@ -631,18 +928,22 @@ public class HeritageMapFragment extends Fragment {
         } else if (!"JEONGNEUNG".equals(siteId)) {
             notice(R.string.map_narration_not_ready);
         } else {
+            Site site = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
+            kr.doggabi.masil.site.StoryContent content = kr.doggabi.masil.site.StoryContent.fromSite(site);
+            if (content == null) { notice(R.string.map_narration_not_ready); return; }
+            if (!siteId.equals(selectedStorySiteId) || !content.storyId.equals(selectedStoryId)) {
+                notice(R.string.location_choose_story); return;
+            }
             hideKeyboard();
-            detailReturnScrollY = binding.detail.detailScroll.getScrollY();
-            detailSiteId = null;
-            previewSuppressed = true;
-            model.selection.listMode = false;
-            renderData();
+            // Keep detail/list/query intact while permission is pending and behind the player.
             if (requireActivity() instanceof NarrationActivity) {
-                ((NarrationActivity) requireActivity()).startNarration(siteId);
-            } else {
-                startActivity(new Intent(requireContext(), NarrationActivity.class));
+                ((NarrationActivity) requireActivity()).startNarration(content);
             }
         }
+    }
+
+    private void cancelLocationStart() {
+        if (getActivity() instanceof NarrationActivity) ((NarrationActivity) getActivity()).cancelLocationStart();
     }
 
     private boolean current(int request) { return binding != null && request == generation; }
@@ -672,15 +973,20 @@ public class HeritageMapFragment extends Fragment {
         handler.removeCallbacksAndMessages(null);
         if (map != null) {
             if (loadListener != null) map.removeOnLoadListener(loadListener);
+            if (heritageCameraListener != null) map.removeOnCameraChangeListener(heritageCameraListener);
             map.setOnMapClickListener(null);
         }
         if (sdk != null && sdk.getOnAuthFailedListener() == authListener) sdk.setOnAuthFailedListener(null);
         loadListener = null;
+        heritageCameraListener = null;
         authListener = null;
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putString("pendingMapFocus", model.mapFocus.pendingSiteId());
+        outState.putString("selectedStorySiteId", selectedStorySiteId);
+        outState.putString("selectedStoryId", selectedStoryId);
         outState.putBoolean("previewSuppressed", previewSuppressed);
         outState.putString("detailSiteId", detailSiteId);
         outState.putInt(STATE_CATEGORY, model.selection.category);
@@ -694,11 +1000,24 @@ public class HeritageMapFragment extends Fragment {
     }
 
     @Override
+    public void onStop() {
+        cancelPlaceChange();
+        super.onStop();
+    }
+
+    @Override
     public void onDestroyView() {
+        cancelPlaceChange();
+        cancelLocationStart();
         generation++;
+        scheduledMapFocus = -1;
         initialFitScheduled = false;
         if (map != null) restoredCamera = map.getCameraPosition();
         if (markers != null) markers.clear();
+        if (heritageMarkers != null) heritageMarkers.clear();
+        if (heritageDialog != null) heritageDialog.dismiss();
+        heritageDialog = null;
+        heritageMarkers = null;
         markers = null;
         releaseListeners();
         map = null;

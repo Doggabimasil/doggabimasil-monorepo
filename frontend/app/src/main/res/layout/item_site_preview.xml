@@ -11,6 +11,9 @@
             <TextView android:id="@+id/category" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_muted" android:layout_marginTop="4dp" />
         </LinearLayout>
         <ImageButton android:id="@+id/save" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:background="@drawable/bg_icon_button" android:src="@drawable/yeon_bookmark" android:contentDescription="@string/site_save" />
+        <ImageButton android:id="@+id/closePreview" android:layout_width="48dp" android:layout_height="48dp"
+            android:padding="12dp" android:background="@drawable/bg_icon_button" android:src="@drawable/ic_close"
+            android:contentDescription="@string/map_close" />
     </LinearLayout>
     <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:scrollbars="none">
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
@@ -19,6 +22,7 @@
         </LinearLayout>
     </HorizontalScrollView>
     <TextView android:id="@+id/persona" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textSize="13sp" />
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="14dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/directions" style="@style/Doggabi.Button" android:layout_width="0dp" android:layout_weight="1" android:layout_height="54dp" android:textSize="16sp" android:text="@string/site_directions" />
         <com.google.android.material.button.MaterialButton android:id="@+id/details" style="@style/Doggabi.Button.Primary" android:layout_width="0dp" android:layout_weight="1" android:layout_height="54dp" android:layout_marginStart="10dp" android:text="@string/site_details" />

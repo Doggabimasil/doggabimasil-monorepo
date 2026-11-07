@@ -1,11 +1,8 @@
 package kr.doggabi.masil.narration;
 
-import android.content.ActivityNotFoundException;
 import android.Manifest;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -40,12 +37,12 @@ import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.DecimalFormat;
-import java.util.List;
 import java.util.Locale;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.narration.NarrationViewModel.Mode;
 import kr.doggabi.masil.chat.AnswerSource;
+import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.AnswerStatus;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
@@ -64,6 +61,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private final DecimalFormat speedFormat = new DecimalFormat("0.0#");
 
+    private kr.doggabi.masil.location.LocationPermissionController locationPermission;
     private NarrationViewModel model;
     private StoryContent story;
     private NarrationPlayer player;
@@ -102,6 +100,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
+    private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -122,9 +121,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
             else if (model.mode == Mode.EXPANDED) leaveExpandedPlayer();
-            else {
-                model.stopForMap();
-                setMode(Mode.HIDDEN);
+            else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
+                kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
+                        story.siteName, story.persona, story.title,
+                        NarrationActivity.this::finishNarrationSession, () -> setMode(Mode.EXPANDED));
             }
         }
     };
@@ -133,6 +133,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     protected void onCreate(Bundle savedInstanceState) {
         SystemInsets.enableDarkEdgeToEdge(this);
         super.onCreate(savedInstanceState);
+        locationPermission = new kr.doggabi.masil.location.LocationPermissionController(this);
         setContentView(R.layout.activity_narration);
         // 해설이 멈춰 있을 때도 볼륨 키가 벨소리가 아닌 미디어 볼륨을 조절하게 한다.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -161,7 +162,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
             @Override public void pauseAudio() { model.stopForMap(); }
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
-            @Override public void close() { closeQuestion(); }
+            @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
         });
 
@@ -201,6 +202,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
             @Override
             public void afterTextChanged(Editable s) {
+                updateComposer();
             }
         });
         retryButton.setOnClickListener(v -> {
@@ -224,6 +226,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         for (View overlay : new View[]{expandedPlayer, miniPlayer, questionSheet}) {
             overlay.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, oright, ob) -> syncMapOverlay());
         }
+        renderHistory();
+        updateComposer();
         setMode(model.mode);
         if (model.mode == Mode.QUESTION) voiceQuestion.open(model.myQuestion != null);
         model.attach(this);
@@ -336,8 +340,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showConnectionNote() {
         TextView note = findViewById(R.id.connection_note);
-        @StringRes int text = !model.usingServer ? R.string.connection_mock
-                : model.presenceGate.isInternalTest() ? R.string.connection_internal_test : 0;
+        @StringRes int text = !model.usingServer ? R.string.connection_unavailable
+                : model.presenceGate.isInternalTest() ? (model.usingFirebaseAuth ? R.string.connection_firebase_test : R.string.connection_internal_test) : 0;
         note.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
         if (text != 0) note.setText(text);
     }
@@ -356,9 +360,17 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        player.pause();
+    }
+
+    @Override
     protected void onDestroy() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
+        if (sourceDetails != null) sourceDetails.dismiss();
         if (voiceQuestion != null) voiceQuestion.destroy();
         model.detach(this);
     }
@@ -380,31 +392,41 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     /** Only the explicit start action on the place detail screen requests playback. */
-    public void startNarration(String siteId) {
-        if (!story.siteId.equals(siteId)) return;
-        showNarration(siteId);
-        model.returnSiteId = siteId;
-        if (model.currentTopic() != null) {
+    public void startNarration(StoryContent content) {
+        if (!story.siteId.equals(content.siteId) || !story.storyId.equals(content.storyId)) return;
+        locationPermission.run(() -> {
+            // 주제별 해설을 듣던 중이면 기본 해설로 바꿔 재생한다.
+            PresenceGate.Verdict verdict = model.playBasic();
+            if (verdict != PresenceGate.Verdict.ON_SITE) {
+                Toast.makeText(this, R.string.narration_presence_unverified, Toast.LENGTH_LONG).show();
+                return;
+            }
+            story = content;
+            model.story = content;
+            bindStory();
+            showNarration(content.siteId);
+            model.returnSiteId = content.siteId;
             askNotificationPermissionOnce();
-            showNarrationBlocked(model.playBasic());
-        } else if (player.getState() != NarrationPlayer.State.PLAYING) {
-            onPlayButton();
-        }
+        });
     }
 
     /**
      * 장소 상세의 "골라 듣기" 카드. 같은 주제면 이어 듣고, 다른 주제면 바꿔서 재생한다.
-     * 음성이 준비되지 않은 주제는 false를 돌려주고 재생하지 않는다.
+     * 기본 해설과 같이 위치 권한·현장 확인을 거친다. 음성이 준비되지 않은 주제는 false를 돌려주고 재생하지 않는다.
      */
     public boolean startTopic(String narrationId) {
         NarrationTopic topic = model.catalog.find(narrationId);
         if (topic == null || !topic.hasAudio()) return false;
-        askNotificationPermissionOnce();
-        hideKeyboard();
-        questionInput.clearFocus();
-        setMode(Mode.EXPANDED);
-        model.returnSiteId = story.siteId;
-        showNarrationBlocked(model.playTopic(narrationId));
+        locationPermission.run(() -> {
+            PresenceGate.Verdict verdict = model.playTopic(narrationId);
+            if (verdict != PresenceGate.Verdict.ON_SITE) {
+                Toast.makeText(this, R.string.narration_presence_unverified, Toast.LENGTH_LONG).show();
+                return;
+            }
+            showNarration(story.siteId);
+            model.returnSiteId = story.siteId;
+            askNotificationPermissionOnce();
+        });
         return true;
     }
 
@@ -421,11 +443,47 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(Mode.MINI);
     }
 
-    /**
-     * 장소 상세를 열면 플레이어 화면만 숨기고 재생은 그대로 둔다.
-     * 상세의 주제 카드에서 지금 재생 상태를 보고 다른 주제로 바꿀 수 있게 하기 위함이다.
-     */
+    /** Opening a different full screen pauses audio and never resumes it automatically. */
+    public void cancelLocationStart() { if (locationPermission != null) locationPermission.cancel(); }
+
+    public boolean hasSessionForOtherPlace(String siteId) {
+        return !story.siteId.equals(siteId) && (model.hasSessionData()
+                || !questionInput.getText().toString().trim().isEmpty());
+    }
+
+    public void pauseForPlaceChange() {
+        cancelLocationStart();
+        model.stopForMap();
+        hideKeyboard();
+        if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
+    }
+
+    /** Save/discard/cancel uses the same collection gate as ending narration. No automatic playback. */
+    public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, confirmed,
+                () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
+    }
+
+    public void cancelPendingPlaceChange() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
+    }
+
+    /** Called only after save succeeded or the user explicitly chose to discard. */
+    public void discardForPlaceChange() { finishNarrationSession(); }
+
+    private void finishNarrationSession() {
+        cancelLocationStart();
+        setMode(Mode.HIDDEN);
+        questionInput.setText("");
+        model.discardSessionForPlaceChange();
+        clearConversationViews();
+    }
+
+    public void returnToCurrentNarration() { showNarration(story.siteId); }
+
     public void onPlaceDetailOpened() {
+        cancelLocationStart();
         hideKeyboard();
         questionInput.clearFocus();
         setMode(Mode.HIDDEN);
@@ -442,6 +500,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** Browsing another candidate never changes the playing story or AI context. */
     public void onMapCandidateSelected() {
+        cancelLocationStart();
         if (model.mode == Mode.HIDDEN) return;
         hideKeyboard();
         questionInput.clearFocus();
@@ -461,6 +520,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 화면 모양 ---
 
     private void setMode(Mode newMode) {
+        if (model.mode != newMode) cancelLocationStart();
         if (voiceQuestion != null && newMode != Mode.QUESTION) voiceQuestion.close();
         model.mode = newMode;
         // 미니 플레이어로 내려간 뒤에는 지도 흐름이므로, 다시 펼쳐도 뒤로가기는 미니 플레이어로 간다.
@@ -475,9 +535,29 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     private void openQuestion() {
+        model.prepareQuestionIdentity();
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
+    }
+
+    /** The explicit voice "끝내기" action ends the session only after save/discard confirmation. */
+    private void requestEndConversation() {
+        hideKeyboard();
+        questionInput.clearFocus();
+        model.stopForMap();
+        // Stop recording/answer voice while deciding, retaining the conversation and input on cancel.
+        if (voiceQuestion != null) voiceQuestion.close();
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, this::finishNarrationSession,
+                () -> setMode(Mode.EXPANDED),
+                () -> {
+                    if (!isFinishing() && !isDestroyed()
+                            && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                            && model.mode == Mode.QUESTION && voiceQuestion != null) {
+                        voiceQuestion.open(model.myQuestion != null);
+                    }
+                });
     }
 
     private void closeQuestion() {
@@ -495,7 +575,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 해설 재생 ---
 
     private void onPlayButton() {
-        if (player.getState() != NarrationPlayer.State.PLAYING) askNotificationPermissionOnce();
         switch (player.getState()) {
             case PLAYING:
                 player.pause();
@@ -507,7 +586,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case PAUSED:
             case COMPLETED:
                 // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
-                showNarrationBlocked(model.playNarration());
+                locationPermission.run(() -> {
+                    PresenceGate.Verdict verdict = model.playNarration();
+                    showNarrationBlocked(verdict);
+                    if (verdict == PresenceGate.Verdict.ON_SITE) askNotificationPermissionOnce();
+                });
                 break;
             default:
                 break;
@@ -546,6 +629,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
+        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver)
+            kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
+                    story.siteName, story.persona, story.title);
+        }
         boolean enabled = state != NarrationPlayer.State.LOADING
                 && state != NarrationPlayer.State.IDLE;
         boolean playing = state == NarrationPlayer.State.PLAYING;
@@ -639,10 +726,26 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 showQuestionError(getString(R.string.question_too_long,
                         QuestionController.MAX_LENGTH));
                 break;
+            case INVALID:
+                showQuestionError(getString(R.string.question_invalid));
+                break;
             case BUSY:
             case CLOSED:
                 break;
         }
+    }
+
+    private void updateComposer() {
+        String raw = questionInput.getText() == null ? "" : questionInput.getText().toString();
+        String normalized = QuestionController.normalize(raw);
+        int count = normalized.codePointCount(0, normalized.length());
+        ((TextView)findViewById(R.id.question_counter)).setText(getString(R.string.question_count, count, QuestionController.MAX_LENGTH));
+        QuestionController.SubmitResult validity = QuestionController.validate(raw);
+        boolean enabled = validity == QuestionController.SubmitResult.SENT && !model.questions.isSending();
+        sendButton.setEnabled(enabled); sendButton.setAlpha(enabled ? 1f : .45f);
+        if (validity == QuestionController.SubmitResult.TOO_LONG) showQuestionError(getString(R.string.question_too_long, QuestionController.MAX_LENGTH));
+        else if (validity == QuestionController.SubmitResult.INVALID) showQuestionError(getString(R.string.question_invalid));
+        else showQuestionError(null);
     }
 
     private void showQuestionError(String message) {
@@ -653,10 +756,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     public void onSendingChanged(boolean sending) {
         if (voiceQuestion != null) voiceQuestion.sending(sending);
-        sendButton.setEnabled(!sending);
-        sendButton.setAlpha(sending ? 0.5f : 1f);
+        updateComposer();
         cancelButton.setVisibility(sending ? View.VISIBLE : View.GONE);
         if (!sending) return;
+        renderHistory();
+        myQuestion.setText(model.myQuestion);
+        myQuestion.setVisibility(View.VISIBLE);
+        ((TextView)findViewById(R.id.answer_status)).setText(R.string.chat_status_loading);
         answerRow.setVisibility(View.VISIBLE);
         sendingIndicator.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.GONE);
@@ -668,6 +774,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onSlow() {
+        sendingIndicator.setVisibility(View.GONE);
+        ((TextView)findViewById(R.id.answer_status)).setText(R.string.chat_status_slow);
         answerText.setText(R.string.answer_slow);
         answerText.setVisibility(View.VISIBLE);
     }
@@ -699,75 +807,115 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     public void onResult(QuestionResult result, boolean canRetry) {
         sendingIndicator.setVisibility(View.GONE);
-        sourceList.removeAllViews();
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
-        if (result.status == AnswerStatus.CANCELLED) {
-            answerText.setText(R.string.question_cancelled);
-            answerText.setVisibility(View.VISIBLE);
-            sourceRow.setVisibility(View.GONE);
-            return;
-        }
         answerRow.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.VISIBLE);
-
+        ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result));
+        answerText.setText(answerMessage(result, canRetry));
+        sourceList.removeAllViews();
         if (result.status.hasAnswer()) {
-            // PARTIAL 본문에는 서버가 확인 불가 부분을 구분한 고정 안내가 포함된다.
-            answerText.setText(result.text != null ? result.text : getString(R.string.answer_partial_note));
-            List<AnswerSource> sources = result.sources;
-            for (int i = 0; i < sources.size(); i++) {
-                sourceList.addView(sourceView(i + 1, sources.get(i)));
+            for (int i = 0; i < result.sources.size(); i++) {
+                sourceList.addView(sourceView(i + 1, result.sources.get(i)));
             }
-            sourceRow.setVisibility(View.VISIBLE);
-            scrollChatToBottom();
-            return;
         }
-        sourceRow.setVisibility(View.GONE);
-        switch (result.status) {
-            // 근거 부족·거절·명확화는 글자만 보여준다. 서버 안내 문구가 있으면 그대로 쓴다.
-            case INSUFFICIENT_EVIDENCE:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_insufficient));
-                break;
-            case REFUSED:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_refused));
-                break;
-            case NEEDS_CLARIFICATION:
-                answerText.setText(result.text != null
-                        ? result.text : getString(R.string.answer_clarify));
-                break;
-            case NOT_ON_SITE:
-                answerText.setText(R.string.answer_not_on_site);
-                break;
-            case TIMED_OUT:
-                answerText.setText(canRetry ? R.string.answer_timed_out : R.string.answer_failed_final);
-                break;
-            case RATE_LIMITED:
-                // 429는 분당·일·월 한도를 서버 오류 코드로 구분한다.
-                answerText.setText("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
-                        : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited
-                        : R.string.answer_too_fast);
-                break;
-            case AUTH_REQUIRED:
-                answerText.setText(R.string.answer_auth_required);
-                break;
-            default:
-                answerText.setText(canRetry ? R.string.answer_failed : R.string.answer_failed_final);
-                break;
-        }
+        sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
         scrollChatToBottom();
+    }
+
+    @Override public void onConversationCleared() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
+    }
+
+    @Override public void onIdentityChanged() {
+        clearConversationViews();
+        Toast.makeText(this, R.string.chat_identity_changed, Toast.LENGTH_LONG).show();
+    }
+
+    private void clearConversationViews() {
+        if (sourceDetails != null) sourceDetails.dismiss();
+        renderHistory();
+        myQuestion.setText(null); myQuestion.setVisibility(View.GONE);
+        answerRow.setVisibility(View.GONE); questionInput.setText(null);
+        voiceQuestion.close();
+        if (model.mode == Mode.QUESTION) voiceQuestion.open(false);
+    }
+
+    private void renderHistory() {
+        LinearLayout history = findViewById(R.id.chat_history);
+        history.removeAllViews();
+        for (ConversationLog.Turn turn : model.conversation.previous()) {
+            View row = LayoutInflater.from(this).inflate(R.layout.item_chat_turn, history, false);
+            ((TextView)row.findViewById(R.id.archive_question)).setText(turn.question);
+            float size = answerText.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
+            ((TextView)row.findViewById(R.id.archive_question)).setTextSize(size);
+            ((TextView)row.findViewById(R.id.archive_answer)).setTextSize(size);
+            ((TextView)row.findViewById(R.id.archive_persona)).setText(story.persona);
+            ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
+            QuestionResult result = turn.result;
+            if (result != null) {
+                ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
+                ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
+                if (result.status.hasAnswer()) {
+                    LinearLayout sources = row.findViewById(R.id.archive_sources);
+                    for (int i = 0; i < result.sources.size(); i++) sources.addView(sourceView(i + 1, result.sources.get(i)));
+                }
+            }
+            history.addView(row);
+        }
+    }
+
+    @StringRes private int statusLabel(QuestionResult result) {
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
+        return statusLabel(result.status);
+    }
+
+    @StringRes private int statusLabel(AnswerStatus status) {
+        switch (status) {
+            case ANSWERED: return R.string.chat_status_answer;
+            case PARTIAL: return R.string.chat_status_partial;
+            case INSUFFICIENT_EVIDENCE: return R.string.chat_status_insufficient;
+            case REFUSED: return R.string.chat_status_refused;
+            case NEEDS_CLARIFICATION: return R.string.chat_status_clarify;
+            case NOT_ON_SITE: return R.string.chat_status_location;
+            case TIMED_OUT: return R.string.chat_status_timeout;
+            case RATE_LIMITED: return R.string.chat_status_limit;
+            case AUTH_REQUIRED: return R.string.chat_status_auth;
+            case CANCELLED: return R.string.chat_status_cancelled;
+            default: return R.string.chat_status_failed;
+        }
+    }
+
+    private String answerMessage(QuestionResult result, boolean canRetry) {
+        if (result.status.hasAnswer()) return result.text == null ? getString(R.string.answer_partial_note) : result.text;
+        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return getString(R.string.chat_provider_busy);
+        if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return getString(R.string.chat_provider_limit);
+        switch (result.status) {
+            case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);
+            case REFUSED: return result.text != null ? result.text : getString(R.string.answer_refused);
+            case NEEDS_CLARIFICATION: return result.text != null ? result.text : getString(R.string.answer_clarify);
+            case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
+            case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
+            case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
+                    : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited : R.string.answer_too_fast);
+            case AUTH_REQUIRED: return getString(R.string.answer_auth_required);
+            case CANCELLED: return getString(R.string.question_cancelled);
+            case RESULT_UNAVAILABLE: return getString(canRetry ? R.string.chat_unavailable : R.string.chat_failed);
+            default: return getString("AI_SOURCE_VALIDATION_FAILED".equals(result.errorCode) ? R.string.chat_source_failed
+                    : canRetry ? R.string.answer_failed : R.string.chat_failed);
+        }
     }
 
     private View sourceView(int number, AnswerSource source) {
         View view = LayoutInflater.from(this).inflate(R.layout.item_source, sourceList, false);
         ((TextView) view.findViewById(R.id.source_title)).setText(
                 getString(R.string.source_chip, number, source.publisher, source.title));
+        view.setContentDescription(getString(R.string.source_chip, number, source.publisher, source.title));
         view.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(source.url)));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, R.string.source_open_failed, Toast.LENGTH_SHORT).show();
-            }
+            hideKeyboard();
+            if (sourceDetails != null) sourceDetails.dismiss();
+            sourceDetails = SourceDetailsDialog.show(this, source);
         });
         return view;
     }

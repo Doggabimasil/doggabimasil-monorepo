@@ -3,6 +3,13 @@ import kr.doggabi.masil.R;
 
 /** Local Figma media, keyed by stable site ID; these fields are not supplied by the API. */
 public final class SiteArtwork {
+    /** App-authored schematic symbols, separate from licensed site photographs. */
+    static int marker(String id) {
+        if ("JEONGNEUNG".equals(id)) return R.drawable.map_landmark_jeongneung;
+        if ("UIREUNG".equals(id)) return R.drawable.map_landmark_uireung;
+        if ("SIMWOOJANG".equals(id)) return R.drawable.map_landmark_simwoojang;
+        return R.drawable.map_pin_flame;
+    }
     static String subtitle(kr.doggabi.masil.site.Site site) {
         if ("JEONGNEUNG".equals(site.siteId)) return "신덕왕후가 잠든 곳 · 서울 성북구";
         if ("UIREUNG".equals(site.siteId)) return "경종·선의왕후의 왕릉 · 서울 성북구";

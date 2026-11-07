@@ -12,7 +12,7 @@ public final class SiteSourceFactory {
     public static boolean isFixture() { return BuildConfig.SITE_API_BASE_URL.isEmpty(); }
     public static SiteRepository.Source create(Context context) {
         if (!isFixture()) {
-            try { return new SiteApi(BuildConfig.SITE_API_BASE_URL); }
+            try { return new SiteApi(BuildConfig.SITE_API_BASE_URL, true); }
             catch (IllegalArgumentException e) { return () -> { throw new SiteApi.Failure("CONFIGURATION_ERROR"); }; }
         }
         Context app = context.getApplicationContext();
