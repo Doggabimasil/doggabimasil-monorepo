@@ -9,7 +9,7 @@
         app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/expanded_controls"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <FrameLayout android:layout_width="match_parent" android:layout_height="240dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="232dp">
                 <ImageView android:id="@+id/expanded_photo" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:scaleType="centerCrop" android:importantForAccessibility="no" />
                 <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/narration_hero_fade" />
@@ -20,10 +20,10 @@
                 <TextView android:id="@+id/expanded_site" style="@style/Doggabi.Text.Label12Medium"
                     android:layout_width="wrap_content" android:layout_height="40dp" android:layout_gravity="top|center_horizontal"
                     android:layout_marginTop="8dp" android:gravity="center" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/narration_photo_credit"
-                    style="@style/Doggabi.Button" android:layout_width="wrap_content" android:layout_height="32dp"
-                    android:layout_gravity="top|end" android:layout_marginTop="12dp" android:layout_marginEnd="16dp"
-                    android:text="@string/site_photo_credit" android:textSize="11sp" />
+                <TextView android:id="@+id/narration_photo_credit" style="@style/Yeon.PhotoCredit"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="top|end" android:layout_marginTop="52dp" android:layout_marginEnd="16dp"
+                    android:text="@string/site_photo_credit" />
             </FrameLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
                 android:gravity="center_vertical" android:layout_marginTop="-22dp" android:paddingHorizontal="20dp">
@@ -39,15 +39,15 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView android:id="@+id/expanded_meta" style="@style/Doggabi.Text.Caption11"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:paddingHorizontal="20dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp"
-                android:layout_marginTop="18dp" style="@style/Doggabi.Text.Label12Medium" android:text="@string/narration_transcript_label" />
-            <TextView android:id="@+id/expanded_transcript" style="@style/Doggabi.Text.Body14"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="8dp" android:background="@drawable/narration_transcript_background" android:padding="18dp"
-                android:lineSpacingExtra="5dp" android:textSize="17sp" android:textIsSelectable="true" />
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:paddingHorizontal="20dp" android:visibility="gone" />
+            <androidx.core.widget.NestedScrollView android:id="@+id/transcript_scroll" android:layout_width="match_parent" android:layout_height="150dp"
+                android:layout_marginHorizontal="20dp" android:layout_marginTop="28dp" android:fillViewport="true" android:background="@drawable/narration_transcript_background">
+                <TextView android:id="@+id/expanded_transcript" style="@style/Doggabi.Text.Body14"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="18dp"
+                    android:fontFamily="@font/gowun_batang_bold" android:lineSpacingMultiplier="1.15" android:textSize="17sp" android:textIsSelectable="true" />
+            </androidx.core.widget.NestedScrollView>
             <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingHorizontal="20dp" android:paddingTop="10dp" android:paddingBottom="16dp"
+                android:paddingHorizontal="20dp" android:paddingTop="10dp" android:paddingBottom="4dp"
                 android:text="@string/narration_transcript_source" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -59,37 +59,28 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/error" android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/transcript_size_button" style="@style/Doggabi.Button"
-                android:layout_width="wrap_content" android:layout_height="32dp" android:text="@string/narration_larger_text" />
+                android:layout_width="wrap_content" android:layout_height="32dp" android:text="@string/narration_larger_text" app:backgroundTint="@color/accent_dokkaebi" android:textColor="@color/bg_base" />
             <TextView android:id="@+id/speed_button" style="@style/Doggabi.Text.Label12Medium" android:layout_width="64dp"
                 android:layout_height="32dp" android:layout_marginStart="8dp" android:gravity="center"
                 android:background="@drawable/bg_chip_surface" android:clickable="true" android:focusable="true" android:text="@string/narration_normal_speed" />
         </LinearLayout>
         <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/expanded_progress"
-            android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="12dp"
+            android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="24dp"
             app:indicatorColor="@color/narration_accent_dokkaebi" app:trackColor="@color/narration_border_default" app:trackThickness="4dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
             <TextView android:id="@+id/expanded_position" style="@style/Doggabi.Text.Caption11" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" />
             <TextView android:id="@+id/expanded_duration" style="@style/Doggabi.Text.Caption11" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="72dp" android:gravity="center" android:orientation="horizontal">
-            <LinearLayout android:id="@+id/back_15_button" android:layout_width="72dp" android:layout_height="64dp"
-                android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true"
-                android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/narration_back_15">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_rotate_ccw" android:importantForAccessibility="no" />
-                <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" android:gravity="center" android:text="@string/narration_back_15" android:importantForAccessibility="no" />
-            </LinearLayout>
+            <ImageButton android:id="@+id/back_15_button" android:layout_width="44dp" android:layout_height="44dp"
+                android:padding="8dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_back" android:contentDescription="@string/narration_back_15" />
             <com.google.android.material.button.MaterialButton android:id="@+id/play_button" style="@style/Doggabi.Button.Circle"
                 android:layout_width="64dp" android:layout_height="64dp" android:layout_marginHorizontal="20dp"
                 android:contentDescription="@string/narration_play" android:enabled="false" app:cornerRadius="32dp"
                 app:icon="@drawable/ic_play_small" app:iconSize="28dp" />
-            <LinearLayout android:id="@+id/forward_15_button" android:layout_width="72dp" android:layout_height="64dp"
-                android:orientation="vertical" android:gravity="center" android:clickable="true" android:focusable="true"
-                android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/narration_forward_15">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_rotate_cw" android:importantForAccessibility="no" />
-                <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" android:gravity="center" android:text="@string/narration_forward_15" android:importantForAccessibility="no" />
-            </LinearLayout>
+            <ImageButton android:id="@+id/forward_15_button" android:layout_width="44dp" android:layout_height="44dp"
+                android:padding="8dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_chevron_right" app:tint="@color/text_primary" android:contentDescription="@string/narration_forward_15" />
+
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/expanded_ask_button" style="@style/Doggabi.Button"
             android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="center_horizontal"

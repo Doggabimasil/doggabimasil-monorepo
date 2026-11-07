@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A previous turn in this in-memory conversation; no repeat receipt or voice request. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingBottom="16dp">
+    <TextView android:id="@+id/archive_question" style="@style/Doggabi.Text.Body14"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="end" android:layout_marginStart="48dp"
+        android:background="@drawable/bg_bubble_me" android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp" android:textColor="@color/narration_bg_base"
+        android:textIsSelectable="true" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:orientation="horizontal">
+        <ImageView android:id="@+id/archive_avatar" android:layout_width="32dp"
+            android:layout_height="32dp" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:layout_marginEnd="20dp" android:orientation="vertical">
+            <TextView android:id="@+id/archive_persona" style="@style/Doggabi.Text.Label12Medium"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/narration_accent_dokkaebi" />
+            <TextView android:id="@+id/archive_status" style="@style/Doggabi.Text.Caption11"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/archive_answer" style="@style/Doggabi.Text.Body14"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:background="@drawable/bg_bubble_guide"
+                android:paddingHorizontal="14dp" android:paddingVertical="10dp"
+                android:textIsSelectable="true" />
+            <LinearLayout android:id="@+id/archive_sources" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

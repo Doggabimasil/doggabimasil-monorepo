@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App-authored symbolic landmark, not a survey or exact building plan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="36dp" android:viewportWidth="64" android:viewportHeight="56">
+    <path android:fillColor="@color/bg_base" android:fillAlpha="0.5" android:pathData="M5,46 Q32,40 59,46 Q56,52 32,52 Q8,52 5,46Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/bg_base" android:strokeWidth="2" android:pathData="M14,37 C15,9 49,9 51,37 L48,42 H17Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M18,31 C23,14 43,14 48,31 Q31,23 18,31Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M14,37 Q33,41 51,37 L50,42 Q33,46 15,42Z M11,45 H54 V48 H11Z" />
+    <path android:strokeColor="@color/bg_surface" android:strokeWidth="1" android:pathData="M22,40 V43 M33,41 V44 M44,40 V43" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:strokeLineJoin="round" android:pathData="M5,43 H17 V46 H5Z M9,32 H13 V43 H9Z M6,30 L11,25 L16,30Z M8,30 H14 V35 H8Z" />
+</vector>

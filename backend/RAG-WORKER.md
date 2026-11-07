@@ -42,7 +42,7 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 - 현재 장소·콘텐츠 버전의 실제 검색 chunk ID는 중복 없이 최대4개다. fact는 이 목록에 포함된 검수 chunk/anchor만 인용한다.
 - limitation에는 evidence를 붙이지 않는다. API가 미지원 부분을 안전한 고정 안내로 렌더링한다.
 - 모델이 출처 ID·제목·기관·URL·근거 발췌를 생성해 반환하지 않는다. API가 검수 manifest에서 채운다.
-- 처리 실패는 result=null, error=AI_TIMEOUT/AI_PROVIDER_FAILED/AI_SOURCE_VALIDATION_FAILED/AI_CONTEXT_UNAVAILABLE 중 하나다. 내부 예외·프롬프트·토큰·원문 로그를 error에 넣지 않는다.
+- 처리 실패는 result=null, error=AI_TIMEOUT/AI_PROVIDER_FAILED/AI_PROVIDER_UNAVAILABLE/AI_PROVIDER_RATE_LIMITED/AI_SOURCE_VALIDATION_FAILED/AI_CONTEXT_UNAVAILABLE 중 하나다. 내부 예외·프롬프트·토큰·원문 로그를 error에 넣지 않는다.
 - 실제 공급자 사용량은 usage에 기록한다. 불명은 null이며0으로 추정하지 않는다. stdout은128KiB 이하, 추가 텍스트나 두 번째 JSON은 금지한다.
 - 출처/문장 의미 검증은 RAG 쪽에서도 수행한다. API의 ID/형식 검증만으로 역사적 사실의 정확성을 판정하지 않는다.
 
@@ -102,3 +102,13 @@ story-map은 `{"JEONGNEUNG":"confirmed-story-id"}`처럼 선택한 장소의 **�
 검사 대상은 corpus/index 버전, 문서 본문 SHA-256, 장소 일치, chunk 본문/검수 시각, 768차원 little-endian float32의 유효성, 단일 임베딩 모델/버전, 직접 열어 확인한 출처 URL과 메타데이터, anchor/source 연결이다. catalog의 locator anchor는 별도 검수한 배경 근거이며 chunk 본문의 직접 인용으로 취급하지 않는다. 이 도구는 기존 검수 기록을 대조할 뿐 원문을 새로 열어 사실·사용 조건을 재검증하지 않는다.
 
 결과는 항상 approvedForProduction=false다. 기술 정합성 통과는 콘텐츠 사용 승인이나 RAG 품질 통과가 아니다. 실제 콘텐츠의 공개 범위·사용 조건·검수 담당 승인과 실제 stories 관계를 별도로 확인해야 한다. 신규 출력 폴더만 허용해 과거 검수 결과를 덮어쓰지 않는다. 수령 자료/평가 정답/검수 결과/실제 manifest는 개인 폴더에서 관리하고 필요 범위를 확인하기 전 Git에 올리지 않는다.
+
+## 공급자 지연·장애 구분
+
+- 한 worker의 질문 정리·임베딩·최종 답변 호출은 같은 검증된 HTTPS 연결을 재사용한다. 질문 사이의 연결·질문 벡터·답변 캐시는 만들지 않는다. 전송 실패를 자동 재생성하거나 다른 모델로 바꾸지 않는다.
+- 공급자 HTTP 500/502/503/504는 `AI_PROVIDER_UNAVAILABLE`, 429는 `AI_PROVIDER_RATE_LIMITED`로 구분한다. 앱 사용자 자신의 질문 한도 초과·자료 부족과 구분하며, 실패 시 미차감과 사용자 선택 재시도 1회 정책은 유지한다.
+- `usage.providerCalls`는 선택적 내부 계측이다. 기본 호출 예산에서는 최대 3개이며, 명시적으로 허용한 내부 공급자 대체 실험은 최대 5개다. `stage`(planning/embedding/answer), `elapsedMs`, `httpStatus`(없으면 null), `outcome`(response_received/api_failed/invalid_response/transport_failed/timeout), `connectionReused`를 기록한다.
+- 선택적 `phaseTimings`는 `connect`·`send`·`headers`·`body`별 0~30,000ms 정수다. `connect`에는 DNS·TCP·TLS·인증서 준비가 포함되고, `headers`는 응답 헤더 수신까지의 대기이므로 공급자의 순수 추론 시간과 동일하지 않다. 단계끼리 중복 합산하지 않는다.
+- 통신·응답 실패 시 `failurePhase`(connect/send/headers/body)와 `failureKind`(dns/certificate/tls/timeout/reset/refused/disconnected/http_protocol/io/invalid_response)를 함께 기록할 수 있다. 값은 고정 분류만 허용하며 원문 예외 메시지를 기록하지 않는다. DNS·인증서 실패와 HTTP 429·503은 구분한다. 연결 제한 시간 초과는 전체 15초 만료와 구분하되, 자동 재전송·추가 차감은 하지 않는다.
+- 서버는 전체 계측 필드·값을 검증한 뒤 운영 계측으로 남기고 앱 답변에는 노출하지 않는다. 질문·답변·키·토큰·UID·원문 오류 메시지를 포함하지 않는다. 이전 worker 계측도 허용하지만, 새 선택 필드를 보내는 worker는 이 필드를 허용하는 서버와 함께 반영한다. 이전 서버에 새 worker만 교체하면 엄격한 필드 검증에서 거부된다.
+- 새 worker를 설치할 때 서버의 가상환경에 패키지를 다시 설치한다. 소스 변경만으로 이미 설치된 worker가 바뀐 것으로 판단하지 않는다. 제한된 실측 결과를 100회·동시 3요청의 p95 목표 통과로 간주하지 않는다.

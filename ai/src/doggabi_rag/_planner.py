@@ -4,6 +4,7 @@ from copy import deepcopy
 import hashlib
 import json
 import time
+import os
 
 from . import _contract as v3
 from ._engine import AnswerEngine, OutputValidationError, _object, parse_generated_json
@@ -75,9 +76,6 @@ def plan_schema(topics):
             "scope": {"type": "string", "enum": ["IN_SCOPE", "OUT_OF_SCOPE"]},
         })},
     })
-
-
-PLAN_SCHEMA = plan_schema(topic_registry())
 
 
 def validate_plan(value, question, topics):
@@ -241,7 +239,14 @@ def create_engine():
     """Build a runtime with request-only query vectors and no rejected-content capture."""
     settings = load_settings()
     cache = EmbeddingCache(max_calls=1)
-    engine = PlanningAnswerEngine(cache, db_path=settings.index_path)
+    pipeline = os.environ.get('RAG_PIPELINE', 'planned-v4')
+    if pipeline == 'compact-hybrid-v1':
+        from ._compact import CompactAnswerEngine
+        engine = CompactAnswerEngine(cache, db_path=settings.index_path)
+    elif pipeline == 'planned-v4':
+        engine = PlanningAnswerEngine(cache, db_path=settings.index_path)
+    else:
+        raise ValueError('Unsupported RAG pipeline')
     cache.provider = engine.embed
     engine.capture_rejected_candidate = False
     return engine

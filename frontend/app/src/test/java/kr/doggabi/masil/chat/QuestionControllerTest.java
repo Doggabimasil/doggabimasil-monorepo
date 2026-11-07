@@ -44,6 +44,7 @@ public class QuestionControllerTest {
         String serverRequestId;
         int stopped;
         int cancelled;
+        boolean respondDuringStop;
 
         @Override
         public Call ask(QuestionRequest request, Callback callback) {
@@ -54,11 +55,13 @@ public class QuestionControllerTest {
                 @Override
                 public void stop() {
                     stopped++;
+                    if (respondDuringStop) callback.onResult(QuestionResult.of(request.clientRequestId, AnswerStatus.ANSWERED, "late"));
                 }
 
                 @Override
                 public void cancel() {
                     cancelled++;
+                    if (respondDuringStop) callback.onResult(QuestionResult.of(request.clientRequestId, AnswerStatus.ANSWERED, "late"));
                 }
 
                 @Override
@@ -276,5 +279,40 @@ public class QuestionControllerTest {
         assertEquals(1, api.stopped);
         assertEquals(session, api.closedSessions.get(0));
         assertEquals(QuestionController.SubmitResult.CLOSED, controller.submit("새 질문"));
+    }
+
+    @Test public void unicodeSpacesMatchServerNormalization() {
+        assertEquals("정릉 질문", QuestionController.normalize("\u3000정릉\u00a0\u2007질문\u202f"));
+        assertEquals(QuestionController.SubmitResult.EMPTY, controller.submit("\u00a0\u3000"));
+        assertEquals(0, api.requests.size());
+    }
+    @Test public void closeRejectsSynchronousTransportCallback() {
+        api.respondDuringStop = true;
+        controller.submit("old place");
+        controller.close();
+        assertTrue(results.isEmpty());
+        assertTrue(api.receipts.isEmpty());
+    }
+    @Test public void cancelRejectsSynchronousTransportCallback() {
+        api.respondDuringStop = true;
+        controller.submit("old place"); controller.cancel();
+        assertEquals(1, results.size());
+        assertEquals(AnswerStatus.CANCELLED, results.get(0).status);
+    }
+    @Test public void timeoutRejectsSynchronousTransportCallback() {
+        api.respondDuringStop = true;
+        controller.submit("old place"); scheduler.run(QuestionController.TIMEOUT_MS);
+        assertEquals(1, results.size());
+        assertEquals(AnswerStatus.TIMED_OUT, results.get(0).status);
+    }
+    @Test public void limitCountsUnicodeCodePointsInsteadOfUtf16Units() {
+        assertEquals(QuestionController.SubmitResult.SENT, controller.submit("😀".repeat(500)));
+        controller.cancel();
+        assertEquals(QuestionController.SubmitResult.TOO_LONG, controller.submit("😀".repeat(501)));
+        assertEquals(1, api.requests.size());
+    }
+    @Test public void rejectsControlCharacterBeforeApiCall() {
+        assertEquals(QuestionController.SubmitResult.INVALID, controller.submit("정릉\u0000질문"));
+        assertEquals(0, api.requests.size());
     }
 }

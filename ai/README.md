@@ -47,7 +47,7 @@ ai/
 
 ## 설치와 설정
 
-POSIX 서버 환경(Linux/macOS), Python 3.11 이상, `curl` 실행 파일이 필요하다. 설치에 사용한 Python과 Spring의 `AI_RAG_PYTHON`은 같은 가상환경을 가리켜야 한다. 환경별 실행 검증 결과는 해당 변경의 검증 기록에서 관리한다.
+POSIX 서버 환경(Linux/macOS), Python 3.11 이상과 정상적인 시스템 CA 인증서가 필요하다. 공급자 HTTPS 통신은 Python 표준 라이브러리를 사용하며 한 질문의 호출 사이에서 TLS 연결을 재사용한다. 설치에 사용한 Python과 Spring의 `AI_RAG_PYTHON`은 같은 가상환경을 가리켜야 한다. 환경별 실행 검증 결과는 해당 변경의 검증 기록에서 관리한다.
 
 저장소의 `ai/`에서 가상환경을 만든 뒤 패키지를 설치한다.
 
@@ -58,7 +58,7 @@ python3 -m venv .venv
 
 패키지 설치 뒤 서버의 환경변수로 [.env.example](.env.example)의 항목을 설정한다. Python과 Spring이 `.env` 파일을 자동으로 읽는 구성은 아니다. 실제 값은 서버의 비밀설정·프로세스 환경으로 전달한다. 키를 셸 명령 인자·Git·앱 설정에 넣지 않는다. 파일로 키를 주입하면 모든 Git 저장소 밖의 일반 파일이어야 하며 서비스 사용자 소유·권한 0600·비심볼릭 링크 조건을 충족해야 한다. 파일 대신 `GEMINI_API_KEY` 직접 주입도 지원한다.
 
-필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·이야기 ID를 명시한다. 운영 연결에는 실제 DB의 이야기 ID를 쓰며 합성 이야기로 대체하지 않는다. 수요일 내부 연결 도구는 전용 개발 DB와 명시적인 integration-jeongneung-01 합성 매핑만 사용하며 실제 운영 ID로 취급하지 않는다. 개인 컴퓨터 경로를 코드에 고정하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
+필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·이야기 ID를 명시한다. 운영 연결에는 실제 DB의 이야기 ID를 쓰며 합성 이야기로 대체하지 않는다. 내부 연결 패키지도 도감과 같은 `JEONGNEUNG-01`을 사용한다. 명시적인 내부 개발 모드와 별도 DB에서 해당 이야기 행을 검증해 연결하며, 같은 ID를 쓴다는 이유로 콘텐츠 공개·권리 승인이 부여되지 않는다. 개인 컴퓨터 경로를 코드에 고정하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
 
 현재 실험 색인의 `execution_scope=local_experiment_only`와 미승인 상태를 유지한다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 내부 개발용으로만 명시하는 선택이며 콘텐츠 공개 승인이 아니다. 기본값은 false다. 사용 조건·검수·승인 상태가 준비되지 않은 현재 데이터를 운영 준비 완료로 취급하지 않는다.
 
@@ -67,3 +67,7 @@ python3 -m venv .venv
 [INTEGRATION.md](INTEGRATION.md)의 서버·앱 연결 계약을 따른다. 환경별 설치·설정 오류 차단·읽기 전용 검색·worker 프로토콜·15초 기한·API 수신/차감/출처 처리를 확인한다. 실제 이야기 ID·Firebase 인증·현장 설정과 실기기 화면·음성 연결을 갖춰야 해당 범위의 통합 완료로 판단한다.
 
 출처 ID·근거 구절 연결 검증은 문장의 역사적 정확성이나 필요한 사실의 충분성을 보장하지 않는다. 답변 품질은 별도의 실제 모델 평가와 내용 검수로 판정한다.
+
+### 공급자 통신 회귀 검사
+
+패키지를 설치한 환경에서 저장소 루트 기준 `python -m unittest discover -s ai/tests -v`를 실행한다. 실제 키·유료 호출 없이 TLS 검증·요청 내 연결 재사용·기한·호출 상한·장애 구분·오류 본문 비노출을 검사한다. 소스를 수정했다면 패키지를 다시 설치한 뒤 설치된 배포본도 검사한다.

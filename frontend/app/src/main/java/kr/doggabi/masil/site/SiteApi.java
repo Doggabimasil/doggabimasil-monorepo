@@ -23,16 +23,21 @@ public final class SiteApi implements SiteRepository.Source {
     private final OkHttpClient client;
     private volatile Call activeCall;
     public SiteApi(String baseUrl) {
-        this(baseUrl, new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS)
+        this(baseUrl, false);
+    }
+    public SiteApi(String baseUrl, boolean debug) {
+        this(baseUrl, debug, new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(false).followRedirects(false).build());
     }
-    SiteApi(String baseUrl, OkHttpClient client) {
+    SiteApi(String baseUrl, boolean debug, OkHttpClient client) {
         HttpUrl base = HttpUrl.parse(baseUrl);
-        if (base == null || !base.isHttps() || !base.username().isEmpty() || !base.password().isEmpty()
+        boolean localDebug = debug && base != null && "http".equals(base.scheme())
+                && ("127.0.0.1".equals(base.host()) || "localhost".equals(base.host()));
+        if (base == null || (!base.isHttps() && !localDebug) || !base.username().isEmpty() || !base.password().isEmpty()
                 || !"/".equals(base.encodedPath()) || base.query() != null || base.fragment() != null) throw new IllegalArgumentException("HTTPS site base URL required");
         this.url = base.resolve("/api/v1/sites"); this.client = client;
     }
-    // Package-private local HTTP transport test only; app configuration always requires HTTPS.
+    // Package-private transport injection for timeout/error tests. Release configuration requires HTTPS.
     SiteApi(HttpUrl url, OkHttpClient client) { this.url = url; this.client = client; }
     @Override public String load() throws IOException {
         Call call = client.newCall(new Request.Builder().url(url).header("Accept", "application/json").get().build());

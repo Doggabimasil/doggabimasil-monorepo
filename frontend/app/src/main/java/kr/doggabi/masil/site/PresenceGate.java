@@ -17,16 +17,18 @@ public final class PresenceGate {
 
     public enum Verdict { ON_SITE, OFF_SITE, UNVERIFIED }
 
+    private final android.content.Context context;
     private final boolean internalTest;
     private final AiDevConfig config;
 
-    private PresenceGate(boolean internalTest, AiDevConfig config) {
+    private PresenceGate(android.content.Context context, boolean internalTest, AiDevConfig config) {
+        this.context = context.getApplicationContext();
         this.internalTest = internalTest;
         this.config = config;
     }
 
-    public static PresenceGate forBuild(AiDevConfig config) {
-        return new PresenceGate(BuildConfig.DEBUG, config);
+    public static PresenceGate forBuild(android.content.Context context, AiDevConfig config) {
+        return new PresenceGate(context, BuildConfig.DEBUG, config);
     }
 
     /** 합성 값으로 통과시키는 내부 시험 상태인지. 화면에 표시한다. */
@@ -35,12 +37,13 @@ public final class PresenceGate {
     }
 
     public Verdict check() {
+        if (!kr.doggabi.masil.location.LocationPermissionController.hasPrecise(context)) return Verdict.UNVERIFIED;
         return internalTest ? Verdict.ON_SITE : Verdict.UNVERIFIED;
     }
 
     /** 새 질문에 붙일 위치. 측정 시각은 전송 시점 UTC. 설정 파일이 없으면 null. */
     public Presence currentPresence() {
-        if (!internalTest || config == null) return null;
+        if (check() != Verdict.ON_SITE || config == null) return null;
         SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
         utc.setTimeZone(TimeZone.getTimeZone("UTC"));
         return new Presence(config.latitude, config.longitude, config.accuracyMeters,

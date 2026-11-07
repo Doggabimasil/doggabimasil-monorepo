@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.*;
 
 class AiGuardTests {
     @Test void productionAuthenticationIsFailClosedUntilTeamVerifierIsInstalled() {
-        var verifier=new AiConfiguration().aiMemberVerifier(new MockEnvironment());
+        var verifier=new AiConfiguration().aiMemberVerifier(new MockEnvironment(), new org.springframework.beans.factory.support.DefaultListableBeanFactory().getBeanProvider(kr.doggabi.server.auth.TokenVerifier.class));
         assertThatThrownBy(()->verifier.verify("untrusted-token"))
                 .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AUTH_VERIFIER_NOT_CONFIGURED"));
     }
@@ -18,7 +18,7 @@ class AiGuardTests {
         MockEnvironment publicDemo=new MockEnvironment().withProperty("doggabi.ai.demo.enabled","true")
                 .withProperty("doggabi.ai.demo.token","synthetic-long-enough-test-token").withProperty("server.address","0.0.0.0");
         publicDemo.setActiveProfiles("ai-demo");
-        assertThatThrownBy(()->config.aiMemberVerifier(publicDemo)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(()->config.aiMemberVerifier(publicDemo, new org.springframework.beans.factory.support.DefaultListableBeanFactory().getBeanProvider(kr.doggabi.server.auth.TokenVerifier.class))).isInstanceOf(IllegalStateException.class);
     }
     @Test void unapprovedEvidenceCannotBecomeProductionDataByChangingOnlyGatewayMode() throws Exception {
         JsonMapper mapper=JsonMapper.builder().build();
@@ -27,6 +27,22 @@ class AiGuardTests {
             assertThat(new AiEvidenceCatalog(manifest,false).available("JEONGNEUNG","demo-jeongneung-story")).isFalse();
             assertThat(new AiEvidenceCatalog(manifest,true).available("JEONGNEUNG","demo-jeongneung-story")).isTrue();
         }
+    }
+    @Test void realAuthIntegrationCannotUsePublicBindingOrDemoIdentity() throws Exception {
+        var config=new AiConfiguration();var mapper=JsonMapper.builder().build();
+        MockEnvironment env=new MockEnvironment().withProperty("doggabi.ai.integration.enabled","true")
+                .withProperty("server.address","0.0.0.0");
+        env.setActiveProfiles("ai-integration");
+        assertThatThrownBy(()->config.aiPresencePolicy(env,mapper)).isInstanceOf(IllegalStateException.class);
+        env.setProperty("server.address","127.0.0.1");
+        env.setProperty("doggabi.ai.integration.enabled","false");
+        assertThatThrownBy(()->config.aiPresencePolicy(env,mapper)).isInstanceOf(IllegalStateException.class);
+        env.setProperty("doggabi.ai.integration.enabled","true");
+        assertThat(config.aiPresencePolicy(env,mapper)).isNotNull();
+        env.setActiveProfiles("ai-integration","ai-demo");
+        assertThatThrownBy(()->config.aiMemberVerifier(env,
+                new org.springframework.beans.factory.support.DefaultListableBeanFactory()
+                        .getBeanProvider(kr.doggabi.server.auth.TokenVerifier.class))).isInstanceOf(IllegalStateException.class);
     }
     @Test void knownAnchorOutsideThisQuestionsRetrievedChunksIsRejected() throws Exception {
         JsonMapper mapper=JsonMapper.builder().build();

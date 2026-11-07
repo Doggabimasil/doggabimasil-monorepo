@@ -11,6 +11,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** One bounded stdin/stdout JSON exchange. No shell, user text in argv, or stderr logging. */
 final class ProcessRagGateway implements RagGateway {
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger(ProcessRagGateway.class);
     private final Path python, script;
     private final JsonMapper mapper;
     private final boolean contextSupported;
@@ -58,10 +59,11 @@ final class ProcessRagGateway implements RagGateway {
                 AiJson.fields(envelope,Set.of("protocolVersion","result","error","usage"));
                 if (envelope.path("protocolVersion").asInt(-1) != 1) throw new IllegalArgumentException();
                 JsonNode usage = envelope.path("usage");
+                logTimings(usage);
                 String error=null;
                 if(envelope.hasNonNull("error")) {
                     error=envelope.path("error").asString();
-                    if(!Set.of("AI_TIMEOUT","AI_PROVIDER_FAILED","AI_SOURCE_VALIDATION_FAILED","AI_CONTEXT_UNAVAILABLE").contains(error)
+                    if(!Set.of("AI_TIMEOUT","AI_PROVIDER_FAILED","AI_PROVIDER_UNAVAILABLE","AI_PROVIDER_RATE_LIMITED","AI_SOURCE_VALIDATION_FAILED","AI_CONTEXT_UNAVAILABLE").contains(error)
                             || envelope.hasNonNull("result")) throw new IllegalArgumentException();
                 }
                 return new Execution(envelope.path("result"), count(usage,"generationCalls"),
@@ -70,6 +72,39 @@ final class ProcessRagGateway implements RagGateway {
         } finally {
             kill(process); output.cancel(true); reader.shutdownNow();
         }
+    }
+    /** Operational fields only: no request ID, UID, question, prompt, source, answer or token. */
+    private static void logTimings(JsonNode usage) {
+        JsonNode calls=usage.path("providerCalls");
+        if(calls.isMissingNode() || calls.isNull())return;
+        // Internal opt-in replacement experiment: two attempts per generation stage + one embedding.
+        if(!calls.isArray() || calls.size()>5)throw new IllegalArgumentException();
+        for(JsonNode call:calls) {
+            AiJson.fields(call,Set.of("stage","elapsedMs","httpStatus","outcome","connectionReused","phaseTimings","failurePhase","failureKind"));
+            if(!Set.of("planning","embedding","answer").contains(call.path("stage").asString())
+                    || !call.path("elapsedMs").isIntegralNumber() || call.path("elapsedMs").asLong()<0 || call.path("elapsedMs").asLong()>30000
+                    || !Set.of("response_received","api_failed","invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())
+                    || !call.path("connectionReused").isBoolean())throw new IllegalArgumentException();
+            JsonNode timings=call.path("phaseTimings");
+            if(!timings.isMissingNode()) {
+                AiJson.fields(timings,Set.of("connect","send","headers","body"));
+                for(JsonNode timing:timings) {
+                    if(!timing.isIntegralNumber() || timing.asLong()<0 || timing.asLong()>30000)
+                        throw new IllegalArgumentException();
+                }
+            }
+            JsonNode failurePhase=call.path("failurePhase"),failureKind=call.path("failureKind");
+            if(failurePhase.isMissingNode()!=failureKind.isMissingNode())throw new IllegalArgumentException();
+            if(!failurePhase.isMissingNode() &&
+                    (!Set.of("connect","send","headers","body").contains(failurePhase.asString())
+                    || !Set.of("dns","certificate","tls","timeout","reset","refused","disconnected",
+                               "http_protocol","io","invalid_response").contains(failureKind.asString())
+                    || !Set.of("invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())))
+                throw new IllegalArgumentException();
+            JsonNode status=call.path("httpStatus");
+            if(!status.isNull() && (!status.isInt() || status.asInt()<100 || status.asInt()>599))throw new IllegalArgumentException();
+        }
+        LOG.info("AI provider timings {}",calls);
     }
     private static Integer count(JsonNode usage,String key) {
         JsonNode n = usage.get(key);

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yeon 48:1502: place photo / metadata / story selection / pinned explicit start. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_base" android:clickable="true" android:focusable="true">
+    <androidx.core.widget.NestedScrollView android:id="@+id/detailScroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/detailFooter" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="220dp">
+                <ImageView android:id="@+id/detailPhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/narration_hero_fade" />
+                <ImageButton android:id="@+id/detailBack" android:layout_width="40dp" android:layout_height="40dp" android:layout_margin="16dp" android:padding="10dp" android:background="@drawable/bg_icon_button" android:src="@drawable/ic_back" android:contentDescription="@string/site_detail_back" />
+                <ImageButton android:id="@+id/detailSave" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="top|end" android:layout_margin="16dp" android:padding="10dp" android:background="@drawable/bg_icon_button" android:src="@drawable/yeon_bookmark" android:contentDescription="@string/site_save" />
+                <TextView android:id="@+id/detailPhotoCredit" style="@style/Yeon.PhotoCredit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="62dp" android:layout_marginEnd="16dp" android:text="@string/site_photo_credit" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-20dp" android:paddingHorizontal="20dp" android:paddingBottom="20dp" android:orientation="vertical">
+                <TextView android:id="@+id/detailName" style="@style/Text.Headline" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="32sp" />
+                <TextView android:id="@+id/detailSubtitle" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="13sp" android:textColor="@color/text_muted" />
+                <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:scrollbars="none">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <TextView style="@style/Yeon.InfoPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/site_distance_unconfirmed" />
+                        <TextView android:id="@+id/detailAddress" style="@style/Yeon.InfoPill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="62dp" android:layout_marginTop="16dp" android:padding="14dp" android:background="@drawable/site_story_background" android:orientation="horizontal" android:gravity="center_vertical">
+                    <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/map_nav" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+                        <TextView android:id="@+id/detailBannerTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                        <TextView style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/site_start_explanation" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/site_basic_story" />
+                <LinearLayout android:id="@+id/detailChapter" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/site_story_background" android:orientation="horizontal" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                    <TextView android:id="@+id/detailChapterNumber" style="@style/Doggabi.Text.Label12Medium" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:background="@drawable/bg_circle_dokkaebi" android:textColor="@color/bg_base" android:text="@string/site_first_story" />
+                    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
+                        <TextView android:id="@+id/detailChapterTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                        <TextView android:id="@+id/detailChapterMeta" style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_play_small" app:tint="@color/accent_dokkaebi" android:importantForAccessibility="no" />
+                </LinearLayout>
+                <TextView android:id="@+id/detailNotice" style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout android:id="@+id/detailFooter" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="12dp" android:paddingBottom="16dp" android:background="@color/bg_base"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.button.MaterialButton android:id="@+id/detailStart" style="@style/Doggabi.Button.Primary" android:layout_width="match_parent" android:layout_height="54dp" android:text="@string/site_narrate" app:icon="@drawable/map_headphones" app:iconTint="@color/bg_base" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

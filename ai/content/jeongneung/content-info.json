@@ -1,7 +1,7 @@
 {
-  "contentVersion": "jeongneung-expanded-v3-b936cc946802bd8a",
+  "contentVersion": "jeongneung-collection-v1-c7acc1859954a570",
   "siteId": "JEONGNEUNG",
-  "storyId": "integration-jeongneung-01",
+  "storyId": "JEONGNEUNG-01",
   "files": {
     "index": "index.sqlite3",
     "corpus": "corpus.json",
@@ -9,10 +9,10 @@
     "manifest": "manifest.json"
   },
   "sha256": {
-    "corpus.json": "b0a60e34388d803fcd806581e95ba80045a47bc632fa16b2d8ac928e14144e21",
-    "index.sqlite3": "36e9eeeea56df19f65fa2d47eb40beeb377e94cd527f9374b0d99d4828d2d0e7",
+    "corpus.json": "5d3b2dbe3d21d044b69a31a8ce9def8f3e89da1fbf032f452cc5c6a2c00ffb13",
+    "index.sqlite3": "34f7b87888d801be17dd18c73c2e401e6e71bfc3c71f835bdc9784df677a10ea",
     "catalog.json": "90aae4ba1814f27c6a3ed1e6fdc943608f62f16a4486d58a961d87e287945ce9",
-    "manifest.json": "b4f2a939578d3fdd517f931ecd8aeb3bf7440a436b1295c83c33b1f000c40630"
+    "manifest.json": "bde71740effa97383fd54d26770dee12cb1ec8fb99178865d4d8457a32e994f6"
   },
   "scope": "internal_integration_only",
   "approvedForProduction": false,
@@ -24,9 +24,10 @@
     "meaning": "자료 수집·보강 기여 표시이며 개별 저작권·이용 허가를 주장하지 않음"
   },
   "mapping": {
-    "synthetic": true,
+    "synthetic": false,
+    "canonicalStoryId": "JEONGNEUNG-01",
     "actualTeamStoryRegistered": false,
-    "note": "내부 통합 전용 합성 매핑. 실제 운영 stories 행이나 운영 콘텐츠 승인으로 사용하지 않음."
+    "note": "첫 출시 도감과 동일한 이야기 ID. 별도 내부 통합 DB에 stories 행을 검증해 등록해야 하며 운영 콘텐츠·권리 승인을 뜻하지 않음."
   },
   "rights": {
     "clearedForProduction": false,
@@ -51,10 +52,10 @@
     "anchors": 106
   },
   "bytes": {
-    "corpus.json": 90452,
+    "corpus.json": 90454,
     "index.sqlite3": 331776,
     "catalog.json": 70546,
-    "manifest.json": 38756
+    "manifest.json": 38302
   },
   "sourcePayloadSha256": {
     "corpus.json": "d9d9f4f40479b90878732fc551836d75659c5e22e4de9f95242740f30d54982b",
@@ -63,34 +64,28 @@
     "manifest.json": "aff8d2442de3b8c660c3b6b0543545dce750ed6b3ab3b4dfa3a769d87a283fe5"
   },
   "derivation": {
+    "parentContentVersion": "jeongneung-expanded-v3-b936cc946802bd8a",
     "preserved": [
-      "content version",
       "document/source/chunk/anchor IDs",
       "knowledge bodies and constraints",
       "claim/evidence mappings",
       "all vector bytes",
       "review dates and false production/rights approvals"
     ],
-    "removed": [
-      "personal intake batch labels",
-      "original-file and local-path references",
-      "unused audit provenance and excluded-candidate notes"
-    ],
     "changed": [
-      "internal synthetic story mapping",
-      "packaging metadata only",
-      "SQLite provenance rewritten and database vacuumed"
+      "canonical collection story mapping",
+      "content/index/embed version metadata only",
+      "packaging metadata and SQLite vacuum"
     ]
   },
   "verification": {
-    "installedSettingsAcceptedWithExplicitInternalOverride": true,
     "defaultUnapprovedContentRejected": true,
+    "installedSettingsAcceptedWithExplicitInternalOverride": true,
     "sqliteIntegrity": "ok",
     "foreignKeyViolations": 0,
     "eligibleChunks": 37,
     "readOnlyTop4Returned": 4,
     "sourceSemanticRecordsAndVectorsUnchanged": true,
-    "sourceFilesUnchanged": true,
     "liveModelCalls": 0,
     "credentialsAccessed": false,
     "qualityEvaluationPerformed": false

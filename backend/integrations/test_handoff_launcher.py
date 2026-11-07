@@ -30,7 +30,10 @@ class HandoffLauncherTests(unittest.TestCase):
         folder.mkdir(parents=True)
         names = {"index": "index.sqlite3", "corpus": "corpus.json", "catalog": "catalog.json", "manifest": "manifest.json"}
         for kind, name in names.items():
-            (folder / name).write_text(json.dumps({"approvedForProduction": False}) if kind == "manifest" else "fixture", encoding="utf-8")
+            (folder / name).write_text(json.dumps({"approvedForProduction": False, "version":"fixture-v1",
+                    "stories":{launcher.STORY:launcher.SITE},
+                    "chunks":{"fixture-chunk":{"siteId":launcher.SITE,"storyId":launcher.STORY}}})
+                    if kind == "manifest" else "fixture", encoding="utf-8")
         self.info = {"contentVersion": "fixture-v1", "siteId": launcher.SITE, "storyId": launcher.STORY,
                      "scope": launcher.SCOPE, "approvedForProduction": False, "files": names,
                      "sha256": {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names.values()}}
@@ -58,6 +61,82 @@ class HandoffLauncherTests(unittest.TestCase):
         with self.assertRaises(launcher.HandoffError):
             launcher.content(self.root)
 
+    def use_story(self, story):
+        self.info["storyId"] = story
+        manifest = {"approvedForProduction":False,"version":self.info["contentVersion"],
+                    "stories":{story:launcher.SITE},
+                    "chunks":{"fixture-chunk":{"siteId":launcher.SITE,"storyId":story}}}
+        self.files["manifest"].write_text(json.dumps(manifest))
+        self.info["sha256"][self.files["manifest"].name] = hashlib.sha256(self.files["manifest"].read_bytes()).hexdigest()
+        self.info_path.write_text(json.dumps(self.info))
+
+    def test_canonical_identity_is_derived_for_runtime_state_and_app(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        info, files = launcher.content(self.root)
+        runtime = launcher.runtime_environment({},self.root,info,files,self.root / "state","t"*64,"h"*64,8080,self.root/"python")
+        self.assertEqual(runtime["RAG_STORY_ID"],launcher.CANONICAL_STORY)
+        self.assertEqual(launcher.client_configuration(info,8080,"t"*64)["storyId"],launcher.CANONICAL_STORY)
+        with launcher.private_state(self.root,info) as (state,_):
+            self.assertEqual(json.loads((state/"state.json").read_text())["storyId"],launcher.CANONICAL_STORY)
+        with patch.object(launcher.subprocess,"run",return_value=SimpleNamespace(returncode=0)) as run:
+            launcher.validate_settings(self.root,info,files,{})
+        self.assertEqual(run.call_args.kwargs["env"]["RAG_STORY_ID"],launcher.CANONICAL_STORY)
+
+    def test_manifest_version_story_and_chunk_identity_must_match_even_with_valid_hash(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        original=json.loads(self.files["manifest"].read_text())
+        for change in ("version","stories","chunk"):
+            manifest=json.loads(json.dumps(original))
+            if change=="version":manifest["version"]="another-version"
+            elif change=="stories":manifest["stories"]={launcher.STORY:launcher.SITE}
+            else:manifest["chunks"]["fixture-chunk"]["storyId"]=launcher.STORY
+            self.files["manifest"].write_text(json.dumps(manifest))
+            self.info["sha256"]["manifest.json"]=hashlib.sha256(self.files["manifest"].read_bytes()).hexdigest()
+            self.info_path.write_text(json.dumps(self.info))
+            with self.subTest(change=change),self.assertRaises(launcher.HandoffError):launcher.content(self.root)
+
+    def test_existing_legacy_state_is_not_silently_relabelled_as_canonical(self):
+        with launcher.private_state(self.root,self.info):pass
+        self.use_story(launcher.CANONICAL_STORY)
+        with self.assertRaisesRegex(launcher.HandoffError,"different content"):
+            with launcher.private_state(self.root,self.info):pass
+
+    def test_canonical_story_is_visible_and_matching_local_seed_is_preserved(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        with launcher.private_state(self.root,self.info) as (state,_):
+            database=state/"handoff.db"
+            with closing(sqlite3.connect(database)) as conn, conn:
+                conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
+                conn.execute("INSERT INTO stories VALUES(?,?,?,?,?)",(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
+            database.chmod(0o600)
+            launcher.prepare_story(state,self.info)
+            with closing(sqlite3.connect(database)) as conn, conn:
+                row=conn.execute("SELECT story_id,site_id,seq,title,script FROM stories").fetchone()
+                self.assertEqual(row,(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
+                self.assertEqual(conn.execute("SELECT count(*) FROM stories WHERE seq=1").fetchone()[0],1)
+
+    def test_canonical_story_is_inserted_at_first_release_sequence_and_conflicts_fail_closed(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        with launcher.private_state(self.root,self.info) as (state,_):
+            database=state/"handoff.db"
+            with closing(sqlite3.connect(database)) as conn, conn:
+                conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
+            database.chmod(0o600)
+            launcher.prepare_story(state,self.info)
+            with closing(sqlite3.connect(database)) as conn, conn:
+                self.assertEqual(conn.execute("SELECT story_id,site_id,seq FROM stories").fetchone(),(launcher.CANONICAL_STORY,launcher.SITE,1))
+                conn.execute("UPDATE stories SET site_id='UIREUNG'")
+            before=database.read_bytes()
+            with self.assertRaises(launcher.HandoffError):launcher.prepare_story(state,self.info)
+            self.assertEqual(database.read_bytes(),before)
+            with closing(sqlite3.connect(database)) as conn, conn:
+                conn.execute("DELETE FROM stories")
+                conn.execute("INSERT INTO stories VALUES('existing-first-release','JEONGNEUNG',1,'owned title','owned script')")
+            before=database.read_bytes()
+            with self.assertRaisesRegex(launcher.HandoffError,"sequence is already occupied"):
+                launcher.prepare_story(state,self.info)
+            self.assertEqual(database.read_bytes(),before)
+
     def test_content_escape_and_symlinks_are_rejected(self):
         self.info["files"]["index"] = "../index.sqlite3"
         self.info_path.write_text(json.dumps(self.info))
@@ -76,6 +155,19 @@ class HandoffLauncherTests(unittest.TestCase):
                 launcher.credentials(env)
             self.assertNotIn(self.fake_key, str(caught.exception))
         launcher.credentials({"GEMINI_API_KEY": self.fake_key})
+
+    def test_compact_mode_and_model_are_explicit_and_bounded(self):
+        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+                              "RAG_PIPELINE": "compact-hybrid-v1", "RAG_OPENAI_MODEL": "gpt-6-sol"})
+        for name in ("RAG_PIPELINE", "RAG_OPENAI_MODEL"):
+            with self.assertRaises(launcher.HandoffError):
+                launcher.credentials({"GEMINI_API_KEY": self.fake_key, name: "unsupported"})
+
+    def test_low_reasoning_requires_explicit_sol_model(self):
+        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+                              "RAG_OPENAI_MODEL": "gpt-6-sol", "RAG_OPENAI_REASONING": "low"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_OPENAI_REASONING": "low"})
 
     def test_key_file_is_never_read_and_permissions_and_location_are_checked(self):
         key = Path(self.temp.name) / "fixture.key"
@@ -167,16 +259,16 @@ class HandoffLauncherTests(unittest.TestCase):
     def test_story_is_idempotent_and_conflicting_row_is_not_overwritten(self):
         with launcher.private_state(self.root, self.info) as (state, _):
             database = state / "handoff.db"
-            with sqlite3.connect(database) as conn:
+            with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT)")
             database.chmod(0o600)
-            launcher.prepare_story(state);launcher.prepare_story(state)
-            with sqlite3.connect(database) as conn:
+            launcher.prepare_story(state, self.info);launcher.prepare_story(state, self.info)
+            with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0], 1)
                 conn.execute("UPDATE stories SET title='existing conflicting title'")
             with self.assertRaises(launcher.HandoffError):
-                launcher.prepare_story(state)
-            with sqlite3.connect(database) as conn:
+                launcher.prepare_story(state, self.info)
+            with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT title FROM stories").fetchone()[0], "existing conflicting title")
 
     def test_check_only_has_no_install_server_state_or_key_access(self):
@@ -199,6 +291,36 @@ class HandoffLauncherTests(unittest.TestCase):
         self.assertIn("load_settings", arguments[-2])
         self.assertNotIn("_planner", arguments[-2])
         self.assertNotIn("GEMINI_API_KEY", run.call_args.kwargs["env"])
+
+    def test_opt_in_generation_config_and_secrets_reach_only_runtime(self):
+        env={'GEMINI_API_KEY':self.fake_key,'OPENAI_API_KEY':'sk-'+'synthetic'*6,
+             'RAG_GENERATION_PROVIDER':'openai','RAG_EXPERIMENTAL_FAILOVER':'true'}
+        launcher.credentials(env)
+        runtime=launcher.runtime_environment(env,self.root,self.info,self.files,self.root/'state',
+                                             't'*64,'h'*64,8080,self.root/'python')
+        self.assertEqual(runtime['RAG_GENERATION_PROVIDER'],'openai')
+        self.assertEqual(runtime['RAG_EXPERIMENTAL_FAILOVER'],'true')
+        self.assertEqual(runtime['OPENAI_API_KEY'],env['OPENAI_API_KEY'])
+        built=launcher.build_environment(env,Path('/fixture/jdk/bin/java'))
+        self.assertNotIn('OPENAI_API_KEY',built)
+        with patch.object(launcher.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as run:
+            launcher.validate_settings(self.root,self.info,self.files,env)
+        self.assertNotIn('OPENAI_API_KEY',run.call_args.kwargs['env'])
+
+    def test_openai_credentials_cannot_be_missing_duplicated_or_inside_checkout(self):
+        base={'GEMINI_API_KEY':self.fake_key,'RAG_GENERATION_PROVIDER':'openai'}
+        for extra in ({},{'OPENAI_API_KEY':'invalid'},
+                      {'OPENAI_API_KEY':'sk-'+'synthetic'*6,'OPENAI_API_KEY_FILE':'/unused'}):
+            with self.assertRaises(launcher.HandoffError):launcher.credentials({**base,**extra})
+        key=self.root/'private.env';key.write_text('fixture');key.chmod(0o600)
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({**base,'OPENAI_API_KEY_FILE':str(key)})
+
+    def test_invalid_experiment_flags_fail_before_launch(self):
+        for extra in ({'RAG_GENERATION_PROVIDER':'other'}, {'RAG_EXPERIMENTAL_FAILOVER':'yes'},
+                      {'RAG_EXPERIMENTAL_FAILOVER':'true'}):
+            with self.assertRaises(launcher.HandoffError):
+                launcher.credentials({'GEMINI_API_KEY':self.fake_key,**extra})
 
     def test_shutdown_terminates_server_group(self):
         process = Mock(pid=12345)
