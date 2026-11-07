@@ -86,6 +86,7 @@ public class HeritageMapFragment extends Fragment {
     private String detailSiteId;
     private androidx.appcompat.app.AlertDialog placeChangeDialog;
     private boolean collectionPlaceChangePending;
+    private long scheduledMapFocus = -1;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -116,6 +117,8 @@ public class HeritageMapFragment extends Fragment {
             selectedStoryId = savedInstanceState.getString("selectedStoryId");
             previewSuppressed = savedInstanceState.getBoolean("previewSuppressed");
             detailSiteId = savedInstanceState.getString("detailSiteId");
+            String pendingFocus = savedInstanceState.getString("pendingMapFocus");
+            if (pendingFocus != null) model.mapFocus.request(pendingFocus);
             model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
@@ -131,6 +134,7 @@ public class HeritageMapFragment extends Fragment {
         binding.searchInput.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (binding.searchInput.hasFocus()) model.mapFocus.cancel();
                 model.selection.query = s.toString(); renderData();
             }
             public void afterTextChanged(Editable text) { }
@@ -153,6 +157,8 @@ public class HeritageMapFragment extends Fragment {
             }
             data = state; renderData();
         });
+        getParentFragmentManager().setFragmentResultListener(HomeActivity.MAP_FOCUS_RESULT,
+                getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(HomeActivity.EXTRA_MAP_SITE_ID)));
         binding.categoryAll.setOnClickListener(v -> selectCategory(0, true));
         binding.categoryTombs.setOnClickListener(v -> selectCategory(1, true));
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
@@ -162,8 +168,8 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
-        binding.zoomIn.setOnClickListener(v -> { model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
-        binding.zoomOut.setOnClickListener(v -> { model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
+        binding.zoomIn.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
+        binding.zoomOut.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
         binding.north.setOnClickListener(v -> {
             if (map != null) {
                 CameraPosition camera = map.getCameraPosition();
@@ -178,6 +184,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void selectCategory(int next, boolean announce) {
+        if (announce) model.mapFocus.cancel();
         model.selection.category = next;
         TextView[] chips = {binding.categoryAll, binding.categoryTombs, binding.categoryHistoric};
         for (int i = 0; i < chips.length; i++) {
@@ -257,7 +264,10 @@ public class HeritageMapFragment extends Fragment {
             if (!current(request) || authFailed) return;
             map = ready;
             heritageCameraListener = (reason, animated) -> {
-                if (reason == CameraUpdate.REASON_GESTURE) model.selection.cameraFitted = true;
+                if (reason == CameraUpdate.REASON_GESTURE) {
+                    model.selection.cameraFitted = true;
+                    model.mapFocus.cancel();
+                }
                 updateHeritageAttribution();
             };
             ready.addOnCameraChangeListener(heritageCameraListener);
@@ -272,7 +282,7 @@ public class HeritageMapFragment extends Fragment {
             if (restoredCamera != null) {
                 ready.moveCamera(CameraUpdate.toCameraPosition(restoredCamera)); restoredCamera = null;
             }
-            ready.setOnMapClickListener((point, position) -> { model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
+            ready.setOnMapClickListener((point, position) -> { model.mapFocus.cancel(); model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
             renderData();
             controlsEnabled(true);
             loadListener = () -> {
@@ -417,7 +427,62 @@ public class HeritageMapFragment extends Fragment {
                     model.selection.cameraFitted = true;
                 });
             }
+            scheduleMapFocus(all);
         }
+    }
+
+    private void browseFromCollection(String siteId) {
+        if (!MapFocusRequest.isKnownSite(siteId)) return;
+        model.mapFocus.cancel();
+        cancelPlaceChange();
+        cancelLocationStart();
+        detailSiteId = null;
+        previewSuppressed = true;
+        model.selection.listMode = false;
+        model.selection.query = "";
+        selectCategory(0, false);
+        binding.searchInput.setText("");
+        model.selection.cameraFitted = true;
+        model.mapFocus.request(siteId);
+        if (getActivity() instanceof NarrationActivity) ((NarrationActivity) getActivity()).onMapCandidateSelected();
+        hideKeyboard();
+        renderData();
+    }
+
+    private void scheduleMapFocus(List<Site> all) {
+        if (model.mapFocus.pendingSiteId() == null || mapProblem || !map.isLoaded()) return;
+        Site target = model.mapFocus.resolve(all);
+        if (target == null) {
+            if (data != null && !data.loading && data.response != null) {
+                model.mapFocus.cancel();
+                notice(R.string.site_error);
+            }
+            return;
+        }
+        long ticket = model.mapFocus.ticket();
+        if (scheduledMapFocus == ticket) return;
+        scheduledMapFocus = ticket;
+        int request = generation;
+        androidx.core.view.OneShotPreDrawListener.add(binding.getRoot(), () -> {
+            if (!current(request) || map == null || authFailed || mapProblem
+                    || model.mapFocus.pendingSiteId() == null || model.mapFocus.ticket() != ticket) {
+                if (scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                return;
+            }
+            updateMapPadding();
+            SiteMapCoordinates.Position position = SiteMapCoordinates.resolve(target, heritagePoints);
+            map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(new LatLng(position.lat, position.lng), 16))
+                    .animate(com.naver.maps.map.CameraAnimation.Easing, 350)
+                    .finishCallback(() -> {
+                        if (current(request)) {
+                            model.mapFocus.consume(ticket);
+                            if (scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                        }
+                    })
+                    .cancelCallback(() -> {
+                        if (current(request) && scheduledMapFocus == ticket) scheduledMapFocus = -1;
+                    }));
+        });
     }
 
     private int paddingTop = -1, paddingRight = -1, paddingBottom = -1;
@@ -591,10 +656,12 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void onMapMarkerSelected(String id) {
+        model.mapFocus.cancel();
         requestPlaceSelection(id);
     }
 
     private void onSitePreviewSelected(String id) {
+        model.mapFocus.cancel();
         requestPlaceSelection(id);
     }
 
@@ -672,6 +739,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void openDetail(String siteId) {
+        model.mapFocus.cancel();
         if (siteId == null) { notice(R.string.map_select_for_narration); return; }
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
         if (MapSelection.find(all, siteId) == null) { notice(R.string.site_error); return; }
@@ -793,6 +861,7 @@ public class HeritageMapFragment extends Fragment {
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
+        outState.putString("pendingMapFocus", model.mapFocus.pendingSiteId());
         outState.putString("selectedStorySiteId", selectedStorySiteId);
         outState.putString("selectedStoryId", selectedStoryId);
         outState.putBoolean("previewSuppressed", previewSuppressed);
@@ -818,6 +887,7 @@ public class HeritageMapFragment extends Fragment {
         cancelPlaceChange();
         cancelLocationStart();
         generation++;
+        scheduledMapFocus = -1;
         initialFitScheduled = false;
         if (map != null) restoredCamera = map.getCameraPosition();
         if (markers != null) markers.clear();

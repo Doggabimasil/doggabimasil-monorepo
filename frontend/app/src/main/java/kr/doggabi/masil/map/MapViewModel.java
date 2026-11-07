@@ -16,6 +16,7 @@ import kr.doggabi.masil.site.SiteSourceFactory;
 /** Retained across rotation. Holds application context and data, never a map or a view. */
 public final class MapViewModel extends AndroidViewModel {
     public final MapSelection selection = new MapSelection();
+    public final MapFocusRequest mapFocus = new MapFocusRequest();
     private final MutableLiveData<SiteRepository.State> state = new MutableLiveData<>();
     private final SiteRepository repository;
     public final boolean fixture = SiteSourceFactory.isFixture();
