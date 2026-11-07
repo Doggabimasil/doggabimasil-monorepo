@@ -31,4 +31,10 @@
     <string name="map_heritage_attribution">관람·편의 지점 © OpenStreetMap 기여자</string>
     <string name="map_heritage_location_note">위치는 공개 지도 자료 기준이며 현장 실측은 아직 확인하지 않았어요. 표시된 지점은 출입 허용 구역이나 길찾기 경로를 의미하지 않아요.</string>
     <string name="map_heritage_sources">설명·위치 출처</string>
+    <string name="map_nearby_count">관람·편의시설 %1$d곳 보기</string>
+    <string name="map_nearby_summary">관람·편의 %1$d곳</string>
+    <string name="map_nearby_title">정릉 관람·편의시설</string>
+    <string name="map_nearby_on_map">지도에서 모아보기</string>
+    <string name="map_facility_item">편의시설 · %1$s</string>
+    <string name="map_landmark_item">관람 지점 · %1$s</string>
 </resources>

@@ -57,7 +57,6 @@ public class HeritageMapFragment extends Fragment {
     // Display viewport only; never used as a heritage marker, entrance, or AI location.
     private static final CameraPosition INITIAL_CAMERA =
             new CameraPosition(new LatLng(37.60, 127.02), 12);
-    private static final double SELECTED_SITE_ZOOM = 17;
     // Initial UX threshold only, separate from GPS and HTTP timeouts.
     private static final long MAP_WAIT_MS = 10_000L;
 
@@ -163,8 +162,8 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
-        binding.zoomIn.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
-        binding.zoomOut.setOnClickListener(v -> { if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
+        binding.zoomIn.setOnClickListener(v -> { model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
+        binding.zoomOut.setOnClickListener(v -> { model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
         binding.north.setOnClickListener(v -> {
             if (map != null) {
                 CameraPosition camera = map.getCameraPosition();
@@ -257,7 +256,10 @@ public class HeritageMapFragment extends Fragment {
         child.getMapAsync(ready -> {
             if (!current(request) || authFailed) return;
             map = ready;
-            heritageCameraListener = (reason, animated) -> updateHeritageAttribution();
+            heritageCameraListener = (reason, animated) -> {
+                if (reason == CameraUpdate.REASON_GESTURE) model.selection.cameraFitted = true;
+                updateHeritageAttribution();
+            };
             ready.addOnCameraChangeListener(heritageCameraListener);
             ready.setLocale(java.util.Locale.KOREAN);
             applyBuiltInWayfinding(ready);
@@ -397,7 +399,7 @@ public class HeritageMapFragment extends Fragment {
         updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
-            markers.render(map, visibleSites, model.selection.candidateSiteId, this::onMapMarkerSelected);
+            markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints.size(), this::onMapMarkerSelected);
             int request = generation;
             binding.naverMapHost.post(() -> { if (current(request)) updateMapPadding(); });
             if (!all.isEmpty() && !model.selection.cameraFitted && !initialFitScheduled) {
@@ -405,10 +407,6 @@ public class HeritageMapFragment extends Fragment {
                 binding.naverMapHost.post(() -> {
                     initialFitScheduled = false;
                     if (!current(request) || map == null || model.selection.cameraFitted) return;
-                    if (MapSelection.find(visibleSites, model.selection.candidateSiteId) != null) {
-                        focusSelectedPlace();
-                        return;
-                    }
                     List<LatLng> positions = new ArrayList<>();
                     for (Site site : all) positions.add(new LatLng(site.lat, site.lng));
                     if (positions.size() == 1) map.moveCamera(CameraUpdate.scrollAndZoomTo(positions.get(0), 15));
@@ -452,6 +450,11 @@ public class HeritageMapFragment extends Fragment {
                 && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
     }
 
+    private boolean canReadHeritagePoints() {
+        return binding != null && model != null && "JEONGNEUNG".equals(model.selection.candidateSiteId)
+                && MapSelection.find(visibleSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+    }
+
     private void updateHeritageAttribution() {
         if (binding == null) return;
         binding.heritageAttribution.setVisibility(showHeritagePoints()
@@ -459,7 +462,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void showHeritagePoint(HeritagePoint point) {
-        if (!showHeritagePoints() || !point.siteId.equals(model.selection.candidateSiteId)) return;
+        if (!canReadHeritagePoints() || !point.siteId.equals(model.selection.candidateSiteId)) return;
         if (heritageDialog != null) heritageDialog.dismiss();
         heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
                 .setMessage(point.description + "\n\n" + getString(R.string.map_heritage_location_note))
@@ -485,22 +488,33 @@ public class HeritageMapFragment extends Fragment {
         heritageDialog.show();
     }
 
-    private void focusSelectedPlace() {
-        if (binding == null || map == null || authFailed || model.selection.listMode) return;
-        Site site = MapSelection.find(visibleSites, model.selection.candidateSiteId);
-        if (site == null) return;
+    private void showHeritagePointList() {
+        if (!canReadHeritagePoints()) return;
+        List<HeritagePoint> points = new ArrayList<>(heritagePoints);
+        String[] labels = new String[points.size()];
+        for (int i = 0; i < points.size(); i++) labels[i] = getString(points.get(i).isFacility()
+                ? R.string.map_facility_item : R.string.map_landmark_item, points.get(i).name);
+        if (heritageDialog != null) heritageDialog.dismiss();
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.map_nearby_title)
+                .setItems(labels, (dialog, which) -> showHeritagePoint(points.get(which)))
+                .setPositiveButton(R.string.map_close, null);
+        if (map != null && !authFailed && !mapProblem) builder.setNeutralButton(R.string.map_nearby_on_map,
+                (dialog, which) -> focusRelatedPlaces());
+        heritageDialog = builder.create();
+        heritageDialog.show();
+    }
+
+    /** Only the explicit 'show together on map' action moves/zooms to the points. */
+    private void focusRelatedPlaces() {
+        if (!showHeritagePoints()) return;
         updateMapPadding();
-        if ("JEONGNEUNG".equals(site.siteId) && !heritagePoints.isEmpty()) {
-            List<LatLng> positions = new ArrayList<>();
-            for (HeritagePoint point : heritagePoints) positions.add(new LatLng(point.lat, point.lng));
-            LatLngBounds bounds = LatLngBounds.from(positions);
-            double zoom = Math.min(18, com.naver.maps.map.util.CameraUtils.getFittableZoom(map, bounds, dp(24)));
-            map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(bounds.getCenter(), zoom)));
-            model.selection.cameraFitted = true;
-            return;
-        }
-        double zoom = Math.max(SELECTED_SITE_ZOOM, map.getCameraPosition().zoom);
-        map.moveCamera(CameraUpdate.scrollAndZoomTo(new LatLng(site.lat, site.lng), zoom));
+        List<LatLng> positions = new ArrayList<>();
+        for (HeritagePoint point : heritagePoints) positions.add(new LatLng(point.lat, point.lng));
+        LatLngBounds bounds = LatLngBounds.from(positions);
+        double zoom = Math.min(17, com.naver.maps.map.util.CameraUtils.getFittableZoom(map, bounds, dp(32)));
+        map.moveCamera(CameraUpdate.toCameraPosition(new CameraPosition(bounds.getCenter(), zoom))
+                .animate(com.naver.maps.map.CameraAnimation.Easing, 350));
         model.selection.cameraFitted = true;
     }
 
@@ -638,12 +652,6 @@ public class HeritageMapFragment extends Fragment {
         previewSuppressed = false;
         if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onMapCandidateSelected();
         hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
-        String siteId = model.selection.candidateSiteId;
-        int request = generation;
-        // Measure the selected card before centering in the uncovered map area.
-        androidx.core.view.OneShotPreDrawListener.add(binding.getRoot(), () -> {
-            if (current(request) && siteId.equals(model.selection.candidateSiteId)) focusSelectedPlace();
-        });
     }
 
     private void bindPreview(Site site) {
@@ -654,6 +662,10 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
+        boolean related = "JEONGNEUNG".equals(site.siteId) && !heritagePoints.isEmpty();
+        binding.preview.nearbyPoints.setVisibility(related ? View.VISIBLE : View.GONE);
+        binding.preview.nearbyPoints.setText(getString(R.string.map_nearby_count, heritagePoints.size()));
+        binding.preview.nearbyPoints.setOnClickListener(v -> showHeritagePointList());
     }
 
     private void openDetail(String siteId) {

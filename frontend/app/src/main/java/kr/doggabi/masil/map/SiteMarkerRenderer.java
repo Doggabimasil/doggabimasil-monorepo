@@ -27,7 +27,7 @@ final class SiteMarkerRenderer {
         text = ContextCompat.getColor(context, R.color.text_primary);
         halo = ContextCompat.getColor(context, R.color.bg_base);
     }
-    void render(NaverMap map, List<Site> sites, String candidate, Consumer<String> select) {
+    void render(NaverMap map, List<Site> sites, String candidate, int relatedCount, Consumer<String> select) {
         Set<String> wanted = new HashSet<>();
         for (Site site : sites) wanted.add(site.siteId);
         for (String id : new HashSet<>(markers.keySet())) if (!wanted.contains(id)) markers.remove(id).setMap(null);
@@ -60,6 +60,11 @@ final class SiteMarkerRenderer {
             marker.setCaptionColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
             marker.setCaptionHaloColor(halo);
             marker.setCaptionOffset(Math.round(2 * context.getResources().getDisplayMetrics().density));
+            marker.setSubCaptionText("JEONGNEUNG".equals(site.siteId) && relatedCount > 0
+                    ? context.getString(R.string.map_nearby_summary, relatedCount) : "");
+            marker.setSubCaptionTextSize(10);
+            marker.setSubCaptionColor(ContextCompat.getColor(context, R.color.accent_dokkaebi));
+            marker.setSubCaptionHaloColor(halo);
             marker.setZIndex(site.siteId.equals(candidate) ? 1 : 0); marker.setMap(map);
         }
     }

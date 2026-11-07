@@ -12,7 +12,7 @@ import kr.doggabi.masil.R;
 
 /** Secondary landmarks use SDK markers and never dispatch place/session selection. */
 final class HeritagePointRenderer {
-    static final double MIN_ZOOM = 16;
+    static final double MIN_ZOOM = 15;
     private final List<Marker> markers = new ArrayList<>();
 
     HeritagePointRenderer(Context context, List<HeritagePoint> points, Consumer<HeritagePoint> select) {
