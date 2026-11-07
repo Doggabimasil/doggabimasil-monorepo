@@ -17,14 +17,43 @@ public class DeletionRepository {
   jdbc.update("UPDATE users SET status = 'deletion_pending', deletion_requested_at = (SELECT requested_at FROM account_deletions WHERE uid = ?) WHERE uid = ?",uid,uid);
   return find(uid);
  }
- public List<String> pending() { return jdbc.queryForList("SELECT uid FROM account_deletions WHERE completed_at IS NULL ORDER BY requested_at LIMIT 100",String.class); }
+ @Transactional
+ public boolean cancel(String uid, Instant now, long authenticatedAt) {
+  int removed = jdbc.update("""
+      DELETE FROM account_deletions
+      WHERE uid = ? AND completed_at IS NULL AND attempts = 0
+        AND julianday(?) < julianday(active_deadline)
+        AND unixepoch(requested_at) <= ?
+      """, uid, now.toString(), authenticatedAt);
+  if (removed == 0) return false;
+  int restored = jdbc.update("""
+      UPDATE users SET status = 'active', deletion_requested_at = NULL
+      WHERE uid = ? AND status = 'deletion_pending'
+      """, uid);
+  if (restored != 1) throw new IllegalStateException("Pending member missing");
+  return true;
+ }
+
+ public List<String> due(Instant now) {
+  return jdbc.queryForList("""
+      SELECT uid FROM account_deletions WHERE completed_at IS NULL
+        AND julianday(active_deadline) <= julianday(?)
+      ORDER BY attempts, requested_at LIMIT 100
+      """, String.class, now.toString());
+ }
+
+ public boolean beginAttempt(String uid, Instant now) {
+  return jdbc.update("""
+      UPDATE account_deletions SET attempts = attempts + 1
+      WHERE uid = ? AND completed_at IS NULL AND julianday(active_deadline) <= julianday(?)
+      """, uid, now.toString()) == 1;
+ }
  @Transactional public void complete(String uid, Instant now) {
   for(String table: List.of("reports","chat_summaries","collection","visits")) jdbc.update("DELETE FROM "+table+" WHERE uid = ?",uid);
   jdbc.update("DELETE FROM users WHERE uid = ?",uid);
-  jdbc.update("UPDATE account_deletions SET completed_at = ?, attempts = attempts + 1 WHERE uid = ?",now.toString(),uid);
+  jdbc.update("UPDATE account_deletions SET completed_at = ? WHERE uid = ?",now.toString(),uid);
  }
  public void expireCompleted(Instant now) {
   jdbc.update("DELETE FROM account_deletions WHERE completed_at IS NOT NULL AND backup_deadline <= ?",now.toString());
  }
- public void failed(String uid) { jdbc.update("UPDATE account_deletions SET attempts = attempts + 1 WHERE uid = ?",uid); }
 }

@@ -21,4 +21,27 @@ public class DeletionService {
   if(job==null) { members.findByUid(token.uid()).orElseThrow(AuthErrors::registrationRequired);job=jobs.request(token.uid(),now); }
   return new Receipt("accepted",job.requestedAt(),job.activeDeadline(),job.backupDeadline());
  }
+ public kr.doggabi.server.member.Member cancel(VerifiedToken token) {
+  if (!token.isMembershipProvider()) throw AuthErrors.providerUnsupported();
+  Instant now = clock.instant();
+  long age = now.getEpochSecond() - token.authenticatedAt();
+  if (token.authenticatedAt() <= 0 || age < -30 || age > 300) {
+   throw new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_REAUTHENTICATION_REQUIRED",
+       "다시 로그인한 뒤 삭제 요청을 취소해 주세요.");
+  }
+  DeletionRepository.Job job = jobs.find(token.uid());
+  if (job != null && token.authenticatedAt() < Instant.parse(job.requestedAt()).getEpochSecond()) {
+   throw new ApiException(HttpStatus.UNAUTHORIZED, "AUTH_REAUTHENTICATION_REQUIRED",
+       "다시 로그인한 뒤 삭제 요청을 취소해 주세요.");
+  }
+  if (!jobs.cancel(token.uid(), now, token.authenticatedAt())) {
+   if (jobs.find(token.uid()) == null) {
+    throw new ApiException(HttpStatus.CONFLICT, "NO_PENDING_DELETION", "취소할 삭제 요청이 없어요.");
+   }
+   throw AuthErrors.accountDeleting();
+  }
+  var member = members.findByUid(token.uid()).orElseThrow(AuthErrors::registrationRequired);
+  if (member.isDeletionPending()) throw AuthErrors.accountDeleting();
+  return member;
+ }
 }

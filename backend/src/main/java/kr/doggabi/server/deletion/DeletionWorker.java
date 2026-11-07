@@ -9,9 +9,15 @@ public class DeletionWorker {
  @Scheduled(fixedDelayString="${doggabi.deletion.interval-ms:60000}",initialDelayString="${doggabi.deletion.initial-delay-ms:60000}")
  public void run() {
   jobs.expireCompleted(clock.instant());
-  for(String uid: jobs.pending()) {
-   try {identity.delete(uid);jobs.complete(uid,clock.instant());}
-   catch(Exception e) {jobs.failed(uid);}
+  for (String uid : jobs.due(clock.instant())) {
+   if (!jobs.beginAttempt(uid, clock.instant())) continue;
+   try {
+    identity.delete(uid);
+    jobs.complete(uid, clock.instant());
+   } catch (Exception e) {
+    org.slf4j.LoggerFactory.getLogger(DeletionWorker.class)
+        .warn("Account deletion will be retried: {}", e.getClass().getSimpleName());
+   }
   }
  }
 }

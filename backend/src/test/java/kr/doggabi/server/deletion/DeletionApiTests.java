@@ -24,12 +24,16 @@ class DeletionApiTests {
  }
  @Autowired MockMvc mvc; @Autowired JdbcTemplate jdbc; @Autowired DeletionWorker worker;
  @MockitoBean TokenVerifier verifier; @MockitoBean IdentityDeletion identity;
+ @MockitoBean Clock clock;
+ private final Instant now = Instant.parse("2026-11-07T12:00:00Z");
+
  @BeforeEach void setup() {
+  given(clock.instant()).willReturn(now);
   jdbc.update("DELETE FROM users");jdbc.update("DELETE FROM account_deletions");
   jdbc.update("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at) VALUES ('a','A','email','draft-2026-11','2026-11-01T00:00:00Z'),('b','B','google','draft-2026-11','2026-11-01T00:00:00Z')");
   given(verifier.verify(anyString())).willThrow(new TokenVerifier.InvalidTokenException("invalid",null));
-  willReturn(new VerifiedToken("a","a@example.com",false,"email",null,Instant.now().getEpochSecond())).given(verifier).verify("fresh");
-  willReturn(new VerifiedToken("a","a@example.com",true,"email",null,Instant.now().minusSeconds(600).getEpochSecond())).given(verifier).verify("old");
+  willReturn(new VerifiedToken("a","a@example.com",false,"email",null,now.getEpochSecond())).given(verifier).verify("fresh");
+  willReturn(new VerifiedToken("a","a@example.com",true,"email",null,now.minusSeconds(600).getEpochSecond())).given(verifier).verify("old");
  }
  @Test void requiresFreshIdentityAndDoesNotTrustBodyUid() throws Exception {
   mvc.perform(post("/api/v1/members/me/deletion-requests")).andExpect(status().isUnauthorized());
@@ -55,7 +59,9 @@ class DeletionApiTests {
    jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES (?,'deletion-test','summary')",uid);
    jdbc.update("INSERT INTO reports(uid,site_id,answer_text,reason) VALUES (?,'JEONGNEUNG','answer','etc')",uid);
   }
-  request();willThrow(new RuntimeException("outage")).given(identity).delete("a");worker.run();
+  request();
+  given(clock.instant()).willReturn(now.plus(Duration.ofDays(7)));
+  willThrow(new RuntimeException("outage")).given(identity).delete("a");worker.run();
   assertThat(jdbc.queryForObject("SELECT completed_at FROM account_deletions WHERE uid='a'",String.class)).isNull();
   assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection WHERE uid='a'",Integer.class)).isEqualTo(1);
   willDoNothing().given(identity).delete("a");worker.run();
@@ -67,6 +73,39 @@ class DeletionApiTests {
   mvc.perform(post("/api/v1/members").header("Authorization","Bearer fresh").contentType("application/json").content("{}"))
    .andExpect(status().isForbidden());
  }
+ @Test void onlyMatchingUidCanCancelDuringGracePeriod() throws Exception {
+  request();
+  worker.run();
+  then(identity).shouldHaveNoInteractions();
+  willReturn(new VerifiedToken("b", "a@example.com", true, "google", null, now.getEpochSecond()))
+      .given(verifier).verify("other");
+  mvc.perform(post("/api/v1/members/me/deletion-requests/cancel")
+      .header("Authorization", "Bearer other").contentType("application/json").content("{\"uid\":\"a\"}"))
+      .andExpect(status().isConflict());
+  mvc.perform(post("/api/v1/members/me/deletion-requests/cancel")
+      .header("Authorization", "Bearer old")).andExpect(status().isUnauthorized());
+  mvc.perform(post("/api/v1/members/me/deletion-requests/cancel")
+      .header("Authorization", "Bearer fresh")).andExpect(status().isOk())
+      .andExpect(jsonPath("$.uid").value("a")).andExpect(jsonPath("$.status").value("active"));
+  given(clock.instant()).willReturn(now.plus(Duration.ofDays(8)));
+  worker.run();
+  then(identity).shouldHaveNoInteractions();
+ }
+
+ @Test void cannotCancelAtDeadlineOrAfterDeletion() throws Exception {
+  request();
+  Instant deadline = now.plus(Duration.ofDays(7));
+  given(clock.instant()).willReturn(deadline);
+  willReturn(new VerifiedToken("a", "a@example.com", true, "email", null, deadline.getEpochSecond()))
+      .given(verifier).verify("renewed");
+  mvc.perform(post("/api/v1/members/me/deletion-requests/cancel")
+      .header("Authorization", "Bearer renewed")).andExpect(status().isForbidden());
+  worker.run();
+  then(identity).should().delete("a");
+  mvc.perform(post("/api/v1/members/me/deletion-requests/cancel")
+      .header("Authorization", "Bearer renewed")).andExpect(status().isForbidden());
+ }
+
  @Test void webRouteAndMissingConfigurationAreExplicit() throws Exception {
   mvc.perform(get("/account-deletion.html")).andExpect(status().isOk());
   mvc.perform(get("/account-deletion/config")).andExpect(status().isServiceUnavailable());

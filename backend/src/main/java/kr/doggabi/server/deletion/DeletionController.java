@@ -8,4 +8,8 @@ public class DeletionController {
  public DeletionController(DeletionService service) { this.service=service; }
  @PostMapping("/api/v1/members/me/deletion-requests") @ResponseStatus(HttpStatus.ACCEPTED)
  public DeletionService.Receipt request(VerifiedToken token) { return service.request(token); }
+ @PostMapping("/api/v1/members/me/deletion-requests/cancel")
+ public kr.doggabi.server.member.MemberResponse cancel(VerifiedToken token) {
+  return kr.doggabi.server.member.MemberResponse.of(service.cancel(token), token);
+ }
 }
