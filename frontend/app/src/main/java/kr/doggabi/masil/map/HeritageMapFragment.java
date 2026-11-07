@@ -100,7 +100,7 @@ public class HeritageMapFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         model = new ViewModelProvider(this).get(MapViewModel.class);
         markers = new SiteMarkerRenderer(requireContext());
-        try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-viewpoints-v1.json")) {
+        try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-map-points-v2.json")) {
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
             int count;
@@ -470,8 +470,11 @@ public class HeritageMapFragment extends Fragment {
 
     private void showHeritageSources(@Nullable HeritagePoint point) {
         String links = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors · ODbL</a>";
-        if (point != null) links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">지도 위치 자료</a>"
-                + "<br><br><a href=\"" + point.descriptionSourceUrl + "\">서울시 내 손안에 서울 · 설명 근거</a>";
+        if (point != null) {
+            links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">지도 위치·등록 정보</a>";
+            if (!point.coordinateSourceUrl.equals(point.descriptionSourceUrl))
+                links += "<br><br><a href=\"" + point.descriptionSourceUrl + "\">서울시 내 손안에 서울 · 설명 근거</a>";
+        }
         TextView credit = new TextView(requireContext());
         credit.setPadding(dp(24), dp(12), dp(24), dp(12));
         credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));

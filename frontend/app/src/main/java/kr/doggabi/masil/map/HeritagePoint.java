@@ -10,13 +10,14 @@ import org.json.JSONObject;
 
 /** Display-only landmarks. Never used for presence checks or as a story/session ID. */
 final class HeritagePoint {
-    final String id, siteId, name, description, coordinateSourceUrl, descriptionSourceUrl;
+    final String id, siteId, name, kind, description, coordinateSourceUrl, descriptionSourceUrl;
     final double lat, lng;
 
     private HeritagePoint(JSONObject point) throws org.json.JSONException {
         id = point.getString("pointId");
         siteId = point.getString("siteId");
         name = point.getString("name");
+        kind = point.getString("kind");
         description = point.getString("description");
         lat = point.getDouble("lat");
         lng = point.getDouble("lng");
@@ -27,10 +28,15 @@ final class HeritagePoint {
                 || lat < 37.599 || lat > 37.604 || lng < 127.002 || lng > 127.009
                 || !"MAPPED_NOT_FIELD_VERIFIED".equals(point.getString("coordinateStatus"))
                 || !coordinateSourceUrl.matches("https://www\\.openstreetmap\\.org/(node|way)/[0-9]+")
-                || !"https://mediahub.seoul.go.kr/archives/1278554".equals(descriptionSourceUrl)) {
+                || !("LANDMARK".equals(kind) || "TICKET_OFFICE".equals(kind) || "TOILET".equals(kind))
+                || !("LANDMARK".equals(kind)
+                    ? "https://mediahub.seoul.go.kr/archives/1278554".equals(descriptionSourceUrl)
+                    : coordinateSourceUrl.equals(descriptionSourceUrl))) {
             throw new IllegalArgumentException("Invalid heritage display point");
         }
     }
+
+    boolean isFacility() { return !"LANDMARK".equals(kind); }
 
     static List<HeritagePoint> parse(String json) throws org.json.JSONException {
         JSONObject root = new JSONObject(json);

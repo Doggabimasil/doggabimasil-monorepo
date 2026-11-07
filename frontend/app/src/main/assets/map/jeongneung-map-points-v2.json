@@ -1,5 +1,5 @@
 {
-  "version": "jeongneung-viewpoints-v1",
+  "version": "jeongneung-map-points-v2",
   "license": "ODbL-1.0",
   "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
   "attribution": "© OpenStreetMap contributors",
@@ -18,7 +18,8 @@
       "coordinateSourceVersion": 4,
       "coordinateSourceUpdatedAt": "2026-03-15T15:21:31Z",
       "descriptionSourceUrl": "https://mediahub.seoul.go.kr/archives/1278554",
-      "checkedAt": "2026-11-07"
+      "checkedAt": "2026-11-07",
+      "kind": "LANDMARK"
     },
     {
       "pointId": "JEONGNEUNG-GEUMCHEONGYO",
@@ -33,7 +34,8 @@
       "coordinateSourceVersion": 3,
       "coordinateSourceUpdatedAt": "2024-09-13T15:25:21Z",
       "descriptionSourceUrl": "https://mediahub.seoul.go.kr/archives/1278554",
-      "checkedAt": "2026-11-07"
+      "checkedAt": "2026-11-07",
+      "kind": "LANDMARK"
     },
     {
       "pointId": "JEONGNEUNG-HONGSALMUN",
@@ -48,7 +50,8 @@
       "coordinateSourceVersion": 5,
       "coordinateSourceUpdatedAt": "2019-03-10T12:04:03Z",
       "descriptionSourceUrl": "https://mediahub.seoul.go.kr/archives/1278554",
-      "checkedAt": "2026-11-07"
+      "checkedAt": "2026-11-07",
+      "kind": "LANDMARK"
     },
     {
       "pointId": "JEONGNEUNG-TOMB",
@@ -63,6 +66,39 @@
       "coordinateSourceVersion": 5,
       "coordinateSourceUpdatedAt": "2019-03-10T12:06:15Z",
       "descriptionSourceUrl": "https://mediahub.seoul.go.kr/archives/1278554",
+      "checkedAt": "2026-11-07",
+      "kind": "LANDMARK"
+    },
+    {
+      "pointId": "JEONGNEUNG-TICKET-OFFICE",
+      "siteId": "JEONGNEUNG",
+      "name": "매표소",
+      "kind": "TICKET_OFFICE",
+      "lat": 37.6011894,
+      "lng": 127.0075538,
+      "description": "정릉 매표소로 공개 지도에 등록된 지점이다. 현재 운영 여부와 발권 안내는 현장 표지를 확인한다.",
+      "coordinateStatus": "MAPPED_NOT_FIELD_VERIFIED",
+      "coordinateMethod": "OSM_NODE",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/node/6328711757",
+      "coordinateSourceVersion": 1,
+      "coordinateSourceUpdatedAt": "2019-03-10T12:04:03Z",
+      "descriptionSourceUrl": "https://www.openstreetmap.org/node/6328711757",
+      "checkedAt": "2026-11-07"
+    },
+    {
+      "pointId": "JEONGNEUNG-TOILET",
+      "siteId": "JEONGNEUNG",
+      "name": "화장실",
+      "kind": "TOILET",
+      "lat": 37.6021518,
+      "lng": 127.0072204,
+      "description": "정릉 화장실로 공개 지도에 등록된 지점이다. 현재 개방 여부와 이용 조건은 현장 표지를 확인한다.",
+      "coordinateStatus": "MAPPED_NOT_FIELD_VERIFIED",
+      "coordinateMethod": "OSM_NODE",
+      "coordinateSourceUrl": "https://www.openstreetmap.org/node/3521297596",
+      "coordinateSourceVersion": 2,
+      "coordinateSourceUpdatedAt": "2019-03-10T12:04:04Z",
+      "descriptionSourceUrl": "https://www.openstreetmap.org/node/3521297596",
       "checkedAt": "2026-11-07"
     }
   ]

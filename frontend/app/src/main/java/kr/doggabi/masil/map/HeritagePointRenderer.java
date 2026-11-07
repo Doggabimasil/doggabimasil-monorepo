@@ -18,12 +18,24 @@ final class HeritagePointRenderer {
     HeritagePointRenderer(Context context, List<HeritagePoint> points, Consumer<HeritagePoint> select) {
         for (HeritagePoint point : points) {
             Marker marker = new Marker(new LatLng(point.lat, point.lng));
-            marker.setWidth(Math.round(20 * context.getResources().getDisplayMetrics().density));
-            marker.setHeight(Math.round(28 * context.getResources().getDisplayMetrics().density));
-            marker.setIconTintColor(ContextCompat.getColor(context, R.color.text_primary));
+            float density = context.getResources().getDisplayMetrics().density;
+            if (point.isFacility()) {
+                android.widget.ImageView icon = new android.widget.ImageView(context);
+                int size = Math.round(24 * density);
+                icon.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+                icon.setImageResource("TOILET".equals(point.kind) ? R.drawable.map_facility_toilet : R.drawable.map_facility_ticket);
+                marker.setIcon(com.naver.maps.map.overlay.OverlayImage.fromView(icon));
+                marker.setWidth(size);
+                marker.setHeight(size);
+            } else {
+                marker.setWidth(Math.round(20 * density));
+                marker.setHeight(Math.round(28 * density));
+                marker.setIconTintColor(ContextCompat.getColor(context, R.color.text_primary));
+            }
+            marker.setIconPerspectiveEnabled(false);
             marker.setCaptionText(point.name);
             marker.setCaptionTextSize(12);
-            marker.setCaptionColor(ContextCompat.getColor(context, R.color.text_primary));
+            marker.setCaptionColor(ContextCompat.getColor(context, point.isFacility() ? R.color.accent_dokkaebi : R.color.text_primary));
             marker.setCaptionHaloColor(ContextCompat.getColor(context, R.color.bg_base));
             marker.setMinZoom(MIN_ZOOM);
             marker.setHideCollidedSymbols(false);
