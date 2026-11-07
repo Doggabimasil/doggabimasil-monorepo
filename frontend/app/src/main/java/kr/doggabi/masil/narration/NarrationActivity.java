@@ -56,7 +56,8 @@ import kr.doggabi.masil.site.StoryContent;
 public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
 
     private static final long SEEK_STEP_MS = 15_000;
-    private static final float[] SPEEDS = {1f, 1.25f, 1.5f, 0.75f};
+    /** 배속 버튼을 누를 때마다 이 순서로 바뀐다(최대 2배). */
+    private static final float[] SPEEDS = {1f, 1.25f, 1.5f, 1.75f, 2f, 0.75f};
 
     private final DecimalFormat speedFormat = new DecimalFormat("0.0#");
 
