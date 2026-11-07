@@ -167,3 +167,7 @@ macOS/Linux는 `frontend/`에서 실행한다. Windows는 `./gradlew` 대신 `gr
 회원/도감의 `-PdoggabiApiBaseUrl`과 디버그 `app-development.json`의 AI `baseUrl`은 같은 통합 서버로 맞춘다. 정릉의 앱·도감·RAG 콘텐츠는 `JEONGNEUNG-01`을 사용하며 이전 내부 이야기 ID를 임의 변환하지 않는다. 서버 계약은 [요약·신고 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/back-develop/backend/AI_SUMMARY_REPORT_API.md)과 [도감 API](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/back-develop/backend/COLLECTION_API.md)를 따른다.
 
 종료·장소 변경 확인에서 이미 수집한 이야기는 재청취 없이 현재 대화의 요약을 추가·교체할 수 있다. 요약 미리보기는 같은 대화에서 재사용하고 새 생성은 명시 동작에만 실행한다. 신고/만료 등 서버 유효성 검증과 최종 저장 성공은 별도 확인한다. 도감 목록·상세에는 해설 다시 듣기를 추가하지 않는다.
+
+### 방문객용 지도 라벨
+
+지역명·역/노선·정류장·도로 정보를 우선한다. 팀 발행 스타일 ID는 공개 설정 `map-style.properties`에서 기본 제공하며 환경변수/무시된 local.properties로 재정의할 수 있다. API 키는 이 파일에 넣지 않는다. 스타일이 없거나 로딩에 실패해도 기본 지도와 대중교통 라벨은 유지한다. 세부 분류와 검증 범위는 [표시 기준](docs/map-wayfinding.md)을 따른다.

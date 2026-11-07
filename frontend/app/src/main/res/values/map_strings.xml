@@ -27,5 +27,7 @@
     <string name="map_collection_pending">도감 화면은 연결 준비 중이에요.</string>
     <string name="map_account_pending">마이페이지는 연결 준비 중이에요.</string>
     <string name="map_close">닫기</string>
-    <string name="map_region_labels_failed">지역 이름을 불러오지 못했어요. 지도는 계속 사용할 수 있어요.</string>
+    <string name="map_region_labels_failed">지도 모양을 불러오지 못해 기본 지도로 표시해요.</string>
+    <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
+    <string name="map_heritage_sources">지도·사진 정보</string>
 </resources>

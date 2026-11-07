@@ -78,10 +78,9 @@ public class CollectionDetailActivity extends AppCompatActivity {
         ((ImageView) findViewById(R.id.detail_avatar)).setImageResource(CollectionArt.persona(siteId));
         ((TextView) findViewById(R.id.detail_subtitle)).setText(CollectionArt.subtitle(siteId));
         findViewById(R.id.detail_back).setOnClickListener(v -> finish());
-        // 지도에서 보기: 이미 열려 있는 지도(홈) 위의 도감 화면들을 닫고 그 지도로 돌아간다 (새로 만들지 않음).
+        // Reuse the existing home, passing the actual destination for both cold and warm entry.
         findViewById(R.id.detail_map).setOnClickListener(v -> {
-            startActivity(new Intent(this, kr.doggabi.masil.HomeActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            startActivity(kr.doggabi.masil.HomeActivity.findOnMap(this, siteId));
             finish();
         });
         retry.setOnClickListener(v -> load());
