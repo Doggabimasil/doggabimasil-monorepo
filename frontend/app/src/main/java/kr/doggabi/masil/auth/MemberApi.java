@@ -121,16 +121,24 @@ public final class MemberApi {
 		withToken(user, callback, token -> request("POST", PATH, token, body));
 	}
 
-	private interface Call {
+	public static void requestDeletion(FirebaseUser user, Callback callback) {
+        withToken(user, callback, true, token -> request("POST", PATH + "/me/deletion-requests", token, "{}"));
+    }
+
+    private interface Call {
 		Result run(String token) throws IOException;
 	}
 
 	private static void withToken(FirebaseUser user, Callback callback, Call call) {
+        withToken(user, callback, false, call);
+    }
+
+    private static void withToken(FirebaseUser user, Callback callback, boolean forceRefresh, Call call) {
 		if (BuildConfig.API_BASE_URL.isEmpty()) {
 			callback.onResult(new Result(Outcome.NOT_CONFIGURED, null));
 			return;
 		}
-		user.getIdToken(false).addOnCompleteListener(task -> {
+		user.getIdToken(forceRefresh).addOnCompleteListener(task -> {
 			if (!task.isSuccessful() || task.getResult() == null || task.getResult().getToken() == null) {
 				callback.onResult(new Result(Outcome.NETWORK, null));
 				return;
@@ -171,7 +179,13 @@ public final class MemberApi {
 			int code = connection.getResponseCode();
 			InputStream stream = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
 			String body = stream == null ? "" : readAll(stream);
-			if (code >= 200 && code < 300) {
+			if (code == 202 && path.endsWith("/deletion-requests")) {
+                try {
+                    if (!"accepted".equals(new org.json.JSONObject(body).getString("status"))) return new Result(Outcome.SERVER_ERROR,null);
+                    return new Result(Outcome.OK,null);
+                } catch (JSONException e) { return new Result(Outcome.SERVER_ERROR,null); }
+            }
+            if (code >= 200 && code < 300) {
 				try {
 					return new Result(code == 201 ? Outcome.CREATED : Outcome.OK, MemberJson.parseMember(body));
 				} catch (JSONException e) {

@@ -91,6 +91,7 @@ public class StartActivity extends AppCompatActivity {
 		binding.emailLink.setOnClickListener(v ->
 				startActivity(new Intent(this, EmailLoginActivity.class)));
 		binding.browseLink.setOnClickListener(v -> {
+            if (SaveLoginActivity.isPending()) { finish(); return; }
 			startActivity(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_GUEST, true));
 			finish();
 		});

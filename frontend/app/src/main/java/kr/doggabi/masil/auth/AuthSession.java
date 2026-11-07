@@ -54,13 +54,14 @@ public final class AuthSession {
 
 	/** @param nickname 서버 회원 정보의 닉네임 (모르면 null → 홈에서 Firebase 표시 이름을 쓴다) */
 	public static void routeSignedIn(Activity activity, FirebaseUser user, @Nullable String nickname) {
-		Intent next;
+		if ((!isEmailUser(user) || user.isEmailVerified()) && SaveLoginActivity.returnIfPending(activity)) return;
+        Intent next;
 		if (isEmailUser(user) && !user.isEmailVerified()) {
 			next = new Intent(activity, EmailVerifyActivity.class);
 		} else {
 			next = new Intent(activity, HomeActivity.class).putExtra(HomeActivity.EXTRA_NICKNAME, nickname);
 		}
-		next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+		if (!SaveLoginActivity.isPending()) next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(next);
 	}
 
@@ -111,7 +112,16 @@ public final class AuthSession {
 
 	/** 로그아웃 후 시작 화면으로 돌아간다. */
 	public static void signOutToStart(Activity activity) {
-		signOut(activity);
+        if (SaveLoginActivity.isPending()) {
+            // Return canceled to the collection owner; never clear its task.
+            signOut(activity);
+            SaveLoginActivity.clear();
+            activity.startActivity(new Intent(activity, SaveLoginActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            activity.finish();
+            return;
+        }
+        signOut(activity);
 		Intent start = new Intent(activity, StartActivity.class);
 		start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(start);

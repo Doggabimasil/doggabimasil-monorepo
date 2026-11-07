@@ -143,7 +143,7 @@ public class EmailLoginActivity extends AppCompatActivity {
 			finish();
 		} else if (result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
 			startActivity(new Intent(this, StartActivity.class)
-					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+					.addFlags(SaveLoginActivity.isPending() ? 0 : Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
 			finish();
 		} else {
 			AuthSession.signOut(this);
