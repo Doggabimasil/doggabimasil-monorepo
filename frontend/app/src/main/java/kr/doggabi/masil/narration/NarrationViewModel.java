@@ -51,7 +51,7 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     public final ConversationLog conversation = new ConversationLog(SystemClock::elapsedRealtime);
-    public final StoryContent story = StoryContent.jeongneung();
+    public StoryContent story = StoryContent.jeongneung();
     public final NarrationPlayer player;
     public QuestionController questions;
     private QuestionApi questionApi;
@@ -90,7 +90,7 @@ public class NarrationViewModel extends AndroidViewModel
     public NarrationViewModel(@NonNull Application application) {
         super(application);
         AiDevConfig config = AiDevConfig.load(application);
-        presenceGate = PresenceGate.forBuild(config);
+        presenceGate = PresenceGate.forBuild(application, config);
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
                 && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
@@ -188,6 +188,25 @@ public class NarrationViewModel extends AndroidViewModel
     public void stopForMap() {
         player.pause();
         voice.stop();
+    }
+
+    public boolean hasSessionData() {
+        return myQuestion != null || player.getState() == NarrationPlayer.State.PLAYING
+                || player.getState() == NarrationPlayer.State.PAUSED
+                || player.getState() == NarrationPlayer.State.COMPLETED;
+    }
+
+    /** Only after explicit discard. The old controller rejects late replies. */
+    public void discardSessionForPlaceChange() {
+        questions.close();
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.clear();
+        myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
+        voice.stop(); voiceNote = VoiceNote.NONE;
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        positionMs = 0; durationMs = 0;
+        player.load(story.audioAsset, story.siteName + " · " + story.title);
+        notifyVoice();
     }
 
     /** 인증 준비를 질문 생성·15초 응답 제한과 분리한다. 자동 질문은 보내지 않는다. */

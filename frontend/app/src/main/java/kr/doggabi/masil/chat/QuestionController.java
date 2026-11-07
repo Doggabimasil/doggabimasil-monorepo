@@ -130,6 +130,8 @@ public final class QuestionController {
     public void cancel() {
         if (current == null) return;
         String clientRequestId = current.clientRequestId;
+        // Invalidate first: transport cancellation may synchronously call back.
+        current = null;
         if (call != null) call.cancel();
         finish();
         listener.onResult(QuestionResult.of(clientRequestId, AnswerStatus.CANCELLED, null), false);
@@ -160,6 +162,7 @@ public final class QuestionController {
         timeout = scheduler.schedule(() -> {
             if (current != request) return;
             String requestId = call == null ? null : call.requestId();
+            current = null;
             if (call != null) call.stop();
             deliver(new QuestionResult(request.clientRequestId, requestId, AnswerStatus.TIMED_OUT,
                     null, null, null, false, "APP_TIMEOUT", true), request);
@@ -169,7 +172,7 @@ public final class QuestionController {
         }, SLOW_NOTICE_MS);
         QuestionApi.Call started = api.ask(request, result -> {
             // 시간 초과·취소·새 요청·화면 종료 이후 도착한 결과는 표시하지 않는다.
-            if (current != request || !request.clientRequestId.equals(result.clientRequestId)) return;
+            if (closed || current != request || !request.clientRequestId.equals(result.clientRequestId)) return;
             deliver(result, request);
         });
         if (current == request) call = started;

@@ -10,6 +10,27 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.Assert.*;
 
 public class SiteRepositoryTest {
+    @Test public void diskWriteFailureKeepsNetworkDataButReportsCacheFailure() throws Exception {
+        BlockingQueue<SiteRepository.State> states = new LinkedBlockingQueue<>();
+        SiteCache cache = new SiteCache(temp.newFile("not-a-directory"), "write-fail", true);
+        try (SiteRepository repo = new SiteRepository(SiteDataTest::fixture, cache, true,
+                Executors.newSingleThreadExecutor(), Runnable::run, states::add)) {
+            repo.refresh(); SiteRepository.State state = finished(states);
+            assertNotNull(state.response); assertNull(state.error);
+            assertTrue(state.cacheWriteFailed); assertNull(cache.read());
+        }
+    }
+    @Test public void successfulEmptyResponseIsNotNetworkFailure() throws Exception {
+        BlockingQueue<SiteRepository.State> states = new LinkedBlockingQueue<>();
+        try (SiteRepository repo = new SiteRepository(
+                () -> "{\"schemaVersion\":1,\"contentVersion\":\"empty\",\"items\":[]}",
+                new SiteCache(temp.getRoot(), "empty", true), true,
+                Executors.newSingleThreadExecutor(), Runnable::run, states::add)) {
+            repo.refresh(); SiteRepository.State state = finished(states);
+            assertNotNull(state.response); assertTrue(state.response.items.isEmpty());
+            assertNull(state.error); assertFalse(state.stale);
+        }
+    }
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     @Test public void failedRefreshPreservesLastGoodDataAndCache() throws Exception {
         AtomicInteger attempts = new AtomicInteger();

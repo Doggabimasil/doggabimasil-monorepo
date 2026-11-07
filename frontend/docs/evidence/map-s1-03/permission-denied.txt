@@ -1,0 +1,5 @@
+kr.doggabi.masil:id/detailName 정릉  [53,588][1027,711] true
+kr.doggabi.masil:id/detailChapterMeta 선택됨 · 아래 해설 시작하기를 눌러 주세요  [206,1354][927,1400] true
+kr.doggabi.masil:id/detailStart 해설 시작하기  [53,1673][1027,1815] true
+kr.doggabi.masil:id/resultCount 유적지 3곳  [53,406][631,460] true
+kr.doggabi.masil:id/dataNotice 개발용 임시 위치  [53,486][1027,555] true

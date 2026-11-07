@@ -11,6 +11,22 @@ public final class MapSelection {
     public String query = "", candidateSiteId;
     public int category;
     public boolean listMode, cameraFitted;
+    private String pendingSiteId, pendingOrigin;
+    public boolean stage(List<Site> sites, String id) {
+        if (find(sites, id) == null) return false;
+        pendingOrigin = candidateSiteId;
+        pendingSiteId = id;
+        return true;
+    }
+    public boolean commitStaged(List<Site> sites) {
+        String next = pendingSiteId;
+        boolean valid = next != null && java.util.Objects.equals(pendingOrigin, candidateSiteId)
+                && find(sites, next) != null;
+        cancelStaged();
+        if (valid) candidateSiteId = next;
+        return valid;
+    }
+    public void cancelStaged() { pendingSiteId = null; pendingOrigin = null; }
     public List<Site> filter(List<Site> sites) {
         List<Site> result = new ArrayList<>();
         String needle = query.trim().toLowerCase(Locale.ROOT);
