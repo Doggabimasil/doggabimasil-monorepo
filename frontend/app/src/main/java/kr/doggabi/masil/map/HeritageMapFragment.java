@@ -178,8 +178,8 @@ public class HeritageMapFragment extends Fragment {
             }
         });
         binding.retryMap.setOnClickListener(v -> connectMap(true));
-        // 미리보기 카드를 아래로 밀면 닫는다(지도 빈 곳을 누른 것과 같은 결과).
-        binding.previewScroll.setOnDismissListener(() -> { model.selection.candidateSiteId = null; renderData(); });
+        // 미리보기 카드를 아래로 밀면 닫기(X) 버튼과 같이 카드만 닫는다.
+        binding.previewScroll.setOnDismissListener(this::dismissPreview);
         binding.previewScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         binding.getRoot().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         connectMap(false);
@@ -732,12 +732,15 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
-        binding.preview.closePreview.setOnClickListener(v -> {
-            previewSuppressed = true;
-            hideKeyboard();
-            renderData();
-        });
+        binding.preview.closePreview.setOnClickListener(v -> dismissPreview());
 
+    }
+
+    /** 장소 미리보기 카드만 닫는다(닫기 버튼·아래로 밀기). 선택한 장소는 그대로 둔다. */
+    private void dismissPreview() {
+        previewSuppressed = true;
+        hideKeyboard();
+        renderData();
     }
 
     private void openDetail(String siteId) {
