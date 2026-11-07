@@ -46,16 +46,29 @@ class AiApiTests {
         final FixtureRagGateway fixture; final AtomicInteger calls=new AtomicInteger();
         volatile CountDownLatch gate;
         volatile Input last;
+        volatile String error;
+        volatile JsonNode answerOverride;
         Gateway(JsonMapper mapper){fixture=new FixtureRagGateway(mapper);}
         public boolean ready(){return true;}
         public Execution execute(Input input) throws Exception {
             last=input;calls.incrementAndGet();
             CountDownLatch g=gate;if(g!=null)g.await();
+            if(error!=null)return new Execution(null,2,1,42L,error);
             var output=fixture.execute(input);
+            if(answerOverride!=null)return new Execution(answerOverride,2,1,42L);
             return new Execution(output.answer(),2,1,42L);
         }
     }
     @TestConfiguration static class Fakes {
+        @Bean @Primary kr.doggabi.server.auth.TokenVerifier summaryMemberTokens() {
+            return token->switch(token) {
+                case "test-alice-auth" -> new kr.doggabi.server.auth.VerifiedToken("alice","alice@example.org",true,"email",null);
+                case "test-bob-auth" -> new kr.doggabi.server.auth.VerifiedToken("bob","bob@example.org",true,"email",null);
+                case "test-unverified-auth" -> new kr.doggabi.server.auth.VerifiedToken("alice","alice@example.org",false,"email",null);
+                case "test-missing-member" -> new kr.doggabi.server.auth.VerifiedToken("missing",null,false,null,null);
+                default -> throw new kr.doggabi.server.auth.TokenVerifier.InvalidTokenException("synthetic invalid token",null);
+            };
+        }
         @Bean @Primary MutableClock clock(){return new MutableClock();}
         @Bean @Primary Gateway gateway(JsonMapper m){return new Gateway(m);}
         @Bean @Primary AiMemberVerifier members(){
@@ -169,8 +182,6 @@ class AiApiTests {
     @Test void authenticationMembershipAndOwnershipFailBeforeGeneration() throws Exception {
         String body=mapper.writeValueAsString(question("질문"));
         mvc.perform(post("/api/v1/ai/questions").contentType("application/json").content(body)).andExpect(status().isUnauthorized());
-        for(String token:List.of("test-unverified-auth","test-missing-member"))
-            mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer "+token).contentType("application/json").content(body)).andExpect(status().isForbidden());
         jdbc.update("UPDATE users SET status='deletion_pending' WHERE uid='alice'");
         mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json").content(body))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.error.code").value("AUTH_ACCOUNT_DELETING"));
@@ -240,6 +251,19 @@ class AiApiTests {
         assertThat(failed.path("result").isNull()).isTrue();
         assertThat(failed.path("questionCharge").asString()).isEqualTo("NOT_CHARGED");
         assertThat(jdbc.queryForObject("SELECT generation_calls FROM ai_generation_attempts",Integer.class)).isEqualTo(2);
+    }
+    @Test void upstreamCapacityAndQuotaFailuresReleaseUserQuotaWithoutAutomaticRetry() throws Exception {
+        for(String code:List.of("AI_PROVIDER_UNAVAILABLE","AI_PROVIDER_RATE_LIMITED")) {
+            gateway.error=code;
+            var failed=await(create(question("질문")).path("requestId").asString());
+            assertThat(failed.path("state").asString()).isEqualTo("FAILED");
+            assertThat(failed.path("error").path("code").asString()).isEqualTo(code);
+            assertThat(failed.path("error").path("retryable").asBoolean()).isTrue();
+            assertThat(failed.path("questionCharge").asString()).isEqualTo("NOT_CHARGED");
+            assertThat(failed.path("result").isNull()).isTrue();
+            assertThat(jdbc.queryForObject("SELECT charged+reserved FROM ai_question_daily_usage WHERE uid='alice'",Integer.class)).isZero();
+        }
+        assertThat(gateway.calls.get()).isEqualTo(2);
     }
     @Test void retryIsManualSameSemanticInputAndOnlyOneAttempt() throws Exception {
         var original=question("fixture:timeout");JsonNode failed=await(create(original).path("requestId").asString());
@@ -343,4 +367,222 @@ class AiApiTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_daily_usage WHERE uid='alice'",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_generation_attempts",Integer.class)).isZero();
     }
+
+    @Test void verifiedGuestHasOwnQuotaWithoutCreatingAFakeMemberAndLinksOnRegistration() throws Exception {
+        var q=question("질문");
+        JsonNode created=json(mvc.perform(post("/api/v1/ai/questions")
+                .header("Authorization","Bearer test-missing-member").contentType("application/json")
+                .content(mapper.writeValueAsString(q))).andExpect(status().isAccepted()).andReturn());
+        String id=created.path("requestId").asString();
+        JsonNode answer=created;
+        for(int i=0;i<100 && answer.path("state").asString().equals("PROCESSING");i++) {
+            Thread.sleep(10);
+            answer=json(mvc.perform(get("/api/v1/ai/questions/"+id).header("Authorization","Bearer test-missing-member"))
+                    .andExpect(status().isOk()).andReturn());
+        }
+        assertThat(answer.path("state").asString()).isEqualTo("DELIVERY_PENDING");
+        String receipt=mapper.writeValueAsString(Map.of("deliveryId",answer.path("deliveryId").asString()));
+        for(int i=0;i<2;i++) mvc.perform(post("/api/v1/ai/questions/"+id+"/receipts")
+                .header("Authorization","Bearer test-missing-member").contentType("application/json").content(receipt))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.questionCharge").value("CHARGED"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT charged FROM ai_question_daily_usage WHERE uid='missing'",Integer.class)).isEqualTo(1);
+        mvc.perform(get("/api/v1/ai/questions/"+id).header("Authorization","Bearer test-bob-auth")).andExpect(status().isNotFound());
+        jdbc.update("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at,age_confirmed,status) VALUES('missing','guest-upgraded','email','test','2026-11-03T00:00:00Z',1,'active')");
+        assertThat(jdbc.queryForObject("SELECT member_uid FROM ai_principals WHERE uid='missing'",String.class)).isEqualTo("missing");
+        assertThat(jdbc.queryForObject("SELECT charged FROM ai_question_daily_usage WHERE uid='missing'",Integer.class)).isEqualTo(1);
+        jdbc.update("DELETE FROM users WHERE uid='missing'");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_requests WHERE uid='missing'",Integer.class)).isZero();
+        assertThat(jdbc.queryForList("PRAGMA foreign_key_check")).isEmpty();
+    }
+    @Test void unverifiedEmailCanAskButDoesNotBypassMembershipEndpoints() throws Exception {
+        mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-unverified-auth")
+                .contentType("application/json").content(mapper.writeValueAsString(question("질문"))))
+                .andExpect(status().isAccepted());
+        assertThat(repo.active("alice")).isTrue();
+    }
+
+    @Test void unusedGuestIdentityIsPurgedWithoutDeletingRegisteredMembers() {
+        repo.member("orphan-guest");
+        repo.purge("2026-11-04T00:00:00Z","2026-11-04","2026-11");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='orphan-guest'",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='alice'",Integer.class)).isEqualTo(1);
+    }
+    private AiSummaryBridge.Preview summarize(String client) {
+        return service.summarize("alice",client,context,session,"JEONGNEUNG","demo-jeongneung-story");
+    }
+    private JsonNode delivered(String question) throws Exception {return receipt(await(create(question(question)).path("requestId").asString()));}
+    private String answerId(JsonNode view){return view.path("result").path("answerId").asString();}
+    @Test void summaryUsesOnlyDeliveredFactsNotPartialLimitationsOrQuestionClaimsAndDoesNotSave() throws Exception {
+        var pending=await(create(question("fixture:partial")).path("requestId").asString());
+        assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SUMMARY_NO_VALID_ANSWERS"));
+        receipt(pending);
+        int calls=gateway.calls.get();int monthly=repo.monthly("2026-11");
+        var p=summarize(UUID.randomUUID().toString());
+        assertThat(p.text()).isEqualTo("연동 확인용 합성 답변이옵니다.");
+        assertThat(p.sources()).hasSize(1);assertThat(p.answerIds()).containsExactly(answerId(pending));
+        assertThat(p.strategy()).isEqualTo("VERIFIED_FACT_EXTRACT_V1");
+        assertThat(gateway.calls.get()).isEqualTo(calls);assertThat(repo.monthly("2026-11")).isEqualTo(monthly);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM chat_summaries",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection",Integer.class)).isZero();
+        String metadata=mapper.writeValueAsString(jdbc.queryForList("SELECT * FROM ai_summary_requests"));
+        assertThat(metadata).doesNotContain(p.text(),"fixture:partial");
+    }
+    @Test void summaryReplayIsSingleChargeAndChangedContextCannotReuseRequestId() throws Exception {
+        delivered("질문");String client=UUID.randomUUID().toString();var p=summarize(client);
+        assertThat(summarize(client)).isEqualTo(p);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isEqualTo(1);
+        assertThatThrownBy(()->service.summarize("alice",client,UUID.randomUUID().toString(),session,"JEONGNEUNG","demo-jeongneung-story"))
+                .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_REQUEST_ID_REUSED"));
+    }
+    @Test void summaryGuestUnverifiedAndMissingAuthenticationAreRejectedByHttp() throws Exception {
+        var body=Map.of("clientRequestId",UUID.randomUUID().toString(),"contextId",context,"chatSessionId",session,"siteId","JEONGNEUNG","storyId","demo-jeongneung-story");
+        for(String token:List.of("test-missing-member","test-unverified-auth")) {
+            mvc.perform(post("/api/v1/ai/summary-previews").header("Authorization","Bearer "+token).contentType("application/json").content(mapper.writeValueAsString(body))).andExpect(status().isForbidden());
+        }
+        mvc.perform(post("/api/v1/ai/summary-previews").contentType("application/json").content(mapper.writeValueAsString(body))).andExpect(status().isUnauthorized());
+        delivered("질문");
+        var response=json(mvc.perform(post("/api/v1/ai/summary-previews").header("Authorization","Bearer test-alice-auth").contentType("application/json").content(mapper.writeValueAsString(body))).andExpect(status().isOk()).andReturn());
+        mvc.perform(get("/api/v1/ai/summary-previews/"+response.path("previewId").asString()).header("Authorization","Bearer test-bob-auth")).andExpect(status().isGone());
+    }
+    @Test void reportIsIdempotentPreservesEvidenceAndInvalidatesOnlyUnsavedPreviewAfterCommit() throws Exception {
+        var answer=delivered("질문");var p=summarize(UUID.randomUUID().toString());String client=UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES('alice','demo-jeongneung-story','already saved')");
+        var report=service.report("alice",client,answerId(answer),"wrong_fact",null);
+        assertThat(report.state()).isEqualTo("RECEIVED");assertThat(report.replayed()).isFalse();
+        assertThat(service.report("alice",client,answerId(answer),"wrong_fact",null).replayed()).isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT sources_json FROM reports",String.class)).contains("https://example.org/fixture");
+        assertThat(jdbc.queryForObject("SELECT question FROM reports",String.class)).isNull();
+        assertThat(jdbc.queryForObject("SELECT summary FROM chat_summaries",String.class)).isEqualTo("already saved");
+        assertThatThrownBy(()->service.preview("alice",p.previewId())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SUMMARY_PREVIEW_INVALID"));
+        assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SUMMARY_NO_VALID_ANSWERS"));
+        assertThatThrownBy(()->service.report("bob",UUID.randomUUID().toString(),answerId(answer),"wrong_fact",null)).isInstanceOf(AiException.class);
+        assertThatThrownBy(()->service.report("alice",client,answerId(answer),"etc",null)).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_REQUEST_ID_REUSED"));
+    }
+    @Test void failedReportCommitDoesNotExcludeAnswerOrInvalidatePreview() throws Exception {
+        var answer=delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        jdbc.execute("CREATE TRIGGER fixture_reject_report BEFORE INSERT ON reports BEGIN SELECT RAISE(ABORT,'synthetic failure'); END");
+        assertThatThrownBy(()->service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null)).isInstanceOf(RuntimeException.class);
+        assertThat(service.preview("alice",p.previewId())).isEqualTo(p);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+    }
+    @Test void previewExpiresAtThirtyMinutesClosesAndCannotCrossStoryOwnerOrSession() throws Exception {
+        delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        assertThatThrownBy(()->service.commitPreview("bob",p.storyId(),p.previewId(),v->1)).isInstanceOf(AiSummaryBridge.InvalidPreview.class);
+        assertThatThrownBy(()->service.commitPreview("alice","other-story",p.previewId(),v->1)).isInstanceOf(AiSummaryBridge.InvalidPreview.class);
+        clock.advance(Duration.ofMinutes(30));
+        assertThatThrownBy(()->service.preview("alice",p.previewId())).isInstanceOf(AiException.class);
+    }
+    @Test void sessionCloseInvalidatesPreviewAndReplayDoesNotGenerateAnother() throws Exception {
+        delivered("질문");String client=UUID.randomUUID().toString();var p=summarize(client);
+        service.endSession("alice",session);
+        assertThatThrownBy(()->summarize(client)).isInstanceOf(AiException.class);
+        assertThatThrownBy(()->service.commitPreview("alice",p.storyId(),p.previewId(),v->1)).isInstanceOf(AiSummaryBridge.InvalidPreview.class);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isEqualTo(1);
+    }
+    @Test void summaryQuotaIsFiveSuccessesPerKstDayAndReusingPreviewIsFree() throws Exception {
+        delivered("질문");
+        for(int i=0;i<5;i++){clock.advance(Duration.ofSeconds(61));String client=UUID.randomUUID().toString();var p=summarize(client);assertThat(summarize(client)).isEqualTo(p);}
+        clock.advance(Duration.ofSeconds(61));
+        assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SUMMARY_DAILY_LIMIT"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isEqualTo(5);
+    }
+    @Test void questionsAndSummaryShareMinuteLimitAndSummaryRejectsDuringQuestionGeneration() throws Exception {
+        delivered("질문");summarize(UUID.randomUUID().toString());summarize(UUID.randomUUID().toString());
+        assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_RATE_LIMIT"));
+        assertThatThrownBy(()->service.create("alice",new Question(UUID.randomUUID().toString(),context,session,"JEONGNEUNG","demo-jeongneung-story","다음",List.of(),null),new Presence(37,127,10,clock.instant())))
+                .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_RATE_LIMIT"));
+        clock.advance(Duration.ofSeconds(61));gateway.gate=new CountDownLatch(1);
+        String id=create(question("다음 질문")).path("requestId").asString();
+        try {assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_REQUEST_IN_PROGRESS"));}
+        finally {gateway.gate.countDown();}await(id);
+    }
+    @Test void summaryBridgeRollsBackWritesKeepsPreviewAndConsumesOnlyAfterCommit() throws Exception {
+        delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        assertThatThrownBy(()->service.commitPreview("alice",p.storyId(),p.previewId(),v->{jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES('alice',?,?)",v.storyId(),v.text());throw new IllegalStateException("synthetic rollback");})).isInstanceOf(IllegalStateException.class);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM chat_summaries",Integer.class)).isZero();
+        assertThat(service.preview("alice",p.previewId())).isEqualTo(p);
+        String saved=service.commitPreview("alice",p.storyId(),p.previewId(),v->{
+            jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary,source_ids,sources_json,preview_id) VALUES('alice',?,?,?,?,?)",v.storyId(),v.text(),mapper.writeValueAsString(v.sources().stream().map(Source::sourceId).toList()),mapper.writeValueAsString(v.sources()),v.previewId());return v.previewId();});
+        assertThat(saved).isEqualTo(p.previewId());
+        assertThatThrownBy(()->service.commitPreview("alice",p.storyId(),p.previewId(),v->1)).isInstanceOf(AiSummaryBridge.InvalidPreview.class);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM chat_summaries",Integer.class)).isEqualTo(1);
+    }
+    @Test void reportWaitsForAtomicSaveAndDoesNotChangeSavedSummary() throws Exception {
+        var answer=delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        var inside=new CountDownLatch(1);var release=new CountDownLatch(1);var pool=Executors.newFixedThreadPool(2);
+        try {
+            var save=pool.submit(()->service.commitPreview("alice",p.storyId(),p.previewId(),v->{
+                inside.countDown();try{if(!release.await(3,TimeUnit.SECONDS))throw new IllegalStateException();}catch(InterruptedException e){throw new IllegalStateException(e);}
+                jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES('alice',?,?)",v.storyId(),v.text());return v.text();}));
+            assertThat(inside.await(3,TimeUnit.SECONDS)).isTrue();
+            var report=pool.submit(()->service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null));
+            assertThat(report.isDone()).isFalse();release.countDown();
+            assertThat(save.get(3,TimeUnit.SECONDS)).isEqualTo(p.text());assertThat(report.get(3,TimeUnit.SECONDS).state()).isEqualTo("RECEIVED");
+            assertThat(jdbc.queryForObject("SELECT summary FROM chat_summaries",String.class)).isEqualTo(p.text());
+        }finally{release.countDown();pool.shutdownNow();}
+    }
+    @Test void guestReportKeepsVerifiedActorUntilPurgeThenCascadesOnMemberDeletion() throws Exception {
+        var q=question("질문");String auth="Bearer test-missing-member";
+        var created=json(mvc.perform(post("/api/v1/ai/questions").header("Authorization",auth).contentType("application/json").content(mapper.writeValueAsString(q))).andExpect(status().isAccepted()).andReturn());
+        JsonNode answer=null;
+        for(int i=0;i<500;i++){answer=json(mvc.perform(get("/api/v1/ai/questions/"+created.path("requestId").asString()).header("Authorization",auth)).andExpect(status().isOk()).andReturn());if(answer.path("state").asString().equals("DELIVERY_PENDING"))break;Thread.sleep(5);}
+        var result=json(mvc.perform(post("/api/v1/ai/questions/"+created.path("requestId").asString()+"/receipts").header("Authorization",auth).contentType("application/json").content(mapper.writeValueAsString(Map.of("deliveryId",answer.path("deliveryId").asString())))).andExpect(status().isOk()).andReturn());
+        var body=Map.of("clientReportId",UUID.randomUUID().toString(),"answerId",answerId(result),"reason","no_source");
+        mvc.perform(post("/api/v1/ai/reports").header("Authorization",auth).contentType("application/json").content(mapper.writeValueAsString(body))).andExpect(status().isOk()).andExpect(jsonPath("$.state").value("RECEIVED"));
+        assertThat(jdbc.queryForObject("SELECT principal_uid FROM reports",String.class)).isEqualTo("missing");
+        assertThat(jdbc.queryForObject("SELECT uid FROM reports",String.class)).isNull();
+        clock.advance(Duration.ofDays(2));service.sweep();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_principals WHERE uid='missing'",Integer.class)).isEqualTo(1);
+        jdbc.update("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at,age_confirmed,status) VALUES('missing','upgraded','email','test','2026-11-03T00:00:00Z',1,'active')");
+        jdbc.update("DELETE FROM users WHERE uid='missing'");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+    }
+    @Test void retentionRemovesReportAtNinetyDaysAndSummaryMetadataAtTwentyFourHours() throws Exception {
+        var answer=delivered("질문");summarize(UUID.randomUUID().toString());service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null);
+        clock.advance(Duration.ofHours(24));service.sweep();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isEqualTo(1);
+        clock.advance(Duration.ofDays(89));service.sweep();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+    }
+
+    @Test void extractsNewestThreeDistinctFactsAndNeverAddsUnselectedFacts() throws Exception {
+        for(int i=1;i<=4;i++) {
+            if(i==3)clock.advance(Duration.ofSeconds(61));
+            var input=new RagGateway.Input(UUID.randomUUID().toString(),"JEONGNEUNG","demo-jeongneung-story","질문",List.of(),clock.instant().plusSeconds(15));
+            var raw=(tools.jackson.databind.node.ObjectNode)new FixtureRagGateway(mapper).execute(input).answer().deepCopy();
+            ((tools.jackson.databind.node.ObjectNode)raw.path("sentences").get(0)).put("text","검증용 사실 "+i+"이옵니다.");
+            gateway.answerOverride=raw;delivered("질문 "+i);
+        }
+        clock.advance(Duration.ofSeconds(61));var p=summarize(UUID.randomUUID().toString());
+        assertThat(p.text()).isEqualTo("검증용 사실 4이옵니다. 검증용 사실 3이옵니다. 검증용 사실 2이옵니다.");
+        assertThat(p.answerIds()).hasSize(3);assertThat(p.text()).doesNotContain("사실 1");
+    }
+    @Test void savedReplayIsReadBeforeConsumedPreviewAndTransactionNestingFailsClosed() throws Exception {
+        delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        var writes=new AtomicInteger();var saved=new java.util.concurrent.atomic.AtomicReference<String>();
+        var bridge=new AiSummaryBridge(service);
+        String first=bridge.commit("alice",p.storyId(),p.previewId(),()->Optional.ofNullable(saved.get()),v->{writes.incrementAndGet();saved.set("committed");return "committed";});
+        String again=bridge.commit("alice",p.storyId(),p.previewId(),()->Optional.ofNullable(saved.get()),v->{throw new AssertionError("must not write");});
+        assertThat(first).isEqualTo(again);assertThat(writes.get()).isEqualTo(1);
+        assertThatThrownBy(()->tx.execute(t->bridge.commit("alice",p.storyId(),p.previewId(),v->"invalid"))).isInstanceOf(IllegalStateException.class);
+    }
+    @Test void reportBeforeSaveRejectsCallbackAndLeavesExistingSummaryUnchanged() throws Exception {
+        var answer=delivered("질문");var p=summarize(UUID.randomUUID().toString());
+        service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null);
+        assertThatThrownBy(()->new AiSummaryBridge(service).commit("alice",p.storyId(),p.previewId(),v->{throw new AssertionError("write must not run");})).isInstanceOf(AiSummaryBridge.InvalidPreview.class);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM chat_summaries",Integer.class)).isZero();
+    }
+    @Test void invalidReportReasonAndUnreceivedAnswerAreNotAccepted() throws Exception {
+        var pending=await(create(question("질문")).path("requestId").asString());
+        assertThatThrownBy(()->service.report("alice",UUID.randomUUID().toString(),answerId(pending),"etc",null)).isInstanceOfSatisfying(AiException.class,e->assertThat(e.http).isEqualTo(404));
+        receipt(pending);
+        assertThatThrownBy(()->service.report("alice",UUID.randomUUID().toString(),answerId(pending),"bad",null)).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_INVALID_REPORT"));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+    }
+
 }

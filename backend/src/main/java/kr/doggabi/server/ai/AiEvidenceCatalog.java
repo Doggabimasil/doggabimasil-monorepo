@@ -16,6 +16,23 @@ final class AiEvidenceCatalog {
         return manifest != null && (allowExperimental || manifest.path("approvedForProduction").asBoolean(false))
                 && site.equals(manifest.path("stories").path(story).asString(""));
     }
+    boolean currentVersion(String version) {
+        return manifest!=null && version.equals(manifest.path("version").asString());
+    }
+    record Fact(String text,List<Source> sources) {}
+    List<Fact> facts(String site,String story,JsonNode answer) {
+        List<Fact> facts=new ArrayList<>();
+        for(JsonNode sentence:answer.path("sentences")) {
+            if(!"fact".equals(sentence.path("kind").asString()))continue;
+            var one=answer.deepCopy();
+            ((tools.jackson.databind.node.ObjectNode)one).put("status","ANSWERED");
+            var array=((tools.jackson.databind.node.ObjectNode)one).putArray("sentences");
+            array.add(sentence);
+            Result verified=validate(site,story,one);
+            facts.add(new Fact(verified.text(),verified.sources()));
+        }
+        return List.copyOf(facts);
+    }
     Result validate(String site, String story, JsonNode answer) {
         try {
             if (!available(site, story)) throw new IllegalArgumentException();

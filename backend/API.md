@@ -2,7 +2,7 @@
 
 계약 v0.1.0 · 요구사항 CHAT01·CHAT02·CHAT04, D01·D05·D10. 민섭의 질문/글자/출처 API와 원섭의 음성 생성·재생을 분리한다. 이 API는 음성 파일·공급자 키를 반환하지 않는다.
 
-**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 실제 Firebase 인증 어댑터·현장 실측 데이터·배포 주소는 연결 전이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
+**현재 완료 범위:** Spring Boot 질문 API, RAG 프로세스 연결부, 로컬 합성 인증/위치 테스트. 공통 Firebase 토큰 검증 어댑터와 비회원 질문 주체를 연결했다. 실제 Firebase 익명 인증을 통한 정릉 질문·출처 표시·수신 확인 차감을 내부 앱에서 확인했다. 현장 실측 데이터·배포 주소·지연/실패율과 전체 인수는 별도 검증 대상이다. 정릉 설치형 RAG 코드와 내부 연결용 자료는 ai/에 있으며 [빠른 시작](HANDOFF-QUICKSTART.md)으로 연결한다. 답변 품질 평가·의릉/심우장·출시 판정은 별도다.
 
 [원섭 인수 순서·직접 호출 예제](HANDOFF.md)를 먼저 참고한다.
 
@@ -18,7 +18,7 @@
 | POST | /api/v1/ai/questions/{requestId}/cancel | 완료 전 취소. 본문 없음 |
 | POST | /api/v1/ai/sessions/{chatSessionId}/close | 이야기·계정 전환 전에 세션 원문 폐기. 본문 없음·반복 가능 |
 
-모든 요청은 `Authorization: Bearer <Firebase ID token>`을 사용한다. UID는 요청에 넣지 않는다. Firebase 토큰 검증 후 users의 active·회원 등록·나이 확인 상태를 검사한다. 토큰의 이메일 인증도 필요하다.
+모든 요청은 `Authorization: Bearer <Firebase ID token>`을 사용한다. UID는 요청에 넣지 않는다. 공통 Firebase verifier로 서명·만료·폐기/정지를 검증한 UID를 사용한다. 익명·미인증 이메일도 질문 가능하며, 회원의 삭제 대기 상태는 차단한다. 질문 이용 주체는 `ai_principals`, 선택적 회원 관계는 `users`로 분리한다. 질문만 하려고 가짜 회원을 만들지 않는다. 저장·도감·요약·회원 API의 권한은 완화하지 않는다. 동일 UID가 회원으로 가입하면 질문 한도를 유지한다.
 
 1. 새 질문은 현재 장소·이야기·세션·contextId를 고정해 보낸다. 수동 재시도와 응답 유실 재전송을 구분한다.
 2. GET을 짧게 폴링한다. 500ms는 초기 실험값이며 앱은 최초 전송부터 15초를 넘겨 기다리지 않는다.
@@ -70,7 +70,7 @@ PARTIAL의 미지원 부분과 근거 부족은 검수 자료의 범위를 밝�
 
 voiceEligible은 음성 후보 표시다. 원섭은 실제 음성 시작·재개 때 현장·전면 화면·현재 이야기·단일 재생 조건을 다시 검사한다. 글자 표시는 음성을 기다리지 않는다. 20초 음성 실패 대체·STT·기본 해설·음성 공급자 키는 원섭 쪽 계약에 연결한다.
 
-처리 실패·취소·시간 초과는 result=null·미차감이다. 동일 작업 재전송·receipt 재전송은 재생성/중복 차감하지 않는다. 수동 재시도는 새 clientRequestId와 최초 실패 작업의 retryOfRequestId로 연결하며 같은 의미 입력으로 1회만 가능하다. 재시도의 재시도는 허용하지 않는다.
+처리 실패·취소·시간 초과는 result=null·미차감이다. 공급자 혼잡·일시 장애는 `AI_PROVIDER_UNAVAILABLE`, 공급자 429 한도는 `AI_PROVIDER_RATE_LIMITED`이며 앱 이용자의 일/월 한도 초과·근거 부족과 구분한다. 둘 다 자동 재시도하지 않고 사용자 선택 재시도 1회만 제공한다. 동일 작업 재전송·receipt 재전송은 재생성/중복 차감하지 않는다. 수동 재시도는 새 clientRequestId와 최초 실패 작업의 retryOfRequestId로 연결하며 같은 의미 입력으로 1회만 가능하다. 재시도의 재시도는 허용하지 않는다.
 
 ## 원문 수명·한도·재시작
 
@@ -118,10 +118,18 @@ fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixtu
 
 실제 운영 연결 조건:
 
-1. 연주의 Firebase 토큰 검증을 `AiMemberVerifier` bean으로 주입한다. invalid token은 null, 유효 토큰은 검증된 UID/emailVerified, 인증 서비스 장애는 VerificationUnavailable로 구분한다. 클라이언트 UID·자체 회원 저장소를 만들지 않는다.
+1. 공통 `TokenVerifier`를 `FirebaseAiMemberVerifier`가 기본 연결한다. 실제 서버에는 팀 Firebase 서비스 계정을 설정하고, 비회원 질문을 제공하는 프로젝트에는 Anonymous 로그인 제공자를 활성화한다. invalid token은 거절하고, 인증 서비스 장애는 `AUTH_VERIFIER_UNAVAILABLE`로 구분한다. 클라이언트 UID를 신뢰하거나 질문을 위해 가짜 서비스 회원을 만들지 않는다.
 2. 실제 stories ID, 승인된 관람 지점/정확도·신선도 설정, 사용 조건을 통과한 콘텐츠 manifest를 준비한다.
 3. AI_RAG_MODE=process, AI_RAG_PYTHON/AI_RAG_WORKER/AI_CONTENT_MANIFEST를 절대 경로로 지정한다. production에서는 manifest의 approvedForProduction=true가 필요하다.
 4. AI_PRESENCE_CONFIG는 approved=true와 실제 sites별 관람 허용 지점 목록·반경·maxAgeSeconds·maxAccuracyMeters·maxFutureSkewSeconds를 제공한다. 추천 수치를 실측 완료 값으로 취급하지 않는다.
 5. 배포 주소·TLS·영구 DB/콘텐츠 위치·키 보관을 설정하고 실제 앱에서 호출·수신·음성 연계를 검증한다. 배포 업체/결제는 아직 선택하지 않았다.
 
 RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG-WORKER.md), 패키지 설치는 [ai/README.md](../ai/README.md)에 있다. 모델·검색 설정을 변경하지 않고 RAG 개선과 API 개발을 독립 진행한다.
+
+### 실제 Firebase 내부 연결 검증
+
+`ai-integration` 프로필은 미승인 실험 콘텐츠와 합성 위치를 이용해 **실제 Firebase 토큰** 연결을 검증하는 내부 전용 모드다. `--doggabi.ai.integration.enabled=true`와 `--server.address=127.0.0.1`(또는 `::1`)이 모두 필요하며 `ai-demo`와 동시 사용하면 시작을 거부한다. 일반 실행의 콘텐츠 승인·현장 설정 요구사항은 유지한다. 실제 Firebase 서비스 계정과 사용자가 발급받은 ID 토큰을 사용하며 개발 토큰·가짜 회원을 생성하지 않는다. DB는 기존 개발 DB를 재사용하지 않고 별도의 테스트 DB로 지정한다. 이 모드의 통과를 콘텐츠 공개 승인·실제 현장 검증·운영 배포 완료로 보고하지 않는다.
+
+## 요약 미리보기·신고
+
+`POST /api/v1/ai/summary-previews`, `GET /api/v1/ai/summary-previews/{previewId}`, `POST /api/v1/ai/reports`와 도감 저장 검증 함수는 [요약·신고 계약](AI_SUMMARY_REPORT_API.md)을 따른다. 요약은 회원 전용·검증 문장 발췌 방식이며 외부 생성 호출을 추가하지 않는다. 신고는 검증된 익명 UID도 이용한다. 최종 도감 저장은 별도 연결한다.

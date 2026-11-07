@@ -57,6 +57,26 @@ class AiQuestionController {
         service.endSession(uid,AiJson.uuid(chatSessionId));
         return Map.of("state","CLOSED");
     }
+    @PostMapping(value="/summary-previews",consumes="application/json")
+    AiSummaryBridge.Preview summary(HttpServletRequest request,
+            @kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member) {
+        JsonNode n=body(request);
+        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId"));
+        return service.summarize(member.uid(),AiJson.uuid(n,"clientRequestId"),AiJson.uuid(n,"contextId"),
+                AiJson.uuid(n,"chatSessionId"),AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128));
+    }
+    @GetMapping("/summary-previews/{previewId}")
+    AiSummaryBridge.Preview preview(@kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member,
+            @PathVariable String previewId) {
+        return service.preview(member.uid(),AiJson.uuid(previewId));
+    }
+    @PostMapping(value="/reports",consumes="application/json")
+    AiQuestionService.Report report(HttpServletRequest request) {
+        String uid=uid(request);JsonNode n=body(request);
+        AiJson.fields(n,Set.of("clientReportId","answerId","reason","detail"));
+        String detail=n.hasNonNull("detail")?AiJson.text(n,"detail",500).strip():null;
+        return service.report(uid,AiJson.uuid(n,"clientReportId"),AiJson.uuid(n,"answerId"),AiJson.text(n,"reason",40),detail);
+    }
     private String uid(HttpServletRequest request) {
         String header=request.getHeader("Authorization");
         if(header==null || header.length()>8192 || !header.regionMatches(true,0,"Bearer ",0,7)
@@ -69,7 +89,6 @@ class AiQuestionController {
         catch(RuntimeException invalid) {throw new AiException(401,"AUTH_REQUIRED");}
         if(member==null || member.uid()==null || member.uid().isBlank() || member.uid().length()>128)
             throw new AiException(401,"AUTH_REQUIRED");
-        if(!member.emailVerified())throw new AiException(403,"AUTH_EMAIL_NOT_VERIFIED");
         return member.uid();
     }
     private JsonNode body(HttpServletRequest request) {

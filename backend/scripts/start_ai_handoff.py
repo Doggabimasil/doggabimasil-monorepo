@@ -25,7 +25,9 @@ import uuid
 
 
 ROOT = Path(__file__).resolve().parents[2]
+# Kept only for legacy internal-package compatibility; runtime identity comes from content-info.
 STORY = "integration-jeongneung-01"
+CANONICAL_STORY = "JEONGNEUNG-01"
 SITE = "JEONGNEUNG"
 SCOPE = "internal_integration_only"
 STORY_ROW = (STORY, SITE, 998, "내부 연동 검증 전용", "실제 운영 이야기나 완성 해설이 아닌 내부 연동 검증용 매핑")
@@ -47,6 +49,14 @@ def _digest(path):
     return digest.hexdigest()
 
 
+def story_identity(info):
+    site, story = info.get("siteId"), info.get("storyId")
+    if (site != SITE or not isinstance(story, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", story)):
+        raise HandoffError("The handoff content has an unsupported site/story identity.")
+    return site, story
+
+
 def content(root):
     folder = root / "ai/content/jeongneung"
     info_path = folder / "content-info.json"
@@ -57,8 +67,8 @@ def content(root):
         info = _json(info_path)
         if not isinstance(info, dict):
             raise ValueError()
-        if (info.get("siteId") != SITE or info.get("storyId") != STORY
-                or info.get("scope") != SCOPE or info.get("approvedForProduction") is not False
+        site, story = story_identity(info)
+        if (info.get("scope") != SCOPE or info.get("approvedForProduction") is not False
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,199}", info.get("contentVersion", ""))):
             raise ValueError()
         files = {}
@@ -73,7 +83,14 @@ def content(root):
             if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected) or _digest(path) != expected:
                 raise ValueError()
             files[kind] = path.resolve()
-        if len(set(files.values())) != 4 or _json(files["manifest"]).get("approvedForProduction") is not False:
+        manifest = _json(files["manifest"])
+        if (len(set(files.values())) != 4 or not isinstance(manifest, dict)
+                or manifest.get("approvedForProduction") is not False
+                or manifest.get("version") != info["contentVersion"]
+                or manifest.get("stories") != {story: site}
+                or not isinstance(manifest.get("chunks"), dict) or not manifest["chunks"]
+                or any(not isinstance(chunk, dict) or chunk.get("siteId") != site or chunk.get("storyId") != story
+                       for chunk in manifest["chunks"].values())):
             raise ValueError()
         return info, files
     except (KeyError, TypeError, ValueError, OSError):
@@ -84,9 +101,8 @@ def tools(environ):
     if os.name != "posix" or platform.system() not in ("Darwin", "Linux") or sys.version_info < (3, 11):
         raise HandoffError("Use Python 3.11 or later on macOS/Linux.")
     java = Path(environ["JAVA_HOME"]) / "bin/java" if environ.get("JAVA_HOME") else shutil.which("java")
-    curl = shutil.which("curl")
-    if not java or not curl or not Path(java).is_file() or not os.access(java, os.X_OK):
-        raise HandoffError("Install JDK 17 and curl, and configure JAVA_HOME/PATH.")
+    if not java or not Path(java).is_file() or not os.access(java, os.X_OK):
+        raise HandoffError("Install JDK 17 and configure JAVA_HOME/PATH.")
     java = Path(java).resolve()
     try:
         probe_env = _base_environment(environ)
@@ -123,8 +139,10 @@ def build_environment(environ, java):
 def runtime_environment(environ, root, info, files, state, token, hmac, port, python):
     # An inherited SPRING_DATASOURCE_URL, DOGGABI_DB_PATH, SERVER_* or direct
     # DOGGABI_AI_* property must never redirect this launcher to another DB/worker.
+    site, story = story_identity(info)
     env = _base_environment(environ)
-    for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE"):
+    for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
+                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING"):
         if environ.get(key):
             env[key] = environ[key]
     env.update({"AI_DEMO_ENABLED": "true", "AI_DEMO_TOKEN": token, "AI_REQUEST_HMAC_KEY": hmac,
@@ -133,7 +151,7 @@ def runtime_environment(environ, root, info, files, state, token, hmac, port, py
                 "AI_RAG_SUPPORTS_CONTEXT": "false", "AI_CONTENT_MANIFEST": str(files["manifest"]),
                 "RAG_MANIFEST_PATH": str(files["manifest"]), "RAG_INDEX_PATH": str(files["index"]),
                 "RAG_CORPUS_PATH": str(files["corpus"]), "RAG_CATALOG_PATH": str(files["catalog"]),
-                "RAG_SITE_ID": SITE, "RAG_STORY_ID": STORY, "RAG_CONTENT_VERSION": info["contentVersion"],
+                "RAG_SITE_ID": site, "RAG_STORY_ID": story, "RAG_CONTENT_VERSION": info["contentVersion"],
                 "RAG_ALLOW_UNAPPROVED_CONTENT": "true", "PYTHONDONTWRITEBYTECODE": "1"})
     return env
 
@@ -147,6 +165,17 @@ def _private_file(path):
 
 
 def credentials(environ):
+    if environ.get('RAG_PIPELINE', 'planned-v4') not in ('planned-v4', 'compact-hybrid-v1'):
+        raise HandoffError('Unsupported RAG pipeline.')
+    if environ.get('RAG_OPENAI_MODEL', 'gpt-6-luna') not in ('gpt-6-luna', 'gpt-6-sol'):
+        raise HandoffError('Unsupported OpenAI model.')
+    if environ.get('RAG_OPENAI_REASONING', 'none') not in ('none', 'low') or (environ.get('RAG_OPENAI_REASONING') == 'low' and environ.get('RAG_OPENAI_MODEL') != 'gpt-6-sol'):
+        raise HandoffError('Unsupported reasoning configuration.')
+    if environ.get('RAG_GENERATION_PROVIDER', 'gemini') not in ('gemini', 'openai'):
+        raise HandoffError('Unsupported generation provider.')
+    failover = environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')
+    if failover not in ('true', 'false') or (failover == 'true' and environ.get('RAG_GENERATION_PROVIDER') != 'openai'):
+        raise HandoffError('Invalid internal failover configuration.')
     direct, filename = environ.get("GEMINI_API_KEY"), environ.get("GEMINI_API_KEY_FILE")
     if bool(direct) == bool(filename):
         raise HandoffError("Set exactly one server environment variable: GEMINI_API_KEY or GEMINI_API_KEY_FILE.")
@@ -160,14 +189,29 @@ def credentials(environ):
         if any((parent / ".git").exists() for parent in path.resolve().parents):
             raise HandoffError("GEMINI_API_KEY_FILE must be outside every Git checkout.")
         # The provider alone reads key-file contents when an actual question is sent.
+    if environ.get('RAG_GENERATION_PROVIDER') == 'openai':
+        direct, filename = environ.get('OPENAI_API_KEY'), environ.get('OPENAI_API_KEY_FILE')
+        if bool(direct) == bool(filename):
+            raise HandoffError('Set exactly one OpenAI credential source.')
+        if direct and not re.fullmatch(r'sk-[A-Za-z0-9_-]{30,4000}', direct):
+            raise HandoffError('Invalid OpenAI credential format.')
+        if filename:
+            path = Path(filename)
+            if not path.is_absolute() or not path.exists():
+                raise HandoffError('OpenAI credential file must be an existing absolute file.')
+            _private_file(path)
+            if any((parent / '.git').exists() for parent in path.resolve().parents):
+                raise HandoffError('OpenAI credential file must be outside Git checkouts.')
 
 
 def validate_settings(root, info, files, environ):
+    site, story = story_identity(info)
     env = {key: value for key, value in environ.items() if key not in
-           ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "AI_DEMO_TOKEN", "AI_REQUEST_HMAC_KEY")}
+           ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
+            "AI_DEMO_TOKEN", "AI_REQUEST_HMAC_KEY")}
     env.update({"RAG_INDEX_PATH": str(files["index"]), "RAG_CORPUS_PATH": str(files["corpus"]),
                 "RAG_CATALOG_PATH": str(files["catalog"]), "RAG_MANIFEST_PATH": str(files["manifest"]),
-                "RAG_CONTENT_VERSION": info["contentVersion"], "RAG_SITE_ID": SITE, "RAG_STORY_ID": STORY,
+                "RAG_CONTENT_VERSION": info["contentVersion"], "RAG_SITE_ID": site, "RAG_STORY_ID": story,
                 "RAG_ALLOW_UNAPPROVED_CONTENT": "true", "PYTHONDONTWRITEBYTECODE": "1"})
     code = ("import sys; sys.path.insert(0, sys.argv[1]); "
             "from doggabi_rag.settings import load_settings; load_settings()")
@@ -193,6 +237,7 @@ def _write_private(path, value):
 @contextmanager
 def private_state(root, info):
     import fcntl
+    site, story = story_identity(info)
     state = root / "backend/data/handoff"
     for path in (root / "backend/data", state):
         if path.is_symlink():
@@ -211,7 +256,7 @@ def private_state(root, info):
         except BlockingIOError:
             raise HandoffError("A handoff launcher is already using this dedicated directory.") from None
         marker = state / "state.json"
-        expected = {"formatVersion": 1, "scope": SCOPE, "siteId": SITE, "storyId": STORY,
+        expected = {"formatVersion": 1, "scope": SCOPE, "siteId": site, "storyId": story,
                     "contentVersion": info["contentVersion"], "contentSha256": info["sha256"], "database": "handoff.db"}
         if marker.exists() or marker.is_symlink():
             _private_file(marker)
@@ -310,19 +355,31 @@ def wait_ready(process, port, token, timeout=45):
     raise HandoffError("Loopback server readiness timed out; inspect private server.log.")
 
 
-def prepare_story(state):
+def prepare_story(state, info):
+    """Prepare only the package's identity in its private DB; never rename/overwrite stories."""
+    site, story = story_identity(info)
+    canonical = story == CANONICAL_STORY
+    expected = ((story, site, 1, "도성 밖으로 옮겨진 능", "대본 준비 중 (로컬 임시)")
+                if canonical else (story, site, 998, STORY_ROW[3], STORY_ROW[4]))
     database = state / "handoff.db"
     _private_file(database)
     try:
-        with sqlite3.connect(database.as_uri() + "?mode=rw", uri=True, timeout=5) as connection:
+        with closing(sqlite3.connect(database.as_uri() + "?mode=rw", uri=True, timeout=5)) as connection, connection:
             connection.execute("PRAGMA foreign_keys=ON")
-            found = connection.execute("SELECT story_id,site_id,seq,title,script FROM stories WHERE story_id=?", (STORY,)).fetchone()
-            if found is not None and found != STORY_ROW:
-                raise HandoffError("The dedicated integration story conflicts with an existing row; nothing was overwritten.")
-            if found is None:
-                connection.execute("INSERT INTO stories(story_id,site_id,seq,title,script) VALUES(?,?,?,?,?)", STORY_ROW)
+            found = connection.execute("SELECT story_id,site_id,seq,title,script FROM stories WHERE story_id=?", (story,)).fetchone()
+            if found is not None:
+                # local profile may already have seeded the canonical first-release story. Its title/script
+                # belong to the content owner, so matching site/sequence is enough and no fields are changed.
+                compatible = found[:3] == expected[:3] if canonical else found == expected
+                if not compatible:
+                    raise HandoffError("The package story conflicts with an existing row; nothing was overwritten.")
+                return
+            occupied = connection.execute("SELECT story_id FROM stories WHERE site_id=? AND seq=?", expected[1:3]).fetchone()
+            if occupied is not None:
+                raise HandoffError("The package story sequence is already occupied; nothing was overwritten.")
+            connection.execute("INSERT INTO stories(story_id,site_id,seq,title,script) VALUES(?,?,?,?,?)", expected)
     except sqlite3.Error:
-        raise HandoffError("The dedicated integration story could not be prepared; no other database was opened.") from None
+        raise HandoffError("The package story could not be prepared; no other database was opened.") from None
 
 
 def check_migration_history(state):
@@ -341,8 +398,9 @@ def check_migration_history(state):
 
 
 def client_configuration(info, port, token):
-    return {"scope": SCOPE, "baseUrl": f"http://127.0.0.1:{port}", "port": port, "siteId": SITE,
-            "storyId": STORY, "auth": {"mode": "developmentToken", "developmentToken": token},
+    site, story = story_identity(info)
+    return {"scope": SCOPE, "baseUrl": f"http://127.0.0.1:{port}", "port": port, "siteId": site,
+            "storyId": story, "auth": {"mode": "developmentToken", "developmentToken": token},
             "presence": {"synthetic": True, "latitude": 37.0, "longitude": 127.0, "accuracyMeters": 10,
                          "measuredAtMode": "current_utc_at_send"}}
 
@@ -406,7 +464,7 @@ def main(argv=None):
                                                cwd=ROOT / "backend", env=env,
                                                stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                     wait_ready(process, port, saved["developmentToken"])
-                    prepare_story(state)
+                    prepare_story(state, info)
                     config = state / "app-development.json"
                     _write_private(config, client_configuration(info, port, saved["developmentToken"]))
                     print(str(config), flush=True)  # Location only: never print the token or HMAC.
