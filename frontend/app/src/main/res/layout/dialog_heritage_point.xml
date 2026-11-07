@@ -9,9 +9,6 @@
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:adjustViewBounds="true"
             android:maxWidth="320dp" android:maxHeight="180dp" android:scaleType="fitCenter" android:visibility="gone"
             app:shapeAppearanceOverlay="@style/SitePhotoShape" />
-        <TextView android:id="@+id/photoCredit" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:textSize="11sp" android:textColor="@color/text_muted"
-            android:textColorLink="@color/text_muted" android:visibility="gone" />
         <TextView android:id="@+id/description" style="@style/Text.Body"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:textSize="14sp" android:lineSpacingExtra="4dp" />

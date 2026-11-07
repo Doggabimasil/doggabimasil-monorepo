@@ -474,9 +474,6 @@ public class HeritageMapFragment extends Fragment {
             content.photo.setImageResource(photo);
             content.photo.setContentDescription(point.name);
             content.photo.setVisibility(View.VISIBLE);
-            content.photoCredit.setText(Html.fromHtml(HeritagePointArtwork.credit(point.id), Html.FROM_HTML_MODE_LEGACY));
-            content.photoCredit.setMovementMethod(LinkMovementMethod.getInstance());
-            content.photoCredit.setVisibility(View.VISIBLE);
         } else {
             android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) content.description.getLayoutParams();
             params.topMargin = 0;
