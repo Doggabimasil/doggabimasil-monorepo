@@ -120,4 +120,7 @@
     <string name="collection_nav_map">지도</string>
     <string name="collection_nav_fire">도깨비불</string>
     <string name="collection_nav_collection">도감</string>
+    <string name="collection_leave_lookup_failed">수집한 이야기인지 확인하지 못했어요. 다시 확인하거나 저장하지 않고 나갈 수 있어요.</string>
+    <string name="collection_leave_collected_body">이미 도감에 담은 「%1$s」 이야기예요. 다시 듣지 않아도 지금 나눈 대화의 요약을 남길 수 있어요.</string>
+    <string name="collection_offer_collected_body">「%1$s」 이야기는 이미 도감에 있어요. 현재 대화의 요약을 선택해 추가하거나 바꿀 수 있어요.</string>
 </resources>

@@ -47,6 +47,7 @@ public final class CollectionHooks {
     /** 해설 세션이 끝남 (ViewModel 정리 = 해설 화면을 완전히 닫음). 저장하지 않은 청취 기록은 이어받지 않는다. */
     public static void onNarrationSessionEnded(Object session) {
         ListeningTracker.endSession(session);
+        CollectionSaver.onSessionEnded();
     }
 
     /** 등록 회원 UID. 비회원 · 익명 · Firebase 미구성이면 null. */
@@ -89,6 +90,6 @@ public final class CollectionHooks {
         @Override public void onActivityPaused(@NonNull Activity a) { }
         @Override public void onActivityStopped(@NonNull Activity a) { }
         @Override public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle b) { }
-        @Override public void onActivityDestroyed(@NonNull Activity a) { }
+        @Override public void onActivityDestroyed(@NonNull Activity a) { CollectionSaver.cancelPendingLeave(a); }
     }
 }

@@ -123,7 +123,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
                 kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
                         story.siteName, story.persona, story.title,
-                        () -> { model.stopForMap(); setMode(Mode.HIDDEN); }, () -> setMode(Mode.EXPANDED));
+                        NarrationActivity.this::finishNarrationSession, () -> setMode(Mode.EXPANDED));
             }
         }
     };
@@ -161,7 +161,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
             @Override public void pauseAudio() { model.stopForMap(); }
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
-            @Override public void close() { closeQuestion(); }
+            @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
         });
 
@@ -346,6 +346,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     protected void onDestroy() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
         if (sourceDetails != null) sourceDetails.dismiss();
@@ -401,7 +402,21 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
     }
 
-    public void discardForPlaceChange() {
+    /** Save/discard/cancel uses the same collection gate as ending narration. No automatic playback. */
+    public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, confirmed,
+                () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
+    }
+
+    public void cancelPendingPlaceChange() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
+    }
+
+    /** Called only after save succeeded or the user explicitly chose to discard. */
+    public void discardForPlaceChange() { finishNarrationSession(); }
+
+    private void finishNarrationSession() {
         cancelLocationStart();
         setMode(Mode.HIDDEN);
         questionInput.setText("");
@@ -458,6 +473,25 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
+    }
+
+    /** The explicit voice "끝내기" action ends the session only after save/discard confirmation. */
+    private void requestEndConversation() {
+        hideKeyboard();
+        questionInput.clearFocus();
+        model.stopForMap();
+        // Stop recording/answer voice while deciding, retaining the conversation and input on cancel.
+        if (voiceQuestion != null) voiceQuestion.close();
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, this::finishNarrationSession,
+                () -> setMode(Mode.EXPANDED),
+                () -> {
+                    if (!isFinishing() && !isDestroyed()
+                            && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                            && model.mode == Mode.QUESTION && voiceQuestion != null) {
+                        voiceQuestion.open(model.myQuestion != null);
+                    }
+                });
     }
 
     private void closeQuestion() {

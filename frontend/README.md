@@ -161,3 +161,9 @@ macOS/Linux는 `frontend/`에서 실행한다. Windows는 `./gradlew` 대신 `gr
 ### MAP-S1-02 공개 콘텐츠 연동 준비
 
 장소 응답의 이야기 ID·제목을 상세와 해설에 전달한다. 이야기 정보가 없거나 앱의 정릉 음원과 ID가 맞지 않으면 재생하지 않는다. 실제 공개 API는 아직 미연동이며 로컬 HTTP 시험 서버와 설정 방법, 미완료 범위는 [MAP-S1-02 연동 안내](docs/map-s1-02-integration.md)를 따른다.
+
+### 도감·AI 통합 연결
+
+회원/도감의 `-PdoggabiApiBaseUrl`과 디버그 `app-development.json`의 AI `baseUrl`은 같은 통합 서버로 맞춘다. 정릉의 앱·도감·RAG 콘텐츠는 `JEONGNEUNG-01`을 사용하며 이전 내부 이야기 ID를 임의 변환하지 않는다. 서버 계약은 [요약·신고 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/back-develop/backend/AI_SUMMARY_REPORT_API.md)과 [도감 API](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/back-develop/backend/COLLECTION_API.md)를 따른다.
+
+종료·장소 변경 확인에서 이미 수집한 이야기는 재청취 없이 현재 대화의 요약을 추가·교체할 수 있다. 요약 미리보기는 같은 대화에서 재사용하고 새 생성은 명시 동작에만 실행한다. 신고/만료 등 서버 유효성 검증과 최종 저장 성공은 별도 확인한다. 도감 목록·상세에는 해설 다시 듣기를 추가하지 않는다.

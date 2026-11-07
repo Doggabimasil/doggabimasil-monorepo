@@ -159,4 +159,14 @@ public class ListeningTrackerTest {
         ListeningTracker.discard(t.token);
         assertNull(ListeningTracker.current("u1", JN));
     }
+    @org.junit.Test public void confirmedDiscardEndsSameViewModelScopeBeforePlaybackReload() {
+        Object vm = new Object();
+        for (int p = 0; p <= 8000; p += 1000) ListeningTracker.onProgress(vm, "member", "story", p, 10000);
+        org.junit.Assert.assertTrue(ListeningTracker.current("member", "story").eligible());
+        ListeningTracker.endSession(vm);
+        ListeningTracker.onProgress(vm, "member", "story", 0, 10000);
+        org.junit.Assert.assertEquals(0, ListeningTracker.current("member", "story").coveredMs());
+        org.junit.Assert.assertFalse(ListeningTracker.current("member", "story").eligible());
+    }
+
 }

@@ -12,13 +12,19 @@ public final class MapSelection {
     public int category;
     public boolean listMode, cameraFitted;
     private String pendingSiteId, pendingOrigin;
+    private long pendingTicket;
     public boolean stage(List<Site> sites, String id) {
         if (find(sites, id) == null) return false;
+        pendingTicket++;
         pendingOrigin = candidateSiteId;
         pendingSiteId = id;
         return true;
     }
-    public boolean commitStaged(List<Site> sites) {
+    public long pendingTicket() { return pendingTicket; }
+    public boolean commitStaged(List<Site> sites) { return commitStaged(sites, pendingTicket); }
+    /** A late save response must not apply or cancel a newer staged destination. */
+    public boolean commitStaged(List<Site> sites, long expectedTicket) {
+        if (expectedTicket != pendingTicket) return false;
         String next = pendingSiteId;
         boolean valid = next != null && java.util.Objects.equals(pendingOrigin, candidateSiteId)
                 && find(sites, next) != null;
@@ -26,7 +32,7 @@ public final class MapSelection {
         if (valid) candidateSiteId = next;
         return valid;
     }
-    public void cancelStaged() { pendingSiteId = null; pendingOrigin = null; }
+    public void cancelStaged() { pendingTicket++; pendingSiteId = null; pendingOrigin = null; }
     public List<Site> filter(List<Site> sites) {
         List<Site> result = new ArrayList<>();
         String needle = query.trim().toLowerCase(Locale.ROOT);

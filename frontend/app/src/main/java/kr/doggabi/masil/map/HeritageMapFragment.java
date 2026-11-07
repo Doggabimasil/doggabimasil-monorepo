@@ -81,6 +81,7 @@ public class HeritageMapFragment extends Fragment {
     private int narrationOverlayInset;
     private String detailSiteId;
     private androidx.appcompat.app.AlertDialog placeChangeDialog;
+    private boolean collectionPlaceChangePending;
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -484,34 +485,50 @@ public class HeritageMapFragment extends Fragment {
     private void requestPlaceSelection(String id, boolean showDetail) {
         cancelPlaceChange();
         if (!model.selection.stage(visibleSites, id)) return;
+        long ticket = model.selection.pendingTicket();
         NarrationActivity host = getActivity() instanceof NarrationActivity ? (NarrationActivity) getActivity() : null;
         boolean discard = host != null && host.hasSessionForOtherPlace(id);
         boolean changed = model.selection.candidateSiteId != null && !id.equals(model.selection.candidateSiteId);
         Runnable commit = () -> {
-            if (binding == null || !model.selection.commitStaged(visibleSites)) return;
+            if (binding == null || !model.selection.commitStaged(visibleSites, ticket)) return;
+            collectionPlaceChangePending = false;
             if (discard) host.discardForPlaceChange();
             if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
             applyPlaceSelection(id, showDetail);
         };
+        Runnable cancelled = () -> {
+            if (model != null && model.selection.pendingTicket() == ticket) {
+                collectionPlaceChangePending = false;
+                model.selection.cancelStaged();
+            }
+        };
         if (!changed && !discard) { commit.run(); return; }
         if (host != null) host.pauseForPlaceChange();
+        if (discard) {
+            // Collection owns save eligibility and the save/discard/cancel result. Selection is
+            // unchanged while loading, previewing or saving, and changes only after success/discard.
+            collectionPlaceChangePending = true;
+            host.confirmPlaceChange(commit, cancelled);
+            return;
+        }
         Site target = MapSelection.find(visibleSites, id);
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireContext())
+        placeChangeDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.site_change_title, target.name))
-                .setMessage(discard ? R.string.site_change_discard_body : R.string.site_change_body)
-                .setNegativeButton(R.string.site_change_cancel, (d, which) -> model.selection.cancelStaged())
-                .setPositiveButton(discard ? R.string.site_change_discard : R.string.site_change_confirm,
-                        (d, which) -> commit.run());
-        if (discard) builder.setNeutralButton(R.string.site_change_return, (d, which) -> {
-            model.selection.cancelStaged(); host.returnToCurrentNarration();
-        });
-        placeChangeDialog = builder.create();
-        placeChangeDialog.setOnDismissListener(d -> { model.selection.cancelStaged(); placeChangeDialog = null; });
+                .setMessage(R.string.site_change_body)
+                .setNegativeButton(R.string.site_change_cancel, (d, which) -> cancelled.run())
+                .setPositiveButton(R.string.site_change_confirm, (d, which) -> commit.run())
+                .create();
+        placeChangeDialog.setOnDismissListener(d -> { cancelled.run(); placeChangeDialog = null; });
         placeChangeDialog.show();
     }
 
     private void cancelPlaceChange() {
         if (model != null) model.selection.cancelStaged();
+        boolean cancelCollection = collectionPlaceChangePending;
+        collectionPlaceChangePending = false;
+        if (cancelCollection && getActivity() instanceof NarrationActivity) {
+            ((NarrationActivity) getActivity()).cancelPendingPlaceChange();
+        }
         if (placeChangeDialog != null) placeChangeDialog.dismiss();
         placeChangeDialog = null;
     }

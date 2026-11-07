@@ -32,8 +32,8 @@ public class SaveAttemptTest {
         attempt.finish();
         assertTrue(attempt.begin());    // 결과를 모를 때의 재시도
         attempt.finish();
-        assertTrue(attempt.claimPopup());
-        assertFalse(attempt.claimPopup()); // 재전송 결과(replayed)로 다시 CREATED여도 팝업 없음
+        assertTrue(attempt.claimPopup(false));
+        assertFalse(attempt.claimPopup(false)); // 재전송 결과(replayed)로 다시 CREATED여도 팝업 없음
     }
 
     @Test
@@ -47,4 +47,11 @@ public class SaveAttemptTest {
         assertFalse(summary.sameSave("u2", "JEONGNEUNG-01", SaveAttempt.WITH_SUMMARY, "p1"));
         assertFalse(summary.sameSave("u1", "JEONGNEUNG-01", SaveAttempt.STORY_ONLY, null));
     }
+    @org.junit.Test public void replayedCreationNeverClaimsThePopupEvenWhenInitialResponseWasLost() {
+        SaveAttempt attempt = SaveAttempt.storyOnly("member", "story", 10000, java.util.Collections.emptyList(), 1);
+        org.junit.Assert.assertFalse(attempt.claimPopup(true));
+        org.junit.Assert.assertFalse(attempt.claimPopup(true));
+        org.junit.Assert.assertFalse(attempt.claimPopup(false)); // Even a delayed initial response cannot revive the popup.
+    }
+
 }

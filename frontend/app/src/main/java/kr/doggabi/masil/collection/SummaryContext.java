@@ -23,4 +23,10 @@ final class SummaryContext {
     boolean matches(String siteId, String storyId) {
         return this.siteId.equals(siteId) && this.storyId.equals(storyId);
     }
+    boolean sameConversation(SummaryContext other) {
+        return uid.equals(other.uid) && contextId.equals(other.contextId)
+                && chatSessionId.equals(other.chatSessionId) && siteId.equals(other.siteId)
+                && storyId.equals(other.storyId);
+    }
+
 }

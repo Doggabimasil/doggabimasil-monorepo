@@ -190,6 +190,22 @@ public class NarrationViewModel extends AndroidViewModel
         voice.stop();
     }
 
+    /** Client-side candidates only; the server rechecks receipt, ownership, reporting and expiry. */
+    public boolean hasSummaryCandidates() {
+        expireConversationIfIdle();
+        if (summaryCandidate(lastResult)) return true;
+        for (ConversationLog.Turn turn : conversation.previous()) {
+            if (summaryCandidate(turn.result)) return true;
+        }
+        return false;
+    }
+
+    private static boolean summaryCandidate(QuestionResult result) {
+        return result != null && result.status != null && result.status.hasAnswer()
+                && result.needsReceipt() && !result.sources.isEmpty() && result.errorCode == null
+                && result.text != null && !result.text.isBlank();
+    }
+
     public boolean hasSessionData() {
         return myQuestion != null || player.getState() == NarrationPlayer.State.PLAYING
                 || player.getState() == NarrationPlayer.State.PAUSED
@@ -198,6 +214,9 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** Only after explicit discard. The old controller rejects late replies. */
     public void discardSessionForPlaceChange() {
+        // Same ViewModel survives map changes: explicitly end collection state before player reload
+        // emits another position=0 progress event under this object.
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this);
         questions.close();
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();

@@ -40,6 +40,33 @@ public class SiteDataTest {
         assertFalse(selection.commitStaged(Collections.emptyList()));
         assertEquals("SIMWOOJANG", selection.candidateSiteId);
     }
+    @Test public void lateSaveCannotCommitOrCancelANewerDestination() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        selection.stage(sites, "UIREUNG");
+        long oldSave = selection.pendingTicket();
+        selection.cancelStaged();
+        selection.stage(sites, "SIMWOOJANG");
+        long currentSave = selection.pendingTicket();
+        assertFalse(selection.commitStaged(sites, oldSave));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        assertTrue(selection.commitStaged(sites, currentSave));
+        assertEquals("SIMWOOJANG", selection.candidateSiteId);
+    }
+    @Test public void cancelledSaveCannotChangeSelectionEvenToSameStagedDestination() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        selection.stage(sites, "UIREUNG");
+        long oldSave = selection.pendingTicket();
+        selection.cancelStaged();
+        selection.stage(sites, "UIREUNG");
+        assertFalse(selection.commitStaged(sites, oldSave));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        assertTrue(selection.commitStaged(sites, selection.pendingTicket()));
+        assertEquals("UIREUNG", selection.candidateSiteId);
+    }
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     static String fixture() throws Exception {
         return new String(Files.readAllBytes(java.nio.file.Paths.get("src/debug/assets/sites-dev-v1.json")), StandardCharsets.UTF_8);

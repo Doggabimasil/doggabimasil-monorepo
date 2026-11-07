@@ -84,8 +84,9 @@ final class SaveAttempt {
         inFlight = false;
     }
 
-    /** 처음 한 번만 true. 재전송으로 같은 CREATED를 다시 받아도 팝업은 한 번이다. */
-    synchronized boolean claimPopup() {
+    /** Only a first, non-replayed creation response may present the acquisition popup. */
+    synchronized boolean claimPopup(boolean replayed) {
+        if (replayed) { popupShown = true; return false; }
         if (popupShown) return false;
         popupShown = true;
         return true;

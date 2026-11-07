@@ -66,25 +66,40 @@ final class SummaryApi {
             callback.onPreview(null, new Failure(Kind.SERVER_ERROR, null));
             return;
         }
-        CollectionHttp.send(user, "POST", "/api/v1/ai/summary-previews", body, raw -> {
-            if (raw.unknown()) {
-                callback.onPreview(null, new Failure(Kind.NETWORK, null));
-            } else if (raw.success()) {
-                try {
-                    SummaryPreview preview = CollectionJson.preview(raw.body);
-                    // 다른 이야기의 미리보기는 쓰지 않는다 (ID 변환 금지).
-                    if (!context.storyId.equals(preview.storyId)) {
-                        callback.onPreview(null, new Failure(Kind.INVALID, null));
-                    } else {
-                        callback.onPreview(preview, null);
-                    }
-                } catch (JSONException e) {
-                    Log.w(TAG, "unexpected preview response");
-                    callback.onPreview(null, new Failure(Kind.SERVER_ERROR, null));
+        CollectionHttp.send(user, "POST", "/api/v1/ai/summary-previews", body,
+                raw -> parse(raw, context, callback));
+    }
+
+    /** Validate a cached preview without another generation or summary charge. */
+    static void get(FirebaseUser user, String previewId, SummaryContext context, Callback callback) {
+        if (!CollectionHttp.configured()) {
+            callback.onPreview(null, new Failure(Kind.NOT_CONFIGURED, null));
+            return;
+        }
+        // IDs were parsed as canonical UUIDs, not arbitrary URL segments.
+        try { java.util.UUID.fromString(previewId); }
+        catch (RuntimeException invalid) { callback.onPreview(null, new Failure(Kind.INVALID, null)); return; }
+        CollectionHttp.send(user, "GET", "/api/v1/ai/summary-previews/" + previewId, null,
+                raw -> parse(raw, context, callback));
+    }
+
+    private static void parse(CollectionHttp.Raw raw, SummaryContext context, Callback callback) {
+        if (raw.unknown()) {
+            callback.onPreview(null, new Failure(Kind.NETWORK, null));
+        } else if (raw.success()) {
+            try {
+                SummaryPreview preview = CollectionJson.preview(raw.body);
+                if (!context.storyId.equals(preview.storyId)) {
+                    callback.onPreview(null, new Failure(Kind.INVALID, null));
+                } else {
+                    callback.onPreview(preview, null);
                 }
-            } else {
-                callback.onPreview(null, CollectionJson.previewFailure(raw.status, raw.body));
+            } catch (JSONException e) {
+                Log.w(TAG, "unexpected preview response");
+                callback.onPreview(null, new Failure(Kind.SERVER_ERROR, null));
             }
-        });
+        } else {
+            callback.onPreview(null, CollectionJson.previewFailure(raw.status, raw.body));
+        }
     }
 }
