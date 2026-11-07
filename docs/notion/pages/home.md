@@ -13,16 +13,12 @@
 
 [Doggabimasil](https://github.com/Doggabimasil)
 </callout>
-
-<database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
-주간 회고록
-</database>
 </column>
 <column ratio="50">
 <callout>
 <b>Rules</b>
 
-정기 팀 회의: 월 18:00\~ (무한상상실)
+정기 팀 회의: 수 18:00\~ (무한상상실)
 
 <page url="https://app.notion.com/p/4071e85ee44d8054aff3c2f0763ec93a">
 RULES
@@ -36,6 +32,12 @@ RULES
 <p />
 </column>
 </columns>
+
+<database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
+주간 회고록
+</database>
+
+<p />
 
 <database url="https://app.notion.com/p/4071e85ee44d800595d2f690b543482d" data-source-url="collection://4071e85e-e44d-80f4-8c47-000b44ba960d" inline="true">
 회의록
