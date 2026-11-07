@@ -328,9 +328,11 @@ public class HeritageMapFragment extends Fragment {
                 ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
         binding.refreshSites.setEnabled(data != null && !data.loading);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
+        // Keep recovery/list navigation available when the map or data fails, without
+        // covering the normal map with development counts and refresh controls.
+        binding.resultBar.setVisibility(mapProblem || model.selection.listMode
+                || (data != null && data.error != null) ? View.VISIBLE : View.GONE);
         List<String> notices = new ArrayList<>();
-        if (model.fixture) notices.add(getString(R.string.site_dev));
-        else if (all.stream().anyMatch(Site::provisional)) notices.add(getString(R.string.site_provisional));
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
         if (data != null && !data.loading && data.error != null && data.response == null)
