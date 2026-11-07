@@ -1,0 +1,2 @@
+kr.doggabi.masil:id/resultCount 유적지 3곳  [53,406][631,460] true
+kr.doggabi.masil:id/dataNotice 개발용 임시 위치

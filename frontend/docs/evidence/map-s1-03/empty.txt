@@ -1,0 +1,2 @@
+kr.doggabi.masil:id/resultCount 유적지 0곳  [53,406][631,460] true
+kr.doggabi.masil:id/dataEmpty 표시할 장소가 없어요.  [53,1030][1027,1194] true

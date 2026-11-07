@@ -51,7 +51,7 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     public final ConversationLog conversation = new ConversationLog(SystemClock::elapsedRealtime);
-    public final StoryContent story = StoryContent.jeongneung();
+    public StoryContent story = StoryContent.jeongneung();
     public final NarrationPlayer player;
     public QuestionController questions;
     private QuestionApi questionApi;
@@ -90,7 +90,7 @@ public class NarrationViewModel extends AndroidViewModel
     public NarrationViewModel(@NonNull Application application) {
         super(application);
         AiDevConfig config = AiDevConfig.load(application);
-        presenceGate = PresenceGate.forBuild(config);
+        presenceGate = PresenceGate.forBuild(application, config);
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
                 && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
@@ -164,6 +164,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     protected void onCleared() {
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this); // 저장 안 한 도감 청취 기록 정리 (지훈)
         if (firebaseAuth != null && authListener != null) firebaseAuth.removeAuthStateListener(authListener);
         questions.close();
         if (sessionExpiry != null) sessionExpiry.cancel();
@@ -187,6 +188,44 @@ public class NarrationViewModel extends AndroidViewModel
     public void stopForMap() {
         player.pause();
         voice.stop();
+    }
+
+    /** Client-side candidates only; the server rechecks receipt, ownership, reporting and expiry. */
+    public boolean hasSummaryCandidates() {
+        expireConversationIfIdle();
+        if (summaryCandidate(lastResult)) return true;
+        for (ConversationLog.Turn turn : conversation.previous()) {
+            if (summaryCandidate(turn.result)) return true;
+        }
+        return false;
+    }
+
+    private static boolean summaryCandidate(QuestionResult result) {
+        return result != null && result.status != null && result.status.hasAnswer()
+                && result.needsReceipt() && !result.sources.isEmpty() && result.errorCode == null
+                && result.text != null && !result.text.isBlank();
+    }
+
+    public boolean hasSessionData() {
+        return myQuestion != null || player.getState() == NarrationPlayer.State.PLAYING
+                || player.getState() == NarrationPlayer.State.PAUSED
+                || player.getState() == NarrationPlayer.State.COMPLETED;
+    }
+
+    /** Only after explicit discard. The old controller rejects late replies. */
+    public void discardSessionForPlaceChange() {
+        // Same ViewModel survives map changes: explicitly end collection state before player reload
+        // emits another position=0 progress event under this object.
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this);
+        questions.close();
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.clear();
+        myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
+        voice.stop(); voiceNote = VoiceNote.NONE;
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        positionMs = 0; durationMs = 0;
+        player.load(story.audioAsset, story.siteName + " · " + story.title);
+        notifyVoice();
     }
 
     /** 인증 준비를 질문 생성·15초 응답 제한과 분리한다. 자동 질문은 보내지 않는다. */
@@ -269,6 +308,7 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationProgress(getApplication(), this, story.storyId, positionMs, durationMs); // 도감 청취율 (지훈)
         if (host != null) host.onProgress(positionMs, durationMs);
     }
 

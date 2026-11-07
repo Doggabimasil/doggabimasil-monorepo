@@ -60,6 +60,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private final DecimalFormat speedFormat = new DecimalFormat("0.0#");
 
+    private kr.doggabi.masil.location.LocationPermissionController locationPermission;
     private NarrationViewModel model;
     private StoryContent story;
     private NarrationPlayer player;
@@ -119,9 +120,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
             else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
-            else {
-                model.stopForMap();
-                setMode(Mode.HIDDEN);
+            else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
+                kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
+                        story.siteName, story.persona, story.title,
+                        NarrationActivity.this::finishNarrationSession, () -> setMode(Mode.EXPANDED));
             }
         }
     };
@@ -130,6 +132,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     protected void onCreate(Bundle savedInstanceState) {
         SystemInsets.enableDarkEdgeToEdge(this);
         super.onCreate(savedInstanceState);
+        locationPermission = new kr.doggabi.masil.location.LocationPermissionController(this);
         setContentView(R.layout.activity_narration);
         // 해설이 멈춰 있을 때도 볼륨 키가 벨소리가 아닌 미디어 볼륨을 조절하게 한다.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -158,7 +161,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
             @Override public void pauseAudio() { model.stopForMap(); }
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
-            @Override public void close() { closeQuestion(); }
+            @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
         });
 
@@ -336,7 +339,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        player.pause();
+    }
+
+    @Override
     protected void onDestroy() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
         if (sourceDetails != null) sourceDetails.dismiss();
@@ -361,14 +371,63 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     /** Only the explicit start action on the place detail screen requests playback. */
-    public void startNarration(String siteId) {
-        if (!story.siteId.equals(siteId)) return;
-        showNarration(siteId);
-        if (player.getState() != NarrationPlayer.State.PLAYING) onPlayButton();
+    public void startNarration(StoryContent content) {
+        if (!story.siteId.equals(content.siteId) || !story.storyId.equals(content.storyId)) return;
+        locationPermission.run(() -> {
+            PresenceGate.Verdict verdict = model.playNarration();
+            if (verdict != PresenceGate.Verdict.ON_SITE) {
+                Toast.makeText(this, R.string.narration_presence_unverified, Toast.LENGTH_LONG).show();
+                return;
+            }
+            story = content;
+            model.story = content;
+            bindStory();
+            showNarration(content.siteId);
+            askNotificationPermissionOnce();
+        });
     }
 
     /** Opening a different full screen pauses audio and never resumes it automatically. */
+    public void cancelLocationStart() { if (locationPermission != null) locationPermission.cancel(); }
+
+    public boolean hasSessionForOtherPlace(String siteId) {
+        return !story.siteId.equals(siteId) && (model.hasSessionData()
+                || !questionInput.getText().toString().trim().isEmpty());
+    }
+
+    public void pauseForPlaceChange() {
+        cancelLocationStart();
+        model.stopForMap();
+        hideKeyboard();
+        if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
+    }
+
+    /** Save/discard/cancel uses the same collection gate as ending narration. No automatic playback. */
+    public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, confirmed,
+                () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
+    }
+
+    public void cancelPendingPlaceChange() {
+        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
+    }
+
+    /** Called only after save succeeded or the user explicitly chose to discard. */
+    public void discardForPlaceChange() { finishNarrationSession(); }
+
+    private void finishNarrationSession() {
+        cancelLocationStart();
+        setMode(Mode.HIDDEN);
+        questionInput.setText("");
+        model.discardSessionForPlaceChange();
+        clearConversationViews();
+    }
+
+    public void returnToCurrentNarration() { showNarration(story.siteId); }
+
     public void onPlaceDetailOpened() {
+        cancelLocationStart();
         hideKeyboard();
         questionInput.clearFocus();
         model.stopForMap();
@@ -377,6 +436,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** Browsing another candidate never changes the playing story or AI context. */
     public void onMapCandidateSelected() {
+        cancelLocationStart();
         if (model.mode == Mode.HIDDEN) return;
         hideKeyboard();
         questionInput.clearFocus();
@@ -396,6 +456,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 화면 모양 ---
 
     private void setMode(Mode newMode) {
+        if (model.mode != newMode) cancelLocationStart();
         if (voiceQuestion != null && newMode != Mode.QUESTION) voiceQuestion.close();
         model.mode = newMode;
         updateOverlayChrome();
@@ -414,6 +475,25 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         voiceQuestion.open(model.myQuestion != null);
     }
 
+    /** The explicit voice "끝내기" action ends the session only after save/discard confirmation. */
+    private void requestEndConversation() {
+        hideKeyboard();
+        questionInput.clearFocus();
+        model.stopForMap();
+        // Stop recording/answer voice while deciding, retaining the conversation and input on cancel.
+        if (voiceQuestion != null) voiceQuestion.close();
+        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+                story.siteName, story.persona, story.title, this::finishNarrationSession,
+                () -> setMode(Mode.EXPANDED),
+                () -> {
+                    if (!isFinishing() && !isDestroyed()
+                            && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                            && model.mode == Mode.QUESTION && voiceQuestion != null) {
+                        voiceQuestion.open(model.myQuestion != null);
+                    }
+                });
+    }
+
     private void closeQuestion() {
         hideKeyboard();
         questionInput.clearFocus();
@@ -429,7 +509,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 해설 재생 ---
 
     private void onPlayButton() {
-        if (player.getState() != NarrationPlayer.State.PLAYING) askNotificationPermissionOnce();
         switch (player.getState()) {
             case PLAYING:
                 player.pause();
@@ -441,7 +520,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case PAUSED:
             case COMPLETED:
                 // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
-                showNarrationBlocked(model.playNarration());
+                locationPermission.run(() -> {
+                    PresenceGate.Verdict verdict = model.playNarration();
+                    showNarrationBlocked(verdict);
+                    if (verdict == PresenceGate.Verdict.ON_SITE) askNotificationPermissionOnce();
+                });
                 break;
             default:
                 break;
@@ -475,6 +558,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
+        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver)
+            kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
+                    story.siteName, story.persona, story.title);
+        }
         boolean enabled = state != NarrationPlayer.State.LOADING
                 && state != NarrationPlayer.State.IDLE;
         boolean playing = state == NarrationPlayer.State.PLAYING;

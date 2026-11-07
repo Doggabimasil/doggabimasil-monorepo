@@ -32,6 +32,18 @@ public class SiteApiTest {
             assertEquals(1, server.getRequestCount());
         }
     }
+    @Test public void debugLoopbackUsesThePublicRouteButReleaseRejectsHttp() throws Exception {
+        try (MockWebServer server = new MockWebServer()) {
+            server.enqueue(new MockResponse().setBody(SiteDataTest.fixture()));
+            String base = server.url("/").toString();
+            SiteResponse response = SiteResponse.parse(new SiteApi(base, true).load(), true);
+            assertEquals("JEONGNEUNG-01", response.items.get(0).story.storyId);
+            assertEquals("/api/v1/sites", server.takeRequest().getPath());
+            assertThrows(IllegalArgumentException.class, () -> new SiteApi(base, false));
+        }
+        assertThrows(IllegalArgumentException.class, () -> new SiteApi("http://example.com", true));
+        assertThrows(IllegalArgumentException.class, () -> new SiteApi("http://127.0.0.1.evil.example", true));
+    }
     @Test public void callDeadlineIncludesDelayedBody() throws Exception {
         try (MockWebServer server = new MockWebServer()) {
             server.enqueue(new MockResponse().setBody("{}").setBodyDelay(700, TimeUnit.MILLISECONDS));
