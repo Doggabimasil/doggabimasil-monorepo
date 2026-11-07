@@ -46,3 +46,7 @@ out/
 secrets/
 *firebase-adminsdk*.json
 serviceAccountKey.json
+
+# Python operations tooling
+__pycache__/
+*.pyc
