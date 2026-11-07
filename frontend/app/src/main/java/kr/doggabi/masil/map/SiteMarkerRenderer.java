@@ -61,11 +61,7 @@ final class SiteMarkerRenderer {
             marker.setCaptionColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
             marker.setCaptionHaloColor(halo);
             marker.setCaptionOffset(Math.round(2 * context.getResources().getDisplayMetrics().density));
-            marker.setSubCaptionText("JEONGNEUNG".equals(site.siteId) && !points.isEmpty()
-                    ? context.getString(R.string.map_nearby_summary, points.size()) : "");
-            marker.setSubCaptionTextSize(10);
-            marker.setSubCaptionColor(ContextCompat.getColor(context, R.color.accent_dokkaebi));
-            marker.setSubCaptionHaloColor(halo);
+            marker.setSubCaptionText("");
             marker.setZIndex(site.siteId.equals(candidate) ? 1 : 0); marker.setMap(map);
         }
     }

@@ -64,4 +64,19 @@ public class SiteMapCoordinatesTest {
         assertEquals(tomb.lng, site.lng, 0.00000001);
         assertTrue(site.provisional());
     }
+
+    @Test public void onlyTheCoincidentTombPointSharesTheSiteMarker() throws Exception {
+        List<HeritagePoint> points = points();
+        Site site = SiteResponse.parse(snapshot().toString(), true).items.get(0);
+        for (HeritagePoint point : points) {
+            assertEquals(point.id.equals("JEONGNEUNG-TOMB"),
+                    SiteMapCoordinates.sharesRepresentativeMarker(site, point, points));
+        }
+        JSONObject changed = snapshot();
+        changed.getJSONArray("items").getJSONObject(0).put("coordinateStatus", "VERIFIED")
+                .put("lat", 37.6012).put("lng", 127.0075);
+        Site atEntrance = SiteResponse.parse(changed.toString(), true).items.get(0);
+        HeritagePoint tomb = points.stream().filter(p -> p.id.equals("JEONGNEUNG-TOMB")).findFirst().get();
+        assertFalse(SiteMapCoordinates.sharesRepresentativeMarker(atEntrance, tomb, points));
+    }
 }

@@ -386,7 +386,7 @@ public class HeritageMapFragment extends Fragment {
         boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible;
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
         binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
-        if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints());
+        if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints(), visibleSites);
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);

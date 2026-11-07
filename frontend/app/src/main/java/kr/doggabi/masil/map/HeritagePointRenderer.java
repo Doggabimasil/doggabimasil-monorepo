@@ -7,15 +7,20 @@ import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.overlay.Marker;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.site.Site;
 
 /** Secondary landmarks use SDK markers and never dispatch place/session selection. */
 final class HeritagePointRenderer {
     static final double MIN_ZOOM = 15;
-    private final List<Marker> markers = new ArrayList<>();
+    private final Map<HeritagePoint, Marker> markers = new LinkedHashMap<>();
+    private final List<HeritagePoint> points;
 
     HeritagePointRenderer(Context context, List<HeritagePoint> points, Consumer<HeritagePoint> select) {
+        this.points = new ArrayList<>(points);
         for (HeritagePoint point : points) {
             Marker marker = new Marker(new LatLng(point.lat, point.lng));
             float density = context.getResources().getDisplayMetrics().density;
@@ -41,16 +46,21 @@ final class HeritagePointRenderer {
             marker.setHideCollidedSymbols(false);
             marker.setZIndex(2);
             marker.setOnClickListener(overlay -> { select.accept(point); return true; });
-            markers.add(marker);
+            markers.put(point, marker);
         }
     }
 
-    void render(NaverMap map, boolean visible) {
-        for (Marker marker : markers) marker.setMap(visible ? map : null);
+    void render(NaverMap map, boolean visible, List<Site> sites) {
+        for (Map.Entry<HeritagePoint, Marker> entry : markers.entrySet()) {
+            HeritagePoint point = entry.getKey();
+            Site site = MapSelection.find(sites, point.siteId);
+            boolean duplicate = site != null && SiteMapCoordinates.sharesRepresentativeMarker(site, point, points);
+            entry.getValue().setMap(visible && !duplicate ? map : null);
+        }
     }
 
     void clear() {
-        for (Marker marker : markers) {
+        for (Marker marker : markers.values()) {
             marker.setMap(null);
             marker.setOnClickListener(null);
         }
