@@ -1,27 +1,43 @@
 package kr.doggabi.masil;
 
+import kr.doggabi.masil.narration.NarrationActivity;
+import kr.doggabi.masil.map.MapFocusRequest;
+import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
-import kr.doggabi.masil.databinding.ActivityHomeBinding;
-import kr.doggabi.masil.map.HeritageMapFragment;
-import kr.doggabi.masil.ui.SystemInsets;
 
-/** Login and guest entry share the map host. No location request on entry. */
-public class HomeActivity extends AppCompatActivity {
+/** Map entry shares the narration host; entering the map never starts audio. */
+public class HomeActivity extends NarrationActivity {
     public static final String EXTRA_GUEST = "guest";
-    /** 서버 회원 정보의 닉네임 (AuthSession.routeSignedIn이 전달, 지도 화면에서 필요할 때 쓴다) */
     public static final String EXTRA_NICKNAME = "nickname";
+    public static final String EXTRA_MAP_SITE_ID = "map.find.siteId";
+    public static final String MAP_FOCUS_RESULT = "map.find.request";
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        SystemInsets.enableDarkEdgeToEdge(this);
-        ActivityHomeBinding binding = ActivityHomeBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-        SystemInsets.applyToContent(this, binding.content, null);
-        if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.homeMapHost, new HeritageMapFragment()).commit();
-        }
+    public static Intent findOnMap(Context context, String siteId) {
+        return new Intent(context, HomeActivity.class)
+                .putExtra(EXTRA_MAP_SITE_ID, siteId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
+
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        deliverMapDestination(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Preserve the existing guest/nickname launch metadata; consume only this request.
+        deliverMapDestination(intent);
+    }
+
+    private void deliverMapDestination(Intent intent) {
+        String siteId = intent.getStringExtra(EXTRA_MAP_SITE_ID);
+        intent.removeExtra(EXTRA_MAP_SITE_ID);
+        if (!MapFocusRequest.isKnownSite(siteId)) return;
+        Bundle request = new Bundle();
+        request.putString(EXTRA_MAP_SITE_ID, siteId);
+        getSupportFragmentManager().setFragmentResult(MAP_FOCUS_RESULT, request);
+    }
+
+    @Override protected boolean opensNarrationOnEntry() { return false; }
 }

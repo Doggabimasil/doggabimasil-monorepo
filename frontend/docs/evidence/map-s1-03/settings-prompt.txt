@@ -1,0 +1,4 @@
+kr.doggabi.masil:id/alertTitle 해설을 들으려면 위치 권한이 필요해요  [154,765][890,834] true
+android:id/message 기기 설정에서 정확한 위치 권한을 허용해 주세요. 돌아온 뒤 해설 시작하기를 다시 눌러 주세요.  [91,876][989,994] true
+android:id/button2 나중에  [458,1039][626,1165] true
+android:id/button1 설정으로 이동  [647,1039][926,1165] true

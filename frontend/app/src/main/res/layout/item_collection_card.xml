@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 모은 이야기 카드: 장소 사진 + 이야기꾼 얼굴 + 이야기 제목 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/collection_card_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="12dp">
+
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="88dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/card_photo"
+            android:layout_width="72dp"
+            android:layout_height="80dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/Collection.Round12"
+            tools:src="@drawable/site_jeongneung" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/card_avatar"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="bottom|end"
+            android:background="@color/bg_surface_2"
+            android:importantForAccessibility="no"
+            android:padding="1dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/Collection.Circle"
+            app:strokeColor="@color/bg_surface"
+            app:strokeWidth="2dp"
+            tools:src="@drawable/persona_sindeok" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/card_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip_dokkaebi"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/accent_dokkaebi"
+            android:textSize="11sp"
+            tools:text="신덕왕후의 이야기" />
+
+        <TextView
+            android:id="@+id/card_title"
+            style="@style/Collection.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="17sp"
+            tools:text="도성 밖으로 옮겨진 능" />
+
+        <TextView
+            android:id="@+id/card_meta"
+            style="@style/Collection.Caption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            tools:text="정릉 · 11월 4일" />
+    </LinearLayout>
+</LinearLayout>

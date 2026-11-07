@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 사진 위 뒤로 버튼 (40dp 원) -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/border_default">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#990B132B" />
+        </shape>
+    </item>
+</ripple>

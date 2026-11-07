@@ -2,51 +2,88 @@ package kr.doggabi.masil.voice;
 
 import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.Locale;
 
 /**
- * 정상·부분 답변을 기기 TTS(한국어)로 읽는다.
- * 서버 음성 합성(Gemini TTS·인물 목소리) API가 아직 없어 현재는 기기 TTS만 사용한다.
+ * 정상·부분 답변을 음성으로 읽는다. 먼저 서버의 인물 목소리(정릉 신덕왕후, Gemini TTS)를 받아 재생하고,
+ * 받을 수 없거나(로그인 전·서버 미설정·실패) 첫 음성 기한 안에 준비되지 않으면 기기 TTS로 대신 읽는다(AUDIO03).
  * 재생 조건(현장·전면 화면·현재 이야기·단일 재생) 확인은 부르는 쪽에서 한다.
  */
 public final class AnswerVoice {
 
+    /** 실제로 읽은 목소리. 기기 TTS는 인물 목소리와 다를 수 있어 화면에 알린다. */
+    public enum Kind { PERSONA, DEVICE }
+
     public interface Listener {
         /** 메인 스레드에서 호출한다. */
-        void onVoiceStarted(String utteranceId);
+        void onVoiceStarted(String utteranceId, Kind kind);
 
         void onVoiceFinished(String utteranceId);
 
         void onVoiceFailed(String utteranceId);
     }
 
+    /** 인물 목소리 WAV를 가져오는 곳(서버 음성 API). */
+    public interface PersonaSource {
+        interface Callback {
+            /** 메인 스레드에서 호출한다. */
+            void onAudio(byte[] wav);
+
+            void onUnavailable(String reason);
+        }
+
+        /** @return 진행 중인 요청을 취소하는 동작 */
+        Runnable fetch(String siteId, String text, long timeoutMs, Callback callback);
+    }
+
+    private static final AudioAttributes SPEECH = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build();
+
+    private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Listener listener;
+    private final PersonaSource persona;
     private final TextToSpeech tts;
+    private final AudioManager audioManager;
+    private final AudioFocusRequest focusRequest;
+    private float speed = 1f;
     private boolean ready;
     private boolean unavailable;
+    /** 기기 TTS 초기화를 기다리는 문장. */
     private String pendingText;
-    private String pendingId;
     private String currentId;
+    private Runnable cancelFetch;
+    private MediaPlayer player;
 
-    public AnswerVoice(Context context, Listener listener) {
+    public AnswerVoice(Context context, Listener listener, PersonaSource persona) {
+        this.context = context.getApplicationContext();
         this.listener = listener;
-        this.tts = new TextToSpeech(context.getApplicationContext(), status -> main.post(() -> onInit(status)));
-        tts.setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build());
+        this.persona = persona;
+        this.audioManager = this.context.getSystemService(AudioManager.class);
+        this.focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                .setAudioAttributes(SPEECH)
+                .build();
+        this.tts = new TextToSpeech(this.context, status -> main.post(() -> onInit(status)));
+        tts.setAudioAttributes(SPEECH);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String id) {
                 main.post(() -> {
-                    if (id.equals(currentId)) listener.onVoiceStarted(id);
+                    if (id.equals(currentId)) listener.onVoiceStarted(id, Kind.DEVICE);
                 });
             }
 
@@ -78,49 +115,129 @@ public final class AnswerVoice {
         }
         unavailable = !ready;
         String text = pendingText;
-        String id = pendingId;
         pendingText = null;
-        pendingId = null;
-        if (id == null) return;
+        if (text == null || currentId == null) return;
         if (ready) {
-            speakNow(text, id);
+            speakNow(text, currentId);
         } else {
-            currentId = id;
+            fail(currentId);
+        }
+    }
+
+    /** 인물 목소리를 서버에서 받을 수 있게 설정된 빌드인지. */
+    public boolean hasPersonaVoice() {
+        return persona != null;
+    }
+
+    /** 음성을 준비하거나 읽는 중인지. */
+    public boolean isActive() {
+        return currentId != null;
+    }
+
+    /**
+     * 이전 음성을 끊고 새 답변을 읽는다.
+     *
+     * @param personaTimeoutMs 인물 목소리를 기다릴 시간. 0 이하면 바로 기기 TTS로 읽는다.
+     */
+    public void speak(String siteId, String text, String utteranceId, long personaTimeoutMs) {
+        stop();
+        currentId = utteranceId;
+        if (persona == null || personaTimeoutMs <= 0) {
+            speakDevice(text, utteranceId);
+            return;
+        }
+        cancelFetch = persona.fetch(siteId, text, personaTimeoutMs, new PersonaSource.Callback() {
+            @Override
+            public void onAudio(byte[] wav) {
+                if (!utteranceId.equals(currentId)) return;
+                cancelFetch = null;
+                playPersona(wav, text, utteranceId);
+            }
+
+            @Override
+            public void onUnavailable(String reason) {
+                if (!utteranceId.equals(currentId)) return;
+                cancelFetch = null;
+                speakDevice(text, utteranceId);
+            }
+        });
+    }
+
+    private void playPersona(byte[] wav, String text, String id) {
+        File file = new File(context.getCacheDir(), "answer_voice.wav");
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(wav);
+        } catch (IOException e) {
+            speakDevice(text, id);
+            return;
+        }
+        MediaPlayer mp = new MediaPlayer();
+        player = mp;
+        mp.setAudioAttributes(SPEECH);
+        mp.setOnPreparedListener(p -> {
+            if (player != p || !id.equals(currentId)) return;
+            audioManager.requestAudioFocus(focusRequest);
+            p.start();
+            p.setPlaybackParams(p.getPlaybackParams().setSpeed(speed));
+            listener.onVoiceStarted(id, Kind.PERSONA);
+        });
+        mp.setOnCompletionListener(p -> {
+            if (player != p) return;
+            releasePlayer();
+            if (!id.equals(currentId)) return;
+            currentId = null;
+            listener.onVoiceFinished(id);
+        });
+        mp.setOnErrorListener((p, what, extra) -> {
+            if (player != p) return true;
+            releasePlayer();
+            if (id.equals(currentId)) speakDevice(text, id); // 받은 음원을 재생하지 못하면 기기 목소리로
+            return true;
+        });
+        try {
+            mp.setDataSource(file.getPath());
+            mp.prepareAsync();
+        } catch (IOException | RuntimeException e) {
+            releasePlayer();
+            speakDevice(text, id);
+        }
+    }
+
+    private void speakDevice(String text, String id) {
+        if (unavailable) {
+            fail(id);
+        } else if (!ready) {
+            pendingText = text;
+        } else {
+            speakNow(text, id);
+        }
+    }
+
+    public void setSpeed(float value) {
+        speed = Math.max(.8f, Math.min(1.2f, value));
+        tts.setSpeechRate(speed);
+        if (player != null && player.isPlaying()) {
+            player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
+        }
+    }
+
+    private void speakNow(String text, String id) {
+        tts.setSpeechRate(speed);
+        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) {
             fail(id);
         }
     }
 
-    public boolean isSpeaking() {
-        return currentId != null;
-    }
-
-    /** 이전 음성을 끊고 새 답변을 읽는다. */
-    public void speak(String text, String utteranceId) {
-        stop();
-        if (unavailable) {
-            currentId = utteranceId;
-            fail(utteranceId);
-        } else if (!ready) {
-            pendingText = text;
-            pendingId = utteranceId;
-        } else {
-            speakNow(text, utteranceId);
-        }
-    }
-
-    private void speakNow(String text, String utteranceId) {
-        currentId = utteranceId;
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), utteranceId) != TextToSpeech.SUCCESS) {
-            fail(utteranceId);
-        }
-    }
-
-    /** 재생 중이거나 준비 중인 음성을 버린다. 늦게 오는 진행 알림도 무시한다. */
+    /** 준비·재생 중인 음성을 버린다. 늦게 도착하는 서버 음성·진행 알림도 무시한다. */
     public void stop() {
-        pendingText = null;
-        pendingId = null;
         String id = currentId;
         currentId = null;
+        pendingText = null;
+        if (cancelFetch != null) {
+            cancelFetch.run();
+            cancelFetch = null;
+        }
+        releasePlayer();
         tts.stop();
         if (id != null) listener.onVoiceFinished(id);
     }
@@ -128,6 +245,14 @@ public final class AnswerVoice {
     public void release() {
         stop();
         tts.shutdown();
+    }
+
+    private void releasePlayer() {
+        if (player == null) return;
+        MediaPlayer old = player;
+        player = null;
+        old.release();
+        audioManager.abandonAudioFocusRequest(focusRequest);
     }
 
     private void fail(String id) {

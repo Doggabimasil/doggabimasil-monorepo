@@ -14,6 +14,59 @@ import kr.doggabi.masil.map.MapSelection;
 import static org.junit.Assert.*;
 
 public class SiteDataTest {
+    @Test public void changeCancelKeepsOriginalSelectionAndConfirmChangesOnce() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        assertTrue(selection.stage(sites, "UIREUNG"));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        selection.cancelStaged();
+        assertFalse(selection.commitStaged(sites));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        selection.stage(sites, "UIREUNG");
+        assertTrue(selection.commitStaged(sites));
+        assertEquals("UIREUNG", selection.candidateSiteId);
+        assertFalse(selection.commitStaged(sites));
+    }
+    @Test public void pendingChangeCannotApplyAfterSourceOrDataChanges() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        selection.stage(sites, "UIREUNG");
+        selection.select(sites, "SIMWOOJANG");
+        assertFalse(selection.commitStaged(sites));
+        assertEquals("SIMWOOJANG", selection.candidateSiteId);
+        selection.stage(sites, "UIREUNG");
+        assertFalse(selection.commitStaged(Collections.emptyList()));
+        assertEquals("SIMWOOJANG", selection.candidateSiteId);
+    }
+    @Test public void lateSaveCannotCommitOrCancelANewerDestination() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        selection.stage(sites, "UIREUNG");
+        long oldSave = selection.pendingTicket();
+        selection.cancelStaged();
+        selection.stage(sites, "SIMWOOJANG");
+        long currentSave = selection.pendingTicket();
+        assertFalse(selection.commitStaged(sites, oldSave));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        assertTrue(selection.commitStaged(sites, currentSave));
+        assertEquals("SIMWOOJANG", selection.candidateSiteId);
+    }
+    @Test public void cancelledSaveCannotChangeSelectionEvenToSameStagedDestination() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        selection.select(sites, "JEONGNEUNG");
+        selection.stage(sites, "UIREUNG");
+        long oldSave = selection.pendingTicket();
+        selection.cancelStaged();
+        selection.stage(sites, "UIREUNG");
+        assertFalse(selection.commitStaged(sites, oldSave));
+        assertEquals("JEONGNEUNG", selection.candidateSiteId);
+        assertTrue(selection.commitStaged(sites, selection.pendingTicket()));
+        assertEquals("UIREUNG", selection.candidateSiteId);
+    }
     @Rule public TemporaryFolder temp = new TemporaryFolder();
     static String fixture() throws Exception {
         return new String(Files.readAllBytes(java.nio.file.Paths.get("src/debug/assets/sites-dev-v1.json")), StandardCharsets.UTF_8);

@@ -2,10 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:allowBackup="false"
@@ -35,15 +39,23 @@
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".auth.SignUpConsentActivity" />
         <activity android:name=".auth.EmailVerifyActivity" />
-        <activity android:name=".HomeActivity" />
+        <activity android:name=".HomeActivity" android:theme="@style/Theme.Narration"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".auth.AccountSettingsActivity" android:exported="false" />
         <activity android:name=".auth.SaveLoginActivity" android:exported="false" />
         <activity android:name=".narration.NarrationActivity"
+            android:exported="false" android:theme="@style/Theme.Narration" />
+        <activity android:name=".collection.CollectionActivity"
+            android:exported="false" android:theme="@style/Theme.Narration" />
+        <activity android:name=".collection.CollectionDetailActivity"
+            android:exported="false" android:theme="@style/Theme.Narration" />
+        <activity android:name=".collection.CollectionAcquiredActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />
         <service android:name=".narration.NarrationPlaybackService"
             android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>
     <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

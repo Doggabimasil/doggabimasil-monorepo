@@ -5,7 +5,7 @@ import androidx.annotation.DrawableRes;
 import kr.doggabi.masil.R;
 
 /**
- * 해설 화면이 받는 장소·이야기 정보. 예림의 장소 선택 연결 전까지 임시 값을 쓴다.
+ * 정릉 MVP 해설의 장소·이야기 정보. 재생 자격은 별도 현장 정책에서 확인한다.
  */
 public final class StoryContent {
     public final String siteId;
@@ -15,7 +15,7 @@ public final class StoryContent {
     public final String title;
     /** assets 안의 해설 음성 경로. 서버 파일 제공이 정해지면 URL로 바꾼다. */
     public final String audioAsset;
-    /** 장소 실사진. 출처는 Figma 원섭 구역의 장소 실사진·출처 섹션 참고. */
+    /** 연주 상세 화면과 같은 장소 실사진. SiteArtwork의 출처·이용 조건을 공유한다. */
     @DrawableRes
     public final int photoRes;
     @DrawableRes
@@ -34,10 +34,20 @@ public final class StoryContent {
         this.personaAvatarRes = personaAvatarRes;
     }
 
+    /** Only the bundled Jeongneung story is playable; absent/unknown metadata has no fallback. */
+    public static StoryContent fromSite(Site site) {
+        if (site == null || site.story == null || !site.story.hasBundledAudio(site.siteId)) return null;
+        StoryContent bundled = jeongneung();
+        return new StoryContent(site.siteId, site.story.storyId, site.name, site.persona,
+                site.story.title, bundled.audioAsset, bundled.photoRes, bundled.personaAvatarRes);
+    }
+
+    public String transcriptAsset() { return audioAsset.replaceFirst("\\.wav$", ".txt"); }
+
     /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 임시, 제목은 Figma 정릉 해설 기준. */
     public static StoryContent jeongneung() {
-        return new StoryContent("JEONGNEUNG", "JEONGNEUNG-01", "정릉", "신덕왕후",
+        return new StoryContent("JEONGNEUNG", SiteStory.JEONGNEUNG_STORY_ID, "정릉", "신덕왕후",
                 "도성 밖으로 옮겨진 능", "narration/jeongneung_01.wav",
-                R.drawable.photo_jeongneung, R.drawable.avatar_sindeok);
+                R.drawable.site_jeongneung, R.drawable.yeon_avatar_sindeok);
     }
 }
