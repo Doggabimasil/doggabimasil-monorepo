@@ -120,7 +120,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         @Override
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
-            else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
+            else if (model.mode == Mode.EXPANDED) leaveExpandedPlayer();
             else {
                 model.stopForMap();
                 setMode(Mode.HIDDEN);
@@ -175,7 +175,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         });
         findViewById(R.id.audio_settings_button).setOnClickListener(v ->
                 AudioSettingsSheet.show(this, model.audioSettings));
-        findViewById(R.id.minimize_button).setOnClickListener(v -> setMode(Mode.MINI));
+        findViewById(R.id.minimize_button).setOnClickListener(v -> leaveExpandedPlayer());
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
         findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
@@ -382,6 +382,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public void startNarration(String siteId) {
         if (!story.siteId.equals(siteId)) return;
         showNarration(siteId);
+        model.returnSiteId = siteId;
         if (model.currentTopic() != null) {
             askNotificationPermissionOnce();
             showNarrationBlocked(model.playBasic());
@@ -401,8 +402,22 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         hideKeyboard();
         questionInput.clearFocus();
         setMode(Mode.EXPANDED);
+        model.returnSiteId = story.siteId;
         showNarrationBlocked(model.playTopic(narrationId));
         return true;
+    }
+
+    /**
+     * 펼친 플레이어를 내릴 때(뒤로가기·내리기 버튼). 장소 상세에서 연 해설이면 그 상세로 돌아가고
+     * (재생은 계속, 상세의 카드에 재생 상태가 보임), 지도·미니 플레이어에서 펼친 경우에는 미니 플레이어로 내린다.
+     */
+    private void leaveExpandedPlayer() {
+        String siteId = model.returnSiteId;
+        model.returnSiteId = null;
+        androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.homeMapHost);
+        if (siteId != null && fragment instanceof HeritageMapFragment
+                && ((HeritageMapFragment) fragment).returnToDetail(siteId)) return;
+        setMode(Mode.MINI);
     }
 
     /**
@@ -447,6 +462,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void setMode(Mode newMode) {
         if (voiceQuestion != null && newMode != Mode.QUESTION) voiceQuestion.close();
         model.mode = newMode;
+        // 미니 플레이어로 내려간 뒤에는 지도 흐름이므로, 다시 펼쳐도 뒤로가기는 미니 플레이어로 간다.
+        if (newMode == Mode.MINI) model.returnSiteId = null;
         updateOverlayChrome();
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
         miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);

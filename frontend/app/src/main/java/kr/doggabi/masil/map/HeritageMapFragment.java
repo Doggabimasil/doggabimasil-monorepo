@@ -76,6 +76,8 @@ public class HeritageMapFragment extends Fragment {
     private CameraPosition restoredCamera;
     private boolean mapProblem, initialFitScheduled;
     private OnBackPressedCallback previewBack;
+    /** 상세에서 해설로 넘어갈 때의 스크롤 위치. 해설에서 돌아오면 같은 자리를 보여준다. */
+    private int detailReturnScrollY;
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
     private boolean authFailed;
     private boolean previewSuppressed, overlayAllowsPreview = true;
@@ -467,6 +469,17 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailBack.requestFocus();
     }
 
+    /** 해설 플레이어에서 뒤로 왔을 때, 해설을 열었던 장소 상세를 같은 스크롤 위치로 다시 연다. */
+    public boolean returnToDetail(String siteId) {
+        if (binding == null) return false;
+        List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
+        if (MapSelection.find(all, siteId) == null) return false;
+        openDetail(siteId);
+        int y = detailReturnScrollY;
+        binding.detail.detailScroll.post(() -> { if (binding != null) binding.detail.detailScroll.scrollTo(0, y); });
+        return true;
+    }
+
     private void closeDetail() {
         detailSiteId = null;
         previewSuppressed = false;
@@ -532,6 +545,7 @@ public class HeritageMapFragment extends Fragment {
             return;
         }
         hideKeyboard();
+        detailReturnScrollY = binding.detail.detailScroll.getScrollY();
         detailSiteId = null;
         previewSuppressed = true;
         model.selection.listMode = false;
@@ -606,6 +620,7 @@ public class HeritageMapFragment extends Fragment {
             notice(R.string.map_narration_not_ready);
         } else {
             hideKeyboard();
+            detailReturnScrollY = binding.detail.detailScroll.getScrollY();
             detailSiteId = null;
             previewSuppressed = true;
             model.selection.listMode = false;
