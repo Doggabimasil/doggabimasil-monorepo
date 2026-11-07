@@ -119,7 +119,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         @Override
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
-            else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
+            else if (model.mode == Mode.EXPANDED) leaveExpandedPlayer();
             else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
                 kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
                         story.siteName, story.persona, story.title,
@@ -176,7 +176,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         });
         findViewById(R.id.audio_settings_button).setOnClickListener(v ->
                 AudioSettingsSheet.show(this, model.audioSettings));
-        findViewById(R.id.minimize_button).setOnClickListener(v -> setMode(Mode.MINI));
+        findViewById(R.id.minimize_button).setOnClickListener(v -> leaveExpandedPlayer());
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
         findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
@@ -404,6 +404,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             model.story = content;
             bindStory();
             showNarration(content.siteId);
+            model.returnSiteId = content.siteId;
             askNotificationPermissionOnce();
         });
     }
@@ -422,9 +423,23 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 return;
             }
             showNarration(story.siteId);
+            model.returnSiteId = story.siteId;
             askNotificationPermissionOnce();
         });
         return true;
+    }
+
+    /**
+     * 펼친 플레이어를 내릴 때(뒤로가기·내리기 버튼). 장소 상세에서 연 해설이면 그 상세로 돌아가고
+     * (재생은 계속, 상세의 카드에 재생 상태가 보임), 지도·미니 플레이어에서 펼친 경우에는 미니 플레이어로 내린다.
+     */
+    private void leaveExpandedPlayer() {
+        String siteId = model.returnSiteId;
+        model.returnSiteId = null;
+        androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.homeMapHost);
+        if (siteId != null && fragment instanceof HeritageMapFragment
+                && ((HeritageMapFragment) fragment).returnToDetail(siteId)) return;
+        setMode(Mode.MINI);
     }
 
     /** Opening a different full screen pauses audio and never resumes it automatically. */
@@ -507,6 +522,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (model.mode != newMode) cancelLocationStart();
         if (voiceQuestion != null && newMode != Mode.QUESTION) voiceQuestion.close();
         model.mode = newMode;
+        // 미니 플레이어로 내려간 뒤에는 지도 흐름이므로, 다시 펼쳐도 뒤로가기는 미니 플레이어로 간다.
+        if (newMode == Mode.MINI) model.returnSiteId = null;
         updateOverlayChrome();
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
         miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
