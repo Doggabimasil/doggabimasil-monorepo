@@ -484,14 +484,14 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void onMapMarkerSelected(String id) {
-        requestPlaceSelection(id, true);
+        requestPlaceSelection(id);
     }
 
     private void onSitePreviewSelected(String id) {
-        requestPlaceSelection(id, false);
+        requestPlaceSelection(id);
     }
 
-    private void requestPlaceSelection(String id, boolean showDetail) {
+    private void requestPlaceSelection(String id) {
         cancelPlaceChange();
         if (!model.selection.stage(visibleSites, id)) return;
         long ticket = model.selection.pendingTicket();
@@ -503,7 +503,7 @@ public class HeritageMapFragment extends Fragment {
             collectionPlaceChangePending = false;
             if (discard) host.discardForPlaceChange();
             if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
-            applyPlaceSelection(id, showDetail);
+            applyPlaceSelection();
         };
         Runnable cancelled = () -> {
             if (model != null && model.selection.pendingTicket() == ticket) {
@@ -542,11 +542,10 @@ public class HeritageMapFragment extends Fragment {
         placeChangeDialog = null;
     }
 
-    private void applyPlaceSelection(String id, boolean showDetail) {
+    private void applyPlaceSelection() {
         previewSuppressed = false;
         if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onMapCandidateSelected();
         hideKeyboard(); renderData(); binding.previewScroll.scrollTo(0, 0);
-        if (showDetail) openDetail(id);
     }
 
     private void bindPreview(Site site) {
