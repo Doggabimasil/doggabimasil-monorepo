@@ -6,7 +6,7 @@ function render() { $('remove').disabled = busy || accepted || !verifiedUid || !
 async function verify(action) {
  if (busy || accepted) return;
  busy = true; verifiedUid = null; render();
- try { const result = await action(); verifiedUid = result.user.uid; $('account').textContent = result.user.email || '본인 확인됨'; $('status').textContent = '본인 확인을 마쳤습니다. 삭제 요청 버튼을 눌러 접수해 주세요.'; }
+ try { const result = await action(); verifiedUid = result.user.uid; $('account').textContent = result.user.email || '본인 확인됨'; $('status').textContent = '본인 확인을 마쳤어요. 회원탈퇴를 눌러 진행해 주세요.'; }
  catch { $('status').textContent = '본인 확인에 실패했거나 취소했습니다. 앱에서 사용한 계정으로 다시 시도해 주세요.'; }
  finally { $('password').value = ''; busy = false; render(); }
 }
@@ -27,9 +27,9 @@ try {
    const result = await response.json();
    if (response.status !== 202 || result.status !== 'accepted') throw new Error();
    accepted = true;
-   $('status').textContent = '삭제 요청이 접수됐습니다. 현재 계정 이용은 차단됐으며 실제 삭제 완료와는 다릅니다. 개인 데이터 삭제 기한: '+result.activeDeletionDueAt+' / 백업 만료 기한: '+result.backupExpiryDueAt;
+   $('status').textContent = '회원탈퇴가 접수됐어요. 7일 안에 같은 계정으로 앱에 다시 로그인하고 확인하면 탈퇴를 취소할 수 있어요. 7일이 지나면 계정과 개인 기록을 복구할 수 없어요.';
    verifiedUid = null; await signOut(auth);
   } catch { $('status').textContent = '접수를 확인하지 못했습니다. 본인 확인 후 다시 시도해 주세요. 같은 요청을 재시도해도 중복 접수되지 않습니다.'; }
   finally { busy = false; render(); }
  };
-} catch { $('status').textContent = '현재 웹 본인 확인을 준비 중입니다. 앱의 계정 설정에서 삭제를 요청해 주세요.'; $('emailLogin').disabled = true; $('googleLogin').disabled = true; }
+} catch { $('status').textContent = '현재 웹 본인 확인을 준비 중입니다. 앱의 계정 설정에서 회원탈퇴를 진행해 주세요.'; $('emailLogin').disabled = true; $('googleLogin').disabled = true; }
