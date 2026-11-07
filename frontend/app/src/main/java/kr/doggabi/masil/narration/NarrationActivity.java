@@ -361,7 +361,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onStop() {
         super.onStop();
-        player.pause();
+        model.pausePlayback(); // 불러오는 중 예약된 재생도 취소해 백그라운드에서 시작되지 않게 한다.
     }
 
     @Override
@@ -518,6 +518,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     private void openQuestion() {
         model.prepareQuestionIdentity();
+        model.cancelPendingPlay(); // 불러오는 중이던 해설이 질문 화면에서 갑자기 시작되지 않게 한다.
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
@@ -559,7 +560,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void onPlayButton() {
         switch (player.getState()) {
             case PLAYING:
-                player.pause();
+                model.pausePlayback();
                 break;
             case ERROR:
                 player.retry();
