@@ -399,7 +399,7 @@ public class HeritageMapFragment extends Fragment {
         updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
-            markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints.size(), this::onMapMarkerSelected);
+            markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
             int request = generation;
             binding.naverMapHost.post(() -> { if (current(request)) updateMapPadding(); });
             if (!all.isEmpty() && !model.selection.cameraFitted && !initialFitScheduled) {
@@ -408,7 +408,10 @@ public class HeritageMapFragment extends Fragment {
                     initialFitScheduled = false;
                     if (!current(request) || map == null || model.selection.cameraFitted) return;
                     List<LatLng> positions = new ArrayList<>();
-                    for (Site site : all) positions.add(new LatLng(site.lat, site.lng));
+                    for (Site site : all) {
+                        SiteMapCoordinates.Position position = SiteMapCoordinates.resolve(site, heritagePoints);
+                        positions.add(new LatLng(position.lat, position.lng));
+                    }
                     if (positions.size() == 1) map.moveCamera(CameraUpdate.scrollAndZoomTo(positions.get(0), 15));
                     else map.moveCamera(CameraUpdate.fitBounds(LatLngBounds.from(positions), dp(44)));
                     model.selection.cameraFitted = true;
@@ -662,6 +665,11 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
+        binding.preview.closePreview.setOnClickListener(v -> {
+            previewSuppressed = true;
+            hideKeyboard();
+            renderData();
+        });
         boolean related = "JEONGNEUNG".equals(site.siteId) && !heritagePoints.isEmpty();
         binding.preview.nearbyPoints.setVisibility(related ? View.VISIBLE : View.GONE);
         binding.preview.nearbyPoints.setText(getString(R.string.map_nearby_count, heritagePoints.size()));

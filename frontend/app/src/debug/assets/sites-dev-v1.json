@@ -1,19 +1,22 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "dev-sites-story-v2",
+  "contentVersion": "dev-sites-map-v3",
   "items": [
     {
       "siteId": "JEONGNEUNG",
       "name": "정릉",
-      "lat": 37.6026,
-      "lng": 127.0104,
+      "lat": 37.6021562,
+      "lng": 127.0056039,
       "categoryCode": "ROYAL_TOMB",
       "persona": "신덕왕후",
       "coordinateStatus": "PROVISIONAL",
       "story": {
         "storyId": "JEONGNEUNG-01",
         "title": "도성 밖으로 옮겨진 능"
-      }
+      },
+      "coordinateSourceUrl": "https://www.openstreetmap.org/way/345476687",
+      "coordinateSourceVersion": 5,
+      "coordinateSourceLicense": "ODbL-1.0"
     },
     {
       "siteId": "UIREUNG",

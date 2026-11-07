@@ -29,8 +29,8 @@
   "items": [{
     "siteId": "JEONGNEUNG",
     "name": "정릉",
-    "lat": 37.6026,
-    "lng": 127.0104,
+    "lat": 37.6021562,
+    "lng": 127.0056039,
     "categoryCode": "ROYAL_TOMB",
     "persona": "신덕왕후",
     "coordinateStatus": "PROVISIONAL",
@@ -42,7 +42,7 @@
 }
 ```
 
-예시 좌표는 기존 개발 데이터이며 검수된 관람 지점이 아니다.
+예시 좌표는 [OSM 능침 형상](https://www.openstreetmap.org/way/345476687)의 중심을 사용한 지도 표시용 개발 데이터다. 현장 인증·정확한 출입구 실측 좌표가 아니므로 PROVISIONAL 상태를 유지한다. 상세 출처·이용 조건은 [정릉 지도 자료](jeongneung-viewpoints.md)를 따른다.
 `story` 생략/null은 장소 탐색만 가능하다. 알 수 없는 이야기 ID는 표시하되 재생하지 않는다.
 `JEONGNEUNG` + `JEONGNEUNG-01` 조합만 검수된 앱 내 정릉 음원에 연결한다.
 임의 파일 경로나 URL을 서버 응답에서 실행하지 않는다. 상세와 플레이어는 조회된 제목을 공유한다.

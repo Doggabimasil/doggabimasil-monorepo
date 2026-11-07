@@ -23,7 +23,7 @@ public final class MapViewModel extends AndroidViewModel {
         super(app);
         Handler main = new Handler(Looper.getMainLooper());
         String scope = (BuildConfig.DEBUG ? "debug|" : "release|")
-                + (fixture ? "fixture:sites-story-v2" : BuildConfig.SITE_API_BASE_URL);
+                + (fixture ? "fixture:sites-map-v3" : BuildConfig.SITE_API_BASE_URL);
         repository = new SiteRepository(SiteSourceFactory.create(app),
                 new SiteCache(app.getFilesDir(), scope, BuildConfig.DEBUG), BuildConfig.DEBUG,
                 Executors.newSingleThreadExecutor(), main::post, state::setValue);

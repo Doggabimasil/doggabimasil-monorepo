@@ -27,7 +27,7 @@ final class SiteMarkerRenderer {
         text = ContextCompat.getColor(context, R.color.text_primary);
         halo = ContextCompat.getColor(context, R.color.bg_base);
     }
-    void render(NaverMap map, List<Site> sites, String candidate, int relatedCount, Consumer<String> select) {
+    void render(NaverMap map, List<Site> sites, String candidate, List<HeritagePoint> points, Consumer<String> select) {
         Set<String> wanted = new HashSet<>();
         for (Site site : sites) wanted.add(site.siteId);
         for (String id : new HashSet<>(markers.keySet())) if (!wanted.contains(id)) markers.remove(id).setMap(null);
@@ -43,7 +43,8 @@ final class SiteMarkerRenderer {
                 marker.setFlat(false);
                 marker.setOnClickListener(overlay -> { select.accept(site.siteId); return true; });
             }
-            marker.setPosition(new LatLng(site.lat, site.lng));
+            SiteMapCoordinates.Position position = SiteMapCoordinates.resolve(site, points);
+            marker.setPosition(new LatLng(position.lat, position.lng));
             boolean selected = site.siteId.equals(candidate);
             String iconKey = site.siteId + ":" + selected;
             MarkerIcon icon = icons.get(iconKey);
@@ -60,8 +61,8 @@ final class SiteMarkerRenderer {
             marker.setCaptionColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
             marker.setCaptionHaloColor(halo);
             marker.setCaptionOffset(Math.round(2 * context.getResources().getDisplayMetrics().density));
-            marker.setSubCaptionText("JEONGNEUNG".equals(site.siteId) && relatedCount > 0
-                    ? context.getString(R.string.map_nearby_summary, relatedCount) : "");
+            marker.setSubCaptionText("JEONGNEUNG".equals(site.siteId) && !points.isEmpty()
+                    ? context.getString(R.string.map_nearby_summary, points.size()) : "");
             marker.setSubCaptionTextSize(10);
             marker.setSubCaptionColor(ContextCompat.getColor(context, R.color.accent_dokkaebi));
             marker.setSubCaptionHaloColor(halo);
