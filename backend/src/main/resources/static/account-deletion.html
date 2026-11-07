@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도깨비마실 계정 삭제</title>
+<style>body{margin:0;background:#101c1a;color:#f2eee3;font:17px/1.7 system-ui}main{max-width:560px;margin:7vh auto;padding:24px}input,button{display:block;box-sizing:border-box;width:100%;padding:14px;margin:14px 0;font:inherit;border-radius:10px}button{background:#d0ae67;color:#101c1a;border:0}button:disabled{opacity:.5}label{display:block}input[type=checkbox]{display:inline;width:auto}p{color:#d2d9d1}#status{min-height:50px}</style></head>
+<body><main><h1>도깨비마실 계정 삭제</h1><p>앱에서 사용한 계정으로 본인 확인 후 삭제를 요청할 수 있습니다. 접수 즉시 계정 이용이 차단됩니다. 계정·개인 기록·신고는 7일 이내 삭제하며 백업은 요청일부터 30일 이내 만료됩니다.</p>
+<form id="emailForm"><label>이메일<input id="email" type="email" autocomplete="username" required></label><label>비밀번호<input id="password" type="password" autocomplete="current-password" required></label><button id="emailLogin">이메일 계정 본인 확인</button></form>
+<button id="googleLogin">Google 계정 본인 확인</button><p id="account"></p>
+<label><input type="checkbox" id="confirm">삭제 범위와 처리 기한을 확인했습니다.</label><button id="remove" disabled>계정 삭제 요청 접수</button><p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="/account-deletion.js"></script></main></body></html>
