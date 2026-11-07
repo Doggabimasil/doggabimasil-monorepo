@@ -126,7 +126,7 @@ public class NarrationViewModel extends AndroidViewModel
     /** 지금 플레이어에 올린 주제. null이면 기본 해설. */
     private NarrationTopic currentTopic;
     /** 주제를 고른 뒤 파일 준비가 끝나면 바로 재생한다(사용자가 카드를 눌러 요청한 경우만). */
-    private boolean playWhenReady;
+    private final PendingPlay pendingPlay = new PendingPlay();
 
     public NarrationViewModel(@NonNull Application application) {
         super(application);
@@ -181,7 +181,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
-        voice.stop(); player.pause();
+        voice.stop(); pausePlayback();
         questionApi = firebaseApi();
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
         if (host != null) {
@@ -222,7 +222,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (verdict != PresenceGate.Verdict.ON_SITE) return verdict;
         voice.stop();
         if (topic == currentTopic && player.getState() != NarrationPlayer.State.ERROR) {
-            if (player.getState() == NarrationPlayer.State.LOADING) playWhenReady = true;
+            if (player.getState() == NarrationPlayer.State.LOADING) pendingPlay.request();
             else if (player.getState() != NarrationPlayer.State.PLAYING) player.play();
             return verdict;
         }
@@ -244,7 +244,7 @@ public class NarrationViewModel extends AndroidViewModel
         player.pause();
         mixer.setTopic(topic);
         currentTopic = topic;
-        playWhenReady = true;
+        pendingPlay.request();
         positionMs = 0;
         durationMs = topic != null ? topic.durationMs : 0;
         String audio = topic != null ? topic.audioAsset : story.audioAsset;
@@ -314,9 +314,23 @@ public class NarrationViewModel extends AndroidViewModel
         return verdict;
     }
 
+    /**
+     * 해설을 멈추고, 음원을 불러오는 중(LOADING)에 예약해 둔 재생도 취소한다.
+     * LOADING 중에는 player.pause()가 아무 일도 하지 않으므로 예약을 지우지 않으면 READY가 될 때 재생이 시작된다.
+     */
+    public void pausePlayback() {
+        pendingPlay.cancel();
+        player.pause();
+    }
+
+    /** 예약된 재생만 취소한다. 이미 재생 중인 해설은 그대로 둔다(질문 화면 전환). */
+    public void cancelPendingPlay() {
+        pendingPlay.cancel();
+    }
+
     /** Explicitly dismissing the player stops both audio channels without auto-resume. */
     public void stopForMap() {
-        player.pause();
+        pausePlayback();
         voice.stop();
     }
 
@@ -365,7 +379,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */
     public void onQuestionInputStarted() {
-        player.pause();
+        pausePlayback();
     }
 
     public QuestionController.SubmitResult submit(String text) {
@@ -373,7 +387,7 @@ public class NarrationViewModel extends AndroidViewModel
         QuestionController.SubmitResult result = questions.submit(text);
         if (result == QuestionController.SubmitResult.SENT) {
             myQuestion = QuestionController.normalize(text);
-            player.pause();
+            pausePlayback();
             voice.stop();
         }
         return result;
@@ -381,7 +395,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     public void retry() {
         if (questions.retry()) {
-            player.pause();
+            pausePlayback();
             voice.stop();
         }
     }
@@ -430,7 +444,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (state == NarrationPlayer.State.ERROR) {
             positionMs = 0;
             durationMs = 0;
-            playWhenReady = false;
+            pendingPlay.cancel();
         }
         // 생성자에서 player를 만들기 전(LOADING 첫 알림)에는 믹서가 아직 없다.
         if (mixer != null) {
@@ -454,9 +468,8 @@ public class NarrationViewModel extends AndroidViewModel
         }
         if (host != null) host.onStateChanged(state);
         publishTopic();
-        if (state == NarrationPlayer.State.READY && playWhenReady) {
+        if (state == NarrationPlayer.State.READY && pendingPlay.consumeOnReady()) {
             // 카드·시작 버튼으로 요청한 재생. 현장 확인은 요청 시점에 이미 통과했다.
-            playWhenReady = false;
             player.play();
         }
     }
@@ -534,7 +547,7 @@ public class NarrationViewModel extends AndroidViewModel
                 ? FIRST_VOICE_LIMIT_MS - (SystemClock.elapsedRealtime() - sentAtMs)
                 : FIRST_VOICE_LIMIT_MS;
         voiceNote = VoiceNote.NONE;
-        player.pause();
+        pausePlayback();
         voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
         notifyVoice();
     }
