@@ -7,7 +7,7 @@
 | 포함 | 아직 안 함 (이유) |
 |---|---|
 | 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 서버가 재생 자체를 확인하는 것: 음원이 앱 안에서 재생되므로 앱이 보낸 청취 구간을 검산한다 |
-| **대화 요약도 저장(WITH_SUMMARY)**: 서버 미리보기를 [`AiSummaryBridge.commit`](AI_SUMMARY_REPORT_API.md) 안에서 검증 · 저장 | 운영 이야기 ID와 AI 콘텐츠(manifest) 이야기 ID 정합: 민섭 · 콘텐츠 담당과 확인 (임의 변환 없음) |
+| **대화 요약도 저장(WITH_SUMMARY)**: 서버 미리보기를 [`AiSummaryBridge.commit`](AI_SUMMARY_REPORT_API.md) 안에서 검증 · 저장 | 앱·DB·AI 콘텐츠의 동일 이야기 ID로 실제 회원 통합 검증 (임의 변환 없음) |
 | 저장된 대화 요약 · 출처 스냅샷 **조회** | 여러 서버 인스턴스: AI 저장소와 같이 단일 JVM · SQLite 전제 |
 | 처음 저장할 때 **고유 청취율 80%** 검사 (COLL01 · D11) | |
 | 재저장 시 수집 1개 · 획득일 유지 (PK + `ON CONFLICT DO NOTHING`) | |

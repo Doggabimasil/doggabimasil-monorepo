@@ -89,4 +89,4 @@ API는 recentTurns에 앞 답변 ID 최대3개만 받고, 본인·같은 세션/
 
 ## 도감 요약·신고 연결
 
-도감 담당은 [AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)의 미리보기 생성·조회·신고 API와 `AiSummaryBridge.commit`을 연결한다. 미리보기 성공은 최종 도감 저장이 아니다. `CollectionService.WITH_SUMMARY`와 저장 요청 멱등성·교체 UI는 후속 연결 범위이며, 요약은 추가 외부 AI 호출 없이 유효 근거 문장을 발췌한다.
+[AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)의 미리보기 생성·조회·신고 API와 `AiSummaryBridge.commit`에 최종 `CollectionService.WITH_SUMMARY` 저장·교체 확인·저장 요청 멱등성을 연결했다. 미리보기 성공과 최종 저장 성공은 구분한다. 앱의 선택/교체 UI·실제 회원 저장/재조회는 별도 통합 검증이며, 요약은 추가 외부 AI 호출 없이 유효 근거 문장을 발췌한다.
