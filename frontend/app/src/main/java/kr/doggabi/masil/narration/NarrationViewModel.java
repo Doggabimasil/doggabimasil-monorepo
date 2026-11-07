@@ -164,6 +164,7 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     protected void onCleared() {
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this); // 저장 안 한 도감 청취 기록 정리 (지훈)
         if (firebaseAuth != null && authListener != null) firebaseAuth.removeAuthStateListener(authListener);
         questions.close();
         if (sessionExpiry != null) sessionExpiry.cancel();
@@ -269,6 +270,7 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationProgress(getApplication(), this, story.storyId, positionMs, durationMs); // 도감 청취율 (지훈)
         if (host != null) host.onProgress(positionMs, durationMs);
     }
 

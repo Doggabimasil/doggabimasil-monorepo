@@ -119,9 +119,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         public void handleOnBackPressed() {
             if (model.mode == Mode.QUESTION) closeQuestion();
             else if (model.mode == Mode.EXPANDED) setMode(Mode.MINI);
-            else {
-                model.stopForMap();
-                setMode(Mode.HIDDEN);
+            else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
+                kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
+                        story.siteName, story.persona, story.title,
+                        () -> { model.stopForMap(); setMode(Mode.HIDDEN); }, () -> setMode(Mode.EXPANDED));
             }
         }
     };
@@ -475,6 +476,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
+        if (state == NarrationPlayer.State.COMPLETED && story != null) { // 80% 이상 들었으면 「도감에 담기」 제안 (지훈 · collection/CollectionSaver)
+            kr.doggabi.masil.collection.CollectionSaver.onNarrationCompleted(this, story.storyId, story.siteId,
+                    story.siteName, story.persona, story.title);
+        }
         boolean enabled = state != NarrationPlayer.State.LOADING
                 && state != NarrationPlayer.State.IDLE;
         boolean playing = state == NarrationPlayer.State.PLAYING;
