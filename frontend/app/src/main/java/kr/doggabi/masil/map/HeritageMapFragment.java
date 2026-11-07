@@ -230,7 +230,9 @@ public class HeritageMapFragment extends Fragment {
         if (child == null) {
             NaverMapOptions options = new NaverMapOptions()
                     .locale(java.util.Locale.KOREAN)
-                    .symbolScale(0f)
+                    .mapType(NaverMap.MapType.Basic)
+                    .nightModeEnabled(true)
+                    .symbolScale(1f)
                     .camera(previousCamera == null ? INITIAL_CAMERA : previousCamera);
             child = MapFragment.newInstance(options);
             fm.beginTransaction().add(R.id.naverMapHost, child).commitNow();
@@ -239,14 +241,8 @@ public class HeritageMapFragment extends Fragment {
             if (!current(request) || authFailed) return;
             map = ready;
             ready.setLocale(java.util.Locale.KOREAN);
-            ready.setMapType(NaverMap.MapType.Navi);
-            ready.setNightModeEnabled(true);
-            // Hide provider text/POI symbols, not roads, terrain or our heritage overlays.
-            // SDK scales all base symbols together; this also hides base road-name text.
-            ready.setSymbolScale(0f);
-            ready.setIndoorEnabled(false);
-            ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
-            applyAdministrativeLabelStyle(ready, request);
+            applyBuiltInWayfinding(ready);
+            applyWayfindingStyle(ready, request);
             ready.getUiSettings().setZoomControlEnabled(false);
             ready.getUiSettings().setCompassEnabled(false);
             ready.getUiSettings().setLocationButtonEnabled(false);
@@ -285,25 +281,38 @@ public class HeritageMapFragment extends Fragment {
         binding.searchInput.clearFocus();
     }
 
-    private void applyAdministrativeLabelStyle(NaverMap ready, int request) {
+    /** A useful map remains available even when a published style is absent or unavailable. */
+    private void applyBuiltInWayfinding(NaverMap ready) {
+        ready.setCustomStyleId("");
+        // Navi does not support the transit layer. Basic supports walking context and transit.
+        ready.setMapType(NaverMap.MapType.Basic);
+        ready.setNightModeEnabled(true);
+        ready.setLocale(java.util.Locale.KOREAN);
+        ready.setSymbolScale(1f);
+        ready.setIndoorEnabled(false);
+        ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
+        ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRANSIT, true);
+    }
+
+    private void applyWayfindingStyle(NaverMap ready, int request) {
         String styleId = BuildConfig.NAVER_MAP_STYLE_ID;
-        if (styleId.isEmpty()) return;
-        // Keep symbols hidden until the published style has loaded. Enabling
-        // symbols on the default map would also restore shop/facility labels.
+        if (styleId.isEmpty()) {
+            if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Built-in wayfinding labels enabled");
+            return;
+        }
+        // The published team style controls category visibility. Keep built-in labels while loading.
+        // Custom styles override map type/layers/night mode; configure their transit categories in the editor.
         ready.setCustomStyleId(styleId, new NaverMap.OnCustomStyleLoadCallback() {
             @Override public void onCustomStyleLoaded() {
                 if (!current(request) || map != ready) return;
                 ready.setLocale(java.util.Locale.KOREAN);
                 ready.setSymbolScale(1f);
+                if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Published wayfinding style loaded; labels enabled");
             }
             @Override public void onCustomStyleLoadFailed(@NonNull Exception exception) {
                 if (!current(request) || map != ready) return;
-                ready.setSymbolScale(0f);
-                ready.setCustomStyleId("");
-                ready.setMapType(NaverMap.MapType.Navi);
-                ready.setNightModeEnabled(true);
-                ready.setIndoorEnabled(false);
-                ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
+                applyBuiltInWayfinding(ready);
+                if (BuildConfig.DEBUG) android.util.Log.w("MapWayfinding", "Published style unavailable; built-in wayfinding labels enabled");
                 notice(R.string.map_region_labels_failed);
             }
         });

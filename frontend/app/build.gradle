@@ -18,9 +18,17 @@ if (mapLocalFile.exists()) {
 }
 def naverMapKey = (providers.environmentVariable('NAVER_MAP_KEY_ID').orNull
         ?: mapLocalProperties.getProperty('NAVER_MAP_KEY_ID', '')).trim()
-// Published Style Editor style: administrative names only, other POI labels hidden.
+// Public team map appearance, separate from ignored client credentials.
+// Missing or rejected styles fall back to Basic + transit with labels visible.
+def mapStyleProperties = new Properties()
+def mapStyleFile = rootProject.file('map-style.properties')
+if (mapStyleFile.exists()) {
+    mapStyleFile.withInputStream { mapStyleProperties.load(it) }
+}
+// Environment/local values override the shared, published team style.
 def naverMapStyleId = (providers.environmentVariable('NAVER_MAP_STYLE_ID').orNull
-        ?: mapLocalProperties.getProperty('NAVER_MAP_STYLE_ID', '')).trim()
+        ?: mapLocalProperties.getProperty('NAVER_MAP_STYLE_ID')
+        ?: mapStyleProperties.getProperty('NAVER_MAP_STYLE_ID', '')).trim()
 
 def siteApiBaseUrl = (project.findProperty('doggabiSiteApiBaseUrl')
         ?: providers.environmentVariable('SITE_API_BASE_URL').orNull

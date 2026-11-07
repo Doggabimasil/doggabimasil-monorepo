@@ -74,8 +74,8 @@ final class SiteMarkerRenderer {
         ImageView image = new ImageView(context); image.setImageResource(R.drawable.map_pin_flame);
         int flame = Math.round(8.12f * density);
         frame.addView(image, new FrameLayout.LayoutParams(flame, flame, Gravity.CENTER));
-        // symbolScale=0 also hides SDK marker captions. Bundle our place name
-        // into the overlay image so only provider labels disappear.
+        // Keep heritage names attached to their overlay when the basemap style or label density changes.
+        // Basemap region/station/road labels remain enabled independently.
         LinearLayout label = new LinearLayout(context);
         label.setOrientation(LinearLayout.VERTICAL);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
