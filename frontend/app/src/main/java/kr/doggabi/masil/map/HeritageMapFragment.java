@@ -110,7 +110,7 @@ public class HeritageMapFragment extends Fragment {
             android.util.Log.w("HeritageMap", "Internal landmark data unavailable");
         }
         heritageMarkers = new HeritagePointRenderer(requireContext(), heritagePoints, this::showHeritagePoint);
-        binding.heritageAttribution.setOnClickListener(v -> showHeritageSources(null));
+        binding.heritageAttribution.setOnClickListener(v -> showHeritageSources());
         if (savedInstanceState != null) {
             selectedStorySiteId = savedInstanceState.getString("selectedStorySiteId");
             selectedStoryId = savedInstanceState.getString("selectedStoryId");
@@ -466,27 +466,46 @@ public class HeritageMapFragment extends Fragment {
     private void showHeritagePoint(HeritagePoint point) {
         if (!canReadHeritagePoints() || MapSelection.find(visibleSites, point.siteId) == null) return;
         if (heritageDialog != null) heritageDialog.dismiss();
+        kr.doggabi.masil.databinding.DialogHeritagePointBinding content =
+                kr.doggabi.masil.databinding.DialogHeritagePointBinding.inflate(getLayoutInflater());
+        content.description.setText(point.description);
+        int photo = HeritagePointArtwork.photo(point.id);
+        if (photo != 0) {
+            content.photo.setImageResource(photo);
+            content.photo.setContentDescription(point.name);
+            content.photo.setVisibility(View.VISIBLE);
+            content.photoCredit.setText(Html.fromHtml(HeritagePointArtwork.credit(point.id), Html.FROM_HTML_MODE_LEGACY));
+            content.photoCredit.setMovementMethod(LinkMovementMethod.getInstance());
+            content.photoCredit.setVisibility(View.VISIBLE);
+        } else {
+            android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) content.description.getLayoutParams();
+            params.topMargin = 0;
+            content.description.setLayoutParams(params);
+        }
         heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
-                .setMessage(point.description)
-                .setNeutralButton(R.string.map_heritage_sources, (dialog, which) -> showHeritageSources(point))
+                .setView(content.getRoot())
                 .setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
     }
 
-    private void showHeritageSources(@Nullable HeritagePoint point) {
+    private void showHeritageSources() {
         String links = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors · ODbL</a>";
-        if (point != null) {
-            links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">지도 위치·등록 정보</a>";
-            if (!point.coordinateSourceUrl.equals(point.descriptionSourceUrl))
-                links += "<br><br><a href=\"" + point.descriptionSourceUrl + "\">서울시 내 손안에 서울 · 설명 근거</a>";
-        }
+        for (HeritagePoint point : heritagePoints)
+            links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">"
+                    + android.text.TextUtils.htmlEncode(point.name) + " · 지도 위치</a>";
+        links += "<br><br><a href=\"https://mediahub.seoul.go.kr/archives/1278554\">서울시 내 손안에 서울 · 관람 지점 설명</a>"
+                + "<br><br>홍살문 " + HeritagePointArtwork.credit("JEONGNEUNG-HONGSALMUN")
+                + "<br><br>정자각 " + HeritagePointArtwork.credit("JEONGNEUNG-JEONGJAGAK")
+                + "<br><br>사진은 축소본을 사용하며 화면에서 원본 비율을 유지해 표시합니다.";
         TextView credit = new TextView(requireContext());
         credit.setPadding(dp(24), dp(12), dp(24), dp(12));
         credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));
         credit.setMovementMethod(LinkMovementMethod.getInstance());
+        androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(requireContext());
+        scroll.addView(credit);
         if (heritageDialog != null) heritageDialog.dismiss();
         heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.map_heritage_sources)
-                .setView(credit).setPositiveButton(R.string.map_close, null).create();
+                .setView(scroll).setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
     }
 

@@ -29,5 +29,5 @@
     <string name="map_close">닫기</string>
     <string name="map_region_labels_failed">지도 모양을 불러오지 못해 기본 지도로 표시해요.</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
-    <string name="map_heritage_sources">설명·위치 출처</string>
+    <string name="map_heritage_sources">지도·사진 정보</string>
 </resources>
