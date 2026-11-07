@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original schematic icon: ceremonial pavilion and one burial mound, not a site plan. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="56dp" android:viewportWidth="64" android:viewportHeight="56">
+    <path android:fillColor="@color/bg_base" android:fillAlpha="0.6" android:pathData="M4,49 Q32,44 60,49 Q59,54 32,54 Q5,54 4,49Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/accent_dokkaebi" android:strokeWidth="1.5" android:pathData="M32,25 C33,8 54,8 57,25 Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M37,20 Q44,12 51,20 Q44,17 37,20Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M12,29 H49 V46 H12Z M8,46 H53 V50 H8Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:strokeLineJoin="round" android:pathData="M7,30 Q18,27 22,18 H39 Q43,27 55,30 L48,34 H14Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M22,18 H39 L40,21 H21Z M9,30 Q31,34 53,30 L48,33 H14Z" />
+    <path android:strokeColor="@color/bg_base" android:strokeWidth="2" android:pathData="M17,34 V45 M26,34 V45 M36,34 V45 M45,34 V45" />
+    <path android:fillColor="@color/bg_surface" android:pathData="M28,36 H34 V46 H28Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1" android:pathData="M26,47 H36 V50 H26Z M23,50 H39 V53 H23Z" />
+</vector>

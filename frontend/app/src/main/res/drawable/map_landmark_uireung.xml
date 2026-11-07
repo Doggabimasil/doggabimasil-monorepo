@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original symbolic pair of burial mounds; does not depict their real arrangement. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="56dp" android:viewportWidth="64" android:viewportHeight="56">
+    <path android:fillColor="@color/bg_base" android:fillAlpha="0.6" android:pathData="M3,49 Q32,44 61,49 Q60,54 32,54 Q4,54 3,49Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/accent_dokkaebi" android:strokeWidth="1.5" android:pathData="M9,24 C10,7 28,7 29,24Z M34,24 C35,7 53,7 55,24Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M13,20 Q19,12 25,20 Q19,17 13,20Z M38,20 Q44,12 51,20 Q44,17 38,20Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:pathData="M12,32 H52 V46 H12Z M7,46 H57 V50 H7Z" />
+    <path android:fillColor="@color/accent_dokkaebi_soft" android:strokeColor="@color/bg_base" android:strokeWidth="1.5" android:strokeLineJoin="round" android:pathData="M5,32 Q18,28 22,23 H42 Q46,28 59,32 L52,36 H12Z" />
+    <path android:fillColor="@color/accent_dokkaebi" android:pathData="M22,23 H42 L44,26 H20Z M7,32 Q32,36 57,32 L52,35 H12Z" />
+    <path android:strokeColor="@color/bg_base" android:strokeWidth="2" android:pathData="M17,36 V45 M27,36 V45 M37,36 V45 M47,36 V45" />
+    <path android:fillColor="@color/bg_surface" android:pathData="M29,38 H35 V46 H29Z" />
+    <path android:fillColor="@color/text_primary" android:strokeColor="@color/bg_base" android:strokeWidth="1" android:pathData="M27,47 H37 V50 H27Z M24,50 H40 V53 H24Z" />
+</vector>

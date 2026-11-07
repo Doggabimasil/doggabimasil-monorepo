@@ -45,10 +45,10 @@ final class SiteMarkerRenderer {
             }
             marker.setPosition(new LatLng(site.lat, site.lng));
             boolean selected = site.siteId.equals(candidate);
-            String iconKey = site.name + ":" + selected;
+            String iconKey = site.siteId + ":" + site.name + ":" + selected;
             MarkerIcon icon = icons.get(iconKey);
             if (icon == null) {
-                icon = icon(site.name, selected);
+                icon = icon(site.siteId, site.name, selected);
                 icons.put(iconKey, icon);
             }
             marker.setIcon(icon.image);
@@ -61,38 +61,51 @@ final class SiteMarkerRenderer {
         markers.clear();
         icons.clear();
     }
-    private MarkerIcon icon(String name, boolean selected) {
+    private MarkerIcon icon(String siteId, String name, boolean selected) {
         float density = context.getResources().getDisplayMetrics().density;
         FrameLayout frame = new FrameLayout(context);
-        int size = Math.round(28 * density);
-        frame.setLayoutParams(new FrameLayout.LayoutParams(size, size));
-        frame.setMinimumWidth(size); frame.setMinimumHeight(size);
-        GradientDrawable background = new GradientDrawable(); background.setShape(GradientDrawable.OVAL);
-        background.setColor(ContextCompat.getColor(context, R.color.bg_surface));
-        background.setStroke(Math.round((selected ? 3 : 1.5f) * density), ContextCompat.getColor(context, R.color.accent_dokkaebi));
-        frame.setBackground(background);
-        ImageView image = new ImageView(context); image.setImageResource(R.drawable.map_pin_flame);
-        int flame = Math.round(8.12f * density);
-        frame.addView(image, new FrameLayout.LayoutParams(flame, flame, Gravity.CENTER));
+        int width = Math.round(72 * density), height = Math.round(64 * density);
+        frame.setLayoutParams(new FrameLayout.LayoutParams(width, height));
+        frame.setMinimumWidth(width); frame.setMinimumHeight(height);
+        if (selected) {
+            int accent = ContextCompat.getColor(context, R.color.accent_dokkaebi);
+            GradientDrawable glow = new GradientDrawable();
+            glow.setShape(GradientDrawable.OVAL);
+            glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+            glow.setGradientRadius(width / 2f);
+            glow.setColors(new int[]{androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 100),
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 12)});
+            glow.setStroke(Math.max(1, Math.round(density)), accent);
+            frame.setBackground(glow);
+        }
+        ImageView image = new ImageView(context); image.setImageResource(SiteArtwork.marker(siteId));
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int iconWidth = Math.round((selected ? 68 : 64) * density);
+        int iconHeight = Math.round((selected ? 60 : 56) * density);
+        frame.addView(image, new FrameLayout.LayoutParams(iconWidth, iconHeight, Gravity.CENTER));
         // Keep heritage names attached to their overlay when the basemap style or label density changes.
         // Basemap region/station/road labels remain enabled independently.
         LinearLayout label = new LinearLayout(context);
         label.setOrientation(LinearLayout.VERTICAL);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
-        label.addView(frame, new LinearLayout.LayoutParams(size, size));
+        label.addView(frame, new LinearLayout.LayoutParams(width, height));
         TextView caption = new TextView(context);
         caption.setText(name);
         caption.setSingleLine(true);
         caption.setTextSize(14);
         caption.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        caption.setTextColor(text);
+        caption.setTextColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
         caption.setShadowLayer(3 * density, 0, 0, halo);
         int padding = Math.round(4 * density);
         caption.setPadding(padding, padding, padding, padding);
+        GradientDrawable nameBackground = new GradientDrawable();
+        nameBackground.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(halo, 220));
+        nameBackground.setCornerRadius(6 * density);
+        caption.setBackground(nameBackground);
         label.addView(caption, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         OverlayImage imageWithName = OverlayImage.fromView(label);
-        return new MarkerIcon(imageWithName, new PointF(0.5f, (float) size / label.getMeasuredHeight()));
+        return new MarkerIcon(imageWithName, new PointF(0.5f, (float) height / label.getMeasuredHeight()));
     }
     private static final class MarkerIcon {
         final OverlayImage image;
