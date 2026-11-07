@@ -41,9 +41,11 @@ public final class CollectionDtos {
 	/**
 	 * POST /api/v1/collection/saves 본문. 사용자가 「도감에 담기」를 눌렀을 때만 보낸다.
 	 *
-	 * @param saveRequestId 앱이 저장 버튼을 누를 때 만든 UUID. 같은 값으로 재시도하면 같은 결과 (지금은 수집 PK로 보장)
-	 * @param mode          STORY_ONLY(기본값) · WITH_SUMMARY(아직 미지원)
-	 * @param listening     처음 모을 때 필수. 실제로 들은 음원 구간 (이미 모은 이야기는 없어도 됨)
+	 * @param saveRequestId    앱이 저장을 고를 때 만든 UUID. 재시도는 같은 값 · 같은 내용 → 처음 결과(replayed=true)
+	 * @param mode             STORY_ONLY(기본값) · WITH_SUMMARY
+	 * @param summaryPreviewId WITH_SUMMARY일 때 필수. 서버가 이 ID로 미리보기 본문 · 출처를 가져온다 (앱이 본문을 보내지 않음)
+	 * @param replaceConfirmed 이미 저장한 요약을 바꾸는 데 사용자가 동의했으면 true
+	 * @param listening        처음 모을 때 필수. 실제로 들은 음원 구간 (이미 모은 이야기는 없어도 됨)
 	 */
 	public record SaveRequest(
 			@NotBlank @Size(max = 64) String saveRequestId,
@@ -61,7 +63,12 @@ public final class CollectionDtos {
 	public record Listening(Long durationMs, List<List<Long>> segments) {
 	}
 
-	/** result: CREATED(새 수집 → 획득 팝업) · ALREADY_COLLECTED(변경 없음 → 팝업 없음). */
-	public record SaveResponse(String result, String storyId, String siteId, String acquiredAt, boolean replayed) {
+	/**
+	 * @param result   CREATED(새 수집 → 획득 팝업) · ALREADY_COLLECTED(이미 모음 → 팝업 없음)
+	 * @param summary  NONE(요약 안 바꿈) · SAVED(처음 저장) · REPLACED(기존 요약 교체)
+	 * @param replayed 같은 저장 요청의 재전송이라 처음 결과를 그대로 돌려줌. 앱은 이 요청으로 팝업을 이미 띄웠으면 다시 띄우지 않는다
+	 */
+	public record SaveResponse(String result, String storyId, String siteId, String acquiredAt, String summary,
+			boolean replayed) {
 	}
 }

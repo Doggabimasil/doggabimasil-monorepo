@@ -6,10 +6,13 @@
 
 | 포함 | 아직 안 함 (이유) |
 |---|---|
-| 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 대화 요약 저장(WITH_SUMMARY): [요약·신고 계약](AI_SUMMARY_REPORT_API.md)의 `AiSummaryBridge.commit` 연결 후 |
-| 저장된 대화 요약·출처 **조회** (chat_summaries가 있으면 보여 줌) | 서버가 재생 자체를 확인하는 것: 음원이 앱 안에서 재생되므로 앱이 보낸 청취 구간을 검산한다 |
+| 도깨비불 3칸 목록 · 이야기 상세 · 이야기만 저장(STORY_ONLY) | 서버가 재생 자체를 확인하는 것: 음원이 앱 안에서 재생되므로 앱이 보낸 청취 구간을 검산한다 |
+| **대화 요약도 저장(WITH_SUMMARY)**: 서버 미리보기를 [`AiSummaryBridge.commit`](AI_SUMMARY_REPORT_API.md) 안에서 검증 · 저장 | 운영 이야기 ID와 AI 콘텐츠(manifest) 이야기 ID 정합: 민섭 · 콘텐츠 담당과 확인 (임의 변환 없음) |
+| 저장된 대화 요약 · 출처 스냅샷 **조회** | 여러 서버 인스턴스: AI 저장소와 같이 단일 JVM · SQLite 전제 |
 | 처음 저장할 때 **고유 청취율 80%** 검사 (COLL01 · D11) | |
-| 재저장 시 수집 1개 · 획득일 유지 (PK + `ON CONFLICT DO NOTHING`) | `save_requests` 재전송 기록: 요약 저장을 열 때 함께 |
+| 재저장 시 수집 1개 · 획득일 유지 (PK + `ON CONFLICT DO NOTHING`) | |
+| **재전송 기록** (`collection_save_requests`): 같은 요청 ID · 같은 내용 → 처음 결과 | |
+| **요약 교체 확인**: 기존 요약은 `replaceConfirmed=true`일 때만 교체 | |
 
 ## GET /api/v1/collection
 
@@ -61,25 +64,58 @@
 }
 ```
 
-- `mode`를 빼면 STORY_ONLY. `saveRequestId`는 필수(최대 64자)이며 요약 저장을 열 때 재전송 판별에 쓴다.
+대화 요약도 남길 때 (사용자가 「대화 요약도 남기기」를 고르고 미리보기를 확인한 뒤):
+
+```json
+{
+  "saveRequestId": "6f1c7f2e-…",
+  "storyId": "JEONGNEUNG-01",
+  "mode": "WITH_SUMMARY",
+  "summaryPreviewId": "10000000-0000-4000-8000-000000000004",
+  "replaceConfirmed": false,
+  "listening": { "durationMs": 201000, "segments": [[0, 201000]] }
+}
+```
+
+- `mode`를 빼면 STORY_ONLY. `saveRequestId`는 필수(최대 64자).
+- **재전송**: 같은 회원 · 같은 `saveRequestId` · 같은 내용이면 다시 반영하지 않고 처음 결과를 `replayed: true`로 돌려준다(HTTP 상태도 처음과 같음). 응답이 끊겨 결과를 모를 때, 두 번 눌렀을 때 쓴다. 같은 ID로 내용(이야기 · 모드 · 미리보기 · 교체 확인 · 청취 구간)을 바꾸면 `409 COLL_REQUEST_ID_REUSED`. 저장이 실패(4xx · 롤백)하면 기록하지 않으므로 같은 ID로 다시 시도할 수 있다.
+- **WITH_SUMMARY**: 앱은 요약 본문 · 출처를 보내지 않는다. 서버가 `summaryPreviewId`로 미리보기를 가져와 본인 · 이야기 · 세션 · 만료 · 신고 · 콘텐츠 버전을 검사하고, 같은 트랜잭션에서 청취 자격 · 교체 확인 · 도감 · 요약 · 재전송 기록을 쓴다. 저장 직전에 검증하므로 미리보기 조회가 성공했어도 저장 시점에 거절될 수 있다. 쓰기가 실패하면 미리보기는 소비되지 않는다.
+- 이미 요약이 있으면 `replaceConfirmed: true`일 때만 교체한다. 없거나 false면 409이고 기존 요약은 그대로다(사용자가 취소한 것과 같다).
+- STORY_ONLY는 기존 요약을 바꾸지 않는다. STORY_ONLY에 `summaryPreviewId`를 넣거나 WITH_SUMMARY에 빼면 400.
 - `listening`: 음원 전체 길이와 **실제로 재생된 구간** [시작ms, 끝ms]. 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 구간을 합집합으로 합쳐(같은 구간을 여러 번 들어도 한 번) 고유 청취율을 계산하고, **80% 이상일 때만 처음 저장**한다(79%는 거절). 이미 모은 이야기는 `listening` 없이 재저장해도 `ALREADY_COLLECTED`.
+
+응답:
+
+```json
+{ "result": "CREATED", "storyId": "JEONGNEUNG-01", "siteId": "JEONGNEUNG",
+  "acquiredAt": "2026-11-04T05:12:00Z", "summary": "SAVED", "replayed": false }
+```
+
+`summary`: `NONE`(요약 안 바꿈) · `SAVED`(처음 저장) · `REPLACED`(교체).
 
 | HTTP | result / code | 앱 처리 |
 |---|---|---|
-| 201 | `CREATED` | 획득 팝업 (도깨비불 켜짐) |
-| 200 | `ALREADY_COLLECTED` | 팝업 없음. 수집·획득일·요약 변경 없음 |
+| 201 | `CREATED` | 획득 팝업 (도깨비불 켜짐). `replayed: true`이고 이 요청으로 이미 팝업을 띄웠으면 다시 띄우지 않는다 |
+| 200 | `ALREADY_COLLECTED` | 팝업 없음. 획득일 유지. `summary`가 SAVED/REPLACED면 요약만 저장됨 |
 | 403 | `COLL_NOT_ELIGIBLE` | 처음 저장인데 청취 기록 없음·고유 청취율 80% 미만 → 저장 버튼 잠금 |
-| 400 | `COLL_MODE_UNSUPPORTED` | WITH_SUMMARY는 아직 미지원 → 이야기만 저장 |
-| 400 | `REQUEST_INVALID` | 본문 확인 (saveRequestId·storyId 누락, 모르는 mode, 길이를 넘거나 거꾸로 된 청취 구간) |
+| 409 | `COLL_REPLACE_CONFIRM_REQUIRED` | 「기존 요약을 바꿀까요?」 → 바꾸기: `replaceConfirmed: true`로 다시 / 취소: 저장 안 함 (기존 유지) |
+| 409 | `COLL_REQUEST_ID_REUSED` | 같은 ID로 다른 내용. 새 저장이면 새 ID |
+| 410 | `COLL_PREVIEW_INVALID` | 만료 · 신고 접수 · 세션 종료 · 남의 미리보기. 미리보기를 버리고 「이야기만 저장」 또는 사용자가 고르는 새 요약 생성 (자동 재생성 없음) |
+| 400 | `REQUEST_INVALID` | 본문 확인 (saveRequestId·storyId 누락, 모르는 mode, 모드와 맞지 않는 summaryPreviewId, 길이를 넘거나 거꾸로 된 청취 구간) |
 | 404 | `COLL_STORY_NOT_FOUND` | 목록 다시 불러오기 |
 | 401 / 403 | `AUTH_*` | 공통 인증 처리 (AUTH_API.md) |
 
 ## DB
 
-- 새 테이블·마이그레이션 없음. V1의 `collection` · `chat_summaries`를 그대로 쓴다. 회원 삭제 시 `ON DELETE CASCADE`로 함께 지워진다.
+- V1의 `collection` · `chat_summaries`(+ V6의 `sources_json` · `preview_id`)와 V7의 `collection_save_requests`를 쓴다. 회원 삭제 시 `ON DELETE CASCADE`로 함께 지워진다.
+- `chat_summaries`에 저장하는 값: `summary`=미리보기 본문, `source_ids`=manifest **sourceId** 배열(chunkId 아님), `sources_json`=출처 전체 스냅샷, `preview_id`=미리보기 ID. 상세 조회는 스냅샷의 제목 · 원문 링크를 보여 준다.
+- `collection_save_requests`는 요청 내용의 SHA-256 해시와 결과(result · summary · acquiredAt)만 남긴다. 청취 구간 · 요약 원문은 넣지 않는다.
 - 도감 칸은 `stories.seq = 1`인 이야기다. 이야기 콘텐츠는 해설 담당의 콘텐츠 반영 경로로 들어오며, 그 전에는 목록이 0칸이다.
 - 로컬 실행(`./gradlew bootRun`, local 프로필)에서만 `CollectionLocalSeed`가 임시 이야기 3개(`JEONGNEUNG-01` · `UIREUNG-01` · `SIMWOOJANG-01`)를 `INSERT OR IGNORE`로 넣는다. 운영·테스트 DB에는 넣지 않는다. 실제 이야기와 ID가 정해지면 이 임시값을 맞추거나 지운다.
 
-## 요약 저장 선행 계약
+## 요약 저장 계약
 
-미리보기·저장 직전 검증·신고 API는 [AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)에 구현 계약을 정리했다. V6는 `chat_summaries.sources_json`과 `preview_id`를 추가한다. 새 요약은 manifest sourceId와 전체 출처 스냅샷을 함께 저장하며 조회는 스냅샷을 우선한다. `WITH_SUMMARY`, 저장 요청 재전송 기록·교체 확인의 최종 연결은 아직 도감 담당 범위다.
+미리보기 · 저장 직전 검증 · 신고 API는 [AI_SUMMARY_REPORT_API.md](AI_SUMMARY_REPORT_API.md)를 따른다. 이 API는 `AiSummaryBridge.commit(uid, storyId, previewId, replay, write)`를 트랜잭션 밖에서 부르고, `replay`에서 재전송 기록을, `write`에서 청취 자격 · 교체 확인 · 수집 삽입 · 요약 UPSERT · 재전송 기록을 처리한다.
+
+- 이야기 ID는 변환하지 않는다. 미리보기의 `storyId`가 도감 이야기와 다르면 저장할 수 없다(410). 앱 · stories · manifest가 같은 이야기 ID를 쓰는 콘텐츠에서만 요약 저장이 된다.
+- 테스트(`CollectionApiTests`)는 브리지 계약(재전송 먼저 → 미리보기 확인 → 쓰기 → 커밋 후 소비)을 흉내 내 도감 쪽 처리를 확인한다. 미리보기 자체의 만료 · 신고 · 세션 검증은 `AiApiTests`가 확인한다.

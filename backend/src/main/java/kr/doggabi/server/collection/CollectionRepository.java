@@ -89,6 +89,58 @@ public class CollectionRepository {
 				ON CONFLICT (uid, story_id) DO NOTHING""", uid, storyId) == 1;
 	}
 
+	/** 처음 처리한 저장 요청의 결과. 재전송이면 이 값을 그대로 돌려준다. */
+	record SaveRecord(String requestHash, String storyId, String siteId, String result, String summaryResult,
+			String acquiredAt) {
+	}
+
+	Optional<SaveRecord> findSaveRequest(String uid, String saveRequestId) {
+		return jdbc.query("""
+				SELECT r.request_hash, r.story_id, st.site_id, r.result, r.summary_result, r.acquired_at
+				FROM collection_save_requests r
+				LEFT JOIN stories st ON st.story_id = r.story_id
+				WHERE r.uid = ? AND r.save_request_id = ?""",
+				(rs, i) -> new SaveRecord(rs.getString("request_hash"), rs.getString("story_id"), rs.getString("site_id"),
+						rs.getString("result"), rs.getString("summary_result"), rs.getString("acquired_at")),
+				uid, saveRequestId).stream().findFirst();
+	}
+
+	/** 저장과 같은 트랜잭션에서 기록한다. 롤백되면 기록도 남지 않는다. */
+	void recordSaveRequest(String uid, String saveRequestId, String requestHash, String storyId, String mode,
+			String result, String summaryResult, String acquiredAt) {
+		jdbc.update("""
+				INSERT INTO collection_save_requests
+				  (uid, save_request_id, request_hash, story_id, mode, result, summary_result, acquired_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+				uid, saveRequestId, requestHash, storyId, mode, result, summaryResult, acquiredAt);
+	}
+
+	boolean hasSummary(String uid, String storyId) {
+		Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM chat_summaries WHERE uid = ? AND story_id = ?",
+				Integer.class, uid, storyId);
+		return n != null && n > 0;
+	}
+
+	/**
+	 * 서버 미리보기 값으로 요약을 넣거나 바꾼다. 교체 확인은 호출하는 쪽이 먼저 한다.
+	 * updated_at은 V1 트리거가 갱신한다.
+	 *
+	 * @param sourceIdsJson manifest sourceId 배열 (rag_chunks.chunk_id 아님)
+	 * @param sourcesJson   검증 출처 전체 스냅샷 (제목 · 발행 기관 · 주소 · 근거)
+	 */
+	void upsertSummary(String uid, String storyId, String text, String sourceIdsJson, String sourcesJson,
+			String previewId) {
+		jdbc.update("""
+				INSERT INTO chat_summaries (uid, story_id, summary, source_ids, sources_json, preview_id)
+				VALUES (?, ?, ?, ?, ?, ?)
+				ON CONFLICT (uid, story_id) DO UPDATE SET
+				  summary = excluded.summary,
+				  source_ids = excluded.source_ids,
+				  sources_json = excluded.sources_json,
+				  preview_id = excluded.preview_id""",
+				uid, storyId, text, sourceIdsJson, sourcesJson, previewId);
+	}
+
 	Optional<Summary> summary(String uid, String storyId) {
 		return jdbc.query("SELECT summary, updated_at FROM chat_summaries WHERE uid = ? AND story_id = ?",
 				(rs, i) -> new Summary(rs.getString("summary"), rs.getString("updated_at")),
