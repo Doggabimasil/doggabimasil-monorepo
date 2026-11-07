@@ -71,6 +71,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 	}
 
 	private Member requireMember(VerifiedToken token) {
+		if (members.hasDeletionRequest(token.uid())) throw AuthErrors.accountDeleting();
 		if (!token.isMembershipProvider()) {
 			throw AuthErrors.providerUnsupported();
 		}
