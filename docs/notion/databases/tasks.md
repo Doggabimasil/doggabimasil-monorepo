@@ -1370,7 +1370,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d818891ccc40569d2f02e",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "진행 중"
+  "상태": "완료"
 }
 ```
 
@@ -1737,7 +1737,7 @@ Top 4 검색 정상
   "작업명": "\\[계정·마이페이지\\] 회원 탈퇴·삭제 요청",
   "url": "https://app.notion.com/p/40c1e85ee44d81e1baf1d5e257b32447",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
-  "상태": "진행 중"
+  "상태": "완료"
 }
 ```
 
@@ -3003,7 +3003,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "작업명": "\\[계정·마이페이지\\] 계정 설정",
   "url": "https://app.notion.com/p/40c1e85ee44d81c4991ed1da7c3a52aa",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
-  "상태": "진행 중"
+  "상태": "완료"
 }
 ```
 
