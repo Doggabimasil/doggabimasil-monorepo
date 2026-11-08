@@ -26,7 +26,10 @@ public class MemberRepository {
 		this.jdbc = jdbc;
 	}
 
-	public Optional<Member> findByUid(String uid) {
+	public boolean hasDeletionRequest(String uid) {
+ return jdbc.queryForObject("SELECT COUNT(*) FROM account_deletions WHERE uid = ?",Integer.class,uid)>0;
+ }
+ public Optional<Member> findByUid(String uid) {
 		return jdbc.query("SELECT * FROM users WHERE uid = ?", MAPPER, uid).stream().findFirst();
 	}
 
