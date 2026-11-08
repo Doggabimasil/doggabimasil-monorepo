@@ -45,7 +45,7 @@
 
 ## 회고록
 
-<mention url="https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd" />
+<mention url="https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd">9주차 회고록</mention>
 
 스프린트 리뷰·팀 회고·다음 개선 행동은 위 회고록에서 확인하고 수정합니다. 상단 ‘회고록’ 관계 속성으로도 연결되어 있습니다.
 
