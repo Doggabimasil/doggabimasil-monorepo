@@ -80,6 +80,16 @@ public class VoiceApiTest {
         assertEquals("INVALID_RESPONSE", failure.code);
     }
 
+    /** 클라이언트의 개별 읽기 제한(기본 10초)보다 오래 걸려도 남은 기한 안이면 끝까지 기다린다. */
+    @Test
+    public void waitsForWholeBudgetEvenPastClientReadTimeout() throws Exception {
+        VoiceApi strict = new VoiceApi(server.url("/api/v1/voice/speech"),
+                new OkHttpClient.Builder().readTimeout(200, TimeUnit.MILLISECONDS).build());
+        server.enqueue(new MockResponse().setHeader("Content-Type", "audio/wav")
+                .setBody(new Buffer().write(wav())).setHeadersDelay(700, TimeUnit.MILLISECONDS));
+        assertArrayEquals(wav(), strict.speech("t", "JEONGNEUNG", "문장", 3_000));
+    }
+
     @Test
     public void timesOutWithinGivenBudget() {
         server.enqueue(new MockResponse().setHeader("Content-Type", "audio/wav")

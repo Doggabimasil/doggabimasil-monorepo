@@ -81,7 +81,13 @@ public final class VoiceApi {
         } catch (JSONException e) {
             throw new Failure("INVALID_REQUEST");
         }
-        Call call = client.newBuilder().callTimeout(Math.max(1, timeoutMs), TimeUnit.MILLISECONDS).build()
+        // 기다리는 시간은 남은 첫 음성 기한(timeoutMs) 하나로만 정한다. OkHttp 기본 연결·읽기·쓰기 제한(각 10초)이
+        // 남아 있으면 서버가 합성하는 동안 10초 만에 끊겨 20초 기한보다 일찍 기기 TTS로 넘어간다.
+        Call call = client.newBuilder()
+                .connectTimeout(0, TimeUnit.MILLISECONDS)
+                .readTimeout(0, TimeUnit.MILLISECONDS)
+                .writeTimeout(0, TimeUnit.MILLISECONDS)
+                .callTimeout(Math.max(1, timeoutMs), TimeUnit.MILLISECONDS).build()
                 .newCall(new Request.Builder().url(url)
                         .header("Authorization", "Bearer " + idToken)
                         .header("Accept", "audio/wav, application/json")
