@@ -73,6 +73,16 @@ public class ListeningTrackerTest {
         assertEquals(1, t.segments().size());
     }
 
+    /** 최대 배속(2배)으로 들어도 250ms마다 약 500ms씩 나아가므로 건너뛰기로 보지 않고 전부 센다. */
+    @Test
+    public void maximumSpeedCountsEverything() {
+        ListeningTracker t = new ListeningTracker();
+        play(t, 0, DURATION, 2);
+        assertEquals(DURATION, t.coveredMs());
+        assertTrue(t.eligible());
+        assertEquals(1, t.segments().size());
+    }
+
     @Test
     public void generationChangesOnlyWhenNewAudioIsHeard() {
         ListeningTracker t = new ListeningTracker();

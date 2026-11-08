@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""정릉 주제별 해설에 쓰는 배경음악(BGM)과 연출 효과음(SFX)을 코드로 직접 합성한다.
+
+- 외부 음원·샘플을 쓰지 않는다. 모든 소리는 아래 수식(사인파, 카플러스-스트롱 현 모델, 필터링한 잡음)으로 만든다.
+  → 저작권: 팀 자체 제작 음원.
+- 효과음은 분위기 연출용이며, 당시의 실제 소리나 녹음을 흉내 내거나 그렇게 소개하지 않는다.
+- BGM은 이음매 없이 반복되도록 루프 길이 안에서 끝나지 않은 꼬리를 앞쪽에 겹쳐 넣는다.
+
+사용: python3 frontend/narration/synth_sound.py  (assets/narration/bgm, sfx 에 WAV 생성)
+"""
+import array
+import math
+import os
+import random
+import wave
+
+RATE = 22050
+LOOP_S = 24.0
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, "..", "app", "src", "main", "assets", "narration")
+
+# 한국 전통 평조 느낌의 5음(궁·상·각·치·우에 대응하는 C D F G A 계열)
+def hz(semitones_from_a4):
+    return 440.0 * 2 ** (semitones_from_a4 / 12)
+
+PENTA = [-9, -7, -4, -2, 0]  # C4 D4 F4 G4 A4 (A4 기준 반음 거리)
+
+
+def note(octave_shift, degree):
+    return hz(PENTA[degree % 5] + 12 * (octave_shift + degree // 5))
+
+
+def buf(seconds):
+    return [0.0] * int(seconds * RATE)
+
+
+def add_loop(dst, src, start):
+    n = len(dst)
+    for i, v in enumerate(src):
+        dst[(start + i) % n] += v
+
+
+def add_once(dst, src, start):
+    for i, v in enumerate(src):
+        j = start + i
+        if 0 <= j < len(dst):
+            dst[j] += v
+
+
+def pluck(freq, seconds, bright=0.5, rng=None):
+    """카플러스-스트롱 현 모델(가야금처럼 뜯는 소리 느낌)."""
+    rng = rng or random.Random(1)
+    period = max(2, int(RATE / freq))
+    line = [rng.uniform(-1, 1) for _ in range(period)]
+    # 밝기: 초기 잡음을 살짝 저역 통과
+    for i in range(1, period):
+        line[i] = bright * line[i] + (1 - bright) * line[i - 1]
+    out, idx, decay = [], 0, 0.996
+    for _ in range(int(seconds * RATE)):
+        a = line[idx]
+        b = line[(idx + 1) % period]
+        line[idx] = decay * 0.5 * (a + b)
+        out.append(a)
+        idx = (idx + 1) % period
+    # 아주 짧은 어택 페이드와 끝 페이드
+    for i in range(min(40, len(out))):
+        out[i] *= i / 40
+    tail = int(0.3 * RATE)
+    for i in range(tail):
+        out[-1 - i] *= i / tail
+    return out
+
+
+def bell(freq, seconds, amp=1.0):
+    """비화성 배음을 가진 종 소리(편종·풍경 느낌)."""
+    partials = [(1.0, 1.0, 1.6), (2.76, 0.45, 2.6), (5.4, 0.22, 4.0), (8.93, 0.1, 6.0), (0.5, 0.3, 1.0)]
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    for ratio, gain, rate in partials:
+        w = 2 * math.pi * freq * ratio / RATE
+        for i in range(n):
+            out[i] += gain * math.sin(w * i) * math.exp(-rate * i / RATE)
+    attack = int(0.004 * RATE)
+    for i in range(attack):
+        out[i] *= i / attack
+    return [x * amp / 2.0 for x in out]
+
+
+def pad(freqs, seconds, lfo_hz=0.08, amp=1.0):
+    """여러 음을 살짝 어긋나게 겹친 부드러운 지속음. 루프 길이의 정수배 주기 LFO로 이음매를 없앤다."""
+    n = int(seconds * RATE)
+    out = [0.0] * n
+    q = lambda f: round(f * seconds) / seconds  # 루프 안에서 정수 주기가 되도록 주파수를 맞춤
+    for k, f in enumerate(freqs):
+        for det in (-0.625, 0.625):
+            w = 2 * math.pi * q(f + det) / RATE
+            phase = k * 1.3 + det
+            for i in range(n):
+                out[i] += math.sin(w * i + phase) + 0.25 * math.sin(2 * w * i + phase)
+    for i in range(n):
+        out[i] *= (0.65 + 0.35 * math.sin(2 * math.pi * lfo_hz * i / RATE)) * amp / (len(freqs) * 2.5)
+    return lowpass_loop(out, 1800)
+
+
+def lowpass_loop(x, cutoff):
+    """루프용 저역 통과: 버퍼를 두 바퀴 돌려 처음과 끝의 필터 상태를 이어 준다."""
+    return lowpass(x + x, cutoff)[len(x):]
+
+
+def drum(seconds=1.4, base=55.0, amp=1.0, rng=None):
+    """낮은 북 소리: 음높이가 떨어지는 사인 + 짧은 잡음."""
+    rng = rng or random.Random(3)
+    n = int(seconds * RATE)
+    out, phase = [], 0.0
+    for i in range(n):
+        t = i / RATE
+        f = base * (1 + 1.2 * math.exp(-t * 18))
+        phase += 2 * math.pi * f / RATE
+        body = math.sin(phase) * math.exp(-t * 3.2)
+        hit = rng.uniform(-1, 1) * math.exp(-t * 60) * 0.35
+        out.append((body + hit) * amp)
+    return lowpass(out, 900)
+
+
+def noise(seconds, rng):
+    return [rng.uniform(-1, 1) for _ in range(int(seconds * RATE))]
+
+
+def lowpass(x, cutoff):
+    a = math.exp(-2 * math.pi * cutoff / RATE)
+    y, prev = [], 0.0
+    for v in x:
+        prev = (1 - a) * v + a * prev
+        y.append(prev)
+    return y
+
+
+def highpass(x, cutoff):
+    low = lowpass(x, cutoff)
+    return [a - b for a, b in zip(x, low)]
+
+
+def bandpass(x, lo, hi):
+    return lowpass(highpass(x, lo), hi)
+
+
+def envelope(x, fn):
+    n = len(x)
+    return [v * fn(i / RATE, n / RATE) for i, v in enumerate(x)]
+
+
+def normalize(x, rms_dbfs, peak=0.8):
+    rms = math.sqrt(sum(v * v for v in x) / len(x)) or 1e-9
+    g = 10 ** (rms_dbfs / 20) / rms
+    p = max(abs(v) for v in x) * g
+    if p > peak:
+        g *= peak / p
+    return [v * g for v in x]
+
+
+def write(path, x):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    pcm = array.array("h", (max(-32767, min(32767, int(v * 32767))) for v in x))
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(pcm.tobytes())
+    print("%-34s %5.1fs" % (os.path.relpath(path, ASSETS), len(x) / RATE))
+
+
+# ---------------------------------------------------------------- BGM
+
+def bgm_queen():
+    """1. 신덕왕후 — 잔잔하고 서정적인 현 뜯는 소리와 따뜻한 지속음."""
+    rng = random.Random(11)
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 0), note(-1, 2), note(-1, 4)], LOOP_S, lfo_hz=1 / 12, amp=0.9), 0)
+    melody = [0, 2, 3, 4, 3, 2, 1, 0, 4, 3, 2, 0]
+    step = LOOP_S / len(melody)
+    for k, d in enumerate(melody):
+        add_loop(out, [v * 0.55 for v in pluck(note(0, d), 3.2, 0.55, rng)], int(k * step * RATE))
+        if k % 3 == 0:
+            add_loop(out, [v * 0.3 for v in pluck(note(-1, d), 3.0, 0.4, rng)], int((k * step + step / 2) * RATE))
+    return out
+
+
+def bgm_strife():
+    """2. 왕자의 난 — 낮은 지속음과 느린 북으로 긴장감, 과하지 않게."""
+    out = buf(LOOP_S)
+    add_loop(out, pad([hz(-33), hz(-26), hz(-21)], LOOP_S, lfo_hz=1 / 8, amp=1.1), 0)
+    for k in range(8):
+        add_loop(out, drum(1.6, 50, 0.7 if k % 2 == 0 else 0.45), int(k * 3.0 * RATE))
+    rng = random.Random(5)
+    for t, d in [(1.5, 1), (7.5, 0), (13.5, 3), (19.5, 1)]:
+        add_loop(out, [v * 0.25 for v in pluck(note(-1, d), 3.5, 0.3, rng)], int(t * RATE))
+    return out
+
+
+def bgm_bridge():
+    """3. 광통교 — 물 흐르듯 이어지는 가벼운 아르페지오."""
+    rng = random.Random(21)
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 1), note(-1, 3)], LOOP_S, lfo_hz=1 / 6, amp=0.6), 0)
+    pattern = [0, 2, 4, 2, 1, 3, 4, 3]
+    step = 0.5
+    for k in range(int(LOOP_S / step)):
+        d = pattern[k % len(pattern)] + (5 if (k // 16) % 2 else 0)
+        add_loop(out, [v * 0.32 for v in pluck(note(0, d), 1.8, 0.6, rng)], int(k * step * RATE))
+    # 아주 옅은 물결 잡음
+    water = bandpass(noise(LOOP_S, random.Random(7)), 400, 2500)
+    water = envelope(water, lambda t, T: 0.5 + 0.5 * math.sin(2 * math.pi * t / 4.0))
+    add_loop(out, [v * 0.05 for v in water], 0)
+    return out
+
+
+def bgm_timeline():
+    """4. 600년의 시간 — 느린 종소리와 장중한 지속음."""
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-2, 0), note(-1, 0), note(-1, 3)], LOOP_S, lfo_hz=1 / 12, amp=1.0), 0)
+    for t, d in [(0, 0), (6, 3), (12, 1), (18, 4)]:
+        add_loop(out, bell(note(0, d), 6.0, 0.45), int(t * RATE))
+    return out
+
+
+def bgm_architecture():
+    """5. 건축 — 절제된 나무 울림과 규칙적인 박."""
+    rng = random.Random(31)
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 0), note(-1, 3)], LOOP_S, lfo_hz=1 / 24, amp=0.55), 0)
+    for k in range(16):
+        t = k * 1.5
+        wood = envelope(bandpass(noise(0.25, rng), 600, 1600), lambda s, T: math.exp(-s * 40))
+        add_loop(out, [v * (0.9 if k % 4 == 0 else 0.5) for v in wood], int(t * RATE))
+    for t, d in [(0.75, 0), (6.75, 2), (12.75, 4), (18.75, 3)]:
+        add_loop(out, [v * 0.35 for v in pluck(note(0, d), 3.0, 0.5, rng)], int(t * RATE))
+    return out
+
+
+def bgm_landscape():
+    """6. 숲과 풍경 — 넓게 퍼지는 지속음과 옅은 바람."""
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 0), note(-1, 2), note(0, 0), note(0, 4)], LOOP_S, lfo_hz=1 / 12, amp=0.9), 0)
+    wind = bandpass(noise(LOOP_S, random.Random(41)), 200, 1200)
+    wind = envelope(wind, lambda t, T: 0.4 + 0.6 * (0.5 + 0.5 * math.sin(2 * math.pi * t / 12.0)))
+    add_loop(out, [v * 0.12 for v in wind], 0)
+    for t, d in [(3, 4), (11, 2), (19, 3)]:
+        add_loop(out, bell(note(1, d), 4.0, 0.12), int(t * RATE))
+    return out
+
+
+# ---------------------------------------------------------------- SFX
+
+def sfx_palace_tone():
+    """은은한 종 한 번(장면 시작 신호)."""
+    x = bell(note(0, 0), 3.5, 1.0)
+    add_once(x, bell(note(1, 0), 3.0, 0.3), int(0.02 * RATE))
+    return x
+
+
+def sfx_low_drum():
+    """낮은 북 두 번."""
+    x = buf(2.6)
+    add_once(x, drum(1.6, 52, 1.0), 0)
+    add_once(x, drum(1.6, 52, 0.7), int(0.9 * RATE))
+    return x
+
+
+def sfx_footsteps():
+    """흙길 발걸음 4번(연출)."""
+    rng = random.Random(51)
+    x = buf(2.8)
+    for k in range(4):
+        step = envelope(bandpass(noise(0.18, rng), 150, 1400), lambda t, T: math.exp(-t * 28))
+        add_once(x, [v * (0.9 - 0.1 * k) for v in step], int((0.15 + k * 0.6) * RATE))
+    return x
+
+
+def sfx_wind():
+    """지나가는 바람."""
+    x = bandpass(noise(4.0, random.Random(61)), 250, 1500)
+    return envelope(x, lambda t, T: math.sin(math.pi * t / T) ** 2)
+
+
+def sfx_birds():
+    """새소리 느낌의 짧은 지저귐(합성)."""
+    rng = random.Random(71)
+    x = buf(3.0)
+    for k in range(5):
+        start = 0.2 + k * 0.5 + rng.uniform(-0.05, 0.05)
+        f0 = rng.uniform(2600, 3400)
+        n = int(0.12 * RATE)
+        chirp, phase = [], 0.0
+        for i in range(n):
+            t = i / n
+            f = f0 + 900 * math.sin(math.pi * t)
+            phase += 2 * math.pi * f / RATE
+            chirp.append(math.sin(phase) * math.sin(math.pi * t) * 0.5)
+        add_once(x, chirp, int(start * RATE))
+    return x
+
+
+def sfx_leaves():
+    """나뭇잎 스치는 소리."""
+    rng = random.Random(81)
+    x = highpass(noise(3.0, rng), 1800)
+    gate = [0.0] * len(x)
+    for _ in range(40):
+        c = rng.uniform(0.2, 2.8)
+        w = rng.uniform(0.03, 0.12)
+        for i in range(int((c - w) * RATE), int((c + w) * RATE)):
+            if 0 <= i < len(gate):
+                gate[i] = max(gate[i], math.cos((i / RATE - c) / w * math.pi / 2) ** 2)
+    x = [v * g for v, g in zip(x, gate)]
+    return envelope(x, lambda t, T: math.sin(math.pi * t / T))
+
+
+def main():
+    for name, fn in [("bgm_queen", bgm_queen), ("bgm_strife", bgm_strife), ("bgm_bridge", bgm_bridge),
+                     ("bgm_timeline", bgm_timeline), ("bgm_architecture", bgm_architecture),
+                     ("bgm_landscape", bgm_landscape)]:
+        write(os.path.join(ASSETS, "bgm", name + ".wav"), normalize(fn(), -22))
+    for name, fn in [("palace_tone", sfx_palace_tone), ("low_drum", sfx_low_drum), ("footsteps", sfx_footsteps),
+                     ("wind", sfx_wind), ("birds", sfx_birds), ("leaves", sfx_leaves)]:
+        write(os.path.join(ASSETS, "sfx", name + ".wav"), normalize(fn(), -24, 0.7))
+
+
+if __name__ == "__main__":
+    main()

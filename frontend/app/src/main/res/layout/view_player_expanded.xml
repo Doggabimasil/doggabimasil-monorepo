@@ -63,6 +63,10 @@
             <TextView android:id="@+id/speed_button" style="@style/Doggabi.Text.Label12Medium" android:layout_width="64dp"
                 android:layout_height="32dp" android:layout_marginStart="8dp" android:gravity="center"
                 android:background="@drawable/bg_chip_surface" android:clickable="true" android:focusable="true" android:text="@string/narration_normal_speed" />
+            <TextView android:id="@+id/audio_settings_button" style="@style/Doggabi.Text.Label12Medium" android:layout_width="wrap_content"
+                android:layout_height="32dp" android:layout_marginStart="8dp" android:gravity="center" android:paddingHorizontal="12dp"
+                android:background="@drawable/bg_chip_surface" android:clickable="true" android:focusable="true"
+                android:text="@string/audio_settings_title" />
         </LinearLayout>
         <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/expanded_progress"
             android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginTop="24dp"

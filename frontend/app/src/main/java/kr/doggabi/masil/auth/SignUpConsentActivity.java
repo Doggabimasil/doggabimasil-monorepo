@@ -120,8 +120,8 @@ public class SignUpConsentActivity extends AppCompatActivity {
 					VerifyMailCooldown.markSent(app, user.getUid());
 				}
 				SignUpDraft.clear();
-				app.startActivity(new Intent(app, EmailVerifyActivity.class)
-						.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+				(SaveLoginActivity.isPending() ? SignUpConsentActivity.this : app).startActivity(new Intent(app, EmailVerifyActivity.class)
+						.addFlags(SaveLoginActivity.isPending() ? 0 : Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
 			});
 		});
 	}
