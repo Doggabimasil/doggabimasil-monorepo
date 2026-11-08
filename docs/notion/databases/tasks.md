@@ -2046,9 +2046,9 @@ Top 4 검색 정상
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">[지도·탐색] 정릉 지도·상세와 해설 화면 연결</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a">[지도·탐색] 정릉 콘텐츠·공개 조회·선택 전달 계약</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ## 추적 기준
 
@@ -2117,10 +2117,10 @@ Top 4 검색 정상
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">[개인 도감] 요약 미리보기·최종 저장·교체와 다시 듣기</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">[AI 대화] 요약 미리보기·AI 답변 신고 연동</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -2260,8 +2260,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75">[해설·재생] 단일 재생·화면 전환·늦은 음성 차단</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5">[AI 대화] 답변 음성 연결과 실패·시간 제한 대체</mention>
 
 ## 추적 기준
 
@@ -2391,7 +2391,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">[개인 도감] 요약 미리보기·최종 저장·교체와 다시 듣기</mention>
 
 ## 추적 기준
 
@@ -2536,9 +2536,9 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">[지도·탐색] 정릉 지도·상세와 해설 화면 연결</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970">[해설·재생] 정릉 기본 해설 수동 재생과 이어 듣기</mention>
 
 ## 추적 기준
 
@@ -2683,7 +2683,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ## 추적 기준
 
@@ -2817,8 +2817,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 삭제 요청·개인정보·백업과 복원 준비</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">[AI 대화] 요약 미리보기·AI 답변 신고 연동</mention>
 
 ## 추적 기준
 
@@ -2885,7 +2885,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -3031,7 +3031,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 삭제 요청·개인정보·백업과 복원 준비</mention>
 
 ## 추적 기준
 
@@ -3209,8 +3209,8 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d" />
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -3454,7 +3454,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -3533,7 +3533,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -3690,7 +3690,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -3769,7 +3769,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -3926,7 +3926,7 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4004,7 +4004,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4084,7 +4084,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4108,7 +4108,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-02",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[AI 대화\\] 답변 음성 연결과 실패·시간 제한 대체",
   "url": "https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
@@ -4118,6 +4118,94 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```
 
 ### 본문
+
+<image source="notion-file-block://4111e85e-e44d-805b-a12b-e54d1003b92e/a29d0796-c53b-435e-9e7a-55b6911e4641?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
+
+# <b>답변 음성 연결과 실패·시간 제한 대체</b>
+
+<quote>
+<b>진행 상태: 실제 정릉 답변의 인물 목소리 재생과 기기 TTS 대체 경로 실험 완료 · 20초 제한 버그 수정(PR #60) · 계약 초안 작성, 담당자 조율과 현장 판정 연결 후 추가 시험 진행 중</b>
+
+담당 이원섭 · 협업 민섭(RAG·질문 API)·연주(Firebase 인증)·예림(현장 판정) · 2026.11.04–11.08
+
+관련 요구사항: AUDIO03·CHAT04·Q06
+</quote>
+
+## <b>1. 수행한 작업</b>
+
+| <b>작업</b> | <b>수행 내용</b> | <b>결과</b> |
+| --- | --- | --- |
+| 음성 경로 구현 | 정상·부분 답변만 서버 음성 API로 신덕왕후 목소리(Kore) 합성 → 실패하면 기기 TTS → 그것도 안 되면 글자·출처 유지. 첫 음성 기한은 질문 전송 시점부터 20초 | <code>AnswerVoice</code>·<code>ServerPersonaVoice</code>·<code>VoiceApi</code> |
+| 실제 환경 구성 | main 백엔드를 실제 Firebase 인증 + 정릉 RAG + Gemini로 WSL에서 실행. 개발용 런처는 가짜 토큰 전용이라 준비 과정만 재사용하는 실행기를 따로 만듦. Gemini·Firebase 키는 서버 환경에만 두고 Git·앱·로그에 남기지 않음 | 앱 화면 "내부 테스트 · Firebase 인증·합성 위치" |
+| 실제 회원 질문 | 팀 Firebase에 가입·메일 인증한 계정으로 정릉 질문 3개 | 실록·백과사전·국가유산 출처가 붙은 근거 답변 |
+| 재생 확인 방법 | 화면 표시가 아니라 기기 오디오 상태를 1초 간격으로 기록해 앱 음성(MediaPlayer)과 기기 TTS(<code>com.google.android.tts</code>)를 구분. 앱 캐시의 음성 파일을 꺼내 받아쓰기로 답변 글자와 대조 | 시간·경로를 숫자로 기록 |
+| 실패 상황 재현 | 음성 서버 주소를 ① 연결 거부 포트 ② 연결만 받고 응답하지 않는 시험 서버로 바꿔 빌드 | 기기 TTS 대체·20초 제한·취소를 각각 측정 |
+| 버그 수정 | 20초를 기다려야 하는데 HTTP 기본 읽기 제한(10초)에 먼저 끊김 → 요청 전체를 남은 기한 하나로만 제한 | 수정 전 실패·수정 후 통과하는 회귀 테스트 추가, PR #60 |
+| 계약 초안 | 엔드포인트·필드, 재생 조건, 대체 순서, 20초 기준점, 취소 신호, 담당자 조율 항목 정리 | frontend/docs/audio-s1-02-answer-voice.md |
+
+## <b>2. 계약 초안 요약</b>
+
+| <b>항목</b> | <b>내용</b> |
+| --- | --- |
+| 엔드포인트 | <code>POST /api/v1/voice/speech</code> · <code>Authorization: Bearer <Firebase ID 토큰></code> |
+| 요청·응답 | 요청 <code>{siteId, text}</code> → 성공 <code>200 audio/wav</code>(24kHz 모노), 실패 <code>{code, message, retryable, retryAt}</code> |
+| 보내는 문장 | 정상·부분 답변 본문만. 근거 부족·거절·명확화는 글자만 |
+| 재생 조건 | 현재 질문의 결과 · 질문 화면이 앞에 있음 · 현장 확인 통과. 현장 확인 실패는 기기 TTS로 우회하지 않음 |
+| 대체 순서 | 인물 목소리 → (실패·20초 초과) 기기 TTS + 안내 → (TTS 사용 불가) 글자·출처 |
+| 20초 기준 | 질문 전송 시각. 답변이 늦게 오면 남은 시간만 기다림. "다시 듣기"는 새로 20초 |
+| 취소 신호 | 새 질문·다시 시도, 마이크·글자 입력 시작, 화면 이탈, 대화 만료·초기화, 장소 변경, 사용자 멈춤 → 진행 중 요청을 끊고 늦게 온 결과는 무시 |
+| 한도 | 사용자별 분당 6회·하루 60회, 같은 문장은 서버 캐시(한도 미사용), 자동 재시도 없음 |
+
+## <b>3. 검증 결과</b>
+
+실행 환경: Windows 11 에뮬레이터(Android 17, API 37, 기기 TTS <code>com.google.android.tts</code>) · 서버 WSL2 Ubuntu 24.04, main <code>3fe865d</code>, <code>local,ai-integration</code> 프로필 · 앱 front-develop 기반 debug 빌드
+
+| <b>확인 항목</b> | <b>결과</b> |
+| --- | --- |
+| 실제 답변 수신 | 근거 답변 + 출처, 서버 처리 약 <b>3.3초</b>(질문 분석 1.2초·검색 0.5초·답변 1.5초) |
+| 인물 목소리 재생 | 전송 후 <b>10.5초</b>에 재생 시작, 음성 파일 10.84초, 받아쓰기 <b>52/52자 일치(유사도 1.000)</b> |
+| 다시 듣기 | <b>1.2초</b> 안에 재생(서버 캐시) |
+| 음성 서버 연결 실패 | 약 <b>7초</b>에 기기 TTS로 읽고 "인물 목소리를 준비하지 못해 기기 목소리로 읽어요." 표시 |
+| 20초 안에 음성이 오지 않을 때 | 수정 전 <b>13.7초</b>(다시 듣기 <b>10초</b>)에 넘어감 → 수정 후 <b>약 20초</b>에 기기 TTS |
+| 대기 중 앱 이탈 | 홈으로 나간 뒤 <b>25초</b> 동안 음성 없음(취소 확인) |
+| 모델 혼잡(Gemini 503) | "AI 서비스 혼잡 · 질문 횟수는 차감하지 않았어요" + 다시 시도, 모의 답변으로 대체하지 않음 |
+| 현장 확인 실패 시 글자 유지 | 코드상 현장 확인을 통과하지 못하면 TTS 없이 안내만 표시. 디버그 빌드는 위치 권한만으로 통과시키므로 실측 판정 연결 후 시험 |
+| 기기 TTS 사용 불가 시 | 코드상 "음성을 재생하지 못했어요. 글자와 출처는 그대로 볼 수 있어요." 표시. TTS를 끈 시험 기기에서 시험 예정 |
+| 첫 음성 시간(Q06 p95 10초) | 첫 측정 <b>10.5초</b>. 같은 조건 반복 측정 예정 |
+
+<b>진행 중 찾아 고친 문제</b>
+
+- 인물 목소리를 20초까지 기다려야 하는데 10초에 끊겨 기기 TTS로 넘어감 → 수정, 회귀 테스트 추가
+- WSL 서버가 Windows에서 보이지 않음(IPv6 소켓) → 로컬 중계로 연결
+- 개발용 런처가 가짜 토큰만 지원 → 실제 Firebase 인증용 실행기를 저장소 밖에 따로 만듦
+
+<b>함께 발견한 점(다른 담당 공유)</b>
+
+- 기기 TTS로 대체 중에도 상단 칩은 "AI 합성 목소리"로 남음(안내 문구는 정상)
+- 대화 "끝내기"에서 "도감을 불러오지 못했어요" 대화상자가 뜸(도감 담당 확인 필요)
+
+## <b>4. 남은 작업</b>
+
+| <b>구분</b> | <b>다음 작업</b> |
+| --- | --- |
+| 계약 확정 | <code>VOICE_API.md</code>는 404·503을 "글자만"으로 적었지만 PRD·앱은 기기 TTS로 대체 → PRD 기준으로 맞추기(백엔드) · 서버가 가진 답변 ID로만 합성하는 방식 검토(민섭) |
+| 현장 조건 | 실측 현장 판정 연결 후 현장 밖 시험(예림) |
+| 글자 대체 | 기기 TTS를 끈 시험 기기에서 글자·출처만 남는지 시험 |
+| 지연 | 같은 조건 10회 이상 첫 음성 시간 측정(p95) |
+| 근거 부족 | 근거 부족 질문에서 음성이 나오지 않는지 시험 |
+| 병합 | PR #60 검토·병합 |
+
+## <b>5. 인수 기준과 증거</b>
+
+- [x] 정릉의 실제 답변을 같은 인물 설정으로 재생하고 합성 실패 시 기기 TTS 대체를 확인한다 — 글자 대체는 코드 경로 구현, TTS를 끈 기기 시험 예정
+- [x] 엔드포인트·필드·취소 신호를 계약 초안으로 정리한다 — 담당자 확정 회의 예정
+- [x] 실제 결과를 통과·실패로 구분하고 실행 환경·빌드·증거를 기록한다
+
+<b>공유 증거:</b> PR #60(20초 제한 수정·회귀 테스트·실험 기록, CI 통과) · 실험 기록 frontend/docs/audio-s1-02-answer-voice.md · 서버 API backend/VOICE\_API.md
+
+<p />
+
+기준
 
 ## 기준과 작업 범위
 
@@ -4165,9 +4253,47 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
-정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.<br /><br />
+
+<b>인수 기준 체크</b>
+
+- [x] 실제 정릉 답변을 같은 인물 설정으로 재생하고, 합성 실패 시 기기 TTS로 대체하는 것을 확인했어요. 엔드포인트·필드·취소 신호는 계약 초안에 정리했습니다.
+  - 글자만 남기는 대체는 기기 TTS를 꺼야 시험할 수 있어 미확인입니다.
+- [x] 결과를 통과·실패·미확인으로 나누고 실행 환경·빌드·증거를 기록했어요.
+
+<b>검증 결과</b>
+
+- <b>실행 환경·빌드:</b>
+  - Windows 11 에뮬레이터(<code>sdk_gphone16k_x86_64</code>, Android 17, API 37), 기기 TTS는 <code>com.google.android.tts</code>
+  - 서버: WSL2 Ubuntu 24.04에서 main <code>3fe865d</code> 백엔드를 <code>local,ai-integration</code> 프로필로 실행. 실제 Firebase 인증, 정릉 RAG, Gemini를 사용했어요.
+  - 앱: front-develop 기반 debug 빌드, 실제 회원 계정으로 로그인
+- <b>실제 결과와 실패·미확인 조건:</b>
+  - 통과 6건:
+    - 실제 RAG 답변(실록 출처)을 받았어요.
+    - 인물 목소리 재생: 전송 후 10.5초에 시작했고, 받아쓰기 52/52자 일치(유사도 1.000)
+    - 다시 듣기: 1.2초 안에 재생
+    - 음성 서버 연결 실패 → 기기 TTS와 안내 문구
+    - 기다리는 중 앱을 벗어나면 음성 취소
+    - Gemini 503 혼잡 → 혼잡 안내, 질문 횟수 차감 없음
+  - 실패 → 수정 1건: 20초 제한이 HTTP 기본 읽기 제한 때문에 10초에 끊겼어요(전송 13.7초에 대체). 고친 뒤에는 전송 약 20초에 대체됩니다.
+  - 미확인 4건:
+    - 현장 밖이면 글자만 유지: 디버그 빌드의 현장 판정이 아직 실측과 연결되지 않았어요.
+    - 기기 TTS를 쓸 수 없을 때 글자만 남기기
+    - 근거 부족 답변은 음성 없이 처리
+    - 첫 음성 p95: 측정값 1개뿐
+- <b>코드 PR·검토·병합·시연 증거:</b>
+  - [Doggabimasil/doggabimasil-monorepo#60 · fix(front): 인물 목소리 대기를 남은 20초…](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/60): 20초 제한 수정, 회귀 테스트, 실험 기록 문서. CI 통과, 검토·머지 대기
+  - 실험 기록 문서는 frontend/docs/audio-s1-02-answer-voice.md예요. 화면 캡처, 음성 파일 받아쓰기, 서버 처리 시간 기록이 들어 있습니다.
+- <b>남은 작업·차단 원인·다음 확인:</b>
+  - 실측 현장 판정 연결(예림 님)
+  - 기기 TTS를 끈 시험 기기에서 글자 대체 확인
+  - 근거 부족 질문 시험
+  - 첫 음성 시간 10회 이상 측정
+  - <code>answerId</code> 기반 합성 검토(민섭 님)
+  - <code>VOICE_API.md</code>의 404/503 "글자만" 처리와 PRD의 기기 TTS 대체 규칙 맞추기
+  - 참고로 카드는 PRD v0.9를 기준으로 하지만, 이번 기록은 현재 PRD v1.3을 따랐어요.
 
 <p />
 
@@ -4440,7 +4566,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4519,7 +4645,7 @@ S1-PLAN
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4598,7 +4724,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4678,7 +4804,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4756,7 +4882,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4834,7 +4960,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4914,7 +5040,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -4994,7 +5120,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -5072,7 +5198,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -5151,7 +5277,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
@@ -6370,10 +6496,10 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5" />
-- <mention url="https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6" />
-- <mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896" />
-- <mention url="https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247" />
+- <mention url="https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5">[지도·탐색] MAP API 조사</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6">[지도·탐색] 홈 · 지도</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896">[공통·운영] 정릉 관람 흐름 통합·인수 검증</mention>
+- <mention url="https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247">[지도·탐색] 지도에서 불필요한 지역명 숨기기</mention>
 
 ## 검증 기록
 
@@ -6419,9 +6545,9 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f" />
-- <mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269" />
-- <mention url="https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579" />
+- <mention url="https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f">[AI 대화] RAG 모델 조사</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269">[해설·재생] 도깨비불 · 해설 화면</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579">[AI 대화] 질문·답변 대화 영역</mention>
 
 ## 검증 기록
 
@@ -6449,13 +6575,78 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "우선순위": "보통",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[해설·재생\\] 정릉 기본 해설 분량·발음 조정 및 실기기 청취",
   "url": "https://app.notion.com/p/40e1e85ee44d818da246d89769b10680"
 }
 ```
 
 ### 본문
+
+<image source="notion-file-block://4111e85e-e44d-80ee-bad7-c5aea40dda0c/f882d82e-4123-4e60-bcae-534f47e78f17?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
+
+# <b>정릉 기본 해설 분량·발음 조정 및 실기기 청취</b>
+
+<quote>
+<b>진행 상태: 해설 분량을 2\~3분 단위로 설계·조정하고, 받아쓰기 대조로 발음 검수 체계를 만듦 · 기본 해설 축약본 재합성과 실제 휴대폰 청취 진행 중</b>
+
+담당 이원섭 · 근거 자료 민섭·예림 · 2026.11.03–11.08
+
+관련 요구사항: AUDIO01·AUDIO02·AUDIO03·D08
+</quote>
+
+## <b>1. 수행한 작업</b>
+
+| <b>작업</b> | <b>수행 내용</b> | <b>결과</b> |
+| --- | --- | --- |
+| 분량 기준 설계 | 해설 한 편을 현장에서 끝까지 들을 수 있게 <b>2\~3분</b>으로 잡고, 대본 글자 수로 길이를 미리 계산한 뒤 음원을 만듦 | 기본 해설 초안 212초 → 사적 지정·조회 정지·지명 유래 등 6문장을 빼서 3분 안으로 조정 |
+| 말투에 따른 분량 변화 대응 | 신덕왕후 1인칭 사극체로 바꾸면서 어미가 길어져 3분 29초가 됨 → 첫머리 합성 음성 안내 멘트(7초)를 빼서 <b>3분 21초</b> | 사실·연도·인물은 그대로, 화법만 변경 |
+| 기본 해설 축약(v3) | 검수표 22문장 기준으로 근거가 있는 문장만 남기고 말을 줄임(백과사전 설명·자녀 나열·지명 풀이·표석 글씨 정리) | 글자 수 <b>858 → 700자(82%)</b>, 예상 길이 <b>약 2분 44초</b> |
+| 주제별 해설 분량 | 정릉 주제별 해설 6편을 처음부터 2\~3분 단위로 작성, "\~습니다" 반복을 줄이며 다시 다듬음 | <b>2:38 · 2:14 · 2:14 · 2:16 · 2:49 · 2:07</b>(6편 모두 2\~3분) |
+| 발음 검수 방법 | 만든 음원을 다른 AI 모델(gemini-3.5-flash)로 받아써서 대본과 글자 단위로 대조하는 스크립트를 만들고, 다르게 적힌 곳만 골라 직접 들음 | 편마다 유사도 기록, 고유명사 발음 확인 목록 작성 |
+| 발음 문제 수정 | v1 음원에서 "태조는 1408년"이 "태종은"으로 들림 → 같은 대본으로 다시 만들어 해결 | v2에서 바르게 들림 |
+| 재생 확인 방법 | 화면 표시가 아니라 에뮬레이터의 PC 스피커 출력을 녹음해 원본 음원과 비교 | 실제로 소리가 나는지 신호로 확인 |
+| 재생 기능 | 시작·일시정지·이어 듣기·15초 이동, 배속 최대 2배, 백그라운드 재생·알림 조작 | PR #19·#27·#56 |
+
+## <b>2. 검증 결과</b>
+
+| <b>확인 항목</b> | <b>결과</b> |
+| --- | --- |
+| 기본 해설 길이 | v2 <b>3분 21초</b>(초안 212초에서 문장 조정 → 사극체 전환 후 안내 멘트 삭제) · v3 축약 대본 <b>약 2분 44초 예상</b> |
+| 주제별 해설 길이 | 6편 모두 <b>2분 7초\~2분 49초</b> |
+| 사실·근거 유지 | 축약하면서 뺀 문장은 분량 때문이며, 남긴 문장은 모두 검수표의 근거 문서 ID와 연결. 새 사실·대사·감정 없음 |
+| 받아쓰기 대조 | 기본 해설 v2 <b>96.5%</b>, 누락 문장 <b>0</b> · 주제별 6편 유사도 <b>0.985\~0.999</b> |
+| 발음 확인 결과 | "태조→태종" 오독 v2에서 해결 · "열흘" 직접 듣고 이상 없음 · 고유명사 받아쓰기 차이: "사을한→사아란/사흘안", "건의로→권유로", "고무래 정→고물 정" |
+| 재생·일시정지·이어 듣기 | 스피커 출력 녹음과 원본 상관도 <b>0.87</b>, 일시정지 중 무음, <b>멈춘 지점부터</b> 이어짐 |
+| 백그라운드·화면 회전 | 홈·화면 꺼짐·회전에도 계속 재생, 플레이어 <b>1개</b> 유지, 알림에서 일시정지 |
+
+<b>진행 중 찾아 고친 문제</b>
+
+- 사극체로 바꾼 뒤 길이가 3분을 넘음 → 안내 멘트 삭제, 이후 v3 축약 대본 작성
+- "태조는"이 "태종은"으로 들리던 음원 → 재생성
+- 주제별 해설에서 같은 어미("\~습니다")가 10문장 넘게 이어짐 → 끝맺음 검사 스크립트(<code>check_endings.py</code>)로 3연속 없게 수정
+- 해설 무음 → 앱이 아니라 에뮬레이터 오디오 출력 문제임을 녹음으로 확인
+
+## <b>3. 남은 작업</b>
+
+| <b>구분</b> | <b>다음 작업</b> |
+| --- | --- |
+| 기본 해설 음원 | v3 축약 대본을 신덕왕후 목소리(Kore)로 재합성해 2\~3분 확정, 앱 음원 교체 |
+| 발음 | 재합성 음원에서 건원릉·사을한·무석인·"건의로"를 받아쓰기 대조 + 직접 청취 |
+| 기기 | 실제 휴대폰에서 재생·일시정지·이어 듣기, 빌드·음원 버전 기록 |
+| 대본 표시 | 기본 해설 대본 파일을 앱 assets에 넣어 해설 화면에 대본 표시 |
+
+## <b>4. 인수 기준과 증거</b>
+
+- [ ] 사실과 문장별 근거를 유지하며 재생 시간을 2\~3분으로 조정한다 — 주제별 6편 충족, 기본 해설은 v3 축약 대본(약 2분 44초) 재합성 진행
+- [x] 건원릉·사을한리·무석인 등 발음을 검수한다 — 받아쓰기 대조로 발음 차이 목록화, 재합성본에서 다시 확인
+- [ ] 실제 휴대폰에서 재생·일시정지·이어 듣기를 확인하고 빌드와 음원 버전을 기록한다 — 에뮬레이터 스피커 녹음으로 재생 동작 검증 완료, 실기기 청취 예정
+
+<b>공유 증거:</b> PR #19·#27(병합, 기본 해설 음원·재생) · PR #52(주제별 해설 6편) · PR #56(배속 2배) · 검수표 frontend/narration/jeongneung\_01\_review.md · frontend/narration/topics\_review.md
+
+<p />
+
+기준
 
 ## 사용자 결과와 선행 조건
 
@@ -6469,8 +6660,8 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf" />
-- <mention url="https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8" />
+- <mention url="https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf">[해설·재생] 해설 플레이어</mention>
+- <mention url="https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8">[해설·재생] 해설 콘텐츠 추가</mention>
 
 ## 검증 기록
 
@@ -6498,13 +6689,84 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "우선순위": "보통",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[해설·재생\\] 해설 콘텐츠 추가",
   "url": "https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8"
 }
 ```
 
 ### 본문
+
+<image source="notion-file-block://4111e85e-e44d-804e-96b3-f3eafe6d85dd/f33e3c18-643b-453c-ac1d-cb56cfe0f485?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
+
+# <b>해설 콘텐츠 추가</b>
+
+<quote>
+<b>진행 상태: 정릉 주제별 해설 6편 대본·음원·배경음 제작과 앱 목록·재생 연결 완료 · PR #52 재검토 후 병합, 출처 화면 표시·실기기 청취 진행 중</b>
+
+담당 이원섭 · 근거 자료 민섭·예림 · 2026.11.04–11.08
+
+관련 요구사항: AUDIO01·AUDIO03·D08·D10·D11
+</quote>
+
+## <b>1. 수행한 작업</b>
+
+| <b>작업</b> | <b>수행 내용</b> | <b>결과</b> |
+| --- | --- | --- |
+| 주제 구성 | 기본 해설 한 편으로는 다 담지 못한 정릉 이야기를 주제별로 나눔: 인물·사건·광통교·역사·건축·풍경 | <b>6편</b> |
+| 대본·출처 검수 | 정릉 근거 자료로만 대본을 쓰고, 문장마다 사실/해석/전승을 구분해 출처를 붙임. 인물의 속마음·대사는 지어내지 않음 | 출처표 <code>topics_review.md</code>, 편마다 출처 <b>3\~6개</b> |
+| 말투 다듬기 | "\~습니다"가 최대 15문장 이어지던 것을 끝맺음 검사 스크립트(<code>check_endings.py</code>)로 찾아 3연속이 없게 고침 | 6편 모두 같은 끝맺음 3연속 <b>0</b> |
+| 화자·목소리 통일 | 처음엔 도슨트 3인칭·Charon 목소리로 만들었다가, 기본 해설·답변 음성과 같게 <b>신덕왕후 1인칭·Kore 목소리</b>로 6편 모두 다시 씀. 세상을 떠난 뒤의 일은 "나는 그 일을 보지 못했어요"처럼 직접 겪지 않았음을 밝힘 | 앱 안의 모든 해설이 한 인물·한 목소리 |
+| 음원 제작 | Gemini TTS로 합성 → 앞뒤 무음 정리·음량 맞춤(16kHz, 앞 1.5초 여백) → 받아쓰기로 대본과 대조. 6편을 한 번에 만드는 스크립트(<code>finish_kore_voice.sh</code>) | 6편 <b>2:07\~2:49</b> |
+| 배경음·효과음 | 편마다 배경음악과 효과음(바람·새·발소리 등)을 직접 합성, 해설이 나올 때 배경음을 낮추는 믹서와 음량 설정 화면 | 연출 음향임을 화면에 표기 |
+| 목록 연결 | 카탈로그(<code>catalog.json</code>)에 제목·설명·대본·음원·길이·출처를 묶고, 장소 상세 "정릉의 역사, 골라 듣기"에 카드 6개 표시 | 다 들은 편은 "다 들음" 표시 |
+| 접근 조건 | 목록과 설명은 위치 권한 없이 볼 수 있고, 재생할 때만 위치 권한 요청 + 현장 확인(D10). 기본 해설과 같은 규칙 | 권한이 없으면 재생하지 않음 |
+| 이용 흐름 | 해설 플레이어에서 뒤로 가면 해설을 연 장소 상세로 복귀, 미리보기 카드 밀어 닫기, 지도 탭으로 메인 지도, 배속 최대 2배 | PR #53·#54·#55·#56 |
+| 리뷰 반영 | 주제 해설 청취가 기본 해설 도감 청취율로 잡히던 문제 분리, 음원 로딩 중 화면을 벗어나면 재생 예약 취소 | PR #52 리뷰 2건 반영 |
+
+## <b>2. 검증 결과</b>
+
+| <b>확인 항목</b> | <b>결과</b> |
+| --- | --- |
+| 목록 표시·재생 | 에뮬레이터에서 카드 6개 표시, 탭하면 재생·일시정지·미니 플레이어·상세 복귀 동작 |
+| 제목·대본·음성 연결 | 카탈로그 단위 테스트 <b>4건</b> 통과, 화면의 길이 표시가 실제 음원 길이와 일치 |
+| 음성 정확도 | 받아쓰기 유사도 <b>0.985\~0.999</b>, 사실이 달라진 곳 <b>0</b> |
+| 출처 연결 | 편마다 출처 <b>3\~6개</b>가 카탈로그에 연결됨(화면 표시는 다음 작업) |
+| 배경음·효과음 | 해설 재생 중 배경음 <b>-20dB</b> 낮춤, 효과음 재생 확인 |
+| 접근 조건 | 권한이 없으면 권한 팝업이 뜨고 재생 보류, 허용 후 재생 |
+| 도감 청취율 | 주제 해설을 들어도 기본 해설 청취율·저장 제안이 바뀌지 않음 |
+| 로딩 중 화면 이탈 | 재생 예약 취소 단위 테스트 <b>4건</b> 통과 |
+| 빌드·테스트 | 전체 단위 테스트·CI 통과 |
+
+<b>진행 중 찾아 고친 문제</b>
+
+- 같은 어미가 길게 반복되던 대본 → 끝맺음 검사 후 다듬어 다시 합성
+- 해설마다 목소리·화자가 달랐던 문제 → 신덕왕후 1인칭·Kore로 통일
+- 주제 해설만 들어도 기본 해설의 도감 저장 조건을 채우던 문제(리뷰 지적) → 분리
+- 음원 로딩 중 홈으로 나가면 나중에 백그라운드에서 재생될 수 있던 문제(리뷰 지적) → 예약 취소
+- 미리보기 카드를 내리던 중 다시 누르면 카드가 밀린 채 멈추던 문제(리뷰 지적) → 위치 정리
+
+## <b>3. 남은 작업</b>
+
+| <b>구분</b> | <b>다음 작업</b> |
+| --- | --- |
+| 출처 | 주제 해설 재생 화면에 출처 표시 |
+| 편수 | 6편 구성을 팀 회의에서 확정해 기록 |
+| 발음 | 4편 "지었지요", "사을한" 직접 청취 |
+| 병합 | PR #52 재검토·병합 → PR #53 병합 |
+| 기기 | 실제 휴대폰에서 6편 청취 |
+
+## <b>4. 인수 기준과 증거</b>
+
+- [x] 추가 편수를 기존 목록에 반영한다 — 정릉 주제별 해설 6편을 장소 상세 목록에 추가(팀 확정 기록 예정)
+- [ ] 추가한 각 해설의 제목·출처·음성이 올바르게 연결되고 앱에서 재생된다 — 제목·음성·재생 완료, 출처는 카탈로그 연결까지 완료하고 화면 표시 진행
+- [x] 사전 해설과 현장 기본 해설에 각각 기존 접근 조건이 적용된다 — 목록은 권한 없이 보기, 재생은 위치 권한 + 현장 확인
+
+<b>공유 증거:</b> PR #52(주제별 해설·믹서) · PR #53(상세 복귀) · PR #54·#55·#56(병합) · 출처표 frontend/narration/topics\_review.md · 카탈로그 assets/narration/topics/catalog.json
+
+<p />
+
+기준
 
 ## 사용자 결과
 
@@ -6527,6 +6789,36 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 ## 검증 결과
 
 빌드·PR·테스트 증거를 확인 후 기록한다.
+
+<p />
+
+<b>인수 기준 체크</b>
+
+- [ ] 합의한 추가 편수 반영: <b>구현했고 팀 합의는 미확인.</b>
+  - 정릉 주제별 해설 6편을 기존 상세 화면의 "정릉의 역사, 골라 듣기" 목록에 추가했어요.
+  - 6편은 신덕왕후 1인칭 대본에 Kore 목소리이고, 길이는 2:38, 2:13, 2:13, 2:15, 2:48, 2:06입니다.
+- [ ] 제목·출처·음성 연결과 앱 재생: <b>일부 통과.</b>
+  - 제목·대본·음성은 <code>catalog.json</code>에 연결되어 있고, 에뮬레이터에서 재생·일시정지·미니 플레이어·상세 화면 복귀를 확인했어요.
+  - 출처는 카탈로그에 편마다 3\~6개 연결되어 있지만, 앱 화면에는 아직 표시되지 않습니다.
+  - 출처표는 frontend/narration/topics\_review.md에 있어요.
+- [ ] 접근 조건: <b>현장 기본 해설과 같은 조건 적용.</b>
+  - 재생할 때 위치 권한을 요청하고, 거부하면 재생하지 않습니다. 에뮬레이터에서 권한 팝업도 확인했어요.
+  - 현장 확인(D10)도 거쳐요. 다만 디버그 빌드는 위치 권한만 있으면 현장으로 통과시키는 합성 판정입니다.
+  - 주제별 해설을 들은 시간은 기본 해설의 도감 청취율에 들어가지 않도록 분리했어요.
+  - 카드의 "사전 해설"은 PRD v1.3에 별도 접근 조건으로 정의되어 있지 않아서 미확인으로 남겼습니다.
+
+<b>검증 결과</b>
+
+- 빌드·테스트: debug 빌드와 전체 단위 테스트가 통과했고 CI도 통과했어요.
+  - 해설 목록 4건, 믹서 4건, 재생 예약 4건, 청취율 12건 테스트가 들어 있습니다.
+- 음성 검수: 받아쓰기 대조 유사도는 0.985\~0.991이에요. 4편 "지었지요"는 받아쓸 때마다 다르게 적혀서 직접 들어 봐야 합니다.
+- PR:
+  - [Doggabimasil/doggabimasil-monorepo#52 · feat(front): 정릉 주제별 해설 골라 듣기…](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/52): 주제별 해설과 믹서. 리뷰 2건을 반영했고 재검토를 기다리는 중이에요.
+  - [Doggabimasil/doggabimasil-monorepo#53 · fix(front): 해설 플레이어 뒤로가기 시 해설을 연…](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/53): 뒤로가기 시 상세로 복귀. base를 front-develop으로 바꿨고, #52 다음에 머지합니다.
+  - [Doggabimasil/doggabimasil-monorepo#54 · feat(front): 지도 장소 미리보기 카드를 아래로…](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/54), [Doggabimasil/doggabimasil-monorepo#55 · feat(front): 하단 지도 탭으로 메인 지도 화면…](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/55), [Doggabimasil/doggabimasil-monorepo#56 · feat(front): 해설 음성 배속 최대 2배](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/56): 이미 머지됐어요.
+- 남은 작업: 출처를 화면에 표시하기, 팀의 편수 합의 기록, 4편 직접 청취
+
+<p />
 
 ---
 
