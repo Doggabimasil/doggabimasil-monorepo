@@ -15,7 +15,7 @@ import android.os.Looper;
 import java.io.IOException;
 
 /**
- * 기본 해설 한 개를 재생한다. 자동 재생하지 않으며 사용자가 play()를 불러야 시작한다.
+ * 해설 한 개(기본 해설 또는 주제별 해설)를 재생한다. 다른 해설로 바꿀 때는 load()로 교체한다. 자동 재생하지 않으며 사용자가 play()를 불러야 시작한다.
  * 도감 다시 듣기에서도 같은 플레이어를 쓸 수 있게 화면과 분리한다.
  */
 public final class NarrationPlayer {
@@ -50,6 +50,7 @@ public final class NarrationPlayer {
     private String assetPath;
     private String title;
     private float speed = 1f;
+    private float volume = 1f;
 
     private final Runnable progressTick = new Runnable() {
         @Override
@@ -94,6 +95,7 @@ public final class NarrationPlayer {
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build());
+        mp.setVolume(volume, volume);
         mp.setOnPreparedListener(p -> {
             if (player != p) return;
             setState(State.READY);
@@ -142,6 +144,23 @@ public final class NarrationPlayer {
         registerNoisyReceiver();
         setState(State.PLAYING);
         handler.post(progressTick);
+    }
+
+    /** 해설 음량(0~1). 오디오 설정의 전체 × 해설 음량. */
+    public void setVolume(float volume) {
+        this.volume = volume;
+        if (player != null) player.setVolume(volume, volume);
+    }
+
+    /** 배경음 더킹·효과음 시점 계산용 현재 위치. */
+    public long getPositionMs() {
+        if (player == null) return 0;
+        if (state != State.PLAYING && state != State.PAUSED && state != State.READY) return 0;
+        try {
+            return player.getCurrentPosition();
+        } catch (IllegalStateException e) {
+            return 0;
+        }
     }
 
     public float getSpeed() {

@@ -49,6 +49,9 @@ import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.auth.StartActivity;
 import kr.doggabi.masil.narration.NarrationActivity;
+import kr.doggabi.masil.narration.NarrationPlayer;
+import kr.doggabi.masil.narration.NarrationTopic;
+import kr.doggabi.masil.narration.NarrationViewModel;
 import kr.doggabi.masil.databinding.FragmentHeritageMapBinding;
 
 /** Map and public place data have independent lifecycles and failure states. */
@@ -84,6 +87,10 @@ public class HeritageMapFragment extends Fragment {
     private boolean previewSuppressed, overlayAllowsPreview = true;
     private int narrationOverlayInset;
     private String detailSiteId;
+    /** 해설 화면(NarrationActivity) 안에 있을 때만 있는 재생 상태. 주제 카드가 쓴다. */
+    private NarrationViewModel narration;
+    private final List<View> topicCards = new ArrayList<>();
+    private String topicSiteId;
     private androidx.appcompat.app.AlertDialog placeChangeDialog;
     private boolean collectionPlaceChangePending;
     private long scheduledMapFocus = -1;
@@ -99,6 +106,10 @@ public class HeritageMapFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         model = new ViewModelProvider(this).get(MapViewModel.class);
+        if (requireActivity() instanceof NarrationActivity) {
+            narration = new ViewModelProvider(requireActivity()).get(NarrationViewModel.class);
+            narration.topicPlayback().observe(getViewLifecycleOwner(), this::renderTopics);
+        }
         markers = new SiteMarkerRenderer(requireContext());
         try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-map-points-v2.json")) {
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
@@ -775,6 +786,7 @@ public class HeritageMapFragment extends Fragment {
         detailSiteId = null;
         previewSuppressed = false;
         renderData();
+        if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onPlaceDetailClosed();
     }
 
     private void bindDetail(Site site) {
@@ -797,6 +809,89 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
         binding.detail.detailChapter.setOnClickListener(v -> { selectedStorySiteId = site.siteId; selectedStoryId = site.story.storyId; bindDetail(site); });
+        bindTopics(site.siteId, ready);
+    }
+
+    // --- 정릉의 역사, 골라 듣기 ---
+
+    private void bindTopics(String siteId, boolean ready) {
+        List<NarrationTopic> topics = narration == null || !ready
+                ? Collections.emptyList() : narration.catalog.forSite(siteId);
+        binding.detail.detailTopics.setVisibility(topics.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!siteId.equals(topicSiteId) || topicCards.size() != topics.size()) {
+            binding.detail.detailTopicList.removeAllViews();
+            topicCards.clear();
+            LayoutInflater inflater = LayoutInflater.from(requireContext());
+            for (NarrationTopic topic : topics) {
+                View card = inflater.inflate(R.layout.item_topic_card, binding.detail.detailTopicList, false);
+                card.setTag(topic);
+                ((TextView) card.findViewById(R.id.topicNumber)).setText(String.valueOf(topic.displayOrder));
+                ((TextView) card.findViewById(R.id.topicTitle)).setText(topic.title);
+                ((TextView) card.findViewById(R.id.topicDescription)).setText(topic.description);
+                card.setOnClickListener(v -> onTopicClicked(topic));
+                binding.detail.detailTopicList.addView(card);
+                topicCards.add(card);
+            }
+            topicSiteId = siteId;
+        }
+        if (narration != null) renderTopics(narration.topicPlayback().getValue());
+    }
+
+    private void onTopicClicked(NarrationTopic topic) {
+        if (!topic.hasAudio()) {
+            notice(R.string.topic_audio_pending);
+            return;
+        }
+        NarrationViewModel.TopicPlayback now = narration.topicPlayback().getValue();
+        if (now != null && topic.narrationId.equals(now.currentId) && now.state == NarrationPlayer.State.PLAYING) {
+            // 재생 중인 카드를 다시 누르면 상세에 머문 채 일시정지한다.
+            narration.player.pause();
+            return;
+        }
+        hideKeyboard();
+        // 기본 해설과 같이 상세·목록은 그대로 두고 플레이어를 그 위에 띄운다.
+        ((NarrationActivity) requireActivity()).startTopic(topic.narrationId);
+    }
+
+    private void renderTopics(@Nullable NarrationViewModel.TopicPlayback playback) {
+        if (binding == null) return;
+        for (View card : topicCards) {
+            NarrationTopic topic = (NarrationTopic) card.getTag();
+            boolean selected = playback != null && topic.narrationId.equals(playback.currentId);
+            boolean completed = playback != null && playback.completed.contains(topic.narrationId);
+            NarrationPlayer.State state = selected ? playback.state : NarrationPlayer.State.IDLE;
+            boolean playing = state == NarrationPlayer.State.PLAYING;
+            card.setBackgroundResource(selected ? R.drawable.topic_card_selected : R.drawable.site_story_background);
+
+            long duration = selected && playback.durationMs > 0 ? playback.durationMs : topic.durationMs;
+            long seconds = Math.round(duration / 1000.0);
+            String length = getString(R.string.topic_duration, seconds / 60, seconds % 60);
+            String status;
+            if (!topic.hasAudio()) status = getString(R.string.topic_pending_badge);
+            else if (selected && playing) status = getString(R.string.topic_state_playing);
+            else if (selected && state == NarrationPlayer.State.PAUSED) status = getString(R.string.topic_state_paused);
+            else if (selected && (state == NarrationPlayer.State.LOADING || state == NarrationPlayer.State.READY)) status = getString(R.string.topic_state_loading);
+            else if (completed || (selected && state == NarrationPlayer.State.COMPLETED)) status = getString(R.string.topic_state_completed);
+            else status = topic.category;
+            TextView meta = card.findViewById(R.id.topicMeta);
+            meta.setText(length + " · " + status);
+            meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_muted));
+
+            android.widget.ImageView icon = card.findViewById(R.id.topicPlay);
+            icon.setImageResource(playing ? R.drawable.ic_pause_small : R.drawable.ic_play_small);
+            icon.setAlpha(topic.hasAudio() ? 1f : .35f);
+            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + length + ", " + status + ". "
+                    + getString(playing ? R.string.topic_pause : R.string.topic_play, topic.title));
+
+            com.google.android.material.progressindicator.LinearProgressIndicator progress = card.findViewById(R.id.topicProgress);
+            boolean showProgress = selected && playback.durationMs > 0 && (playing
+                    || state == NarrationPlayer.State.PAUSED || state == NarrationPlayer.State.COMPLETED);
+            progress.setVisibility(showProgress ? View.VISIBLE : View.GONE);
+            if (showProgress) {
+                progress.setMax((int) playback.durationMs);
+                progress.setProgress((int) playback.positionMs);
+            }
+        }
     }
 
     private void savePending(Site site) {
