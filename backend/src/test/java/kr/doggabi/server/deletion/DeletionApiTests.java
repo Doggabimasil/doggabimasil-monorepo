@@ -1,5 +1,6 @@
 package kr.doggabi.server.deletion;
 import kr.doggabi.server.auth.*;
+import kr.doggabi.server.voice.VoiceService;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,7 @@ class DeletionApiTests {
  @Autowired MockMvc mvc; @Autowired JdbcTemplate jdbc; @Autowired DeletionWorker worker;
  @MockitoBean TokenVerifier verifier; @MockitoBean IdentityDeletion identity;
  @MockitoBean Clock clock;
+ @MockitoBean VoiceService voiceService;
  private final Instant now = Instant.parse("2026-11-07T12:00:00Z");
 
  @BeforeEach void setup() {
@@ -50,6 +52,16 @@ class DeletionApiTests {
   mvc.perform(get("/api/v1/members/me").header("Authorization","Bearer fresh")).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
   mvc.perform(post("/api/v1/members").header("Authorization","Bearer fresh").contentType("application/json").content("{}"))
    .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
+ }
+ @Test void deletionPendingAccountCannotRequestSpeech() throws Exception {
+  request();
+  mvc.perform(post("/api/v1/voice/speech").header("Authorization", "Bearer fresh")
+      .contentType("application/json").content("""
+          {"siteId":"JEONGNEUNG","text":"정릉입니다."}
+          """))
+      .andExpect(status().isForbidden())
+      .andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
+  then(voiceService).shouldHaveNoInteractions();
  }
  @Test void externalFailureIsRetriedAndDeletesOnlyOwnedData() throws Exception {
   jdbc.update("INSERT OR IGNORE INTO stories(story_id,site_id,seq,title,script) VALUES ('deletion-test','JEONGNEUNG',999,'test','test')");
