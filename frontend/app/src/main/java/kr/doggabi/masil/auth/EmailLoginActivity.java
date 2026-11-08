@@ -141,9 +141,12 @@ public class EmailLoginActivity extends AppCompatActivity {
 		if (result.isMember()) {
 			AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
 			finish();
+		} else if (result.outcome == MemberApi.Outcome.ACCOUNT_DELETING) {
+			setLoading(false);
+			AuthSession.showDeletingAccountPrompt(this, user);
 		} else if (result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
 			startActivity(new Intent(this, StartActivity.class)
-					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+					.addFlags(SaveLoginActivity.isPending() ? 0 : Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
 			finish();
 		} else {
 			AuthSession.signOut(this);

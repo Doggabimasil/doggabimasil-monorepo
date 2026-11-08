@@ -209,24 +209,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void showAccount() {
-        com.google.firebase.auth.FirebaseUser user = AuthSession.currentUser(requireContext());
-        boolean guest = user == null || user.isAnonymous()
-                || requireActivity().getIntent().getBooleanExtra(HomeActivity.EXTRA_GUEST, false);
-        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.map_account_label).setMessage(R.string.map_account_pending)
-                .setNegativeButton(R.string.map_close, null);
-        if (guest) {
-            dialog.setPositiveButton(R.string.go_login, (d, which) -> {
-                startActivity(new Intent(requireContext(), StartActivity.class));
-                requireActivity().finish();
-            });
-        } else {
-            dialog.setPositiveButton(R.string.logout, (d, which) -> {
-                AuthSession.signOutToStart(requireActivity());
-                requireActivity().finish();
-            });
-        }
-        dialog.show();
+        startActivity(new Intent(requireContext(), kr.doggabi.masil.auth.AccountSettingsActivity.class));
     }
 
     private void connectMap(boolean retry) {
