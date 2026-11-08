@@ -54,13 +54,14 @@ public final class AuthSession {
 
 	/** @param nickname 서버 회원 정보의 닉네임 (모르면 null → 홈에서 Firebase 표시 이름을 쓴다) */
 	public static void routeSignedIn(Activity activity, FirebaseUser user, @Nullable String nickname) {
-		Intent next;
+		if ((!isEmailUser(user) || user.isEmailVerified()) && SaveLoginActivity.returnIfPending(activity)) return;
+        Intent next;
 		if (isEmailUser(user) && !user.isEmailVerified()) {
 			next = new Intent(activity, EmailVerifyActivity.class);
 		} else {
 			next = new Intent(activity, HomeActivity.class).putExtra(HomeActivity.EXTRA_NICKNAME, nickname);
 		}
-		next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+		if (!SaveLoginActivity.isPending()) next.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(next);
 	}
 
@@ -84,6 +85,33 @@ public final class AuthSession {
 					}
 				});
 	}
+
+    static void showDeletingAccountPrompt(Activity activity, FirebaseUser user) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.member_deleting)
+                .setMessage(R.string.member_deleting_retry)
+                .setNegativeButton(android.R.string.cancel, (dialog, which) -> signOut(activity))
+                .setOnCancelListener(dialog -> signOut(activity))
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        MemberApi.cancelDeletion(user, result -> {
+                            FirebaseUser current = currentUser(activity);
+                            if (current == null || !user.getUid().equals(current.getUid())) return;
+                            if (result.isMember() && result.member != null
+                                    && user.getUid().equals(result.member.uid)) {
+                                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                    routeSignedIn(activity, current, result.member.nickname);
+                                    activity.finish();
+                                }
+                            } else {
+                                signOut(activity);
+                                int message = result.outcome == MemberApi.Outcome.REAUTHENTICATION_REQUIRED
+                                        ? R.string.member_deletion_reauth : memberMessage(result.outcome);
+                                android.widget.Toast.makeText(activity, message, android.widget.Toast.LENGTH_LONG).show();
+                            }
+                        }))
+                .show();
+    }
 
 	/** 회원 API 실패를 사용자 안내 문구로 바꾼다. */
 	public static int memberMessage(MemberApi.Outcome outcome) {
@@ -111,7 +139,20 @@ public final class AuthSession {
 
 	/** 로그아웃 후 시작 화면으로 돌아간다. */
 	public static void signOutToStart(Activity activity) {
-		signOut(activity);
+        if (SaveLoginActivity.isPending()) {
+            // Return canceled to the collection owner; never clear its task.
+            signOut(activity);
+            SaveLoginActivity.clear();
+            activity.startActivity(new Intent(activity, SaveLoginActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            activity.finish();
+            return;
+        }
+        signOut(activity);
+        openStartClearingTask(activity);
+    }
+
+    static void openStartClearingTask(Activity activity) {
 		Intent start = new Intent(activity, StartActivity.class);
 		start.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 		activity.startActivity(start);

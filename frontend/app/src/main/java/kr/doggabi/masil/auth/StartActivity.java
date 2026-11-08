@@ -91,6 +91,7 @@ public class StartActivity extends AppCompatActivity {
 		binding.emailLink.setOnClickListener(v ->
 				startActivity(new Intent(this, EmailLoginActivity.class)));
 		binding.browseLink.setOnClickListener(v -> {
+            if (SaveLoginActivity.isPending()) { finish(); return; }
 			startActivity(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_GUEST, true));
 			finish();
 		});
@@ -132,6 +133,9 @@ public class StartActivity extends AppCompatActivity {
 				AuthSession.routeSignedIn(this, user);
 				finish();
 				break;
+			case ACCOUNT_DELETING:
+				AuthSession.showDeletingAccountPrompt(this, user);
+				break;
 			default:
 				AuthSession.signOut(this);
 				toast.show(AuthSession.memberMessage(result.outcome));
@@ -145,6 +149,8 @@ public class StartActivity extends AppCompatActivity {
 		if (result.isMember()) {
 			AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
 			finish();
+		} else if (result.outcome == MemberApi.Outcome.ACCOUNT_DELETING) {
+			AuthSession.showDeletingAccountPrompt(this, user);
 		} else if (result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
 			showConsent(true);
 		} else {
@@ -312,8 +318,10 @@ public class StartActivity extends AppCompatActivity {
 			if (result.isMember()) {
 				AuthSession.routeSignedIn(this, user, result.member == null ? null : result.member.nickname);
 				finish();
-			} else if (result.outcome == MemberApi.Outcome.ACCOUNT_DELETING
-					|| result.outcome == MemberApi.Outcome.AUTH_REQUIRED
+			} else if (result.outcome == MemberApi.Outcome.ACCOUNT_DELETING) {
+				showConsent(false);
+				AuthSession.showDeletingAccountPrompt(this, user);
+			} else if (result.outcome == MemberApi.Outcome.AUTH_REQUIRED
 					|| result.outcome == MemberApi.Outcome.PROVIDER_UNSUPPORTED) {
 				AuthSession.signOut(this);
 				showConsent(false);

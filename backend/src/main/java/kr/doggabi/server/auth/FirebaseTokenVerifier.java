@@ -53,7 +53,7 @@ public class FirebaseTokenVerifier implements TokenVerifier {
 		try {
 			FirebaseToken token = auth.verifyIdToken(idToken, true);
 			return new VerifiedToken(token.getUid(), token.getEmail(), token.isEmailVerified(),
-					provider(token.getClaims()), token.getName());
+					provider(token.getClaims()), token.getName(), token.getClaims().get("auth_time") instanceof Number time ? time.longValue() : 0);
 		} catch (FirebaseAuthException e) {
 			AuthErrorCode code = e.getAuthErrorCode();
 			if (code == AuthErrorCode.INVALID_ID_TOKEN || code == AuthErrorCode.EXPIRED_ID_TOKEN
