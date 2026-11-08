@@ -97,6 +97,8 @@ public class NarrationViewModel extends AndroidViewModel
 
     // 화면을 다시 만들 때 되살릴 상태
     public Mode mode = Mode.HIDDEN;
+    /** 장소 상세에서 해설을 열었으면 그 장소 id. 펼친 플레이어에서 뒤로 가면 이 상세로 돌아간다. */
+    public String returnSiteId;
     public int speedIndex;
     public boolean largeTranscript;
     public boolean notificationPermissionAsked;

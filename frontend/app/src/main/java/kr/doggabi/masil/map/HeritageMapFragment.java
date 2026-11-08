@@ -769,6 +769,22 @@ public class HeritageMapFragment extends Fragment {
     }
 
     /**
+     * 해설 플레이어에서 뒤로 왔을 때 해설을 열었던 장소 상세를 보여준다.
+     * 해설은 상세를 열어 둔 채 그 위에 뜨므로, 상세가 열려 있으면 플레이어만 내려 같은 스크롤 위치가 그대로 보인다.
+     */
+    public boolean returnToDetail(String siteId) {
+        if (binding == null) return false;
+        if (siteId.equals(detailSiteId)) {
+            if (requireActivity() instanceof NarrationActivity) ((NarrationActivity) requireActivity()).onPlaceDetailOpened();
+            return true;
+        }
+        List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
+        if (MapSelection.find(all, siteId) == null) return false;
+        openDetail(siteId);
+        return true;
+    }
+
+    /**
      * 하단 '지도' 탭: 목록·상세·미리보기 카드를 닫고 메인 지도 화면으로 돌아간다. 듣던 해설은 미니 플레이어로 계속된다.
      * 선택한 장소는 지우지 않아 도깨비불 탭으로 바로 열 수 있다(카드만 닫기 버튼과 같이 숨긴다).
      */
