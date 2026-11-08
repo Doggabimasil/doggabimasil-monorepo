@@ -240,7 +240,6 @@ public class NarrationViewModel extends AndroidViewModel
 
     private void switchTo(NarrationTopic topic) {
         player.pause();
-        mixer.setTopic(topic);
         currentTopic = topic;
         pendingPlay.request();
         positionMs = 0;
@@ -447,6 +446,9 @@ public class NarrationViewModel extends AndroidViewModel
         // 생성자에서 player를 만들기 전(LOADING 첫 알림)에는 믹서가 아직 없다.
         if (mixer != null) {
             switch (state) {
+                case LOADING:
+                    mixer.setTopic(currentTopic);
+                    break;
                 case PLAYING:
                     mixer.onNarrationPlaying();
                     break;
@@ -458,7 +460,7 @@ public class NarrationViewModel extends AndroidViewModel
                     markCompleted(currentTopic);
                     break;
                 case ERROR:
-                    mixer.stopNow();
+                    mixer.setTopic(null);
                     break;
                 default:
                     break;
