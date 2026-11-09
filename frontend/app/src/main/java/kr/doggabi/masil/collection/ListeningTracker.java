@@ -45,6 +45,15 @@ public final class ListeningTracker {
         active.progress(positionMs, durationMs);
     }
 
+    static synchronized void onBundleProgress(Object session, @Nullable String memberUid, String storyId,
+                                              ListeningBundle bundle, String trackId, long positionMs, long durationMs) {
+        if (session == null || bundle == null || !bundle.storyId.equals(storyId)) return;
+        if (active == null || !active.belongsTo(session, memberUid, storyId)) {
+            active = new ListeningTracker(session, memberUid, storyId);
+        }
+        active.bundleProgress(bundle, trackId, positionMs, durationMs);
+    }
+
     /** 지금 회원 · 이야기의 미저장 청취 기록. 다른 회원 · 다른 이야기 · 끝난 세션이면 null (0%로 본다). */
     @Nullable
     static synchronized ListeningTracker current(@Nullable String memberUid, String storyId) {
@@ -81,6 +90,7 @@ public final class ListeningTracker {
     private final List<long[]> merged = new ArrayList<>();
     private long durationMs;
     private long last = -1;
+    private String lastTrackId, bundleVersion;
     private int generation;
     private boolean saved;
 
@@ -111,6 +121,20 @@ public final class ListeningTracker {
             generation++;
         }
         last = p;
+    }
+
+    synchronized void bundleProgress(ListeningBundle bundle, String trackId, long positionMs, long actualDurationMs) {
+        ListeningBundle.Track track = bundle.track(trackId);
+        if (track == null || actualDurationMs <= 0 || positionMs < 0
+                || Math.abs(actualDurationMs - track.durationMs) > 100) return;
+        if (!bundle.version.equals(bundleVersion)) {
+            merged.clear(); last = -1; lastTrackId = null; generation = 0; saved = false;
+            bundleVersion = bundle.version;
+        }
+        // 인접한 음원의 경계를 넘는 이동도 재생한 것으로 계산하지 않는다.
+        if (!trackId.equals(lastTrackId)) last = -1;
+        lastTrackId = trackId;
+        progress(track.offsetMs + Math.min(positionMs, track.durationMs), bundle.totalDurationMs);
     }
 
     private void add(long start, long end) {

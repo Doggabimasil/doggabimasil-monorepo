@@ -19,7 +19,7 @@ import kr.doggabi.masil.narration.NarrationActivity;
 /**
  * 해설 화면(원섭 · 민섭 파일)이 도감에 알려 주는 연결점. 해설 쪽에는 이 클래스 호출 한 줄씩만 둔다.
  * <ul>
- *   <li>{@link #onNarrationProgress}: NarrationViewModel.onProgress → 고유 청취율 기록</li>
+ *   <li>{@code onBundleProgress}: NarrationViewModel.onProgress → 고유 청취율 기록</li>
  *   <li>{@link #onNarrationSessionEnded}: NarrationViewModel.onCleared → 미저장 청취 기록 정리</li>
  * </ul>
  * 처음 불릴 때 회원 변경 감시(로그아웃 · 다른 회원 · 로그인 → 이전 기록 버림)와
@@ -42,6 +42,17 @@ public final class CollectionHooks {
                                            long positionMs, long durationMs) {
         install(context);
         ListeningTracker.onProgress(session, memberUid(context), storyId, positionMs, durationMs);
+    }
+
+    public static void onBundleProgress(Context context, Object session, String storyId, ListeningBundle bundle,
+                                         String trackId, long positionMs, long durationMs) {
+        install(context);
+        ListeningTracker.onBundleProgress(session, memberUid(context), storyId, bundle, trackId, positionMs, durationMs);
+    }
+
+    public static int percent(Context context, String storyId) {
+        ListeningTracker tracker = ListeningTracker.current(memberUid(context), storyId);
+        return tracker == null ? 0 : tracker.percent();
     }
 
     /** 해설 세션이 끝남 (ViewModel 정리 = 해설 화면을 완전히 닫음). 저장하지 않은 청취 기록은 이어받지 않는다. */

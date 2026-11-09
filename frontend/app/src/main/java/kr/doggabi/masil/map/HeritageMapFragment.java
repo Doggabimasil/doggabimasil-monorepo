@@ -721,7 +721,8 @@ public class HeritageMapFragment extends Fragment {
 
     private void bindPreview(Site site) {
         binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
-        binding.preview.persona.setText(getString(R.string.site_storyteller, site.persona));
+        binding.preview.persona.setText(site.persona);
+        binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
         binding.preview.save.setOnClickListener(v -> savePending(site));
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
@@ -853,6 +854,11 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void renderTopics(@Nullable NarrationViewModel.TopicPlayback playback) {
+        if (binding != null && narration != null) {
+            binding.detail.detailBundleProgress.setText(getString(R.string.collection_bundle_progress,
+                    kr.doggabi.masil.collection.CollectionHooks.percent(requireContext(), narration.story.storyId)));
+        }
+
         if (binding == null) return;
         for (View card : topicCards) {
             NarrationTopic topic = (NarrationTopic) card.getTag();
