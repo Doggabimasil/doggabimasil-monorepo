@@ -42,7 +42,7 @@ final class CollectionErrors {
 
 	/** 처음 모으는데 고유 청취율이 80% 미만이거나 청취 기록이 없음 → 앱은 저장 버튼을 잠근다 (T-COLL-02). */
 	static ApiException notEligible() {
-		return new ApiException(HttpStatus.FORBIDDEN, "COLL_NOT_ELIGIBLE", "해설을 80% 이상 들으면 도감에 담을 수 있어요.");
+		return new ApiException(HttpStatus.FORBIDDEN, "COLL_NOT_ELIGIBLE", "이 장소의 전체 이야기를 80% 이상 들으면 도감에 담을 수 있어요.");
 	}
 
 	static ApiException requestInvalid() {

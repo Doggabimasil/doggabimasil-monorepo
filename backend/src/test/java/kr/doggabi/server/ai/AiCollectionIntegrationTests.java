@@ -109,7 +109,7 @@ class AiCollectionIntegrationTests {
         body.put("saveRequestId",UUID.randomUUID().toString());body.put("storyId",STORY);
         body.put("mode",preview==null?"STORY_ONLY":"WITH_SUMMARY");
         if(preview!=null)body.put("summaryPreviewId",preview);
-        if(listen)body.put("listening",Map.of("durationMs",10000,"segments",List.of(List.of(0,8000))));
+        if(listen)body.put("listening",Map.of("durationMs",1058720,"segments",List.of(List.of(0,846976))));
         return body;
     }
     private JsonNode detail() throws Exception {

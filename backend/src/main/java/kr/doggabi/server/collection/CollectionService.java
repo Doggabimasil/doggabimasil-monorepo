@@ -53,14 +53,16 @@ public class CollectionService {
 	private final AiSummaryBridge bridge;
 	private final TransactionTemplate tx;
 	private final JsonMapper mapper;
+	private final CollectionListeningPolicy listeningPolicy;
 	private final Object saveLock = new Object();
 
 	public CollectionService(CollectionRepository repository, AiSummaryBridge bridge,
-			PlatformTransactionManager transactionManager, JsonMapper mapper) {
+			PlatformTransactionManager transactionManager, JsonMapper mapper, CollectionListeningPolicy listeningPolicy) {
 		this.repository = repository;
 		this.bridge = bridge;
 		this.tx = new TransactionTemplate(transactionManager);
 		this.mapper = mapper;
+		this.listeningPolicy = listeningPolicy;
 	}
 
 	public ListResponse list(Member member) {
@@ -155,7 +157,7 @@ public class CollectionService {
 			String hash, AiSummaryBridge.Preview preview) {
 		// 이미 모은 이야기의 재저장은 다시 들을 필요가 없다 (PRD: 기존 수집 항목은 재청취 불필요).
 		if (repository.acquiredAt(uid, story.storyId()).isEmpty()) {
-			requireEligible(request.listening());
+			requireEligible(story.storyId(), request.listening());
 		}
 		String summaryResult = SUMMARY_NONE;
 		if (preview != null) {
@@ -193,10 +195,11 @@ public class CollectionService {
 	}
 
 	/** 고유 청취율 80% 이상만 처음 저장을 허용한다. 청취 기록이 없으면 저장할 수 없다. */
-	private static void requireEligible(CollectionDtos.Listening listening) {
+	private void requireEligible(String storyId, CollectionDtos.Listening listening) {
 		if (listening == null) {
 			throw CollectionErrors.notEligible();
 		}
+		listeningPolicy.requireCurrentDuration(storyId, listening.durationMs());
 		long covered;
 		try {
 			covered = ListeningCoverage.coveredMs(listening.durationMs(), listening.segments());
