@@ -146,15 +146,23 @@ class CollectionApiTests {
 	private static String withSummary(String saveRequestId, String previewId, boolean replaceConfirmed, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"%s",
-				 "replaceConfirmed":%s,"listening":{"durationMs":10000,"segments":%s}}"""
-				.formatted(saveRequestId, JN, previewId, replaceConfirmed, segments);
+				 "replaceConfirmed":%s,"listening":{"durationMs":1058720,"segments":%s}}"""
+				.formatted(saveRequestId, JN, previewId, replaceConfirmed, bundleSegments(segments));
 	}
 
 	private static String storyOnlyWithId(String saveRequestId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":10000,"segments":%s}}""".formatted(saveRequestId, JN, segments);
+				 "listening":{"durationMs":1058720,"segments":%s}}""".formatted(saveRequestId, JN, bundleSegments(segments));
 	}
+
+    private static String bundleSegments(String segments) {
+        var m = java.util.regex.Pattern.compile("[0-9]+").matcher(segments);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) m.appendReplacement(out, Long.toString(Long.parseLong(m.group()) * 1_058_720L / 10_000L));
+        m.appendTail(out);
+        return out.toString();
+    }
 
 	private int count(String sql) {
 		return jdbc.queryForObject(sql, Integer.class);
@@ -182,7 +190,7 @@ class CollectionApiTests {
 				.contentType(MediaType.APPLICATION_JSON).content(json));
 	}
 
-	/** 음원 10초 중 처음부터 끝까지 들은 저장 요청. */
+	/** 전체 묶음 100% 청취 fixture. 입력 구간은 0~10000 비율로 지정한다. */
 	private static String storyOnly(String storyId) {
 		return listened(storyId, "[[0,10000]]");
 	}
@@ -190,7 +198,7 @@ class CollectionApiTests {
 	private static String listened(String storyId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":10000,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, segments);
+				 "listening":{"durationMs":1058720,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, bundleSegments(segments));
 	}
 
 	@Test
@@ -293,7 +301,7 @@ class CollectionApiTests {
 	void modeDefaultsToStoryOnly() throws Exception {
 		member("t1", "u1", true);
 		save("t1", """
-				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":10000,"segments":[[0,10000]]}}""".formatted(JN))
+				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":1058720,"segments":[[0,1058720]]}}""".formatted(JN))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
 	}
 
@@ -315,6 +323,26 @@ class CollectionApiTests {
 		save("t1", listened(JN, "[[5000,10000],[0,3000]]"))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
 	}
+
+    @Test void basicNarrationAloneNeverUnlocksTheNewCollectionBundle() throws Exception {
+        member("t1", "u1", true);
+        for (String listening : List.of(
+                "{\"durationMs\":201640,\"segments\":[[0,201640]]}",
+                "{\"durationMs\":1058720,\"segments\":[[0,201640],[0,201640],[0,201640]]}")) {
+            save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN+"\",\"listening\":"+listening+"}")
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+        }
+        assertThat(count("SELECT COUNT(*) FROM collection")).isZero();
+    }
+
+    @Test void exactBundleEightyPercentBoundaryIsEnforced() throws Exception {
+        member("t1", "u1", true);
+        for (long covered : new long[]{846975, 846976}) {
+            var response = save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN
+                +"\",\"listening\":{\"durationMs\":1058720,\"segments\":[[0,"+covered+"]]}}");
+            response.andExpect(covered == 846976 ? status().isCreated() : status().isForbidden());
+        }
+    }
 
 	@Test
 	void alreadyCollectedStoryDoesNotNeedListeningAgain() throws Exception {

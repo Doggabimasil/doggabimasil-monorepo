@@ -57,8 +57,8 @@ public final class CollectionDtos {
 	}
 
 	/**
-	 * 청취 기록: 음원 전체 길이와 실제로 재생된 구간 [시작ms, 끝ms] 목록.
-	 * 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 합집합으로 고유 청취율을 다시 계산한다.
+	 * 청취 기록: 장소의 전체 이야기 묶음 길이와 실제로 재생된 구간 [시작ms, 끝ms] 목록.
+	 * 서로 다른 음원은 등록된 offsetMs를 더한 고정 타임라인으로 보낸다. 건너뛴 구간은 넣지 않는다. 서버가 전체 길이와 합집합 청취율을 다시 검사한다.
 	 */
 	public record Listening(Long durationMs, List<List<Long>> segments) {
 	}
