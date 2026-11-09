@@ -90,6 +90,7 @@ public class NarrationViewModel extends AndroidViewModel
     public final PresenceGate presenceGate;
     /** 주제별 해설 목록과 오디오 설정. */
     public final NarrationCatalog catalog;
+    public final kr.doggabi.masil.collection.ListeningBundle collectionBundle;
     public final AudioSettings audioSettings;
     /** 인증 방식과 질문 서버 주소가 구성되어 있는지. 실제 호출 성공과는 구분한다. */
     public final boolean usingServer;
@@ -146,6 +147,7 @@ public class NarrationViewModel extends AndroidViewModel
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         catalog = NarrationCatalog.load(application);
+        collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(application, story.storyId);
         audioSettings = new AudioSettings(application);
         completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
                 .getStringSet("completed", new HashSet<>()));
@@ -480,10 +482,9 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
-        // 도감 청취율은 기본 해설만 센다 (지훈). 주제별 해설은 다른 음원이라 기본 해설 청취로 기록하지 않는다.
-        if (currentTopic == null) {
-            kr.doggabi.masil.collection.CollectionHooks.onNarrationProgress(getApplication(), this, story.storyId, positionMs, durationMs);
-        }
+        kr.doggabi.masil.collection.CollectionHooks.onBundleProgress(getApplication(), this, story.storyId,
+                collectionBundle, currentTopic == null ? story.storyId : currentTopic.narrationId,
+                positionMs, durationMs);
         if (host != null) host.onProgress(positionMs, durationMs);
         publishTopic();
     }

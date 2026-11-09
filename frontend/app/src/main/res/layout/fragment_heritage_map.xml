@@ -85,6 +85,9 @@
         <include android:id="@+id/preview" layout="@layout/item_site_preview" />
     </kr.doggabi.masil.map.SwipeDismissScrollView>
 
+    <include android:id="@+id/detail" layout="@layout/view_site_detail" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
     <FrameLayout android:id="@+id/bottomNav" android:layout_width="0dp" android:layout_height="66dp" android:background="@color/bg_surface"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border_default" />
@@ -111,6 +114,5 @@
         <ImageView android:id="@+id/fireIcon" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginTop="39dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire" android:importantForAccessibility="no" />
         <TextView android:id="@+id/fireLabel" style="@style/MapTabLabel" android:layout_marginTop="94dp" android:layout_gravity="top|center_horizontal" android:text="@string/map_fire_tab" android:importantForAccessibility="no" />
     </FrameLayout>
-    <include android:id="@+id/detail" layout="@layout/view_site_detail" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
