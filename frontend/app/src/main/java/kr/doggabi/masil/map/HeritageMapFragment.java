@@ -356,10 +356,7 @@ public class HeritageMapFragment extends Fragment {
                 ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
         binding.refreshSites.setEnabled(data != null && !data.loading);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
-        // Keep recovery/list navigation available when the map or data fails, without
-        // covering the normal map with development counts and refresh controls.
-        binding.resultBar.setVisibility(mapProblem || model.selection.listMode
-                || (data != null && data.error != null) ? View.VISIBLE : View.GONE);
+        binding.resultBar.setVisibility(View.GONE);
         List<String> notices = new ArrayList<>();
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
@@ -397,13 +394,13 @@ public class HeritageMapFragment extends Fragment {
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
-            if (child != binding.detail.getRoot()) child.setImportantForAccessibility(detailVisible
+            if (child != binding.detail.getRoot() && child != binding.bottomNav && child != binding.fireTab) child.setImportantForAccessibility(detailVisible
                     ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
         if (detailVisible) bindDetail(detailSite);
         if (previewBack != null) previewBack.setEnabled(previewVisible || detailVisible);
         if (selected != null) bindPreview(selected);
-        updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
+        updatePanelDock(previewVisible || detailVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
@@ -617,7 +614,7 @@ public class HeritageMapFragment extends Fragment {
         }
     }
 
-    /** A visible card/player docks to the bar; the raised fire button moves inside it. */
+    /** A visible card, detail, or player docks to the bar; the fire button moves inside it. */
     private void updatePanelDock(boolean docked) {
         ViewGroup.LayoutParams fire = binding.fireTab.getLayoutParams();
         int fireHeight = dp(docked ? 66 : 111);
@@ -721,7 +718,8 @@ public class HeritageMapFragment extends Fragment {
 
     private void bindPreview(Site site) {
         binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
-        binding.preview.persona.setText(getString(R.string.site_storyteller, site.persona));
+        binding.preview.persona.setText(site.persona);
+        binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
         binding.preview.save.setOnClickListener(v -> savePending(site));
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
@@ -803,7 +801,6 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
         binding.detail.detailStart.setEnabled(ready);
-        binding.detail.detailNotice.setText(model.fixture ? R.string.site_detail_dev : R.string.site_detail_notice);
         binding.detail.detailSave.setOnClickListener(v -> savePending(site));
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
@@ -853,6 +850,11 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void renderTopics(@Nullable NarrationViewModel.TopicPlayback playback) {
+        if (binding != null && narration != null) {
+            binding.detail.detailBundleProgress.setText(getString(R.string.collection_bundle_progress,
+                    kr.doggabi.masil.collection.CollectionHooks.percent(requireContext(), narration.story.storyId)));
+        }
+
         if (binding == null) return;
         for (View card : topicCards) {
             NarrationTopic topic = (NarrationTopic) card.getTag();

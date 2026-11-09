@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: doggabi-rag
+Version: 0.1.0
+Summary: Draft single-request grounded RAG worker for Doggabimasil
+Requires-Python: >=3.11
