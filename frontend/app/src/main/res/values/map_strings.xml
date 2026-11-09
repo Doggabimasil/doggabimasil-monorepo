@@ -13,11 +13,11 @@
     <string name="map_my_location">내 위치</string>
     <string name="map_north">북쪽으로 정렬</string>
     <string name="map_setup_title">지도를 준비하고 있어요</string>
-    <string name="map_setup_body">상단의 ‘목록 보기’에서\n유적지를 먼저 살펴볼 수 있어요.</string>
+    <string name="map_setup_body">잠시만 기다려 주세요.</string>
     <string name="map_loading_title">지도를 불러오고 있어요</string>
     <string name="map_loading_body">잠시만 기다려 주세요.</string>
     <string name="map_error_title">지도를 불러오지 못했어요</string>
-    <string name="map_error_body">연결 상태를 확인하거나\n‘목록 보기’로 유적지를 살펴보세요.</string>
+    <string name="map_error_body">연결 상태를 확인한 뒤 다시 시도해 주세요.</string>
     <string name="map_slow_title">지도 연결이 지연되고 있어요</string>
     <string name="map_retry">다시 시도</string>
     <string name="map_search_pending">유적지 검색은 연결 준비 중이에요.</string>

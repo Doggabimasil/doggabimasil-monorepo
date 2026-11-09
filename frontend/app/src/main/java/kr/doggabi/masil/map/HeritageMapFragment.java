@@ -356,10 +356,7 @@ public class HeritageMapFragment extends Fragment {
                 ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
         binding.refreshSites.setEnabled(data != null && !data.loading);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
-        // Keep recovery/list navigation available when the map or data fails, without
-        // covering the normal map with development counts and refresh controls.
-        binding.resultBar.setVisibility(mapProblem || model.selection.listMode
-                || (data != null && data.error != null) ? View.VISIBLE : View.GONE);
+        binding.resultBar.setVisibility(View.GONE);
         List<String> notices = new ArrayList<>();
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
@@ -403,7 +400,7 @@ public class HeritageMapFragment extends Fragment {
         if (detailVisible) bindDetail(detailSite);
         if (previewBack != null) previewBack.setEnabled(previewVisible || detailVisible);
         if (selected != null) bindPreview(selected);
-        updatePanelDock(previewVisible || model.selection.listMode || narrationOverlayInset > 0);
+        updatePanelDock(previewVisible || detailVisible || model.selection.listMode || narrationOverlayInset > 0);
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
@@ -617,7 +614,7 @@ public class HeritageMapFragment extends Fragment {
         }
     }
 
-    /** A visible card/player docks to the bar; the raised fire button moves inside it. */
+    /** A visible card, detail, or player docks to the bar; the fire button moves inside it. */
     private void updatePanelDock(boolean docked) {
         ViewGroup.LayoutParams fire = binding.fireTab.getLayoutParams();
         int fireHeight = dp(docked ? 66 : 111);
