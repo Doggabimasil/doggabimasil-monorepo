@@ -397,7 +397,7 @@ public class HeritageMapFragment extends Fragment {
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
-            if (child != binding.detail.getRoot()) child.setImportantForAccessibility(detailVisible
+            if (child != binding.detail.getRoot() && child != binding.bottomNav && child != binding.fireTab) child.setImportantForAccessibility(detailVisible
                     ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
         if (detailVisible) bindDetail(detailSite);
@@ -804,7 +804,6 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
         binding.detail.detailStart.setEnabled(ready);
-        binding.detail.detailNotice.setText(model.fixture ? R.string.site_detail_dev : R.string.site_detail_notice);
         binding.detail.detailSave.setOnClickListener(v -> savePending(site));
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
