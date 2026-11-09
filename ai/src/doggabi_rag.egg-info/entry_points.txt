@@ -1,0 +1,2 @@
+[console_scripts]
+doggabi-rag-worker = doggabi_rag.worker:main
