@@ -1,12 +1,14 @@
 package kr.doggabi.masil.map;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.PointF;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.NaverMap;
@@ -99,27 +101,44 @@ final class SiteMarkerRenderer {
         flameFrame.addView(image, new FrameLayout.LayoutParams(Math.round(40 * dp), Math.round(36 * dp), Gravity.CENTER));
         frame.addView(flameFrame, new FrameLayout.LayoutParams(flameW, flameH, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
 
-        // Capsule label
-        TextView label = new TextView(context);
-        label.setText(name);
-        label.setTextSize(11);
-        label.setTextColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
-        label.setGravity(Gravity.CENTER);
-        label.setSingleLine(true);
+        // Render flame portion to bitmap
+        frame.measure(
+                View.MeasureSpec.makeMeasureSpec(outerW, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(flameH, View.MeasureSpec.EXACTLY));
+        frame.layout(0, 0, outerW, flameH);
+        Bitmap bmp = Bitmap.createBitmap(outerW, outerH, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        frame.draw(canvas);
+
+        // Capsule: draw background + text directly with Paint (TextView.draw unreliable off-window)
+        int capsuleLeft = (outerW - capsuleW) / 2;
+        int capsuleTop = flameH + gap;
+        android.graphics.RectF rect = new android.graphics.RectF(
+                capsuleLeft, capsuleTop, capsuleLeft + capsuleW, capsuleTop + capsuleH);
+        android.graphics.Paint bgPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        bgPaint.setColor(ContextCompat.getColor(context, R.color.bg_base));
+        canvas.drawRoundRect(rect, capsuleH / 2f, capsuleH / 2f, bgPaint);
+        android.graphics.Paint strokePaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        strokePaint.setStyle(android.graphics.Paint.Style.STROKE);
+        strokePaint.setStrokeWidth(dp);
+        strokePaint.setColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : halo);
+        canvas.drawRoundRect(rect, capsuleH / 2f, capsuleH / 2f, strokePaint);
+        android.graphics.Paint textPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        textPaint.setColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
+        textPaint.setTextSize(11 * context.getResources().getDisplayMetrics().scaledDensity);
+        textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+        android.graphics.Paint.FontMetrics fm = textPaint.getFontMetrics();
+        float textY = capsuleTop + (capsuleH - fm.ascent - fm.descent) / 2f - fm.ascent;
+        // Clip text to capsule width with padding
         int padH = Math.round(8 * dp);
-        label.setPadding(padH, 0, padH, 0);
-        GradientDrawable capsuleBg = new GradientDrawable();
-        capsuleBg.setColor(ContextCompat.getColor(context, R.color.bg_base));
-        capsuleBg.setCornerRadius(capsuleH / 2f);
-        capsuleBg.setStroke(Math.round(dp), selected
-                ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : halo);
-        label.setBackground(capsuleBg);
-        FrameLayout.LayoutParams labelParams = new FrameLayout.LayoutParams(capsuleW, capsuleH, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        frame.addView(label, labelParams);
+        canvas.save();
+        canvas.clipRect(capsuleLeft + padH, capsuleTop, capsuleLeft + capsuleW - padH, capsuleTop + capsuleH);
+        canvas.drawText(name != null ? name : "", capsuleLeft + capsuleW / 2f, textY, textPaint);
+        canvas.restore();
 
         // Anchor at bottom of flame area so the icon tip sits on the map point
         float anchorY = (float) flameH / outerH;
-        return new MarkerIcon(OverlayImage.fromView(frame), outerW, outerH, anchorY);
+        return new MarkerIcon(OverlayImage.fromBitmap(bmp), outerW, outerH, anchorY);
     }
     private static final class MarkerIcon {
         final OverlayImage image;
