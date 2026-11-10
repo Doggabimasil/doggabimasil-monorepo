@@ -10,6 +10,7 @@ from . import _contract as v3
 from ._engine import AnswerEngine, OutputValidationError, _object, parse_generated_json
 from ._retrieval import EmbeddingCache, search
 from .settings import load_settings
+from ._question import clarification
 
 
 PROMPT_VERSION = "jeongneung-grounded-v4.12-persona-sageuk"
@@ -130,6 +131,17 @@ class PlanningAnswerEngine(AnswerEngine):
                          claim_binder=claim_binder, payload_builder=self._answer_payload,
                          validator=self._validate_answer, prompt_version=PROMPT_VERSION,
                          retriever=self._planned_retrieve, site_id=load_settings().site_id)
+
+    def answer(self, question):
+        # The worker rejects recentTurns: never infer an unbound person from titles.
+        clarified = clarification(question, PROMPT_VERSION)
+        if clarified is not None:
+            self.cache.begin_request()
+            self.events = []
+            self.generation_calls = 0
+            self.current_plan = self.original_question = None
+            return clarified
+        return super().answer(question)
 
     def _answer_provider(self, payload, remaining):
         try:
