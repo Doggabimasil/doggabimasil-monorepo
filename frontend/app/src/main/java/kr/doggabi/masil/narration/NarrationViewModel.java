@@ -84,6 +84,7 @@ public class NarrationViewModel extends AndroidViewModel
             this.durationMs = durationMs;
             this.completed = completed;
         }
+    }
 
     public final ConversationLog conversation = new ConversationLog(SystemClock::elapsedRealtime);
     public StoryContent story = StoryContent.jeongneung();
