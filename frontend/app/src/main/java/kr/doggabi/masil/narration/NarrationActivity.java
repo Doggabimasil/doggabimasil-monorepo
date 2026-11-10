@@ -837,6 +837,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         reportButton.setEnabled(!alreadyReported);
         reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
         scrollChatToBottom();
+        if (result.status == AnswerStatus.RATE_LIMITED
+                && ("AI_DAILY_LIMIT".equals(result.errorCode)
+                        || "AI_MONTHLY_LIMIT".equals(result.errorCode))) {
+            QuotaSheetDialog.show(this,
+                    () -> Toast.makeText(this, R.string.quota_pass_unavailable, Toast.LENGTH_SHORT).show(),
+                    null);
+        }
     }
 
     @Override
