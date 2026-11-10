@@ -493,7 +493,7 @@ Top 4 검색 정상
   "url": "https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
-  "상태": "할 일"
+  "상태": "완료"
 }
 ```
 
@@ -511,18 +511,20 @@ Top 4 검색 정상
 
 ## 기준
 
-관련 PRD: COLL01, D03 · <code>docs/prd/</code>의 기능 문서와 <code>common.md</code>.
+관련 PRD: COLL01, D03 · <code>docs/prd/06-collection-integration.md,</code> docs/prd/01-<code>common.md 및 docs/prd/04-ai-rag.md</code>.
 
 이 항목은 AI 구현 범위입니다. 화면·컴포넌트 구현은 프론트엔드 보기에서 관리합니다. API 경로·요청 필드 등 미확정 상세는 연결 실험에서 합의하며 임의로 확정하지 않습니다. 주담당은 민섭, 실제 구현자·검토자·마감일·스프린트는 별도 확정합니다.
 
 ## 실제 진행·검증 결과
 
-미확인. 기초 조사나 DB 설정 완료만으로 이 기능 전체가 완료되었다고 판단하지 않습니다.
+2026-11-10 검토 결과: AI 요약 구현 및 서버 통합 테스트 완료. main 반영을 확인했으며, 실제 회원·운영 RAG·앱 기기 환경의 최종 검증은 남아 있습니다. 요약은 VERIFIED\_FACT\_EXTRACT\_V1 방식으로, 유효 답변의 근거 문장을 최대 3개 발췌하며 별도 LLM 재작성 호출은 하지 않습니다.
 
-- 구현자·검토자:
-- API·데이터 계약:
-- 실제 결과·PR·빌드:
-- 남은 작업·차단 원인:
+- 구현자·검토자: 주담당 민섭. 구현 코드와 main 반영 확인. 별도 검토자·최종 검수 담당은 확인 필요.
+- API·데이터 계약: POST /api/v1/ai/summary-previews 생성, GET /api/v1/ai/summary-previews/\{previewId\} 조회. 현재 회원·문화재·이야기·세션에 속한 전달 완료 답변 중 버전이 유효하고 신고되지 않은 요약 대상만 사용한다. 중복 없는 근거 문장 최대 3개와 연결 출처만 반환한다. 미리보기는 도감·요약을 저장하지 않으며, 최종 저장은 previewId 재검증과 트랜잭션으로 처리한다. 실패 시 이야기만 저장 가능.
+- 실제 결과·PR·빌드: PR #44(2026-11-06 병합) https://github.com/Doggabimasil/doggabimasil-monorepo/pull/44, PR #51(2026-11-07 main 통합) https://github.com/Doggabimasil/doggabimasil-monorepo/pull/51. 2026-11-10 서버 테스트 65개 통과(AiApiTests 40, AiCollectionIntegrationTests 3, CollectionApiTests 22 / 실패·오류·스킵 0). 미리보기 비저장, 저장·조회, 중복 요청, 권한, 신고 후 무효화·부분 저장 방지, 이야기만 저장, 요약 교체를 검증했다. 테스트용 인증·답변과 실제 서비스·DB·MockMvc 기준이다. 실제 Firebase 회원·운영 RAG·앱 기기 검증과 이번 앱 빌드는 미실행.
+- 남은 작업·차단 원인: 실제 Firebase 회원과 운영 RAG를 연결한 앱에서 요약 선택 → 미리보기 → 최종 저장 → 도감 재조회, 선택 해제·취소, 통신 실패 후 이야기만 저장을 확인한다. 요약 문장·출처 품질을 검수하고 검토자·마감일을 확정한다. AI 구현·서버 테스트 완료와 앱 최종 검증 완료를 구분한다.
+
+<p />
 
 ---
 
@@ -682,7 +684,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[AI 대화\\] 답변 신고 접수·보관",
   "url": "https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1060,7 +1063,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[AI 대화\\] 출처 검증·답변 보류",
   "url": "https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1118,7 +1122,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[AI 대화\\] AI 사용량·동시 요청 제한",
   "url": "https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -2789,7 +2794,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "UI": null,
   "작업명": "\\[AI 대화\\] 답변 신고",
   "url": "https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -2857,7 +2863,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "UI": null,
   "작업명": "\\[개인 도감\\] 요약 교체 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d81b0a968cefa0424bd10",
-  "상태": "완료"
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
 }
 ```
 
@@ -4031,7 +4038,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "상태": "완료",
   "작업명": "\\[개인 도감\\] 요약 미리보기·최종 저장·교체와 다시 듣기",
   "url": "https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887",
-  "기능 영역": "도감"
+  "기능 영역": "도감",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
 }
 ```
 
@@ -4987,7 +4995,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "상태": "완료",
   "작업명": "\\[개인 도감\\] 질문 없는 이야기 저장·조회·로그인 복귀",
   "url": "https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d",
-  "기능 영역": "도감"
+  "기능 영역": "도감",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
 }
 ```
 
