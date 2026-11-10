@@ -101,6 +101,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
+    private View answerBubble;
+    private View holdLabelRow;
     private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
@@ -273,6 +275,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         retryButton = findViewById(R.id.retry_button);
         cancelButton = findViewById(R.id.cancel_button);
         reportButton = findViewById(R.id.report_button);
+        answerBubble = findViewById(R.id.answer_bubble);
+        holdLabelRow = findViewById(R.id.hold_label_row);
         voiceRow = findViewById(R.id.voice_row);
         voiceButton = findViewById(R.id.voice_button);
         voiceNote = findViewById(R.id.voice_note);
@@ -836,6 +840,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         boolean alreadyReported = model.isCurrentAnswerReported();
         reportButton.setEnabled(!alreadyReported);
         reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
+        boolean isHold = result.status == AnswerStatus.INSUFFICIENT_EVIDENCE;
+        holdLabelRow.setVisibility(isHold ? View.VISIBLE : View.GONE);
+        answerBubble.setBackground(androidx.core.content.ContextCompat.getDrawable(this,
+                isHold ? R.drawable.bg_bubble_guide_hold : R.drawable.bg_bubble_guide));
         scrollChatToBottom();
         if (result.status == AnswerStatus.RATE_LIMITED
                 && ("AI_DAILY_LIMIT".equals(result.errorCode)
@@ -894,6 +902,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (result != null) {
                 ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
                 ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
+                boolean archiveHold = result.status == AnswerStatus.INSUFFICIENT_EVIDENCE;
+                row.findViewById(R.id.archive_hold_label_row).setVisibility(archiveHold ? View.VISIBLE : View.GONE);
+                row.findViewById(R.id.archive_bubble).setBackground(
+                        androidx.core.content.ContextCompat.getDrawable(this,
+                                archiveHold ? R.drawable.bg_bubble_guide_hold : R.drawable.bg_bubble_guide));
                 if (result.status.hasAnswer()) {
                     LinearLayout sources = row.findViewById(R.id.archive_sources);
                     for (int i = 0; i < result.sources.size(); i++) sources.addView(sourceView(i + 1, result.sources.get(i)));

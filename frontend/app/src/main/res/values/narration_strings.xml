@@ -76,6 +76,7 @@
     <string name="report_success">신고가 접수됐어요</string>
     <string name="report_error_retryable">신고 중 오류가 발생했어요. 다시 시도해 주세요</string>
     <string name="report_error_not_found">신고할 수 없는 답변이에요</string>
+    <string name="answer_hold_label">자료에서 근거를 찾지 못해 답변을 보류했어요</string>
     <string name="quota_sheet_title">무료 질문을 모두 썼어요</string>
     <string name="quota_sheet_body">질문 이용권으로 대화를 이어갈 수 있어요.</string>
     <string name="quota_still_free">현장 해설과 배경 이야기는 횟수 제한 없이 계속 들을 수 있어요</string>
