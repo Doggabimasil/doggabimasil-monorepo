@@ -184,33 +184,62 @@
                     <TextView android:id="@+id/answer_status" style="@style/Doggabi.Text.Caption11"
                         android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="4dp" android:accessibilityLiveRegion="polite" />
-                    <FrameLayout
+                    <LinearLayout
+                        android:id="@+id/answer_bubble"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:background="@drawable/bg_bubble_guide"
                         android:minHeight="40dp"
+                        android:orientation="vertical"
                         android:paddingHorizontal="14dp"
                         android:paddingVertical="10dp">
 
-                        <com.google.android.material.progressindicator.CircularProgressIndicator
-                            android:id="@+id/sending_indicator"
+                        <!-- Figma Voice/ChatBubble GuideHold: 근거 부족 답변 보류 레이블 -->
+                        <LinearLayout
+                            android:id="@+id/hold_label_row"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:indeterminate="true"
-                            android:visibility="gone"
-                            app:indicatorColor="@color/narration_accent_dokkaebi"
-                            app:indicatorSize="20dp"
-                            app:trackThickness="2dp" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="6dp"
+                            android:visibility="gone">
+                            <View
+                                android:layout_width="6dp"
+                                android:layout_height="6dp"
+                                android:background="@drawable/ic_dot_hold" />
+                            <TextView
+                                android:id="@+id/hold_label_text"
+                                style="@style/Doggabi.Text.Caption11"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:textColor="@color/accent_lantern"
+                                android:text="@string/answer_hold_label" />
+                        </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/answer_text" android:textIsSelectable="true"
-                            style="@style/Doggabi.Text.Body14"
+                        <FrameLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            tools:text="[모의 답변] 질문에 대한 답변이 여기에 표시됩니다." />
-                    </FrameLayout>
+                            android:minHeight="20dp">
+                            <com.google.android.material.progressindicator.CircularProgressIndicator
+                                android:id="@+id/sending_indicator"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                android:indeterminate="true"
+                                android:visibility="gone"
+                                app:indicatorColor="@color/narration_accent_dokkaebi"
+                                app:indicatorSize="20dp"
+                                app:trackThickness="2dp" />
+                            <TextView
+                                android:id="@+id/answer_text" android:textIsSelectable="true"
+                                style="@style/Doggabi.Text.Body14"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                tools:text="[모의 답변] 질문에 대한 답변이 여기에 표시됩니다." />
+                        </FrameLayout>
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/source_row"

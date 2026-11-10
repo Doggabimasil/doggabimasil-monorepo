@@ -356,7 +356,7 @@ public class HeritageMapFragment extends Fragment {
                 ? getString(R.string.site_loading) : data.response == null ? getString(R.string.site_count_unavailable) : getString(R.string.site_count, visibleSites.size()));
         binding.refreshSites.setEnabled(data != null && !data.loading);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
-        binding.resultBar.setVisibility(View.GONE);
+        binding.resultBar.setVisibility(data != null && (!data.loading || data.response != null) ? View.VISIBLE : View.GONE);
         List<String> notices = new ArrayList<>();
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
