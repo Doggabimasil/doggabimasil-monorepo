@@ -402,8 +402,8 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 현재 답변을 지정한 사유로 신고한다. 이미 신고됐거나 진행 중이면 무시한다. */
     public void submitReport(String reason) {
-        if (lastResult == null || lastResult.requestId == null) return;
-        String answerId = lastResult.requestId;
+        if (lastResult == null || lastResult.answerId == null) return;
+        String answerId = lastResult.answerId;
         if (reportedAnswerIds.contains(answerId)) {
             if (host != null) host.onReported(answerId);
             return;
@@ -430,8 +430,8 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 현재 답변이 이미 신고 완료됐는지. */
     public boolean isCurrentAnswerReported() {
-        return lastResult != null && lastResult.requestId != null
-                && reportedAnswerIds.contains(lastResult.requestId);
+        return lastResult != null && lastResult.answerId != null
+                && reportedAnswerIds.contains(lastResult.answerId);
     }
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */

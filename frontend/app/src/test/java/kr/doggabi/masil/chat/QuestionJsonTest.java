@@ -48,6 +48,8 @@ public class QuestionJsonTest {
     public void answeredViewNeedsReceiptAndIsVoiceCandidate() throws Exception {
         QuestionResult r = QuestionJson.fromView(REQUEST, view("DELIVERY_PENDING", result("ANSWERED", true)));
         assertEquals(AnswerStatus.ANSWERED, r.status);
+        assertEquals("66666666-6666-4666-8666-666666666666", r.answerId);
+        assertFalse(r.answerId.equals(r.requestId));
         assertTrue(r.needsReceipt());
         assertTrue(r.voiceEligible);
         assertEquals("국사편찬위원회", r.sources.get(0).publisher);
@@ -66,6 +68,7 @@ public class QuestionJsonTest {
     public void completedViewDoesNotSendAnotherReceipt() throws Exception {
         QuestionResult r = QuestionJson.fromView(REQUEST, view("COMPLETED", result("PARTIAL", true)));
         assertEquals(AnswerStatus.PARTIAL, r.status);
+        assertEquals("66666666-6666-4666-8666-666666666666", r.answerId);
         assertFalse(r.needsReceipt());
     }
 
@@ -87,4 +90,26 @@ public class QuestionJsonTest {
         assertEquals(AnswerStatus.RATE_LIMITED, QuestionJson.fromFailure(REQUEST, 429, "").status);
         assertEquals(AnswerStatus.AUTH_REQUIRED, QuestionJson.fromFailure(REQUEST, 401, null).status);
     }
+    @Test
+    public void absentAnswerIdNeverFallsBackToQuestionId() throws Exception {
+        JSONObject v = view("COMPLETED", result("ANSWERED", true));
+        v.getJSONObject("result").remove("answerId");
+        QuestionResult r = QuestionJson.fromView(REQUEST, v);
+        assertNull(r.answerId);
+        assertEquals("44444444-4444-4444-8444-444444444444", r.requestId);
+    }
+
+    @Test
+    public void reportConflictRequiresConfirmedDuplicate() {
+        assertTrue(QuestionJson.reportAccepted(200, "{\"state\":\"RECEIVED\"}"));
+        String duplicate = "{\"error\":{\"code\":\"AI_ANSWER_ALREADY_REPORTED\"}}";
+        assertTrue(QuestionJson.reportAccepted(409, duplicate));
+        assertFalse(QuestionJson.reportAccepted(500, duplicate));
+        assertFalse(QuestionJson.reportAccepted(409,
+                "{\"error\":{\"code\":\"AI_REQUEST_ID_REUSED\"}}"));
+        for (String invalid : new String[]{null, "", "not json", "{}", "{\"error\":null}"}) {
+            assertFalse(QuestionJson.reportAccepted(409, invalid));
+        }
+    }
+
 }
