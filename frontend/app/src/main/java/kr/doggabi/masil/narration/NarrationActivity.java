@@ -97,6 +97,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private LinearLayout sourceList;
     private MaterialButton retryButton;
     private MaterialButton cancelButton;
+    private View reportButton;
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
@@ -181,8 +182,18 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
         findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
-        findViewById(R.id.report_button).setOnClickListener(v ->
-                Toast.makeText(this, R.string.answer_report_pending, Toast.LENGTH_SHORT).show());
+        reportButton.setOnClickListener(v -> {
+            if (model.isCurrentAnswerReported()) {
+                Toast.makeText(this, R.string.report_already_reported, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            kr.doggabi.masil.chat.QuestionResult r = model.getLastResult();
+            if (r == null || r.requestId == null) return;
+            String preview = r.text;
+            String sourceLabel = (!r.sources.isEmpty())
+                    ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
+            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(reason));
+        });
         sendButton.setOnClickListener(v -> onSend());
         questionInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_SEND) return false;
@@ -261,6 +272,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         sourceList = findViewById(R.id.source_list);
         retryButton = findViewById(R.id.retry_button);
         cancelButton = findViewById(R.id.cancel_button);
+        reportButton = findViewById(R.id.report_button);
         voiceRow = findViewById(R.id.voice_row);
         voiceButton = findViewById(R.id.voice_button);
         voiceNote = findViewById(R.id.voice_note);
@@ -821,7 +833,24 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
+        boolean alreadyReported = model.isCurrentAnswerReported();
+        reportButton.setEnabled(!alreadyReported);
+        reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
         scrollChatToBottom();
+    }
+
+    @Override
+    public void onReported(String answerId) {
+        Toast.makeText(this, R.string.report_success, Toast.LENGTH_SHORT).show();
+        reportButton.setEnabled(false);
+        reportButton.setAlpha(0.45f);
+    }
+
+    @Override
+    public void onReportFailed(boolean retryable) {
+        Toast.makeText(this,
+                retryable ? R.string.report_error_retryable : R.string.report_error_not_found,
+                Toast.LENGTH_SHORT).show();
     }
 
     @Override public void onConversationCleared() {

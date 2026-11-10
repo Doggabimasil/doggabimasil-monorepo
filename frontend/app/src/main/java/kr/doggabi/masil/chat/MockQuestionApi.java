@@ -49,6 +49,11 @@ public final class MockQuestionApi implements QuestionApi {
     public void closeSession(String sessionId) {
     }
 
+    @Override
+    public void report(String answerId, String reason, String clientReportId, ReportCallback callback) {
+        scheduler.schedule(callback::onReported, DELAY_MS);
+    }
+
     private static QuestionResult respond(QuestionRequest request) {
         String id = request.clientRequestId;
         String q = request.question;

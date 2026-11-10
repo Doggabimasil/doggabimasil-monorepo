@@ -223,6 +223,34 @@ public final class HttpQuestionApi implements QuestionApi {
         });
     }
 
+    @Override
+    public void report(String answerId, String reason, String clientReportId, ReportCallback callback) {
+        executor.execute(() -> {
+            try {
+                String body = new JSONObject()
+                        .put("clientReportId", clientReportId)
+                        .put("answerId", answerId)
+                        .put("reason", reason)
+                        .toString();
+                Response r = request("POST", PREFIX + "/reports", body);
+                if (r.ok()) {
+                    main.post(callback::onReported);
+                } else if (r.code == 409) {
+                    // 같은 answerId 중복 신고 → 이미 접수된 것으로 처리한다.
+                    main.post(callback::onReported);
+                } else if (r.code == 404) {
+                    main.post(() -> callback.onReportFailed(false));
+                } else {
+                    main.post(() -> callback.onReportFailed(r.code >= 500));
+                }
+            } catch (IOException e) {
+                main.post(() -> callback.onReportFailed(true));
+            } catch (JSONException e) {
+                main.post(() -> callback.onReportFailed(false));
+            }
+        });
+    }
+
     private Response request(String method, String path, String json) throws IOException {
         return request(method, path, json, () -> true);
     }

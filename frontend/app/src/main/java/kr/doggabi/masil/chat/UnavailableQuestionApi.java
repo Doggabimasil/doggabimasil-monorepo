@@ -16,4 +16,7 @@ public final class UnavailableQuestionApi implements QuestionApi {
     }
     @Override public void acknowledge(QuestionResult result) { }
     @Override public void closeSession(String sessionId) { }
+    @Override public void report(String answerId, String reason, String clientReportId, ReportCallback callback) {
+        scheduler.schedule(() -> callback.onReportFailed(false), 0);
+    }
 }
