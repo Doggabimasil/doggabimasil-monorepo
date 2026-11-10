@@ -128,7 +128,7 @@ final class SiteMarkerRenderer {
         textPaint.setTextSize(11 * context.getResources().getDisplayMetrics().scaledDensity);
         textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
         android.graphics.Paint.FontMetrics fm = textPaint.getFontMetrics();
-        float textY = capsuleTop + (capsuleH - fm.ascent - fm.descent) / 2f - fm.ascent;
+        float textY = capsuleTop + capsuleH / 2f - (fm.ascent + fm.descent) / 2f;
         // Clip text to capsule width with padding
         int padH = Math.round(8 * dp);
         canvas.save();
