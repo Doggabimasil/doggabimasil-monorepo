@@ -22,11 +22,28 @@
             <TextView android:id="@+id/archive_status" style="@style/Doggabi.Text.Caption11"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" />
-            <TextView android:id="@+id/archive_answer" style="@style/Doggabi.Text.Body14"
+            <LinearLayout
+                android:id="@+id/archive_bubble"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:background="@drawable/bg_bubble_guide"
-                android:paddingHorizontal="14dp" android:paddingVertical="10dp"
-                android:textIsSelectable="true" />
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp" android:paddingVertical="10dp">
+                <LinearLayout
+                    android:id="@+id/archive_hold_label_row"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal"
+                    android:layout_marginBottom="6dp" android:visibility="gone">
+                    <View android:layout_width="6dp" android:layout_height="6dp"
+                        android:background="@drawable/ic_dot_hold" />
+                    <TextView style="@style/Doggabi.Text.Caption11"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:textColor="@color/accent_lantern"
+                        android:text="@string/answer_hold_label" />
+                </LinearLayout>
+                <TextView android:id="@+id/archive_answer" style="@style/Doggabi.Text.Body14"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textIsSelectable="true" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/archive_sources" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="4dp"
                 android:orientation="vertical" />

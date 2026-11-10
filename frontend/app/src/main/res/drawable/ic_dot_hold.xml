@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 근거 부족 답변 보류 버블 내 점 아이콘 (Figma: Voice/ChatBubble GuideHold dot) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/accent_lantern" />
+    <size android:width="6dp" android:height="6dp" />
+</shape>

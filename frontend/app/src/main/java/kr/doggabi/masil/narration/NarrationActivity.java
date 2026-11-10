@@ -97,9 +97,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private LinearLayout sourceList;
     private MaterialButton retryButton;
     private MaterialButton cancelButton;
+    private View reportButton;
     private View voiceRow;
     private MaterialButton voiceButton;
     private TextView voiceNote;
+    private View answerBubble;
+    private View holdLabelRow;
     private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
@@ -181,8 +184,18 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
         findViewById(R.id.question_close).setOnClickListener(v -> closeQuestion());
-        findViewById(R.id.report_button).setOnClickListener(v ->
-                Toast.makeText(this, R.string.answer_report_pending, Toast.LENGTH_SHORT).show());
+        reportButton.setOnClickListener(v -> {
+            if (model.isCurrentAnswerReported()) {
+                Toast.makeText(this, R.string.report_already_reported, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            kr.doggabi.masil.chat.QuestionResult r = model.getLastResult();
+            if (r == null || r.requestId == null) return;
+            String preview = r.text;
+            String sourceLabel = (!r.sources.isEmpty())
+                    ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
+            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(reason));
+        });
         sendButton.setOnClickListener(v -> onSend());
         questionInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId != EditorInfo.IME_ACTION_SEND) return false;
@@ -261,6 +274,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         sourceList = findViewById(R.id.source_list);
         retryButton = findViewById(R.id.retry_button);
         cancelButton = findViewById(R.id.cancel_button);
+        reportButton = findViewById(R.id.report_button);
+        answerBubble = findViewById(R.id.answer_bubble);
+        holdLabelRow = findViewById(R.id.hold_label_row);
         voiceRow = findViewById(R.id.voice_row);
         voiceButton = findViewById(R.id.voice_button);
         voiceNote = findViewById(R.id.voice_note);
@@ -821,7 +837,35 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
+        boolean alreadyReported = model.isCurrentAnswerReported();
+        reportButton.setEnabled(!alreadyReported);
+        reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
+        boolean isHold = result.status == AnswerStatus.INSUFFICIENT_EVIDENCE;
+        holdLabelRow.setVisibility(isHold ? View.VISIBLE : View.GONE);
+        answerBubble.setBackground(androidx.core.content.ContextCompat.getDrawable(this,
+                isHold ? R.drawable.bg_bubble_guide_hold : R.drawable.bg_bubble_guide));
         scrollChatToBottom();
+        if (result.status == AnswerStatus.RATE_LIMITED
+                && ("AI_DAILY_LIMIT".equals(result.errorCode)
+                        || "AI_MONTHLY_LIMIT".equals(result.errorCode))) {
+            QuotaSheetDialog.show(this,
+                    () -> Toast.makeText(this, R.string.quota_pass_unavailable, Toast.LENGTH_SHORT).show(),
+                    null);
+        }
+    }
+
+    @Override
+    public void onReported(String answerId) {
+        Toast.makeText(this, R.string.report_success, Toast.LENGTH_SHORT).show();
+        reportButton.setEnabled(false);
+        reportButton.setAlpha(0.45f);
+    }
+
+    @Override
+    public void onReportFailed(boolean retryable) {
+        Toast.makeText(this,
+                retryable ? R.string.report_error_retryable : R.string.report_error_not_found,
+                Toast.LENGTH_SHORT).show();
     }
 
     @Override public void onConversationCleared() {
@@ -858,6 +902,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (result != null) {
                 ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
                 ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
+                boolean archiveHold = result.status == AnswerStatus.INSUFFICIENT_EVIDENCE;
+                row.findViewById(R.id.archive_hold_label_row).setVisibility(archiveHold ? View.VISIBLE : View.GONE);
+                row.findViewById(R.id.archive_bubble).setBackground(
+                        androidx.core.content.ContextCompat.getDrawable(this,
+                                archiveHold ? R.drawable.bg_bubble_guide_hold : R.drawable.bg_bubble_guide));
                 if (result.status.hasAnswer()) {
                     LinearLayout sources = row.findViewById(R.id.archive_sources);
                     for (int i = 0; i < result.sources.size(); i++) sources.addView(sourceView(i + 1, result.sources.get(i)));

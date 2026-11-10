@@ -81,6 +81,10 @@ public class QuestionControllerTest {
             closedSessions.add(sessionId);
         }
 
+        @Override
+        public void report(String answerId, String reason, String clientReportId, ReportCallback callback) {
+        }
+
         void respond(int index, AnswerStatus status) {
             callbacks.get(index).onResult(
                     QuestionResult.of(requests.get(index).clientRequestId, status, "text"));

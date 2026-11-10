@@ -19,6 +19,13 @@ public interface QuestionApi {
         String requestId();
     }
 
+    interface ReportCallback {
+        /** 접수 성공 또는 이미 신고됨(409). 메인 스레드에서 호출한다. */
+        void onReported();
+        /** 네트워크 오류·서버 오류. retryable이면 같은 clientReportId로 재전송할 수 있다. */
+        void onReportFailed(boolean retryable);
+    }
+
     Call ask(QuestionRequest request, Callback callback);
 
     /** 글자·출처를 표시할 수 있게 된 뒤 보낸다. 같은 deliveryId 재전송은 서버가 중복 차감하지 않는다. */
@@ -26,4 +33,7 @@ public interface QuestionApi {
 
     /** 이야기·계정 전환이나 화면 종료 때 세션 원문을 폐기하도록 알린다. 반복해도 된다. */
     void closeSession(String sessionId);
+
+    /** reason: "wrong_fact"|"no_source"|"inappropriate"|"etc". 같은 clientReportId 재전송은 서버가 중복 처리한다. */
+    void report(String answerId, String reason, String clientReportId, ReportCallback callback);
 }
