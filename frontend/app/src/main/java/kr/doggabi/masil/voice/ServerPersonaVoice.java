@@ -39,22 +39,38 @@ public final class ServerPersonaVoice implements AnswerVoice.PersonaSource {
     @Override
     public Runnable fetch(String siteId, String text, long timeoutMs, Callback callback) {
         AtomicBoolean cancelled = new AtomicBoolean();
+        AtomicBoolean delivered = new AtomicBoolean();
+        Runnable timeout = () -> {
+            if (!cancelled.get() && delivered.compareAndSet(false, true)) {
+                cancelled.set(true);
+                api.cancel();
+                callback.onUnavailable("TIMEOUT");
+            }
+        };
+        main.postDelayed(timeout, Math.max(1, timeoutMs));
         long deadline = SystemClock.elapsedRealtime() + timeoutMs;
         FirebaseUser user = AuthSession.currentUser(context);
         if (user == null) {
             main.post(() -> {
-                if (!cancelled.get()) callback.onUnavailable("SIGNED_OUT");
+                if (!cancelled.get() && delivered.compareAndSet(false, true)) {
+                    main.removeCallbacks(timeout);
+                    callback.onUnavailable("SIGNED_OUT");
+                }
             });
-            return () -> cancelled.set(true);
+            return () -> { cancelled.set(true); main.removeCallbacks(timeout); };
         }
         user.getIdToken(false).addOnCompleteListener(task -> {
-            if (cancelled.get()) return;
+            if (cancelled.get() || delivered.get()) return;
             String token = task.isSuccessful() && task.getResult() != null ? task.getResult().getToken() : null;
             if (token == null) {
-                callback.onUnavailable("TOKEN_UNAVAILABLE");
+                if (delivered.compareAndSet(false, true)) {
+                    main.removeCallbacks(timeout);
+                    callback.onUnavailable("TOKEN_UNAVAILABLE");
+                }
                 return;
             }
             executor.execute(() -> {
+                if (cancelled.get() || delivered.get()) return;
                 long remaining = deadline - SystemClock.elapsedRealtime();
                 byte[] wav = null;
                 String failure = null;
@@ -72,7 +88,9 @@ public final class ServerPersonaVoice implements AnswerVoice.PersonaSource {
                 byte[] audio = wav;
                 String reason = failure;
                 main.post(() -> {
-                    if (cancelled.get()) return;
+                    if (cancelled.get() || delivered.get()) return;
+                    if (!delivered.compareAndSet(false, true)) return;
+                    main.removeCallbacks(timeout);
                     if (audio != null) callback.onAudio(audio);
                     else callback.onUnavailable(reason);
                 });
@@ -80,6 +98,7 @@ public final class ServerPersonaVoice implements AnswerVoice.PersonaSource {
         });
         return () -> {
             cancelled.set(true);
+            main.removeCallbacks(timeout);
             api.cancel();
         };
     }

@@ -1,0 +1,93 @@
+{
+  "contentVersion": "jeongneung-collection-v1-c7acc1859954a570",
+  "siteId": "JEONGNEUNG",
+  "storyId": "JEONGNEUNG-01",
+  "files": {
+    "index": "index.sqlite3",
+    "corpus": "corpus.json",
+    "catalog": "catalog.json",
+    "manifest": "manifest.json"
+  },
+  "sha256": {
+    "corpus.json": "5d3b2dbe3d21d044b69a31a8ce9def8f3e89da1fbf032f452cc5c6a2c00ffb13",
+    "index.sqlite3": "34f7b87888d801be17dd18c73c2e401e6e71bfc3c71f835bdc9784df677a10ea",
+    "catalog.json": "90aae4ba1814f27c6a3ed1e6fdc943608f62f16a4486d58a961d87e287945ce9",
+    "manifest.json": "bde71740effa97383fd54d26770dee12cb1ec8fb99178865d4d8457a32e994f6"
+  },
+  "scope": "internal_integration_only",
+  "approvedForProduction": false,
+  "credits": {
+    "dataCollectionAndExpansion": [
+      "민섭",
+      "예림"
+    ],
+    "meaning": "자료 수집·보강 기여 표시이며 개별 저작권·이용 허가를 주장하지 않음"
+  },
+  "mapping": {
+    "synthetic": false,
+    "canonicalStoryId": "JEONGNEUNG-01",
+    "actualTeamStoryRegistered": false,
+    "note": "첫 출시 도감과 동일한 이야기 ID. 별도 내부 통합 DB에 stories 행을 검증해 등록해야 하며 운영 콘텐츠·권리 승인을 뜻하지 않음."
+  },
+  "rights": {
+    "clearedForProduction": false,
+    "sourceProductionUseApproved": false,
+    "note": "출처 공개 페이지 확인과 내부 실험 검증은 운영 공개·권리 승인을 대신하지 않음. 공개 저장소 배포 금지."
+  },
+  "runtime": {
+    "package": "doggabi-rag",
+    "packageVersion": "0.1.0",
+    "internalDevelopmentOverrideRequired": true,
+    "backendExperimentalModeRequired": true,
+    "executionScope": "local_experiment_only",
+    "embeddingModel": "gemini-embedding-2",
+    "dimensions": 768,
+    "retrievalTopK": 4,
+    "deadlineSeconds": 15
+  },
+  "counts": {
+    "documents": 37,
+    "chunks": 37,
+    "sources": 27,
+    "anchors": 106
+  },
+  "bytes": {
+    "corpus.json": 90454,
+    "index.sqlite3": 331776,
+    "catalog.json": 70546,
+    "manifest.json": 38302
+  },
+  "sourcePayloadSha256": {
+    "corpus.json": "d9d9f4f40479b90878732fc551836d75659c5e22e4de9f95242740f30d54982b",
+    "index.sqlite3": "55536d9a0ee3b735a6b526e9d13afdc037ff83a032df42988c131995fd88de45",
+    "catalog.json": "df1333284ab5d90342e87f0363583e8062967d1afe4b931fcded5842f4ccbdd7",
+    "manifest.json": "aff8d2442de3b8c660c3b6b0543545dce750ed6b3ab3b4dfa3a769d87a283fe5"
+  },
+  "derivation": {
+    "parentContentVersion": "jeongneung-expanded-v3-b936cc946802bd8a",
+    "preserved": [
+      "document/source/chunk/anchor IDs",
+      "knowledge bodies and constraints",
+      "claim/evidence mappings",
+      "all vector bytes",
+      "review dates and false production/rights approvals"
+    ],
+    "changed": [
+      "canonical collection story mapping",
+      "content/index/embed version metadata only",
+      "packaging metadata and SQLite vacuum"
+    ]
+  },
+  "verification": {
+    "defaultUnapprovedContentRejected": true,
+    "installedSettingsAcceptedWithExplicitInternalOverride": true,
+    "sqliteIntegrity": "ok",
+    "foreignKeyViolations": 0,
+    "eligibleChunks": 37,
+    "readOnlyTop4Returned": 4,
+    "sourceSemanticRecordsAndVectorsUnchanged": true,
+    "liveModelCalls": 0,
+    "credentialsAccessed": false,
+    "qualityEvaluationPerformed": false
+  }
+}
