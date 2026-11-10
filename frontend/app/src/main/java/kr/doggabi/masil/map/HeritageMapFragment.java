@@ -372,17 +372,29 @@ public class HeritageMapFragment extends Fragment {
         else if (mapProblem) binding.mapStatus.setVisibility(View.VISIBLE);
         else if (map != null && map.isLoaded()) binding.mapStatus.setVisibility(View.GONE);
         binding.siteList.removeAllViews();
-        if (model.selection.listMode) for (Site site : visibleSites) {
-            ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
-            row.name.setText(site.name); row.persona.setText(getString(R.string.site_storyteller, site.persona));
-            row.category.setText(site.categoryLabel()); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
-            row.getRoot().setContentDescription(site.name + ", " + site.categoryLabel() + ", " + site.persona);
-            row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
-            binding.siteList.addView(row.getRoot());
+        if (model.selection.listMode) {
+            boolean searchEmpty = !model.selection.query.isEmpty() && visibleSites.isEmpty()
+                    && data != null && !data.loading && data.response != null && !all.isEmpty();
+            if (searchEmpty) {
+                TextView header = (TextView) getLayoutInflater()
+                        .inflate(R.layout.item_search_empty_header, binding.siteList, false);
+                header.setText(getString(R.string.site_search_no_results, model.selection.query));
+                binding.siteList.addView(header);
+            }
+            for (Site site : (searchEmpty ? all : visibleSites)) {
+                ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
+                row.name.setText(site.name); row.persona.setText(SiteArtwork.subtitle(site));
+                row.category.setText(SiteArtwork.address(site.siteId)); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
+                row.getRoot().setContentDescription(site.name + ", " + SiteArtwork.subtitle(site));
+                row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
+                binding.siteList.addView(row.getRoot());
+            }
         }
         boolean empty = data != null && !data.loading && visibleSites.isEmpty();
-        binding.dataEmpty.setVisibility(empty && (model.selection.listMode || !mapProblem) ? View.VISIBLE : View.GONE);
-        if (empty) binding.dataEmpty.setText(data.response == null ? errorMessage(data)
+        boolean searchSuggestionsShown = model.selection.listMode && !model.selection.query.isEmpty()
+                && data != null && !data.loading && data.response != null && !all.isEmpty();
+        binding.dataEmpty.setVisibility(empty && !searchSuggestionsShown && (model.selection.listMode || !mapProblem) ? View.VISIBLE : View.GONE);
+        if (empty && !searchSuggestionsShown) binding.dataEmpty.setText(data.response == null ? errorMessage(data)
                 : getString(all.isEmpty() ? R.string.site_empty : R.string.site_no_results));
         Site selected = MapSelection.find(visibleSites, model.selection.candidateSiteId);
         Site detailSite = MapSelection.find(all, detailSiteId);
