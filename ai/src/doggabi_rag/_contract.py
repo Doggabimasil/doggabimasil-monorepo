@@ -7,9 +7,10 @@ import re
 
 from ._engine import OutputValidationError, _object
 from .settings import load_settings
+from . import _persona
 
 
-PROMPT_VERSION = "jeongneung-grounded-v3.2-persona-sageuk"
+PROMPT_VERSION = "jeongneung-grounded-v3.3-persona-guards"
 _settings = load_settings()
 DB = _settings.index_path
 CORPUS = _settings.corpus_path
@@ -25,6 +26,8 @@ scope는 주제 범위이고 support는 근거 유무다. 정릉·신덕왕후�
 facts와 limitations의 합계는 한국어 최대 3문장이다. 원소 하나는 문장 하나다. facts는 SUPPORTED 요구만 참조하고 모든 지원 요구를 빠짐없이 설명한다. limitations는 미지원 요구만 참조하고 확인할 수 없는 부분을 짧게 안내한다. 질문이 요구한 핵심에 먼저 답하고 문장 수를 무관한 사실로 채우지 않는다.
 각 fact에는 선택한 근거의 chunk_id/anchor_id만 citations로 적는다. source_id, URL, 제목, 인용문을 생성하지 않는다. 프로그램이 anchor에 검수된 모든 출처와 정확한 근거 구절을 붙인다. 하나의 문장에 여러 사실이 있으면 각각을 뒷받침하는 anchor를 모두 선택한다. locator 종류 anchor는 확인된 기사 날짜·위치 식별용이며 새로운 사건이나 동기를 추론하지 않는다.
 여러 시점·차이를 물으면 각각 설명한다. 잘못된 연도·경로·관계를 바로잡을 때는 올바른 사실과 자료에 있는 오해의 배경(원래 계획과 실제 결과, 최초 조성과 후대 추존, 비교 선례와 실제 사건)을 짧게 구별한다. 출처 이견이 확인된 사실은 설명하되 어느 한 연대를 확정하지 않는다. 구조·의미를 물으면 단순 명칭·위치만으로 대체하지 않는다."""
+
+SYSTEM += "\n" + _persona.INSTRUCTION
 
 
 def obj(properties):
@@ -135,6 +138,9 @@ def _sentence(text):
     if (not isinstance(text, str) or not 1 <= len(text.strip()) <= 700 or "\n" in text
             or len(re.findall(r"[.!?。！？]+", text)) > 1 or re.search(r"https?://", text)):
         raise OutputValidationError("Invalid single sentence")
+    problem = _persona.violation(text)
+    if problem:
+        raise OutputValidationError(problem)
     return text.strip()
 
 
@@ -304,7 +310,7 @@ def validate_output(value, matches, question):
                                bool(re.search(r"(?<!니)다[.!?]?$", s["text"])) for s in result_sentences
                                if s["kind"] == "fact"),
                            "generated_items_split_into_sentences": split_facts + split_limits,
-                           "limitation_render_version": "reviewed-scope-v2-sageuk",
+                           "limitation_render_version": "reviewed-scope-v3-persona",
                            "question_span_coverage_valid": True, "semantic_entailment": "pending_independent_review",
                            "question_requirement_semantics": "pending_independent_review"}}
 
@@ -320,4 +326,4 @@ def render_limitation_text(status, scopes, generated_text):
         raise OutputValidationError("Invalid single sentence")
     if scopes and all(scope == "OUT_OF_SCOPE" for scope in scopes):
         return "이 부분은 지금 들려드리는 정릉 역사 이야기의 범위를 벗어나옵니다."
-    return "제공된 검수 자료로는 이 부분을 확인할 수 없사옵니다."
+    return "이 부분은 제가 확실히 말씀드리기 어렵사옵니다."

@@ -4,7 +4,7 @@ import json
 import re
 from . import _contract
 from ._engine import AnswerEngine, parse_generated_json
-from ._hybrid import search_hybrid
+from ._hybrid import search_hybrid, search_lexical
 from .provider import ANSWER_MODEL, post
 from ._question import clarification
 
@@ -44,7 +44,7 @@ SCHEMA = {
         },
     },
 }
-PROMPT_VERSION = "compact-hybrid-v2.3"
+PROMPT_VERSION = "compact-hybrid-v2.4-persona-guards"
 
 POLARITY_ONLY = re.compile(
     r"^(?:아니옵니다|그렇사옵니다|맞사옵니다|아닙니다|그렇습니다|맞습니다|아니요|네|예)[.!?。！？]?$"
@@ -64,6 +64,8 @@ facts나 sources를 새로 만들지 않는다. 검색된 anchors의 문장만 �
 
 # A later comparison can refer back to an already-cited subject in this answer.
 # Bind that same reviewed anchor explicitly; never introduce unselected evidence.
+SYSTEM += "\n" + _contract._persona.INSTRUCTION
+
 COMPARISON_SUBJECT = re.compile(
     r"([가-힣A-Za-z][가-힣A-Za-z0-9]{1,29})(?:처럼|보다|와\s*달리|과\s*달리)"
 )
@@ -204,7 +206,7 @@ def build_payload(question, matches):
 
 
 class CompactAnswerEngine(AnswerEngine):
-    def __init__(self, cache, db_path):
+    def __init__(self, cache, db_path, *, lexical_only=False):
         from .settings import load_settings
 
         settings = load_settings()
@@ -218,13 +220,13 @@ class CompactAnswerEngine(AnswerEngine):
             claim_binder=_contract.bind_evidence,
             payload_builder=build_payload,
             validator=validate_output,
-            prompt_version=PROMPT_VERSION,
-            retriever=search_hybrid,
+            prompt_version=("compact-lexical-v1.0-persona-guards" if lexical_only else PROMPT_VERSION),
+            retriever=search_lexical if lexical_only else search_hybrid,
             site_id=settings.site_id,
         )
 
     def answer(self, question):
-        clarified = clarification(question, PROMPT_VERSION)
+        clarified = clarification(question, self.prompt_version)
         if clarified is not None:
             self.cache.begin_request()
             self.events = []
