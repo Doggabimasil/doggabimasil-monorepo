@@ -202,7 +202,7 @@
   "스프린트명": "11주차",
   "url": "https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3",
   "date:기간:end": "2026-11-17",
-  "작업": "[\"https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5\",\"https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399\",\"https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c\",\"https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db\",\"https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209\",\"https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223\",\"https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d\",\"https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2\",\"https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11\",\"https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b\"]"
+  "작업": "[\"https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5\",\"https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399\",\"https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c\",\"https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db\",\"https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209\",\"https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223\",\"https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d\",\"https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2\",\"https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11\",\"https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b\",\"https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691\"]"
 }
 ```
 
