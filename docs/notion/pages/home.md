@@ -40,7 +40,7 @@ RULES
 <p />
 
 <database url="https://app.notion.com/p/4071e85ee44d800595d2f690b543482d" data-source-url="collection://4071e85e-e44d-80f4-8c47-000b44ba960d" inline="true">
-회의록
+회의록11주차
 </database>
 
 <callout>
