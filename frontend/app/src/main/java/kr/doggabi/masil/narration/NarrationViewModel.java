@@ -27,6 +27,10 @@ import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
 import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.Scheduler;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
 import kr.doggabi.masil.voice.AnswerVoice;
@@ -57,6 +61,11 @@ public class NarrationViewModel extends AndroidViewModel
 
         /** 재생 대상이 기본 해설과 주제별 해설 사이에서 바뀌었을 때(제목·대본을 다시 그림). */
         void onNarrationChanged();
+
+        /** 신고 접수 완료. answerId는 이미 신고된 답변 ID. */
+        default void onReported(String answerId) { }
+        /** 신고 실패. retryable이면 같은 clientReportId로 재전송 가능. */
+        default void onReportFailed(boolean retryable) { }
     }
 
     /** 장소 상세의 주제 카드가 그리는 재생 상태. currentId가 null이면 기본 해설. */
@@ -75,7 +84,6 @@ public class NarrationViewModel extends AndroidViewModel
             this.durationMs = durationMs;
             this.completed = completed;
         }
-    }
 
     public final ConversationLog conversation = new ConversationLog(SystemClock::elapsedRealtime);
     public StoryContent story = StoryContent.jeongneung();
@@ -117,6 +125,13 @@ public class NarrationViewModel extends AndroidViewModel
     private long sentAtMs;
     private Scheduler.Task sessionExpiry;
     private VoiceNote voiceNote = VoiceNote.NONE;
+
+    /** 접수 완료한 answerId 목록. 화면 전환 후에도 중복 탭을 막는다. */
+    private final Set<String> reportedAnswerIds = new HashSet<>();
+    /** 진행 중인 신고의 clientReportId. 재전송 시 같은 값을 재사용한다. */
+    private String pendingReportClientId;
+    /** 진행 중인 신고의 answerId. */
+    private String pendingReportAnswerId;
 
     private Host host;
 
@@ -183,6 +198,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
+        reportedAnswerIds.clear(); pendingReportAnswerId = null; pendingReportClientId = null;
         voice.stop(); pausePlayback();
         questionApi = firebaseApi();
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
@@ -376,6 +392,42 @@ public class NarrationViewModel extends AndroidViewModel
     /** 인증 준비를 질문 생성·15초 응답 제한과 분리한다. 자동 질문은 보내지 않는다. */
     public void prepareQuestionIdentity() {
         if (questionApi instanceof HttpQuestionApi api) api.prepareIdentity();
+    }
+
+    public QuestionResult getLastResult() { return lastResult; }
+
+    /** 현재 답변을 지정한 사유로 신고한다. 이미 신고됐거나 진행 중이면 무시한다. */
+    public void submitReport(String reason) {
+        if (lastResult == null || lastResult.requestId == null) return;
+        String answerId = lastResult.requestId;
+        if (reportedAnswerIds.contains(answerId)) {
+            if (host != null) host.onReported(answerId);
+            return;
+        }
+        // 같은 answerId 재전송은 pendingReportClientId를 재사용한다.
+        if (!answerId.equals(pendingReportAnswerId)) {
+            pendingReportClientId = UUID.randomUUID().toString();
+            pendingReportAnswerId = answerId;
+        }
+        questionApi.report(answerId, reason, pendingReportClientId, new QuestionApi.ReportCallback() {
+            @Override
+            public void onReported() {
+                reportedAnswerIds.add(answerId);
+                pendingReportAnswerId = null;
+                if (host != null) host.onReported(answerId);
+            }
+            @Override
+            public void onReportFailed(boolean retryable) {
+                if (!retryable) pendingReportAnswerId = null;
+                if (host != null) host.onReportFailed(retryable);
+            }
+        });
+    }
+
+    /** 현재 답변이 이미 신고 완료됐는지. */
+    public boolean isCurrentAnswerReported() {
+        return lastResult != null && lastResult.requestId != null
+                && reportedAnswerIds.contains(lastResult.requestId);
     }
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */
