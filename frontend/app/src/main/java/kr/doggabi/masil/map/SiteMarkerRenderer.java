@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.NaverMap;
@@ -50,18 +51,14 @@ final class SiteMarkerRenderer {
             String iconKey = site.siteId + ":" + selected;
             MarkerIcon icon = icons.get(iconKey);
             if (icon == null) {
-                icon = icon(site.siteId, selected);
+                icon = icon(site.siteId, site.name, selected);
                 icons.put(iconKey, icon);
             }
             marker.setIcon(icon.image);
             marker.setWidth(icon.width);
             marker.setHeight(icon.height);
-            marker.setAnchor(new PointF(0.5f, 0.9f));
-            marker.setCaptionText(site.name);
-            marker.setCaptionTextSize(12);
-            marker.setCaptionColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
-            marker.setCaptionHaloColor(halo);
-            marker.setCaptionOffset(Math.round(2 * context.getResources().getDisplayMetrics().density));
+            marker.setAnchor(new PointF(0.5f, icon.anchorY));
+            marker.setCaptionText("");
             marker.setSubCaptionText("");
             marker.setZIndex(site.siteId.equals(candidate) ? 1 : 0); marker.setMap(map);
         }
@@ -71,34 +68,65 @@ final class SiteMarkerRenderer {
         markers.clear();
         icons.clear();
     }
-    private MarkerIcon icon(String siteId, boolean selected) {
-        float density = context.getResources().getDisplayMetrics().density;
+    private MarkerIcon icon(String siteId, String name, boolean selected) {
+        float dp = context.getResources().getDisplayMetrics().density;
+        // Flame portion: 44×40dp. Capsule label: 52×20dp below, with 4dp gap.
+        int flameW = Math.round(44 * dp), flameH = Math.round(40 * dp);
+        int capsuleW = Math.round(52 * dp), capsuleH = Math.round(20 * dp);
+        int gap = Math.round(4 * dp);
+        int outerW = Math.max(flameW, capsuleW);
+        int outerH = flameH + gap + capsuleH;
+
         FrameLayout frame = new FrameLayout(context);
-        int width = Math.round(44 * density), height = Math.round(40 * density);
-        frame.setLayoutParams(new FrameLayout.LayoutParams(width, height));
-        frame.setMinimumWidth(width); frame.setMinimumHeight(height);
+        frame.setLayoutParams(new FrameLayout.LayoutParams(outerW, outerH));
+        frame.setMinimumWidth(outerW); frame.setMinimumHeight(outerH);
+
+        // Flame sub-frame (keeps glow bounded to the icon area)
+        FrameLayout flameFrame = new FrameLayout(context);
         if (selected) {
             int accent = ContextCompat.getColor(context, R.color.accent_dokkaebi);
             GradientDrawable glow = new GradientDrawable();
             glow.setShape(GradientDrawable.OVAL);
             glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-            glow.setGradientRadius(width / 2f);
+            glow.setGradientRadius(flameW / 2f);
             glow.setColors(new int[]{androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 70),
                     androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0)});
-            frame.setBackground(glow);
+            flameFrame.setBackground(glow);
         }
-        ImageView image = new ImageView(context); image.setImageResource(SiteArtwork.marker(siteId));
+        ImageView image = new ImageView(context);
+        image.setImageResource(SiteArtwork.marker(siteId));
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int iconWidth = Math.round(40 * density);
-        int iconHeight = Math.round(36 * density);
-        frame.addView(image, new FrameLayout.LayoutParams(iconWidth, iconHeight, Gravity.CENTER));
-        // Explicit screen pixels avoid automatic image sizing. Selection and zoom never
-        // change icon geometry; the SDK caption is separate from the icon bitmap.
-        return new MarkerIcon(OverlayImage.fromView(frame), width, height);
+        flameFrame.addView(image, new FrameLayout.LayoutParams(Math.round(40 * dp), Math.round(36 * dp), Gravity.CENTER));
+        frame.addView(flameFrame, new FrameLayout.LayoutParams(flameW, flameH, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+
+        // Capsule label
+        TextView label = new TextView(context);
+        label.setText(name);
+        label.setTextSize(11);
+        label.setTextColor(selected ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : text);
+        label.setGravity(Gravity.CENTER);
+        label.setSingleLine(true);
+        int padH = Math.round(8 * dp);
+        label.setPadding(padH, 0, padH, 0);
+        GradientDrawable capsuleBg = new GradientDrawable();
+        capsuleBg.setColor(ContextCompat.getColor(context, R.color.bg_base));
+        capsuleBg.setCornerRadius(capsuleH / 2f);
+        capsuleBg.setStroke(Math.round(dp), selected
+                ? ContextCompat.getColor(context, R.color.accent_dokkaebi) : halo);
+        label.setBackground(capsuleBg);
+        FrameLayout.LayoutParams labelParams = new FrameLayout.LayoutParams(capsuleW, capsuleH, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        frame.addView(label, labelParams);
+
+        // Anchor at bottom of flame area so the icon tip sits on the map point
+        float anchorY = (float) flameH / outerH;
+        return new MarkerIcon(OverlayImage.fromView(frame), outerW, outerH, anchorY);
     }
     private static final class MarkerIcon {
         final OverlayImage image;
         final int width, height;
-        MarkerIcon(OverlayImage image, int width, int height) { this.image = image; this.width = width; this.height = height; }
+        final float anchorY;
+        MarkerIcon(OverlayImage image, int width, int height, float anchorY) {
+            this.image = image; this.width = width; this.height = height; this.anchorY = anchorY;
+        }
     }
 }
