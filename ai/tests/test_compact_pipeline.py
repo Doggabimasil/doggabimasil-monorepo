@@ -116,6 +116,23 @@ class CompactPipelineTests(unittest.TestCase):
                 self.assertEqual(engine.answer(question), {'state': 'FAILED'})
             self.assertEqual(normal.call_count, 5)
 
+    def test_default_planner_clarifies_unbound_people_without_provider_or_retrieval(self):
+        cache = Mock()
+        engine = self.planner.PlanningAnswerEngine(cache, provider=Mock(side_effect=AssertionError('no provider')),
+                                                  db_path='/synthetic/index', topic_metadata=[{'document_id': 'synthetic', 'original_title': 'Synthetic', 'embedding_title': 'Synthetic'}])
+        engine.current_plan = {'stale': True}
+        with patch.object(self.planner.AnswerEngine, 'answer', side_effect=AssertionError('no retrieval')):
+            for question in ['그 사람은 언제 태어났어?', '그분이 죽은 날짜가 어떻게 돼?', '저 인물의 이름은 뭐야?']:
+                value = engine.answer(question)
+                self.assertEqual(value['result']['status'], 'NEEDS_CLARIFICATION')
+                self.assertEqual(value['retrieval']['matches'], [])
+                self.assertEqual(engine.generation_calls, 0)
+                self.assertIsNone(engine.current_plan)
+        with patch.object(self.planner.AnswerEngine, 'answer', return_value={'normal': True}) as normal:
+            for question in ['신덕왕후는 언제 죽었어?', '그분(태조)은 어디에 묻혔어?', '그분은 태조인데 정릉에 묻혔어?']:
+                self.assertEqual(engine.answer(question), {'normal': True})
+            self.assertEqual(normal.call_count, 3)
+
     def test_mode_is_opt_in_and_one_generation_uses_answer_budget(self):
         with patch('doggabi_rag.settings.load_settings', return_value=self.settings), \
              patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
