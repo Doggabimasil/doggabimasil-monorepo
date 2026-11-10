@@ -6,6 +6,9 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -14,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.annotation.NonNull;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import kr.doggabi.masil.R;
 
@@ -49,22 +53,31 @@ public final class LocationPermissionController implements DefaultLifecycleObser
         if (hasPrecise(activity)) { action.run(); return; }
         boolean asked = activity.getPreferences(Context.MODE_PRIVATE).getBoolean("locationAsked", false);
         boolean settings = asked && !activity.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION);
+        View dialogView = LayoutInflater.from(activity).inflate(R.layout.dialog_location_permission, null, false);
+        ((TextView) dialogView.findViewById(R.id.dialogTitle)).setText(R.string.location_permission_title);
+        ((TextView) dialogView.findViewById(R.id.dialogBody)).setText(settings ? R.string.location_settings_body : R.string.location_permission_body);
+        MaterialButton positive = dialogView.findViewById(R.id.dialogPositive);
+        positive.setText(settings ? R.string.location_settings : R.string.location_allow);
         dialog = new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.location_permission_title)
-                .setMessage(settings ? R.string.location_settings_body : R.string.location_permission_body)
-                .setNegativeButton(R.string.location_later, (d, w) -> pending.cancel())
-                .setPositiveButton(settings ? R.string.location_settings : R.string.location_allow, (d, w) -> {
-                    if (settings) {
-                        pending.cancel();
-                        activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                Uri.parse("package:" + activity.getPackageName())));
-                    } else {
-                        if (!pending.begin(action)) return;
-                        activity.getPreferences(Context.MODE_PRIVATE).edit().putBoolean("locationAsked", true).apply();
-                        requesting = true;
-                        launcher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
-                    }
-                }).create();
+                .setView(dialogView)
+                .create();
+        positive.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (settings) {
+                pending.cancel();
+                activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + activity.getPackageName())));
+            } else {
+                if (!pending.begin(action)) return;
+                activity.getPreferences(Context.MODE_PRIVATE).edit().putBoolean("locationAsked", true).apply();
+                requesting = true;
+                launcher.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+            }
+        });
+        dialogView.findViewById(R.id.dialogNegative).setOnClickListener(v -> {
+            dialog.dismiss();
+            pending.cancel();
+        });
         dialog.setOnDismissListener(d -> dialog = null);
         dialog.show();
     }

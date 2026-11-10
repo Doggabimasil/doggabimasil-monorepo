@@ -809,6 +809,7 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
         binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_choose_story) : R.string.map_narration_not_ready);
         binding.detail.detailChapter.setSelected(selected);
+        binding.detail.detailStoryHint.setVisibility(ready && !selected ? View.VISIBLE : View.GONE);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
