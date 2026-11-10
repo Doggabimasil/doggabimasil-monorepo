@@ -387,7 +387,7 @@ public class HeritageMapFragment extends Fragment {
         Site selected = MapSelection.find(visibleSites, model.selection.candidateSiteId);
         Site detailSite = MapSelection.find(all, detailSiteId);
         boolean detailVisible = detailSite != null && overlayAllowsPreview;
-        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible;
+        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible && !model.selection.listMode;
         binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
         binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
         if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints(), visibleSites);
