@@ -8,6 +8,8 @@ public final class QuestionResult {
     public final String clientRequestId;
     /** 서버 작업 ID. 작업 생성 전 거절·통신 실패면 null. */
     public final String requestId;
+    /** 서버가 발급한 답변 ID. 신고 대상이며 질문 작업 ID와 다르다. */
+    public final String answerId;
     public final AnswerStatus status;
     /** 정상·부분 답변 본문 또는 근거 부족·거절·명확화 안내 문구. */
     public final String text;
@@ -24,6 +26,14 @@ public final class QuestionResult {
     public QuestionResult(String clientRequestId, String requestId, AnswerStatus status, String text,
                           List<AnswerSource> sources, String deliveryId, boolean voiceEligible,
                           String errorCode, boolean retryable) {
+        this(clientRequestId, requestId, null, status, text, sources, deliveryId,
+                voiceEligible, errorCode, retryable);
+    }
+
+    public QuestionResult(String clientRequestId, String requestId, String answerId,
+                          AnswerStatus status, String text, List<AnswerSource> sources,
+                          String deliveryId, boolean voiceEligible, String errorCode, boolean retryable) {
+        this.answerId = answerId;
         this.clientRequestId = clientRequestId;
         this.requestId = requestId;
         this.status = status;

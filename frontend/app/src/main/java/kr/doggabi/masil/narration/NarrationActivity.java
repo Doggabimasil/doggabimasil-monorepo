@@ -190,11 +190,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 return;
             }
             kr.doggabi.masil.chat.QuestionResult r = model.getLastResult();
-            if (r == null || r.requestId == null) return;
+            if (r == null || r.answerId == null) return;
             String preview = r.text;
             String sourceLabel = (!r.sources.isEmpty())
                     ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
-            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(reason));
+            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(r.answerId, reason));
         });
         sendButton.setOnClickListener(v -> onSend());
         questionInput.setOnEditorActionListener((v, actionId, event) -> {

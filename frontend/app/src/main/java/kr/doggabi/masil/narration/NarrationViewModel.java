@@ -28,10 +28,7 @@ import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
 import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.Scheduler;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import kr.doggabi.masil.chat.ReportTracker;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
 import kr.doggabi.masil.voice.AnswerVoice;
@@ -128,12 +125,7 @@ public class NarrationViewModel extends AndroidViewModel
     private Scheduler.Task sessionExpiry;
     private VoiceNote voiceNote = VoiceNote.NONE;
 
-    /** 접수 완료한 answerId 목록. 화면 전환 후에도 중복 탭을 막는다. */
-    private final Set<String> reportedAnswerIds = new HashSet<>();
-    /** 진행 중인 신고의 clientReportId. 재전송 시 같은 값을 재사용한다. */
-    private String pendingReportClientId;
-    /** 진행 중인 신고의 answerId. */
-    private String pendingReportAnswerId;
+    private final ReportTracker reports = new ReportTracker();
 
     private Host host;
 
@@ -153,8 +145,7 @@ public class NarrationViewModel extends AndroidViewModel
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
                 && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
-                && AuthSession.isConfigured(application)
-                && AuthSession.currentUser(application) != null;
+                && AuthSession.isConfigured(application);
         usingServer = config != null && !config.firebaseAuth || usingFirebaseAuth;
         questionApi = usingFirebaseAuth ? firebaseApi()
                 : config != null && !config.firebaseAuth ? new HttpQuestionApi(config, presenceGate)
@@ -202,7 +193,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
-        reportedAnswerIds.clear(); pendingReportAnswerId = null; pendingReportClientId = null;
+        reports.reset();
         voice.stop(); pausePlayback();
         questionApi = firebaseApi();
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
@@ -401,37 +392,31 @@ public class NarrationViewModel extends AndroidViewModel
     public QuestionResult getLastResult() { return lastResult; }
 
     /** 현재 답변을 지정한 사유로 신고한다. 이미 신고됐거나 진행 중이면 무시한다. */
-    public void submitReport(String reason) {
-        if (lastResult == null || lastResult.requestId == null) return;
-        String answerId = lastResult.requestId;
-        if (reportedAnswerIds.contains(answerId)) {
+    public void submitReport(String answerId, String reason) {
+        if (lastResult == null || answerId == null || !answerId.equals(lastResult.answerId)) return;
+        if (reports.isReported(answerId)) {
             if (host != null) host.onReported(answerId);
             return;
         }
-        // 같은 answerId 재전송은 pendingReportClientId를 재사용한다.
-        if (!answerId.equals(pendingReportAnswerId)) {
-            pendingReportClientId = UUID.randomUUID().toString();
-            pendingReportAnswerId = answerId;
-        }
-        questionApi.report(answerId, reason, pendingReportClientId, new QuestionApi.ReportCallback() {
-            @Override
-            public void onReported() {
-                reportedAnswerIds.add(answerId);
-                pendingReportAnswerId = null;
-                if (host != null) host.onReported(answerId);
+        ReportTracker.Attempt attempt = reports.begin(answerId, reason);
+        if (attempt == null) return;
+        questionApi.report(answerId, reason, attempt.clientReportId, new QuestionApi.ReportCallback() {
+            @Override public void onReported() {
+                if (!reports.succeed(attempt)) return;
+                if (host != null && lastResult != null && answerId.equals(lastResult.answerId))
+                    host.onReported(answerId);
             }
-            @Override
-            public void onReportFailed(boolean retryable) {
-                if (!retryable) pendingReportAnswerId = null;
-                if (host != null) host.onReportFailed(retryable);
+            @Override public void onReportFailed(boolean retryable) {
+                if (!reports.fail(attempt, retryable)) return;
+                if (host != null && lastResult != null && answerId.equals(lastResult.answerId))
+                    host.onReportFailed(retryable);
             }
         });
     }
 
     /** 현재 답변이 이미 신고 완료됐는지. */
     public boolean isCurrentAnswerReported() {
-        return lastResult != null && lastResult.requestId != null
-                && reportedAnswerIds.contains(lastResult.requestId);
+        return lastResult != null && reports.isReported(lastResult.answerId);
     }
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */

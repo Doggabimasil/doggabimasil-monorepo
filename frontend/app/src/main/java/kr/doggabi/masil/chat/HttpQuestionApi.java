@@ -233,10 +233,7 @@ public final class HttpQuestionApi implements QuestionApi {
                         .put("reason", reason)
                         .toString();
                 Response r = request("POST", PREFIX + "/reports", body);
-                if (r.ok()) {
-                    main.post(callback::onReported);
-                } else if (r.code == 409) {
-                    // 같은 answerId 중복 신고 → 이미 접수된 것으로 처리한다.
+                if (QuestionJson.reportAccepted(r.code, r.body)) {
                     main.post(callback::onReported);
                 } else if (r.code == 404) {
                     main.post(() -> callback.onReportFailed(false));
