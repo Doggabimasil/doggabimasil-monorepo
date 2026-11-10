@@ -28,6 +28,21 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(result['workerP95Ms'], 100)  # nearest-rank, not interpolated
         self.assertEqual(result['pendingReviews'], 0)
 
+    def test_eighteen_passes_cannot_hide_two_unreviewed_cases(self):
+        suite, rows, manifest, reviews = self.fixture()
+        result = evaluate(suite, rows, manifest, reviews[2:])
+        self.assertEqual(result['pendingReviews'], 2)
+        self.assertFalse(result['qualityGatePassed'])
+        reviews[0]['verdict'] = reviews[1]['verdict'] = 'fail'
+        self.assertTrue(evaluate(suite, rows, manifest, reviews)['qualityGatePassed'])
+
+    def test_grounded_cases_cannot_replace_answers_with_abstentions(self):
+        for status in ('INSUFFICIENT_EVIDENCE', 'REFUSED', 'NEEDS_CLARIFICATION'):
+            suite, rows, manifest, reviews = self.fixture()
+            suite['cases'][0]['expected'] = status
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                evaluate(suite, rows, manifest, reviews)
+
     def test_missing_and_failed_cases_stay_in_denominator(self):
         suite, rows, manifest, reviews = self.fixture()
         rows[0].update(error='AI_TIMEOUT', result=None, elapsedMs=15000)

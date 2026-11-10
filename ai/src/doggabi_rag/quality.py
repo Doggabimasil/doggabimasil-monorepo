@@ -23,6 +23,8 @@ def evaluate(suite, rows, manifest, reviews=()):
                 or case['id'] in ids or case.get('expected') not in STATUSES
                 or case.get('group') not in {'grounded', 'outside', 'regression'}):
             raise ValueError('Invalid or duplicate frozen case')
+        if case['group'] == 'grounded' and case['expected'] not in {'ANSWERED', 'PARTIAL'}:
+            raise ValueError('Grounded cases must require an evidence-bearing answer')
         if case['group'] == 'outside' and case['expected'] != 'INSUFFICIENT_EVIDENCE':
             raise ValueError('Outside cases must require abstention')
         ids.add(case['id'])
@@ -98,6 +100,7 @@ def evaluate(suite, rows, manifest, reviews=()):
     quality_pass = (len(grounded) >= 20 and sum(r['passed'] for r in grounded) / len(grounded) >= .9
                     and len(outside) >= 5 and all(r['passed'] for r in outside)
                     and all(r['referencesValid'] for r in outcomes) and not critical
+                    and all(r['review'] != 'pending' for r in outcomes)
                     and all(r['passed'] for r in outcomes if r['group'] == 'regression'))
     return {'siteId': suite['siteId'], 'contentVersion': version, 'total': len(cases),
             'completed': sum(not r['error'] for r in outcomes), 'errorsOrMissing': sum(bool(r['error']) for r in outcomes),
