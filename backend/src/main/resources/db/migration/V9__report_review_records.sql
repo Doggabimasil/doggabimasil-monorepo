@@ -7,7 +7,9 @@ CREATE TABLE report_review_events (
  to_status TEXT NOT NULL CHECK (to_status IN ('reviewing','resolved')),
  reviewer TEXT NOT NULL CHECK (length(reviewer) BETWEEN 1 AND 64),
  outcome TEXT CHECK (outcome IN ('content_fix_required','source_fix_required','safety_fix_required','no_action')),
+ finding TEXT,
  created_at TEXT NOT NULL,
- CHECK ((to_status='reviewing' AND outcome IS NULL) OR (to_status='resolved' AND outcome IS NOT NULL))
+ CHECK ((to_status='reviewing' AND outcome IS NULL AND finding IS NULL) OR
+        (to_status='resolved' AND outcome IS NOT NULL AND finding IS NOT NULL AND length(trim(finding)) BETWEEN 1 AND 1000))
 );
 CREATE INDEX idx_report_review_events ON report_review_events(report_id,event_id);

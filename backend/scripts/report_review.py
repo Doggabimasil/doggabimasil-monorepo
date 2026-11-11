@@ -46,11 +46,11 @@ def inspect(path, report_id, now=None):
             raise ValueError('Report missing or expired')
         result = dict(row)
         result['events'] = [dict(event) for event in conn.execute(
-            'SELECT from_status,to_status,reviewer,outcome,created_at FROM report_review_events WHERE report_id=? ORDER BY event_id', (report_id,))]
+            'SELECT from_status,to_status,reviewer,outcome,finding,created_at FROM report_review_events WHERE report_id=? ORDER BY event_id', (report_id,))]
         return result
 
 
-def transition(path, report_id, expected_status, status, reviewer, outcome=None, now=None):
+def transition(path, report_id, expected_status, status, reviewer, outcome=None, now=None, *, finding=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     if not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}', reviewer):
         raise ValueError('Use a reviewer alias (letters, digits, underscore, hyphen)')
@@ -58,6 +58,13 @@ def transition(path, report_id, expected_status, status, reviewer, outcome=None,
         raise ValueError('Allowed transitions: received -> reviewing -> resolved')
     if (status == 'resolved' and outcome not in OUTCOMES) or (status == 'reviewing' and outcome is not None):
         raise ValueError('Resolution requires a supported outcome; start takes no outcome')
+    if status == 'resolved':
+        if (not isinstance(finding, str) or not 1 <= len(finding.strip()) <= 1000
+                or any(ord(char) < 32 or ord(char) == 127 for char in finding)):
+            raise ValueError('Resolution requires a single-line finding of 1..1000 characters')
+        finding = finding.strip()
+    elif finding is not None:
+        raise ValueError('Start takes no finding')
     with closing(connect(path, writable=True)) as conn:
         try:
             # Serialize against API inserts, purge and account-deletion writes.
@@ -67,8 +74,8 @@ def transition(path, report_id, expected_status, status, reviewer, outcome=None,
                 raise ValueError('Report missing or expired')
             if row['status'] != expected_status:
                 raise ValueError('Status changed; inspect before retrying')
-            conn.execute('INSERT INTO report_review_events(report_id,from_status,to_status,reviewer,outcome,created_at) VALUES(?,?,?,?,?,?)',
-                         (report_id, expected_status, status, reviewer, outcome, timestamp(now)))
+            conn.execute('INSERT INTO report_review_events(report_id,from_status,to_status,reviewer,outcome,finding,created_at) VALUES(?,?,?,?,?,?,?)',
+                         (report_id, expected_status, status, reviewer, outcome, finding, timestamp(now)))
             conn.execute('UPDATE reports SET status=?,handled_at=? WHERE report_id=?',
                          (status, timestamp(now) if status == 'resolved' else None, report_id))
             conn.commit()
@@ -91,6 +98,7 @@ def main():
         command.add_argument('--reviewer', required=True, help='Operator alias; never an email or UID')
         if name == 'resolve':
             command.add_argument('--outcome', choices=OUTCOMES, required=True)
+            command.add_argument('--finding', required=True, help='What was verified; no personal data or copied answer/source snapshots')
     args = parser.parse_args()
     try:
         if args.command == 'queue':
@@ -99,7 +107,8 @@ def main():
             result = inspect(args.db, args.report_id)
         else:
             result = transition(args.db, args.report_id, 'received' if args.command == 'start' else 'reviewing',
-                                'reviewing' if args.command == 'start' else 'resolved', args.reviewer, getattr(args, 'outcome', None))
+                                'reviewing' if args.command == 'start' else 'resolved', args.reviewer, getattr(args, 'outcome', None),
+                                finding=getattr(args, 'finding', None))
         print(json.dumps(result, ensure_ascii=False))
     except (ValueError, sqlite3.Error) as error:
         parser.exit(1, f'Review failed: {error}\n')

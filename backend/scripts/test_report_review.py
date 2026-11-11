@@ -38,12 +38,14 @@ class ReportReviewTests(unittest.TestCase):
         review.transition(self.path,1,'received','reviewing','minseop',now=NOW)
         with self.assertRaises(ValueError):
             review.transition(self.path,1,'received','reviewing','minseop',now=NOW)
-        review.transition(self.path,1,'reviewing','resolved','minseop','content_fix_required',NOW)
+        review.transition(self.path,1,'reviewing','resolved','minseop','content_fix_required',NOW,
+                          finding='Reviewed chronology; date correction needed')
         row = review.inspect(self.path,1,NOW)
         self.assertEqual('resolved',row['status'])
         self.assertEqual(review.timestamp(NOW),row['handled_at'])
         self.assertEqual('2027-02-04T00:00:00Z',row['purge_at'])
         self.assertEqual(2,len(row['events']))
+        self.assertEqual('Reviewed chronology; date correction needed', row['events'][-1]['finding'])
         self.assertEqual([2],[item['report_id'] for item in review.queue(self.path,NOW)])
 
     def test_reject_invalid_or_expired_without_writes(self):
@@ -66,6 +68,19 @@ class ReportReviewTests(unittest.TestCase):
             review.transition(self.path,1,'received','reviewing','alias',now=NOW)
         self.assertEqual('received',review.inspect(self.path,1,NOW)['status'])
         self.assertEqual([],review.inspect(self.path,1,NOW)['events'])
+
+    def test_resolve_requires_bounded_finding_without_changing_status(self):
+        review.transition(self.path,1,'received','reviewing','alias',now=NOW)
+        for finding in (None, '', '  ', 'a' * 1001, 'line\nline', 'text\x00'):
+            with self.subTest(finding=repr(finding)), self.assertRaises(ValueError):
+                review.transition(self.path,1,'reviewing','resolved','alias','no_action',NOW,finding=finding)
+        self.assertEqual('reviewing',review.inspect(self.path,1,NOW)['status'])
+        self.assertEqual(1,len(review.inspect(self.path,1,NOW)['events']))
+
+    def test_database_rejects_resolved_event_without_finding(self):
+        with closing(sqlite3.connect(self.path)) as conn, conn:
+            with self.assertRaises(sqlite3.IntegrityError):
+                conn.execute("INSERT INTO report_review_events(report_id,from_status,to_status,reviewer,outcome,created_at) VALUES(1,'reviewing','resolved','alias','no_action',?)", (review.timestamp(NOW),))
 
     def test_concurrent_start_only_records_once(self):
         def start():
