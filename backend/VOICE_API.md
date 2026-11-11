@@ -1,16 +1,20 @@
 # 인물 목소리 음성 API (정릉 · 신덕왕후)
 
-Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **같은 인물 목소리**로 읽기 위한 API다. 공급자(Gemini TTS) 키는 서버 환경에만 두고 앱에 넣지 않는다. 앱은 연출된 합성 음성임을 화면에 안내한다(AUDIO03).
+Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **같은 인물 목소리**로 읽기 위한 API다. 공급자(기본 OpenAI TTS, 선택 Gemini TTS) 키는 서버 환경에만 두고 앱에 넣지 않는다. 앱은 연출된 합성 음성임을 화면에 안내한다(AUDIO03).
 
 ## 실행 설정
 
 | 환경 변수 | 설명 |
 |---|---|
-| `GEMINI_API_KEY` 또는 `GEMINI_API_KEY_FILE` | 둘 중 **하나만** 설정. 파일은 저장소 밖 절대 경로. 없으면 서버는 뜨고 음성 API만 `503 VOICE_NOT_CONFIGURED` |
-| `VOICE_MODEL` | 기본 `gemini-3.8-flash-tts` |
-| `VOICE_JEONGNEUNG` | 신덕왕후 목소리(Gemini 기본 목소리 이름), 기본 `Kore`. 샘플을 들어 보고 팀이 확정한다 |
+| `VOICE_PROVIDER` | 기본 `openai`. `gemini`는 무료 등급 하루 10회 한도라 시험용으로만 쓴다 |
+| `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` | OpenAI 사용 시 둘 중 **하나만** 설정. 파일은 저장소 밖 절대 경로. 없으면 서버는 뜨고 음성 API만 `503 VOICE_NOT_CONFIGURED` |
+| `VOICE_OPENAI_MODEL` | 기본 `gpt-4o-mini-tts-2025-12-15` |
+| `GEMINI_API_KEY` 또는 `GEMINI_API_KEY_FILE`, `VOICE_MODEL` | `VOICE_PROVIDER=gemini`일 때만. 모델 기본 `gemini-3.8-flash-tts` |
+| `VOICE_JEONGNEUNG` | 신덕왕후 목소리. OpenAI 기본 `coral`(2026-11-11 샘플 비교로 확정). Gemini로 바꾸면 `Kore` |
 
-키는 요청 헤더(`x-goog-api-key`)로만 보내고 URL·로그에 남기지 않는다. 리다이렉트는 따르지 않는다. 공급자 오류는 상태 코드만 기록하며 요청 문장·응답 본문은 로그에 남기지 않는다.
+말투 지시(`doggabi.voice.instructions.*`)는 OpenAI에만 낭독 문장과 분리해 보낸다. Gemini TTS는 지시를 소리 내어 읽으므로 보내지 않는다. OpenAI 스트리밍 WAV의 길이 헤더는 서버가 실제 길이로 고쳐 돌려준다.
+
+키는 요청 헤더(OpenAI `Authorization`, Gemini `x-goog-api-key`)로만 보내고 URL·로그에 남기지 않는다. 리다이렉트는 따르지 않는다. 공급자 오류는 상태 코드만 기록하며 요청 문장·응답 본문은 로그에 남기지 않는다.
 
 ## 요청·응답
 
@@ -20,11 +24,11 @@ Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **�
 { "siteId": "JEONGNEUNG", "text": "정릉은 조선 태조의 두 번째 왕비, 신덕왕후 강씨의 무덤입니다." }
 ```
 
-성공: `200 audio/wav`(Gemini 기본 24kHz·16bit·모노) 바이트. 헤더 `X-Voice-Name`(목소리), `X-Voice-Cache`(HIT/MISS), `X-Voice-Synthetic: true`, `Cache-Control: no-store`.
+성공: `200 audio/wav`(24kHz·16bit·모노) 바이트. 헤더 `X-Voice-Name`(목소리), `X-Voice-Cache`(HIT/MISS), `X-Voice-Synthetic: true`, `Cache-Control: no-store`.
 
 - 문장은 공백·줄바꿈을 한 칸으로 정리한 뒤 1~500자(코드 포인트)다. 앱은 **검수된 해설 문단이나 RAG의 정상·부분 답변 본문만** 보낸다. 근거 부족·거절·명확화는 음성으로 만들지 않는다(글자만).
 - 현재 TTS 모델은 문장 앞에 붙인 말투 지시를 그대로 소리 내어 읽고, 시스템 지시를 지원하지 않는다(2026-11-04 받아쓰기로 확인). 그래서 **문장 내용은 바꾸지 않고 목소리 이름으로 인물을 고정**한다. 말투를 바꾸려면 검수 대본 자체를 고쳐야 한다.
-- 지금은 정릉(신덕왕후)만 목소리를 설정했다. 의릉·심우장은 `404 VOICE_PERSONA_NOT_FOUND`.
+- 정릉 신덕왕후는 `coral`, 의릉 경종은 `cedar`, 심우장 한용운은 `onyx`로 설정한다. 각 장소의 말투 지시는 별도 `instructions` 필드에 전달한다. 실제 인물의 육성을 재현한 것이 아닌 합성 연출이다. 알려지지 않은 장소는 `404 VOICE_PERSONA_NOT_FOUND`.
 
 ## 비용·남용 방지
 
@@ -53,3 +57,7 @@ Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **�
 - 앱: 답변 음성(`AnswerVoice`)을 이 API로 바꾸고 실패·20초 초과 때만 기기 TTS로 대체한다. 기본 해설 음원은 같은 목소리로 사전 제작해 교체한다.
 - AI 질문 API(ai-develop)와 통합할 때는 앱이 보낸 임의 문장 대신 서버가 보유한 답변(`answerId`)만 읽게 바꾸는 것을 검토한다. 그 전까지는 토큰·한도로만 남용을 막는다.
 - 목소리 확정(샘플 청취), 발음 검수(신덕왕후·사을한 등)는 팀 확인이 필요하다.
+
+의릉은 절제된 위엄과 온기를 담은 나직한 말투, 심우장은 담담하고 단단한 문인의 말투를 사용한다. `VOICE_UIREUNG`·`VOICE_SIMUJANG`으로 목소리를 재정의할 수 있다. Gemini 공급자를 명시적으로 사용할 때는 세 장소 모두 Gemini가 지원하는 목소리 이름으로 설정해야 한다.
+
+정릉 해설 음원 변경으로 청취 번들도 갱신했다. 프론트 PR #98의 동일 버전과 함께 통합해야 하며, 이전 버전 청취 구간을 새 음원의 시간으로 변환하지 않는다.

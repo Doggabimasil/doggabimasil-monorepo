@@ -24,7 +24,7 @@ class VoiceServiceTests {
 		}
 
 		@Override
-		public byte[] synthesize(String text, String voiceName) {
+		public byte[] synthesize(String text, String voiceName, String instructions) {
 			calls.incrementAndGet();
 			return new byte[]{'R', 'I', 'F', 'F'};
 		}
@@ -35,7 +35,7 @@ class VoiceServiceTests {
 	@Test
 	void dailyLimitResetsAtKstMidnightAndCacheDoesNotCount() {
 		CountingSynthesizer synth = new CountingSynthesizer();
-		VoiceService service = new VoiceService(synth, Map.of("JEONGNEUNG", "Kore"), 500, 100, 2, 8,
+		VoiceService service = new VoiceService(synth, Map.of("JEONGNEUNG", "Kore"), Map.of(), 500, 100, 2, 8,
 				Clock.fixed(NOON_KST, ZoneOffset.UTC));
 
 		service.speak("u1", "JEONGNEUNG", "하나");
@@ -50,6 +50,30 @@ class VoiceServiceTests {
 		service.speak("u2", "JEONGNEUNG", "셋");
 		assertThat(synth.calls.get()).isEqualTo(3);
 	}
+
+    @Test
+    void routesEachSiteToItsConfiguredVoiceAndInstructions() {
+        Map<String, String> voices = Map.of("JEONGNEUNG", "coral", "UIREUNG", "cedar", "SIMWOOJANG", "onyx");
+        Map<String, String> instructions = Map.of("JEONGNEUNG", "queen", "UIREUNG", "king", "SIMWOOJANG", "poet");
+        java.util.List<String> calls = new java.util.ArrayList<>();
+        SpeechSynthesizer synth = new SpeechSynthesizer() {
+            public boolean configured() { return true; }
+            public byte[] synthesize(String text, String voice, String instruction) {
+                calls.add(voice + ":" + instruction);
+                return new byte[]{'R', 'I', 'F', 'F'};
+            }
+        };
+        VoiceService service = new VoiceService(synth, voices, instructions, 500, 6, 60, 8,
+                Clock.fixed(NOON_KST, ZoneOffset.UTC));
+        for (String site : java.util.List.of("JEONGNEUNG", "UIREUNG", "SIMWOOJANG")) {
+            assertThat(service.speak("user", site, "같은 문장").voiceName()).isEqualTo(voices.get(site));
+        }
+        assertThat(calls).containsExactly("coral:queen", "cedar:king", "onyx:poet");
+        assertThat(service.speak("user", "UIREUNG", "같은 문장").cached()).isTrue();
+        assertThat(calls).hasSize(3);
+        assertThatThrownBy(() -> service.speak("user", "UNKNOWN", "문장"))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo("VOICE_PERSONA_NOT_FOUND"));
+    }
 
 	@Test
 	void normalizesWhitespace() {

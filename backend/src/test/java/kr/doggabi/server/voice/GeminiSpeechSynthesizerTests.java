@@ -61,11 +61,12 @@ class GeminiSpeechSynthesizerTests {
 		byte[] pcm = {1, 0, 2, 0, 3, 0, 4, 0};
 		GeminiSpeechSynthesizer synth = fakeProvider(200, audioResponse(pcm, "audio/L16;codec=pcm;rate=24000"));
 
-		byte[] wav = synth.synthesize("정릉은 신덕왕후의 무덤입니다.", "Kore");
+		byte[] wav = synth.synthesize("정릉은 신덕왕후의 무덤입니다.", "Kore", "ignored instructions");
 
 		assertThat(seenPath.get()).isEqualTo("/v1beta/models/test-tts:generateContent").doesNotContain(KEY);
 		assertThat(seenKey.get()).isEqualTo(KEY);
 		JsonNode body = mapper.readTree(seenBody.get());
+		assertThat(seenBody.get()).doesNotContain("ignored instructions"); // this model would read them aloud
 		assertThat(body.at("/contents/0/parts/0/text").asString()).isEqualTo("정릉은 신덕왕후의 무덤입니다.");
 		assertThat(body.at("/generationConfig/responseModalities/0").asString()).isEqualTo("AUDIO");
 		assertThat(body.at("/generationConfig/speechConfig/voiceConfig/prebuiltVoiceConfig/voiceName").asString())
@@ -89,15 +90,15 @@ class GeminiSpeechSynthesizerTests {
 
 	@Test
 	void classifiesProviderErrors() throws IOException {
-		assertThatThrownBy(() -> fakeProvider(429, "{}").synthesize("a", "Kore"))
+		assertThatThrownBy(() -> fakeProvider(429, "{}").synthesize("a", "Kore", "ignored instructions"))
 				.isInstanceOfSatisfying(SynthesisException.class,
 						e -> assertThat(e.kind()).isEqualTo(SynthesisException.Kind.BUSY));
 		stop();
-		assertThatThrownBy(() -> fakeProvider(400, "{}").synthesize("a", "Kore"))
+		assertThatThrownBy(() -> fakeProvider(400, "{}").synthesize("a", "Kore", "ignored instructions"))
 				.isInstanceOfSatisfying(SynthesisException.class,
 						e -> assertThat(e.kind()).isEqualTo(SynthesisException.Kind.FAILED));
 		stop();
-		assertThatThrownBy(() -> fakeProvider(200, "{\"candidates\":[]}").synthesize("a", "Kore"))
+		assertThatThrownBy(() -> fakeProvider(200, "{\"candidates\":[]}").synthesize("a", "Kore", "ignored instructions"))
 				.isInstanceOfSatisfying(SynthesisException.class,
 						e -> assertThat(e.kind()).isEqualTo(SynthesisException.Kind.FAILED));
 	}

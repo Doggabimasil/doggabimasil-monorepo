@@ -20,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willReturn;
@@ -63,7 +65,7 @@ class VoiceApiTests {
 		given(tokenVerifier.verify(anyString())).willThrow(new TokenVerifier.InvalidTokenException("bad", null));
 		willReturn(new VerifiedToken(uid, null, false, null, null)).given(tokenVerifier).verify("good");
 		given(synthesizer.configured()).willReturn(true);
-		given(synthesizer.synthesize(anyString(), anyString())).willReturn(WAV);
+		given(synthesizer.synthesize(anyString(), anyString(), any())).willReturn(WAV);
 	}
 
 	private ResultActions speech(String token, String siteId, String text) throws Exception {
@@ -79,7 +81,7 @@ class VoiceApiTests {
 		speech(null, "JEONGNEUNG", "정릉입니다.").andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.code").value("AUTH_REQUIRED"));
 		speech("bad", "JEONGNEUNG", "정릉입니다.").andExpect(status().isUnauthorized());
-		verify(synthesizer, never()).synthesize(anyString(), anyString());
+		verify(synthesizer, never()).synthesize(anyString(), anyString(), any());
 	}
 
 	@Test
@@ -88,12 +90,12 @@ class VoiceApiTests {
 		speech("good", "JEONGNEUNG", text)
 				.andExpect(status().isOk())
 				.andExpect(content().contentType("audio/wav"))
-				.andExpect(header().string("X-Voice-Name", "Kore"))
+				.andExpect(header().string("X-Voice-Name", "coral"))
 				.andExpect(header().string("X-Voice-Cache", "MISS"))
 				.andExpect(header().string("Cache-Control", "no-store"))
 				.andExpect(content().bytes(WAV));
 		// 공백·줄바꿈을 정리한 문장을 신덕왕후 목소리로 요청한다.
-		verify(synthesizer).synthesize(eq("정릉은 신덕왕후의 무덤입니다. " + uid), eq("Kore"));
+		verify(synthesizer).synthesize(eq("정릉은 신덕왕후의 무덤입니다. " + uid), eq("coral"), contains("왕비"));
 	}
 
 	@Test
@@ -102,15 +104,25 @@ class VoiceApiTests {
 		speech("good", "JEONGNEUNG", text).andExpect(header().string("X-Voice-Cache", "MISS"));
 		speech("good", "JEONGNEUNG", text).andExpect(status().isOk())
 				.andExpect(header().string("X-Voice-Cache", "HIT"));
-		verify(synthesizer, times(1)).synthesize(anyString(), anyString());
+		verify(synthesizer, times(1)).synthesize(anyString(), anyString(), any());
 	}
 
+    @Test
+    void returnsUireungAndSimujangPersonaWav() throws Exception {
+        speech("good", "UIREUNG", "의릉입니다. " + uid)
+                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "cedar"));
+        speech("good", "SIMWOOJANG", "심우장입니다. " + uid)
+                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "onyx"));
+        verify(synthesizer).synthesize(contains("의릉"), eq("cedar"), contains("경종"));
+        verify(synthesizer).synthesize(contains("심우장"), eq("onyx"), contains("한용운"));
+    }
+
 	@Test
-	void otherPersonasAreNotReadyYet() throws Exception {
-		speech("good", "UIREUNG", "의릉입니다.").andExpect(status().isNotFound())
+	void rejectsUnknownPersonas() throws Exception {
+		speech("good", "UNKNOWN", "의릉입니다.").andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("VOICE_PERSONA_NOT_FOUND"));
 		speech("good", null, "정릉입니다.").andExpect(status().isNotFound());
-		verify(synthesizer, never()).synthesize(anyString(), anyString());
+		verify(synthesizer, never()).synthesize(anyString(), anyString(), any());
 	}
 
 	@Test
@@ -145,7 +157,7 @@ class VoiceApiTests {
 
 	@Test
 	void mapsProviderFailures() throws Exception {
-		given(synthesizer.synthesize(anyString(), anyString()))
+		given(synthesizer.synthesize(anyString(), anyString(), any()))
 				.willThrow(new SynthesisException(SynthesisException.Kind.TIMEOUT, "t"))
 				.willThrow(new SynthesisException(SynthesisException.Kind.BUSY, "b"))
 				.willThrow(new SynthesisException(SynthesisException.Kind.FAILED, "f"));
