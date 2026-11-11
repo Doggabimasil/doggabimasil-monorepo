@@ -1,6 +1,7 @@
 """Worker classification without external calls, credentials, corpus or historical evaluation answers."""
 import datetime
 import json
+import os
 import sys
 import types
 import unittest
@@ -8,6 +9,9 @@ from unittest.mock import patch
 from doggabi_rag import provider,worker
 
 class WorkerErrorTests(unittest.TestCase):
+    def setUp(self):
+        env=patch.dict(os.environ,{'RAG_GENERATION_PROVIDER':'gemini','RAG_GENERATION_FALLBACK':'none'})
+        env.start();self.addCleanup(env.stop)
     def request(self):
         return {'protocolVersion':1,'requestId':'11111111-1111-4111-8111-111111111111',
                 'siteId':'JEONGNEUNG','storyId':'test-story','question':'synthetic question', 'recentTurns':[],
