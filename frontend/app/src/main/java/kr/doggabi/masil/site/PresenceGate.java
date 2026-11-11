@@ -10,8 +10,8 @@ import kr.doggabi.masil.chat.AiDevConfig;
 
 /**
  * 해설·답변 음성 시작·재개와 새 질문 전에 쓰는 현장 확인(D10).
- * 예림의 실측 허용 지점·위치 판정이 연결되기 전이므로, 디버그 빌드는 내부 시험용 합성 위치로 통과시키고
- * 정식 빌드는 확인 불가로 막는다. 합성 통과를 실제 현장 인증으로 보고하지 않는다.
+ * 실측 허용 지점·위치 판정이 연결되기 전이므로, 명시적 개발 설정이 있는 디버그 빌드만
+ * 내부 시험용 합성 위치를 사용하고 그 외에는 확인 불가로 막는다. 합성 통과를 실제 현장 인증으로 보고하지 않는다.
  */
 public final class PresenceGate {
 
@@ -28,7 +28,7 @@ public final class PresenceGate {
     }
 
     public static PresenceGate forBuild(android.content.Context context, AiDevConfig config) {
-        return new PresenceGate(context, BuildConfig.DEBUG, config);
+        return new PresenceGate(context, BuildConfig.DEBUG && config != null, config);
     }
 
     /** 합성 값으로 통과시키는 내부 시험 상태인지. 화면에 표시한다. */

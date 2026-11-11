@@ -8,7 +8,6 @@ import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.chat.FirebaseQuestionTokenProvider;
 import kr.doggabi.masil.chat.QuestionEndpoint;
-import kr.doggabi.masil.chat.MockQuestionApi;
 import kr.doggabi.masil.chat.UnavailableQuestionApi;
 
 import androidx.annotation.NonNull;
@@ -150,7 +149,6 @@ public class NarrationViewModel extends AndroidViewModel
         usingServer = config != null && !config.firebaseAuth || usingFirebaseAuth;
         questionApi = usingFirebaseAuth ? firebaseApi()
                 : config != null && !config.firebaseAuth ? new HttpQuestionApi(config, presenceGate)
-                : BuildConfig.DEBUG ? new MockQuestionApi(scheduler)
                 : new UnavailableQuestionApi(scheduler);
         questionSiteId = config != null ? config.siteId : story.siteId;
         questionStoryId = config != null ? config.storyId : story.storyId;

@@ -1,6 +1,6 @@
 package kr.doggabi.masil.chat;
 
-/** A release without a configured backend fails visibly instead of returning mock history facts. */
+/** An app without a configured backend fails visibly instead of returning mock history facts. */
 public final class UnavailableQuestionApi implements QuestionApi {
     private final Scheduler scheduler;
     public UnavailableQuestionApi(Scheduler scheduler) { this.scheduler = scheduler; }

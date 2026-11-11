@@ -30,12 +30,17 @@ def naverMapStyleId = (providers.environmentVariable('NAVER_MAP_STYLE_ID').orNul
         ?: mapLocalProperties.getProperty('NAVER_MAP_STYLE_ID')
         ?: mapStyleProperties.getProperty('NAVER_MAP_STYLE_ID', '')).trim()
 
-def siteApiBaseUrl = (project.findProperty('doggabiSiteApiBaseUrl')
-        ?: providers.environmentVariable('SITE_API_BASE_URL').orNull
-        ?: mapLocalProperties.getProperty('SITE_API_BASE_URL', '')).trim()
-// 인물 목소리 음성 API 서버(backend VOICE_API.md). 비우면 답변은 기기 목소리로만 읽는다.
-def voiceApiBaseUrl = (providers.environmentVariable('VOICE_API_BASE_URL').orNull
-        ?: mapLocalProperties.getProperty('VOICE_API_BASE_URL', '')).trim()
+// 서버 주소는 Gradle 속성 → 환경 변수 → local.properties 순서로 읽는다.
+// 장소·목소리 전용 주소가 없으면 공통 API 서버를 사용한다.
+def configuredUrl = { property, environment ->
+    (project.findProperty(property)
+            ?: providers.environmentVariable(environment).orNull
+            ?: mapLocalProperties.getProperty(environment, '')).toString().trim()
+}
+def apiBaseUrl = configuredUrl('doggabiApiBaseUrl', 'API_BASE_URL')
+def siteApiBaseUrl = configuredUrl('doggabiSiteApiBaseUrl', 'SITE_API_BASE_URL') ?: apiBaseUrl
+def voiceApiBaseUrl = configuredUrl('doggabiVoiceApiBaseUrl', 'VOICE_API_BASE_URL') ?: apiBaseUrl
+def siteFixturesEnabled = project.findProperty('doggabiSiteFixtures') == 'true'
 // BuildConfig literals are escaped by Groovy's JSON encoder, not shell interpolation.
 android {
 	namespace 'kr.doggabi.masil'
@@ -48,8 +53,9 @@ android {
 		versionCode 1
 		versionName '0.1.0'
 
-		// 회원 API 서버 주소. -PdoggabiApiBaseUrl=... 또는 gradle.properties로 지정한다.
-		buildConfigField 'String', 'API_BASE_URL', "\"${project.findProperty('doggabiApiBaseUrl') ?: ''}\""
+		// 인증·질문·장소·인물 목소리에 사용할 공통 서버 주소.
+		buildConfigField 'String', 'API_BASE_URL', groovy.json.JsonOutput.toJson(apiBaseUrl)
+        buildConfigField 'boolean', 'SITE_FIXTURES_ENABLED', 'false'
         buildConfigField 'String', 'SITE_API_BASE_URL', groovy.json.JsonOutput.toJson(siteApiBaseUrl)
         buildConfigField 'String', 'VOICE_API_BASE_URL', groovy.json.JsonOutput.toJson(voiceApiBaseUrl)
         buildConfigField 'String', 'NAVER_MAP_STYLE_ID', groovy.json.JsonOutput.toJson(naverMapStyleId)
@@ -59,10 +65,8 @@ android {
 
 	buildTypes {
 		debug {
-			// 디버그 기본값: PC에서 backend bootRun(8080) + adb reverse tcp:8080 tcp:8080
-			if (!project.hasProperty('doggabiApiBaseUrl')) {
-				buildConfigField 'String', 'API_BASE_URL', '"http://127.0.0.1:8080"'
-			}
+            // 오프라인 화면 검토는 명시적으로 켠 빌드에서만 허용한다.
+            buildConfigField 'boolean', 'SITE_FIXTURES_ENABLED', siteFixturesEnabled.toString()
 		}
 		release {
 			minifyEnabled false
