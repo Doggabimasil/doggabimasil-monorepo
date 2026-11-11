@@ -15,12 +15,18 @@ final class ProcessRagGateway implements RagGateway {
     private final Path python, script;
     private final JsonMapper mapper;
     private final boolean contextSupported;
+    /** Empty: the worker inherits the single-site server environment. */
+    private final Map<String,Map<String,String>> siteEnvironments;
     ProcessRagGateway(String python, String script, JsonMapper mapper) {
         this(python,script,mapper,false);
     }
     ProcessRagGateway(String python,String script,JsonMapper mapper,boolean contextSupported) {
+        this(python,script,mapper,contextSupported,Map.of());
+    }
+    ProcessRagGateway(String python,String script,JsonMapper mapper,boolean contextSupported,
+                      Map<String,Map<String,String>> siteEnvironments) {
         this.python = Path.of(python); this.script = Path.of(script); this.mapper = mapper;
-        this.contextSupported=contextSupported;
+        this.contextSupported=contextSupported; this.siteEnvironments=Map.copyOf(siteEnvironments);
         if (!this.python.isAbsolute() || !Files.isExecutable(this.python)
                 || !this.script.isAbsolute() || !Files.isRegularFile(this.script))
             throw new IllegalStateException("RAG executable/script paths must be existing absolute paths");
@@ -30,7 +36,10 @@ final class ProcessRagGateway implements RagGateway {
     @Override public Execution execute(Input in) throws Exception {
         long remaining = Duration.between(Instant.now(), in.deadline()).toMillis();
         if (remaining <= 0) throw new AiException(504,"AI_TIMEOUT");
+        Map<String,String> site = siteEnvironments.get(in.siteId());
+        if (!siteEnvironments.isEmpty() && site == null) throw new AiException(503,"AI_CONTENT_NOT_READY");
         ProcessBuilder builder = new ProcessBuilder(python.toString(),script.toString());
+        if (site != null) builder.environment().putAll(site);
         builder.redirectError(ProcessBuilder.Redirect.DISCARD);
         builder.environment().remove("AI_DEMO_TOKEN");
         builder.environment().remove("AI_REQUEST_HMAC_KEY");

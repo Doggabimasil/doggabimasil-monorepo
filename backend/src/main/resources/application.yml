@@ -8,6 +8,8 @@ doggabi:
       python: ${AI_RAG_PYTHON:}
       worker: ${AI_RAG_WORKER:}
       manifest: ${AI_CONTENT_MANIFEST:}
+      # 3곳 동시 제공: {"JEONGNEUNG":"/abs/content/jeongneung", ...} JSON 절대 경로. manifest와 함께 지정하지 않는다.
+      sites: ${AI_RAG_SITES:}
       context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
   db:
     # DB 파일 위치: 배포 VM에서는 DB_PATH 환경변수로 영구 디스크의 절대 경로를 반드시 지정 (미지정 시 시작 실패)

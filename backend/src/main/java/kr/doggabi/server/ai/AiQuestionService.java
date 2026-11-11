@@ -172,7 +172,7 @@ final class AiQuestionService {
                     || !m.result.summaryEligible() || !m.question.chatSessionId().equals(sessionId)
                     || !m.question.contextId().equals(context) || !m.question.siteId().equals(site)
                     || !m.question.storyId().equals(story))continue;
-            if(!catalog.currentVersion(m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
+            if(!catalog.currentVersion(site,story,m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
             if(version==null)version=m.result.contentVersion();
             if(!version.equals(m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
             boolean used=false;
@@ -225,7 +225,7 @@ final class AiQuestionService {
     }
     private boolean validPreview(String uid,AiSummaryBridge.Preview p) {
         Session s=sessions.get(new SessionKey(uid,p.chatSessionId()));
-        if(s==null || !clock.instant().isBefore(Instant.parse(p.expiresAt())) || !catalog.currentVersion(p.contentVersion()))return false;
+        if(s==null || !clock.instant().isBefore(Instant.parse(p.expiresAt())) || !catalog.currentVersion(p.siteId(),p.storyId(),p.contentVersion()))return false;
         for(String aid:p.answerIds()) {
             String id=answerIndex.get(aid);Memory m=id==null?null:memory.get(id);Row r=id==null?null:repo.find(uid,id);
             if(m==null || m.reported || r==null || r.state()!=State.COMPLETED || m.result==null || !m.result.summaryEligible()
