@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import types
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -177,6 +178,40 @@ class CompactPipelineTests(unittest.TestCase):
         other = types.SimpleNamespace(site_id='UIREUNG')
         with patch('doggabi_rag.settings.load_settings', return_value=other), self.assertRaises(ValueError):
             self.compact.CompactAnswerEngine(Mock(), '/synthetic/index')
+
+    def test_planned_hybrid_preserves_plan_and_uses_one_planning_call(self):
+        topics = [{'document_id': 'topic', 'original_title': 'Original', 'embedding_title': 'Search title'}]
+        plan = {'topic_ids': ['topic'], 'requirements': [
+            {'id': 'R1', 'request': 'time', 'scope': 'IN_SCOPE'}]}
+        response = {'candidates': [{'finishReason': 'STOP', 'content': {
+            'parts': [{'text': json.dumps(plan)}]}}]}
+        provider = Mock(return_value=({}, response))
+        with patch.object(self.planner, 'load_settings', return_value=self.settings):
+            engine = self.planner.PlanningAnswerEngine(Mock(), provider=provider,
+                db_path='/synthetic/index', topic_metadata=topics, retrieval_mode='hybrid')
+        engine.deadline = time.monotonic() + 15
+        with patch('doggabi_rag._hybrid.search_hybrid', return_value={
+                'question': 'compiled query', 'matches': []}) as hybrid, \
+             patch.object(self.planner, 'search', side_effect=AssertionError('dense path')):
+            result = engine._planned_retrieve(engine.cache, 'JEONGNEUNG', '정릉 질문', '/synthetic/index')
+        self.assertEqual(provider.call_count, 1)
+        hybrid.assert_called_once_with(engine.cache, 'JEONGNEUNG', '정릉 질문 Search title', '/synthetic/index')
+        self.assertEqual(result['question'], '정릉 질문')
+        self.assertEqual(result['planning']['requirements'][0]['question_span'], '정릉 질문')
+        self.assertFalse(result['planning']['historical_evidence'])
+
+    def test_planned_hybrid_is_explicit_and_ambiguous_subject_uses_no_calls(self):
+        topics = [{'document_id': 'topic', 'original_title': 'Original', 'embedding_title': 'Search title'}]
+        with patch.object(self.planner, 'load_settings', return_value=self.settings), \
+             patch.object(self.planner, 'topic_registry', return_value=topics), \
+             patch.dict(os.environ, {'RAG_PIPELINE': 'planned-hybrid-v1'}):
+            engine = self.planner.create_engine()
+        self.assertEqual(engine.retrieval_mode, 'hybrid')
+        with patch.object(engine, '_source_provider', side_effect=AssertionError('provider')), \
+             patch.object(engine.cache, 'get', side_effect=AssertionError('embedding')):
+            result = engine.answer('그 사람은 언제 태어났어?')
+        self.assertEqual(result['result']['status'], 'NEEDS_CLARIFICATION')
+        self.assertTrue(result['prompt_version'].endswith('-hybrid'))
 
     def test_model_selection_is_bounded(self):
         for model in ['gpt-6-luna', 'gpt-6-sol']:

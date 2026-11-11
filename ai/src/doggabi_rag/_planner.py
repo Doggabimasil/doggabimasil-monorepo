@@ -121,7 +121,10 @@ def validate_plan(value, question, topics):
 
 class PlanningAnswerEngine(AnswerEngine):
     def __init__(self, cache, provider=None, clock=time.monotonic, db_path=DB,
-                 topic_metadata=None, claim_binder=v3.bind_evidence):
+                 topic_metadata=None, claim_binder=v3.bind_evidence, *, retrieval_mode='dense'):
+        if retrieval_mode not in ('dense', 'hybrid'):
+            raise ValueError('Unsupported planned retrieval mode')
+        self.retrieval_mode = retrieval_mode
         self.topic_metadata = topic_registry() if topic_metadata is None else _checked_topics(topic_metadata)
         self.plan_schema = plan_schema(self.topic_metadata)
         self.current_plan = None
@@ -129,12 +132,13 @@ class PlanningAnswerEngine(AnswerEngine):
         self._source_provider = provider or self._generate
         super().__init__(cache, provider=self._answer_provider, clock=clock, db_path=db_path,
                          claim_binder=claim_binder, payload_builder=self._answer_payload,
-                         validator=self._validate_answer, prompt_version=PROMPT_VERSION,
+                         validator=self._validate_answer,
+                         prompt_version=PROMPT_VERSION + ('-hybrid' if retrieval_mode == 'hybrid' else ''),
                          retriever=self._planned_retrieve, site_id=load_settings().site_id)
 
     def answer(self, question):
         # The worker rejects recentTurns: never infer an unbound person from titles.
-        clarified = clarification(question, PROMPT_VERSION)
+        clarified = clarification(question, self.prompt_version)
         if clarified is not None:
             self.cache.begin_request()
             self.events = []
@@ -190,7 +194,11 @@ class PlanningAnswerEngine(AnswerEngine):
             raise
         self._remaining()
         self.current_plan = plan
-        retrieved = search(cache, site_id, plan["search_query"], db_path)
+        if self.retrieval_mode == 'hybrid':
+            from ._hybrid import search_hybrid
+            retrieved = search_hybrid(cache, site_id, plan["search_query"], db_path)
+        else:
+            retrieved = search(cache, site_id, plan["search_query"], db_path)
         self._remaining()
         retrieved["question"] = question
         retrieved["retrieval_query"] = plan["search_query"]
@@ -258,6 +266,8 @@ def create_engine():
                                      lexical_only=pipeline == 'compact-lexical-v1')
     elif pipeline == 'planned-v4':
         engine = PlanningAnswerEngine(cache, db_path=settings.index_path)
+    elif pipeline == 'planned-hybrid-v1':
+        engine = PlanningAnswerEngine(cache, db_path=settings.index_path, retrieval_mode='hybrid')
     else:
         raise ValueError('Unsupported RAG pipeline')
     cache.provider = engine.embed

@@ -38,3 +38,16 @@ python -m doggabi_rag.quality --suite suite.json --results results.json --manife
 - results: 문항별 `id`, `error`, `result`(worker의 공개 결과), `elapsedMs` 배열. 누락 문항과 공급자 오류는 실패 집계에 남는다. 중복·알 수 없는 문항 ID는 거절한다.
 - reviews: 같은 `id`, `verdict`(`pass`/`fail`/`critical`), `reviewer`, `notes` 배열. `pass`는 필수 사실과 해당 인용의 의미까지 확인했다는 판정이다. 미검수는 pending으로 남기며 한 문항이라도 미검수면 집합을 합격 처리하지 않는다. 근거 질문의 기대 상태는 ANSWERED 또는 PARTIAL이어야 한다.
 - `qualityGatePassed`는 위 문항 집합의 품질 판정만 나타낸다. 콘텐츠 사용 승인·권리 확인·현장/인증·삭제/보관·앱/음성 통합 및 지연 기준은 별도 검증이다. 운영 공개 승인 플래그로 사용하지 않는다.
+
+## 검색 단계만의 평가
+
+```sh
+python -m doggabi_rag.retrieval_quality --suite retrieval-suite.json --results retrieval-results.json --corpus corpus.json
+```
+
+- suite는 corpus와 같은 `contentVersion`, `cases` 배열을 가진다. 각 문항에는 `id`와 `relevantDocumentIds`(필요한 근거 문서 ID 집합)를 기록한다. 근거가 없는 문항은 빈 배열로 구분한다. 평가 정답은 검색 자료나 프롬프트에 넣지 않는다.
+- results는 suite·corpus와 같은 `contentVersion`, 문항별 결과 `rows` 배열을 가진다. 각 결과에는 `id`, `retrievedDocumentIds`(순서대로 최대 4개), 선택적인 `candidateDocumentIds`(재순위화 전 후보), `elapsedMs`, `error`를 기록한다. 실패 결과는 선택·후보 배열이 비어 있어야 한다. 후보를 생략하면 최종 선택만을 후보로 보므로 재순위화 가능성의 하한값이다.
+- `allGoldTop4`는 필요한 문서를 **모두** 찾은 문항 수다. `meanRecallTop4`는 문항별 필요한 문서의 회수율 평균이다. 자료에 없는 정답 문서도 분모에 남기고 `corpusGapCases`로 구분한다. 중복 문항·가짜 문서·실패 결과에 붙인 후보는 거절한다.
+- `allGoldInCandidates`와 `allGoldTop4`의 차이는 후보 순위 개선을 검토할 단서다. 후보에도 없는 근거는 리랭킹으로 복구할 수 없다. 내용이 중복되는 문서가 대체 근거가 되는지는 별도 라벨 검토가 필요하다.
+- `localRetrievalP95Ms`는 입력한 검색 단계 측정치만 요약한다. 임베딩 통신·생성·서버·앱·음성을 포함한 지연으로 해석하지 않는다. 실패·누락 건수와 측정 표본 수를 함께 확인한다.
+- 검색만으로 자료 밖 질문의 답변 보류나 답변 사실 정확성을 평가하지 않는다. `answerQualityEvaluated`는 항상 false다. 개발 문항으로 조정한 설정은 별도 고정 문항에서 다시 확인하며 이 지표를 Q02~Q06 통과로 보고하지 않는다.
