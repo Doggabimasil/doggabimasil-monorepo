@@ -16,7 +16,7 @@ from ._transport import ConnectTimeout, phase
 
 
 ANSWER_MODEL = "gemini-3.5-flash-lite"
-EMBED_MODEL = "gemini-embedding-2"
+EMBED_MODEL = _openai.EMBED_MODEL
 MAX_PAYLOAD_BYTES = 256 * 1024
 MAX_RESPONSE_BYTES = 1024 * 1024
 _deadline = None
@@ -63,6 +63,8 @@ def provider_error():
 
 def load_key():
     """Use an injected key or an external owner-only 0600 key file; no profile lookup."""
+    if generation_provider() == 'openai':
+        return _load_credential('OPENAI_API_KEY', r'sk-[A-Za-z0-9_-]{30,4000}')
     return _load_credential('GEMINI_API_KEY', r'(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}')
 
 
@@ -106,8 +108,8 @@ FALLBACK_RESERVE_SECONDS = 5.0
 
 
 def fallback_provider():
-    # OpenAI is the primary generator; Gemini stays available as its replacement by default.
-    default = 'gemini' if generation_provider() == 'openai' else 'none'
+    # Alternate generation providers require explicit configuration.
+    default = 'none'
     value = os.environ.get('RAG_GENERATION_FALLBACK', default)
     if value not in ('none', 'gemini', 'openai') or value == generation_provider():
         raise ValueError('The generation fallback must be a different provider')
@@ -235,17 +237,18 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
     enabled = len(order) > 1
     if method == 'embedContent':
         return _attempt(model, method, payload, key, timeout_seconds=timeout_seconds,
-                        use_openai=False, stage='embedding', max_generation=4 if enabled else 2)
+                        use_openai=True, stage='embedding', max_generation=4 if enabled else 2)
     if _logical_generation_calls >= 2:
         raise RuntimeError('The logical generation call budget is exhausted')
     stage = generation_stage or ('planning' if _logical_generation_calls == 0 else 'answer')
     _logical_generation_calls += 1
-    overall_deadline = min(_deadline, time.monotonic() + timeout_seconds)
+    # Planning must leave time for retrieval and the grounded answer, including replacement.
+    overall_deadline = min(_deadline, time.monotonic() + min(timeout_seconds, 5.0 if stage == 'planning' else 15.0))
     primary_budget = overall_deadline - time.monotonic()
     if enabled:
         # Leave room for the replacement. The single shared 15s deadline is never renewed.
         primary_budget = min(3.0 if stage == 'planning' else 8.0,
-                             max(.01, primary_budget - FALLBACK_RESERVE_SECONDS))
+                             max(.01, primary_budget - (2.0 if stage == 'planning' else FALLBACK_RESERVE_SECONDS)))
     try:
         meta, result = _attempt(model, method, payload, key, timeout_seconds=primary_budget,
                                 use_openai=order[0] == 'openai', stage=stage, max_generation=4 if enabled else 2)
@@ -277,12 +280,14 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
         raise TimeoutError("The worker deadline has expired")
     if _calls[method] >= (max_generation if method == "generateContent" else 1):
         raise RuntimeError("The request model call budget is exhausted")
-    if not isinstance(key, str) or not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", key):
-        raise ValueError("Invalid Gemini credential format")
     if use_openai:
         key = _load_credential('OPENAI_API_KEY', r'sk-[A-Za-z0-9_-]{30,4000}')
-        body = _openai.request_body(payload)
+        body = (_openai.embedding_body(payload["content"]["parts"][0]["text"])
+                if method == "embedContent" else _openai.request_body(payload))
     else:
+        # Resolve the fallback credential only when Gemini is actually attempted.
+        if not isinstance(key, str) or not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", key):
+            key = _load_credential('GEMINI_API_KEY', r'(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}')
         body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
     if len(body) > MAX_PAYLOAD_BYTES:
         raise ValueError("Gemini payload exceeded its size limit")
@@ -296,11 +301,12 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
              "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed",
              "connectionReused": (_openai._connection if use_openai else _connection) is not None}
     _trace.append(event)
-    meta = {"model": _openai.selected_model() if use_openai else model, "method": method, "attempts": 1, "automatic_retries": 0}
+    meta = {"model": (EMBED_MODEL if method == "embedContent" else _openai.selected_model()) if use_openai else model, "method": method, "attempts": 1, "automatic_retries": 0}
     try:
         try:
             if use_openai:
-                status, raw, reused = _openai.exchange(body, key, min(_deadline, started + remaining), _connect, event)
+                status, raw, reused = _openai.exchange(body, key, min(_deadline, started + remaining), _connect, event,
+                    endpoint="/v1/embeddings" if method == "embedContent" else "/v1/responses")
             else:
                 status, raw, reused = _exchange(f"/v1beta/models/{model}:{method}", body, key,
                                                 min(_deadline, started + remaining), event)
@@ -322,7 +328,8 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
         try:
             response = json.loads(raw)
             if use_openai:
-                response = _openai.normalize(response)
+                response = (_openai.normalize_embedding(response) if method == "embedContent"
+                            else _openai.normalize(response))
         except (ValueError, UnicodeError):
             event["outcome"] = "invalid_response"
             return {**meta, "elapsed_ms": round((time.monotonic() - started) * 1000), "status": "invalid_json_response"}, None
