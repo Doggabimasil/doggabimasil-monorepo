@@ -2,14 +2,15 @@
 
 [기능 PRD](../prd/04-ai-rag.md) · [자료 인수](../handoffs/ai-data-intake.md) · [원섭 API 연동](../handoffs/ai-api-wonseop.md) · [민섭 개발 계획](../planning/ai-development-plan.md)
 
-문서 v0.4 · 2026-11-03. **질문 API 계약 v0.1.0과 설치형 worker는 구현됐으며, 공통 Firebase 인증·실제 이야기/현장 설정·앱/음성 통합은 미완료다.** 문서 버전과 API 계약 버전은 다르다. 구현 기준은 [PR #12](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/12)가 반영된 `ai-develop`의 `ac01413`이다. `main` 반영·배포·출시 완료를 뜻하지 않는다. 제품 정책은 PRD, 현재 공개 필드와 HTTP 계약은 아래 구현 문서를 따른다.
+문서 v0.5 · 2026-11-11. 질문·receipt·취소·요약 미리보기·신고·도감 저장과 Firebase 회원/익명 인증 어댑터가 구현돼 있다. 생성·임베딩·답변 음성의 기본 공급자는 OpenAI다. 구현 여부와 환경별 실행·현장 검증·배포·콘텐츠 공개 승인은 구분한다. 제품 정책은 PRD, 현재 HTTP 계약은 아래 구현 문서를 따른다.
 
-- [질문 API·상태·오류 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/API.md)
-- [공개 OpenAPI](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/backend/src/main/resources/static/openapi/ai-api.json)
-- [서버·worker 연결 계약](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/ac0141309071c31c980bb51e1501a8fe47a0078d/ai/INTEGRATION.md)
+- [질문 API·상태·오류 계약](../../backend/API.md)
+- [공개 OpenAPI](../../backend/src/main/resources/static/openapi/ai-api.json)
+- [서버·worker 연결 계약](../../ai/INTEGRATION.md)
+- [요약·신고 계약](../../backend/AI_SUMMARY_REPORT_API.md)
+- [도감 저장 계약](../../backend/COLLECTION_API.md)
 
-
-2026-11-04 정책 변경: 비회원 AI 질문·신고 허용, UID별 질문 한도 및 개인 저장 권한은 [비회원 AI 접근·한도 설계](07-guest-ai-access.md)를 따른다. 아래 기존 API 구현 기록은 익명 토큰 경로가 구현됐다는 뜻이 아니다.
+2026-11-04 정책 변경: 비회원 AI 질문·신고, UID별 질문 한도와 개인 저장 권한은 [비회원 AI 접근·한도 설계](07-guest-ai-access.md)를 따른다. 익명 인증과 회원 전용 저장을 구분한다.
 
 ## 1. 구현 책임과 범위
 
@@ -19,24 +20,24 @@
 | 민섭 | RAG 자료·답변 근거 검수, 검색·RAG, 질문/글자/출처/상태 API와 검증 | 기본 해설 완성 대본·음원 제작과 구분 |
 | 원섭 | 기본 해설 완성 대본 초안·사실/출처 검수·음성 제작, 질문 API 앱 연결, 정상/부분 답변의 음성 생성·재생 | 서버 음성·공통 인증·키·비용 체계와 합의. 앱에 공급자 비밀키 배포 금지 |
 | 연주 | 공통 토큰 검증·UID·회원 상태·DB 마이그레이션 조율 | AI 전용 회원·인증 저장소를 새로 만들지 않음 |
-| 지훈 | 공통 앱 상태·저장·도감과 요약 소비 | 신고·요약·저장 통합은 8절의 후속 구현 |
+| 지훈 | 공통 앱 상태·저장·도감과 요약 소비 | 신고·요약·저장 통합은 8절의 구현 계약 |
 
-현재 구현은 정릉의 **독립 글자 질문 → 근거 답변/출처 또는 보류 → 앱 receipt**다. 기본 해설 대본·음원은 질문 RAG와 별도이며, 원섭의 해설 사실 검수를 민섭의 RAG 자료·답변 검증 전체 이관으로 해석하지 않는다. 최근 문맥·신고·요약은 PRD 요구를 유지하지만 현재 완료 범위로 쓰지 않는다.
+현재 서버 RAG는 정릉·의릉·심우장을 장소별 패키지로 제공하고 앱 해설·질문 진입은 정릉을 지원한다. 질문 → 글자/출처 → receipt와 명시적 요약 선택·신고·도감 저장을 연결한다. 기본 해설 대본·음원은 질문 RAG와 별도로 검수하며 최근 대화 문맥은 아직 미지원이다.
 
 ## 2. 현재 구현과 실제 연결 조건
 
 | 항목 | 확인된 구현 | 남은 연결 |
 |---|---|---|
-| 서버 | Java 17·Spring Boot·Spring JDBC·Flyway·SQLite, 질문 API·process gateway | Firebase verifier, 환경별 주소/TLS·영구 DB |
+| 서버 | Java 17·Spring Boot·Spring JDBC·Flyway·SQLite, 질문/요약/신고 API·process gateway·Firebase verifier | 환경별 주소/TLS·영구 DB와 실제 실행 검증 |
 | RAG | 설치형 `ai/` 패키지·고정 `worker_entry.py`·읽기 전용 색인 | 사용 조건·공개 승인을 확인한 콘텐츠와 실제 story 매핑 |
-| 장소·이야기 | 서버의 JEONGNEUNG / UIREUNG / SIMWOOJANG, 현재 RAG는 정릉만 지원 | 실제 stories.story_id와 manifest의 site/story 관계 |
+| 장소·이야기 | 서버의 JEONGNEUNG / UIREUNG / SIMWOOJANG, RAG도 세 장소 지원 | stories.story_id와 패키지 manifest의 site/story 관계·완성 해설 제공 여부 |
 | 현장 | 새 질문의 좌표·측정 시각·정확도 일시 서버 검사 | 기본 해설 D10과 같은 실제 허용 지점·반경·신선도·정확도 확정 |
-| 인증 기본값 | 미연결 시 AUTH_VERIFIER_NOT_CONFIGURED로 차단 | 검증된 UID·emailVerified·회원 상태 연결 |
+| 인증 기본값 | Firebase 회원/익명 토큰 검증, 미설정은 AUTH_VERIFIER_NOT_CONFIGURED로 차단 | 환경별 UID·emailVerified·회원 가입·저장 권한 실행 검증 |
 | 개발 데모 | 명시 활성화·24자 이상 테스트 토큰·loopback 바인딩 모두 요구 | 합성 인증/위치/story를 실제 앱 통합으로 해석하지 않음 |
 
 기본 프로필은 가짜 인증을 쓰지 않는다. `ai-demo`는 `127.0.0.1/::1`만 허용하며 실물 Android 접속 주소·실제 현장 판정을 제공하지 않는다. sites의 임시 중심 좌표를 관람 허용 지점으로 자동 채택하지 않는다.
 
-V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비용 시도·호출 사용량 테이블을 추가했다. 연주의 다른 migration과 번호·내용을 통합 전에 조율한다. 공용 source/권리 DB 설계를 확정한 것은 아니며 현재 출처 표시는 버전이 고정된 evidence manifest를 쓴다.
+V1·V2 스키마/장소 시드와 V3 회원 동의를 유지하고 V4 AI 요청, V5 검증 주체, V6 요약/신고, V7 도감 저장, V8 계정 탈퇴, V9 신고 검토를 순서대로 적용한다. 공용 출처/권리 DB를 확정한 것은 아니며 현재 출처 표시는 버전이 고정된 evidence manifest를 쓴다.
 
 ## 3. 자료에서 해설·RAG로 이어지는 처리
 
@@ -44,11 +45,11 @@ V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비
 2. **검수:** 사실·원문 위치·인용·재구성·충돌·사용 조건을 확인한다. RAG 실험 허용, 역사 전문가 검수, 운영 공개 승인을 구분한다. 미확인 필드를 임의 보완하지 않는다.
 3. **기준본:** 장소·자료·검수 버전을 고정하고 대본·RAG·평가가 같은 근거를 참조하게 한다. 평가 기대 답변을 생성 답변에 맞춰 바꾸지 않는다.
 4. **분리 제작:** 기본 해설은 듣기 좋은 대본·출처·음원으로, 검색 자료는 주장과 근거 위치를 보존해 구성한다. 완성 대본만 유일한 검색 근거로 쓰지 않는다.
-5. **색인:** 최초의 약 300~500자·50자 중첩은 분할 실험 제안이었다. **현재 승인된 정릉 실험 snapshot은 37개 검수 요약 문서의 본문 전체를 문서당 1개 chunk로 저장**하고 현재 장소 코사인 Top 4를 검색한다. 이 구현 기록을 모든 후속 수령 자료의 분할 정책으로 확대하거나 초기 인수 계획 전체가 변경된 것으로 쓰지 않는다. 분할 변경은 별도 버전·검색/답변 검증으로 관리한다.
+5. **색인:** 최초의 약 300~500자·50자 중첩은 분할 실험 제안이었다. **저장소 선별 패키지는 정릉 37문서, 별도 내부 확장 패키지는 정릉 55문서·의릉 11문서·심우장 11문서다. 각 본문 전체를 문서당 1개 chunk로 저장**하고 현재 장소 코사인 Top 4를 검색한다. 이 구현 기록을 모든 후속 수령 자료의 분할 정책으로 확대하거나 초기 인수 계획 전체가 변경된 것으로 쓰지 않는다. 분할 변경은 별도 버전·검색/답변 검증으로 관리한다.
 6. **검증:** 검색 Recall@4, 출처 ID/소유권, 본문의 정확성·필수 요소 충족을 각각 판정한다. 검수 anchor에서만 제목·기관·URL·근거 구절을 채운다.
 7. **공개:** 새 자료·색인·모델/설정 버전을 검증·승인한 뒤 활성화한다. 생성 중인 색인이나 미검수 자료로 정상 버전을 덮어쓰지 않는다.
 
-현재 생성은 주 공급자 OpenAI `gpt-6-luna`(Responses API, `store=false`, 추론 none), 대체 공급자 Gemini `gemini-3.5-flash-lite`(temperature 0)이며, 임베딩은 `gemini-embedding-2`·768차원·float32 little-endian이다. 질문 정리 1회 → 질의 임베딩 최대 1회 → 답변 생성 최대 1회로 생성 상한은 총 2회다. 문서는 제목·본문 형식, 질의는 `task: question answering | query: …` 형식이다. Top 4·전체 15초·자동 재시도 없음은 유지한다. 공급자 대체(`RAG_GENERATION_FALLBACK`)를 켜면 주 공급자의 429·5xx·시간 초과·연결 실패에만 각 생성 단계를 다른 공급자로 1회 바꾼다(우선 호출 계획 3초·답변 8초, 대체 여유 5초). 서버 회로 차단기는 연속 장애 3회(30초)·429(60초) 동안 대체 공급자를 먼저 쓰게 한다. 질의 임베딩이 실패하면 hybrid 경로는 같은 색인의 BM25로 이어 간다. 서버 전체 접수 한도 초과는 `429 AI_PROVIDER_BUSY`다.
+현재 생성은 주 공급자 OpenAI `gpt-6-luna`(Responses API, `store=false`, 추론 none), 대체 공급자는 기본 비활성(`RAG_GENERATION_FALLBACK=none`)이며, 임베딩은 OpenAI `text-embedding-3-small`·768차원·float32 little-endian이다. 다른 모델로 만든 색인은 `python -m doggabi_rag.reembed /absolute/package/directory`로 재생성하고 모델·벡터 수·본문/manifest 무결성을 검증한 뒤 사용한다. 질문 정리 1회 → 질의 임베딩 최대 1회 → 답변 생성 최대 1회로 생성 상한은 총 2회다. 문서는 제목·본문 형식, 질의는 `task: question answering | query: …` 형식이다. Top 4·전체 15초·자동 재시도 없음은 유지한다. 공급자 대체(`RAG_GENERATION_FALLBACK`)를 켜면 주 공급자의 429·5xx·시간 초과·연결 실패에만 각 생성 단계를 다른 공급자로 1회 바꾼다(우선 호출 계획 3초·답변 8초, 대체 여유 5초). 서버 회로 차단기는 연속 장애 3회(30초)·429(60초) 동안 대체 공급자를 먼저 쓰게 한다. 질의 임베딩이 실패하면 hybrid 경로는 같은 색인의 BM25로 이어 간다. 서버 전체 접수 한도 초과는 `429 AI_PROVIDER_BUSY`다.
 
 현재 자료는 실험 승인 상태이며 이용 조건·출시 승인이 끝난 운영 콘텐츠가 아니다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 명시적 내부 개발 override일 뿐 승인 값을 바꾸지 않는다. 일반 Spring 프로필의 manifest 승인 조건은 Python override로 풀리지 않는다. 전체 원본·평가 풀·개인 수령본을 Git에 자동 포함하지 않는다.
 
@@ -177,35 +178,35 @@ Worker protocol v1은 stdin JSON 하나(64KiB 이하)의 protocolVersion/request
 
 지연 대응 A는 앱 대기 표시·15초 종료 안내다. 서비스 전 D(유료 등급 비교 측정)는 사용자 결제·계정 결정 뒤 실행한다. 이후에도 긴 지연이 남을 때만 B(질문 정리 단계 중복 요청 최대 1회)를 별도 변경으로 검토하며 **현재 비활성**이다. 지금의 2회 생성·1회 임베딩·15초·자동 재시도 없음은 그대로다. C(한 호출 통합)·E(FAQ 캐시)는 이번 범위에 넣지 않는다. 유료 개선 효과나 무료 등급이 지연의 원인이라는 인과는 아직 검증하지 않았다.
 
-## 8. 신고·요약·도감의 후속 계약
+## 8. 신고·요약·도감 구현 계약
 
-아래는 **미구현 제안**이며 위 5개 HTTP 경로와 구분한다. 명시 선택·수집 자격·신고 제외·검수 출처 요구는 유지한다.
+질문 API의 5개 경로에 더해 다음 경로를 구현했다. 명시 선택·수집 자격·신고 제외·검수 출처 요구를 유지한다. 세부 필드는 [요약·신고](../../backend/AI_SUMMARY_REPORT_API.md)와 [도감](../../backend/COLLECTION_API.md)을 기준으로 한다.
 
-| 기능 | 제안 연결 | 남은 구현 |
+| 기능 | 구현 경로 | 검증 조건 |
 |---|---|---|
-| 요약 생성 | POST /summary-previews | 유효 answerIds·명시 선택·수집 자격/기존 수집·최대 3문장·previewId |
-| 신고 | POST /reports | answerId·분류·스냅샷·멱등 접수, 성공 뒤 문맥/요약 제외 |
-| 저장 직전 검증 | 도감 내부 preview 검증 | UID·story/session·만료·신고 제외 버전을 같은 트랜잭션에서 확인 |
+| 요약 | POST /api/v1/ai/summary-previews, GET /api/v1/ai/summary-previews/{previewId} | 본인·동일 이야기/세션·유효 answerIds·명시 선택·수집 자격/기존 수집·최대 3문장·만료 |
+| 신고 | POST /api/v1/ai/reports | answerId·분류·스냅샷·멱등 접수, 성공 뒤 문맥/요약 제외 |
+| 도감 | GET /api/v1/collection, GET /api/v1/collection/{storyId}, POST /api/v1/collection/saves | 회원 전용·청취 80%·이야기/요약 저장·교체 확인·재전송·신고/만료 재검증 |
 
-excludeReportedAnswer 내부 함수는 있으나 신고 접수 HTTP·요약 생성/미리보기·도감 저장 전체는 미구현이다. 신고 성공 시 미저장 preview 무효화·저장된 요약 자동 변경 금지 목표를 유지한다. 지훈·연주와 공통 계약·경쟁 조건을 확정하고 원문 영구 저장으로 우회하지 않는다.
+서버는 저장 트랜잭션에서 preview 소유자·이야기/세션·만료·신고 제외 버전을 재검증한다. 신고 성공은 미저장 미리보기를 무효화하며 이미 저장된 요약은 자동 변경하지 않는다. 앱 연결 코드와 자동 검사는 실제 회원·현장·음성의 전체 인수 증거와 구분한다.
 
 ## 9. 남은 통합 조건
 
-| ID | 구현·확인된 부분 | 남은 조건·차단 범위 |
+| ID | 구현된 부분 | 남은 조건·차단 범위 |
 |---|---|---|
-| L01 | PR #12의 ai-develop 서버·worker | 공통 인증·주소/TLS·실기기 네트워크·회원 DB 연결 |
-| L02 | 새 질문 위치 일시 전송·서버 판정·원문 미저장 | 기본 해설과 같은 실제 허용 지점/반경 확정·현장 검증 |
-| L03 | 5개 경로·receipt·멱등성·24시간 metadata·30분 메모리·취소/15초 처리 | 앱 소비·재전송/늦은 답변·음성 확인. 최근 문맥은 미지원 |
-| L04 | 정릉 37문서·768차원·Top 4·manifest·V3 요청 테이블 | 실제 story·콘텐츠 권리·운영 승인·migration 조율 |
-| L05 | 신고 제외 내부 함수 | 신고/요약/저장 HTTP·공통 트랜잭션·만료·버전 미구현 |
-| L06 | 공급자 접근·원본 품질/worker 단일 호출 | 제공자 데이터 처리·보관 조건·유료 측정·비용 판단·실앱 공동 인수 |
+| L01 | Spring 서버·설치형 worker·Firebase 회원/익명 인증 | 운영 주소/TLS·영구 DB·실기기 네트워크·환경별 인증 검증 |
+| L02 | 새 질문 위치 일시 전송·서버 판정·원문 미저장 | 실제 허용 지점/반경 확정·현장 검증 |
+| L03 | 질문/receipt·멱등성·취소/15초·앱 표시와 음성 연결 | 실제 기기 재전송·늦은 응답/음성·후속 문맥 미지원 |
+| L04 | 선별37/내부55·11·11문서·OpenAI 768차원·Top 4·manifest | 콘텐츠 권리·공개 승인·질문별 내용 정확도·의릉/심우장 해설 |
+| L05 | 신고/요약/도감 HTTP·저장 트랜잭션·만료·버전 검사 | 실제 회원과 현장 자격을 갖춘 전체 저장 흐름 인수 |
+| L06 | OpenAI 생성·임베딩·TTS와 공급자 보호 | 계정 한도/비용·실제 앱 지연·음성 청취 평가·장기 가용성 |
 
-앱 UI와 기본 해설은 병행한다. 원섭의 로컬 UI·테스트 보고는 브랜치 수신·독립 실행 전까지 사용자 보고로 구분하며 Android 빌드·실기기·음성 완료로 쓰지 않는다. 수요일 전체/최소 목표는 [전달 문서](../handoffs/ai-api-wonseop.md)에서 관리하고 출시 필수 범위를 낮추지 않는다.
-
-전체 인수는 [제품 검증 기준](../qa/validation.md)의 Q02~Q06·AI-AC01~12와 최신 경계 시나리오를 따른다. 내부 전달 후보·합성 시험·단일 실제 호출은 출시 인수 기준을 대체하지 않는다.
+[제품 검증 기준](../qa/validation.md)의 Q02~Q06·AI-AC01~12와 최신 경계 시나리오를 따른다. 내부 전달 후보·합성 시험·단일 실제 호출은 출시 인수 기준을 대체하지 않는다. 최초75개 개발 질문의 상태 일치와 반복 재검사는 구분하며 상태 일치를 역사 내용의 정확도로 보고하지 않는다.
 
 ## 10. 근거·변경
 
 - 2026-11-02: 민섭 글자/출처/상태 API·원섭 음성 생성/재생 역할을 반영한 v0.3 계약 제안.
 - 2026-11-03: PR #12·ai-develop ac01413의 실제 API v0.1.0·설치형 worker와 대조한 v0.4. presenceProof 제안을 현재 presence 입력으로 대체하고 구현·실험 snapshot·미구현 후속 요구·검증 단계를 구분했다. 기본 해설은 최신 사용자 결정에 따라 원섭이 대본·사실/출처 검수·음성을 담당하고 민섭의 RAG 검증과 분리했다.
-- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Gemini 임베딩](https://ai.google.dev/gemini-api/docs/embeddings), [구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)는 기술 참고 자료다. 현재 구현은 고정 코드 링크, 실제 실행 범위는 QA 기록으로 확인한다.
+- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Gemini 임베딩](https://ai.google.dev/gemini-api/docs/embeddings), [구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)는 기술 참고 자료다. 현재 구현은 위 상대 링크와 코드, 실제 실행 범위는 QA 기록으로 확인한다. Gemini 문서는 명시적 대체 공급자 선택 시의 기술 참고다.
+
+- 2026-11-11: 현재 코드의 OpenAI 생성/임베딩/TTS, 세 장소 패키지 설정, Firebase 어댑터와 요약·신고·도감 구현 계약을 반영했다. 과거 검증 기록은 당시 구성으로 보존한다.

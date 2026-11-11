@@ -12,7 +12,7 @@ doggabi:
       sites: ${AI_RAG_SITES:}
       context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
     # 서버 전체 공급자 보호(서버 1대 기준). 회원별 한도(분 3·일 20)와 별개로, 공급자 공유 한도보다 낮게 둔다.
-    # 기준(2026-11-11 AI Studio 무료 등급): 답변 모델 3.5 Flash Lite 15 RPM·500 RPD, 질문당 생성 최대 2회.
+    # 질문당 생성 최대 2회를 고려한 보수적 기본값. 실제 OpenAI 계정의 RPM·TPM·잔액과 별도로 확인한다.
     provider:
       primary: ${AI_PROVIDER_PRIMARY:${RAG_GENERATION_PROVIDER:openai}}   # 기본은 worker의 생성 공급자 설정을 따른다
       questions-per-minute: ${AI_PROVIDER_QUESTIONS_PER_MINUTE:6}
@@ -31,7 +31,7 @@ doggabi:
     # 앱이 보여 주는 약관 버전 (앱 Consents.TERMS_VERSION과 같아야 가입 가능). 약관 확정 시 함께 올린다.
     version: draft-2026-11
   voice:
-    # 인물 목소리 음성. 기본은 OpenAI TTS(coral). Gemini TTS는 무료 등급 하루 10회라 VOICE_PROVIDER=gemini일 때만 쓴다.
+    # 인물 목소리 음성. 기본은 OpenAI TTS(coral). Gemini는 VOICE_PROVIDER=gemini로 명시할 때만 쓴다.
     # 키는 서버 환경에만 두고 공급자마다 둘 중 하나만 설정한다(없으면 음성 API만 503).
     provider: ${VOICE_PROVIDER:openai}
     openai:

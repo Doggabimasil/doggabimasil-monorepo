@@ -1,23 +1,20 @@
-# 원섭: GitHub에서 받아 정릉 RAG 연결하기
+# 정릉 RAG 개발 연결 빠른 시작
 
-수요일 내부 연결용이다. 실행 코드와 정릉 자료·색인·경로 설정 도구를 저장소에서 함께 받는다. 원섭은 추가 자료 파일을 민섭에게 요청하지 않고 아래 순서로 시작할 수 있다. 서버용 Gemini 키는 Git이나 앱에 포함하지 않고 서버 환경으로 주입한다.
+현재 통합 코드는 한 monorepo에서 앱·서버·AI를 함께 실행한다. 서버 공급자 키는 저장소·앱에 포함하지 않고 개발자별 서버 환경으로 주입한다. 아래 1~6절은 현재 실행 계약이며, 7~8절은 당시 구성으로 수행한 과거 검증 기록이다.
 
-## 1. 앱 통합 기준과 서버 받기
+## 1. 앱·서버 통합 코드 받기
 
-2026-11-04 기준 로그인·해설·질문 통합은 [PR #21](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/21)이 병합된 **front-develop**이다. main에는 아직 앱이 없어 `git pull origin main`만으로 통합 앱을 받을 수 없다. 앱 작업 폴더에서 미커밋 변경을 보존·정리한 뒤 다음 순서로 개인 작업 브랜치를 만든다.
+병합된 최신 `main`을 기준으로 실행한다. 개발 변경은 앱 `front-develop`, 서버 `back-develop`, AI `ai-develop` 기준의 작업 브랜치에서 진행한다. 각 파트에만 있는 변경은 main 포함 여부를 먼저 확인한다.
 
 ```sh
 git fetch origin
-git switch front-develop
-git pull --ff-only origin front-develop
-git switch -c feature/front/voice-integration-wonseop
+git switch main
+git pull --ff-only origin main
 ```
 
-기존 작업 브랜치의 미반영 커밋은 삭제하지 않고 필요한 변경만 확인해 가져온다. `kr.doggabi.masil` 패키지·연주 앱의 Groovy Gradle 설정을 유지하며 별도 앱 프로젝트를 다시 만들지 않는다. Firebase 앱 설정은 `frontend/app/google-services.json`에 로컬 배치하고 커밋하지 않는다.
+전환 전 미커밋 변경과 미반영 커밋을 보존한다. 앱은 `frontend/`, 서버는 `backend/`, worker는 `ai/`를 같은 저장소에서 사용한다. `kr.doggabi.masil` 패키지와 Groovy Gradle 설정을 유지한다. Firebase 앱 설정은 `frontend/app/google-services.json`에 로컬 배치하고 커밋하지 않는다.
 
-서버는 별도 clone의 최신 ai-develop을 받는다. 앱 폴더에서 AI 브랜치로 바꾸거나 서버를 받기 위해 앱 작업을 초기화하지 않는다. 이 실행 도구가 포함된 서버 브랜치와 앱 브랜치를 구분한다. 서버·AI 호출을 고치는 작업과 연주의 로그인 백 연결·원섭의 인물 음성 합성을 한 브랜치에서 동시에 변경하지 않는다.
-
-## 2. 원섭 Windows 준비(WSL2)
+## 2. Windows에서 서버 실행 준비(WSL2)
 
 앱은 기존 Windows Android Studio에서 계속 개발하고, 서버만 WSL2의 Ubuntu에서 실행한다. 서버 실행기(start_ai_handoff.py)는 Windows PowerShell/Python에서 직접 돌리지 않는다. Android 설정 주입은 아래 Windows 방법을 사용한다.
 
@@ -38,7 +35,7 @@ WSL2 설치·서버 실행·Windows 브라우저의 localhost 접근·Android �
 
 지원 환경은 macOS/Linux의 Python 3.11 이상·JDK 17·curl이다. 첫 설치에는 Python 패키지·Gradle 의존성을 받는 인터넷 연결이 필요하다. Windows 직접 실행은 검증하지 않았다.
 
-팀의 서버용 Gemini 키를 `GEMINI_API_KEY` 또는 저장소 밖 0600 일반 파일을 가리키는 `GEMINI_API_KEY_FILE` 중 하나로 설정한다. 키 값을 채팅·명령 인자·Git·앱 설정에 넣지 않는다.
+서버용 OpenAI 키를 `OPENAI_API_KEY` 또는 저장소 밖 본인 소유 0600 일반 파일을 가리키는 `OPENAI_API_KEY_FILE` 중 하나로 설정한다. 생성·임베딩 기본 공급자는 OpenAI이고 `RAG_GENERATION_FALLBACK=none`이 기본이다. Gemini는 명시적으로 선택한 경우에만 별도 키가 필요하다. 키 값을 채팅·명령 인자·Git·앱 설정에 넣지 않는다.
 
 저장소 루트에서 실행한다.
 
@@ -48,7 +45,7 @@ python3 backend/scripts/start_ai_handoff.py
 
 도구가 이 저장소의 정릉 자료를 대조하고 Python 실행 환경·서버 jar·전용 DB·내부 이야기 매핑·로컬 테스트 인증값을 준비한다. 컴퓨터마다 달라지는 경로는 실행 위치에서 계산한다. 일반 개발 DB나 기존 자료 원본을 덮어쓰지 않는다. 첫 빌드가 끝나기 전에 이 명령을 중복 실행하지 않는다.
 
-Gemini 키·모델 요청 없이 자료/환경 준비 상태만 확인하려면 다음을 사용한다. 모델 답변 품질이나 앱 실행을 검사하는 명령은 아니다.
+공급자 키·외부 모델 요청 없이 자료/환경 준비 상태만 확인하려면 다음을 사용한다. 모델 답변 품질이나 앱 실행을 검사하는 명령은 아니다.
 
 ```sh
 python3 backend/scripts/start_ai_handoff.py --check-only
@@ -60,7 +57,7 @@ python3 backend/scripts/start_ai_handoff.py --check-only
 
 ## 4. Android 앱에 실제 서버 설정 넣기
 
-서버 프로세스를 계속 실행한 상태에서, 통합 앱의 **debug APK**를 설치한다. `adb reverse`만 열어서는 부족하며 서버가 만든 `app-development.json`도 앱 내부에 넣어야 한다. 설정이 없으면 앱에 **모의 응답 · 질문 서버 미연결**이 표시된다. 이는 API 코드가 없는 뜻이 아니라 현재 실행 설정이 없다는 뜻이다.
+서버 프로세스를 계속 실행한 상태에서, 통합 앱의 **debug APK**를 설치한다. `adb reverse`만 열어서는 부족하며 서버가 만든 `app-development.json`도 앱 내부에 넣어야 한다. 설정이 없으면 앱은 질문 서버 구성 오류를 표시한다. 공통 서버 주소도 명시해야 하며 자동 모의 응답은 제공하지 않는다.
 
 macOS/Linux에서 서버 저장소 루트의 별도 터미널로 실행한다. `adb`는 PATH 또는 `ANDROID_HOME`/`ANDROID_SDK_ROOT`에서 찾는다.
 
@@ -73,7 +70,7 @@ python3 backend/scripts/connect_android.py
 - 여러 기기는 `--device SERIAL`, adb 위치는 `--adb EXECUTABLE`로 지정한다.
 - 별도 설정 파일은 `--config PATH`, PC 중계 포트는 `--host-port PORT`를 사용한다. 기기 쪽 URL/포트는 서버 설정을 그대로 유지한다.
 - `run-as`가 실패하면 패키지 `kr.doggabi.masil`의 debug 앱인지 확인한다. release 앱의 보안을 풀어서 우회하지 않는다.
-- 앱 업데이트는 설정을 보존할 수 있지만 앱 삭제·데이터 초기화·다른 패키지 설치 후에는 다시 연결한다. 점검이 끝났다는 이유로 설정 파일만 지워 실제 연결을 모의 응답으로 되돌리지 않는다.
+- 앱 업데이트는 설정을 보존할 수 있지만 앱 삭제·데이터 초기화·다른 패키지 설치 후에는 다시 연결한다. 설정 파일을 지우면 다음 실행에서 실제 연결 구성을 다시 해야 한다.
 
 Windows 앱과 WSL 서버를 사용하는 경우, **Windows PowerShell의 앱 저장소**에서 기존 주입 도구를 사용한다. ServerRepo에는 WSL 안의 서버 저장소 경로를 지정한다.
 
@@ -91,9 +88,9 @@ WSL의 서버 포트가 Windows localhost에 전달되지 않으면 PC의 loopba
 
 | 구분 | 이번 내부 연결 | 운영 연결 때 교체/검증 |
 |---|---|---|
-| RAG | 정릉 37문서·27출처·768차원 색인과 설치형 엔진. 실제 Gemini 요청 | 자료/모델 변경 후 품질 확인 |
+| RAG | 기본 전달 패키지는 정릉 37문서·27출처. 생성 OpenAI, 임베딩 `text-embedding-3-small` 768차원 | 확장 패키지의 버전·검수·공개 승인 및 실제 답변 품질 |
 | 자료 수집·보강 | 민섭·예림. 본문/출처/ID/anchor를 유지한 선별 파생본 | 이용 조건·공개 범위·승인 |
-| 인증 | loopback 전용 개발 토큰·합성 회원 | 연주 공통 Firebase 검증 |
+| 인증 | 빠른 시작은 loopback 전용 개발 토큰·합성 회원 | 구현된 Firebase 회원/익명 인증으로 별도 실행 검증 |
 | 장소/이야기 | content-info·manifest의 동일 ID를 런처·앱 설정에 그대로 사용. 정릉 수집 패키지는 JEONGNEUNG / JEONGNEUNG-01 | 실제 stories 관계·동일 버전·검수 콘텐츠 |
 | 현장 | 개발 시뮬레이션 위치. 실제 방문 인증 아님 | 실측 허용 지점·반경·정확도/신선도 |
 | 주소 | 해당 PC와 USB 연결 기기의 localhost | 팀이 정할 배포 주소·TLS |
@@ -109,7 +106,7 @@ WSL의 서버 포트가 Windows localhost에 전달되지 않으면 PC의 loopba
 API 공개 필드·오류는 [API.md](API.md), 상세 수신/재시도/음성 경계는 [HANDOFF.md](HANDOFF.md)를 따른다. 실행 실패 시 단계·오류 코드를 공유하고 키·개발 토큰·대화 원문은 제외한다. 이 도구는 배포·출시·최근 대화·신고/요약·원섭 앱의 실제 실행을 완료시키는 도구가 아니다.
 
 
-## 7. 준비 검증 기록(2026-11-03)
+## 7. 과거 검증: 준비 검증 기록(2026-11-03)
 
 - macOS·Python 3.14.7·Temurin JDK 17.0.21에서 Python 연결 검사 30/30 통과(기존 11 + 실행기 19).
 - 공백을 포함한 경로에 새로 clone해 설치·bootJar·실행기·실제 Spring HTTP와 설치형 worker를 연결했다. **공급자만 가짜 응답**으로 대체해 정상/근거 부족·출처·중복 전송/receipt·차감·재시작 토큰/HMAC 유지·전용 DB·종료·생성 파일 Git 제외 등 29개 조건을 확인했다. 실제 키·모델 호출은 0회다.
@@ -117,7 +114,7 @@ API 공개 필드·오류는 [API.md](API.md), 상세 수신/재시도/음성 �
 - 정릉 본문·ID·벡터·anchor는 기존 기준본과 대조했고 공개 승인 false를 유지했다. 개인 경로·불필요 검수 기록·평가 문항·정답·키는 선별 콘텐츠에서 제외했다.
 - 실제 Gemini 공급자 상태·답변 품질을 새로 평가한 결과가 아니다. Windows/WSL2와 원섭 앱·음성·USB 기기는 아직 직접 검증하지 않았다.
 
-## 8. 통합 앱 실제 모델 연결 확인(2026-11-04)
+## 8. 과거 검증: 통합 앱 실제 모델 연결 확인(2026-11-04)
 
 macOS·Android 35 에뮬레이터의 통합 debug 앱과 이 Spring 서버·설치형 worker를 연결했다. 생성 모델·색인·프롬프트·Top 4·15초를 바꾸지 않았다.
 
@@ -128,6 +125,16 @@ macOS·Android 35 에뮬레이터의 통합 debug 앱과 이 Spring 서버·설�
 | 새 Android 연결 도구 | 기존 설정/서버 확인·앱 비공개 주입·재실행을 에뮬레이터에서 수행. 단위 검사 7개 통과 |
 
 이 결과는 두 질문의 연결 확인이며 새 전체 품질 평가·p95·장기 가용성 보장이 아니다. 실제 로그인·익명 Firebase 검증과 현장 판정은 개발 토큰/합성 값이며, 답변 음성은 기존 기기 TTS다. 인물 목소리·말투 합성은 원섭의 후속 작업이다. 서버를 종료하면 앱도 실제 답변을 받을 수 없으므로 내부 점검 때 서버 실행 상태를 함께 확인한다.
+
+## 확장 콘텐츠 패키지 사용
+
+정릉 55문서·의릉 11문서·심우장 11문서의 내부 확장 패키지는 저장소의 선별 37문서 패키지와 별도로 관리한다. 서버의 `AI_RAG_SITES`로 장소별 패키지 폴더를 지정한다([여러 장소 설정](RAG-WORKER.md#여러-장소-동시-제공)). 각 패키지의 manifest·catalog·본문·ID를 유지하고 다음 명령으로 현재 임베딩 모델의 벡터를 재생성한다.
+
+```sh
+python -m doggabi_rag.reembed /absolute/package/directory
+```
+
+기본 모델은 `text-embedding-3-small`, 768차원이다. 모델 이름·벡터 수·SQLite 무결성·manifest 매핑을 확인한 뒤 실행한다. 원문/평가 풀을 일괄 Git에 올리지 않으며 내부 실행 허용은 콘텐츠 공개 승인을 바꾸지 않는다. 의릉·심우장 RAG 지원과 앱의 완성 해설·음원 제공 여부는 별도로 확인한다.
 
 ## 도감 요약 저장 연결과 현재 이야기 ID
 
