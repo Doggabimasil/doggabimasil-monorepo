@@ -82,6 +82,19 @@ class CollectionContentIdentityTests(unittest.TestCase):
             self.assertEqual(empty['matches'], [])
         cache.get.assert_not_called()
 
+    def test_failed_query_embedding_degrades_to_lexical_but_deadline_still_fails(self):
+        from doggabi_rag import _hybrid
+        from unittest.mock import Mock
+        with patch.dict(os.environ, self.environment(), clear=True):
+            for failure in (RuntimeError('Embedding request failed'), ConnectionResetError()):
+                cache = Mock(); cache.get.side_effect = failure
+                result = _hybrid.search_hybrid(cache, 'JEONGNEUNG', '신덕왕후 정릉 이전')
+                self.assertEqual((result['mode'], result['embeddingFallback']), ('lexical', True))
+                self.assertEqual(len(result['matches']), 4)
+            cache = Mock(); cache.get.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                _hybrid.search_hybrid(cache, 'JEONGNEUNG', '신덕왕후 정릉 이전')
+
     def test_lexical_retrieval_rejects_corpus_metadata_drift(self):
         from doggabi_rag import _hybrid
         from unittest.mock import Mock

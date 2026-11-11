@@ -38,8 +38,16 @@ def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False)
         raise ValueError("Invalid question")
     question = " ".join(question.split())
     started = time.monotonic()
-    query = None if lexical_only else _index.unpack_vector(cache.get(question, "query"))
-    embed_ms = 0 if lexical_only else round((time.monotonic() - started) * 1000)
+    query, embedding_fallback = None, False
+    if not lexical_only:
+        try:
+            query = _index.unpack_vector(cache.get(question, "query"))
+        except TimeoutError:
+            raise
+        except (RuntimeError, OSError):
+            # A failed query embedding degrades to the reviewed BM25 ranking instead of failing the question.
+            lexical_only = embedding_fallback = True
+    embed_ms = round((time.monotonic() - started) * 1000)
     conn, index_settings = _index._open(settings.index_path)
     try:
         rows = list(_index._eligible_rows(conn, index_settings, settings.site_id))
@@ -108,6 +116,7 @@ def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False)
         return {
             "status": "retrieved",
             "mode": "lexical" if lexical_only else "hybrid",
+            "embeddingFallback": embedding_fallback,
             "candidateDocumentIds": sorted({by_id[cid]['document_id'] for cid in scores}),
             "site_id": site_id,
             "question": question,
