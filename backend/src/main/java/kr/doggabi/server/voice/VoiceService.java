@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 인물 목소리 음성 생성. 지금은 정릉(신덕왕후)만 목소리를 설정했다.
+ * 정릉(신덕왕후)·의릉(경종)·심우장(한용운)의 인물 목소리 음성 생성.
  * 공급자 비용을 지키기 위해 문장 길이·사용자별 분당/일 한도를 두고, 같은 문장은 메모리 캐시로 다시 쓴다.
  * 캐시 재생은 한도를 쓰지 않는다. 한도·캐시는 프로세스 메모리에만 있고 재시작하면 비워진다.
  */
@@ -44,6 +44,7 @@ public class VoiceService {
 
 	private final SpeechSynthesizer synthesizer;
 	private final Map<String, String> personaVoices;
+	private final Map<String, String> personaInstructions;
 	private final int maxChars;
 	private final int perMinute;
 	private final int perDay;
@@ -56,18 +57,25 @@ public class VoiceService {
 	@Autowired
 	public VoiceService(SpeechSynthesizer synthesizer,
 			@Value("${doggabi.voice.personas.jeongneung}") String jeongneungVoice,
+			@Value("${doggabi.voice.instructions.jeongneung:}") String jeongneungInstructions,
+			@Value("${doggabi.voice.personas.uireung}") String uireungVoice,
+			@Value("${doggabi.voice.instructions.uireung:}") String uireungInstructions,
+			@Value("${doggabi.voice.personas.simujang}") String simujangVoice,
+			@Value("${doggabi.voice.instructions.simujang:}") String simujangInstructions,
 			@Value("${doggabi.voice.max-chars}") int maxChars,
 			@Value("${doggabi.voice.per-minute}") int perMinute,
 			@Value("${doggabi.voice.per-day}") int perDay,
 			@Value("${doggabi.voice.cache-entries}") int cacheEntries) {
-		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice), maxChars, perMinute, perDay, cacheEntries,
-				Clock.systemUTC());
+		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice, "UIREUNG", uireungVoice, "SIMWOOJANG", simujangVoice),
+				Map.of("JEONGNEUNG", jeongneungInstructions, "UIREUNG", uireungInstructions, "SIMWOOJANG", simujangInstructions),
+				maxChars, perMinute, perDay, cacheEntries, Clock.systemUTC());
 	}
 
-	VoiceService(SpeechSynthesizer synthesizer, Map<String, String> personaVoices, int maxChars, int perMinute,
-			int perDay, int cacheEntries, Clock clock) {
+	VoiceService(SpeechSynthesizer synthesizer, Map<String, String> personaVoices, Map<String, String> personaInstructions,
+			int maxChars, int perMinute, int perDay, int cacheEntries, Clock clock) {
 		this.synthesizer = synthesizer;
 		this.personaVoices = personaVoices;
+		this.personaInstructions = personaInstructions;
 		this.maxChars = maxChars;
 		this.perMinute = perMinute;
 		this.perDay = perDay;
@@ -110,7 +118,7 @@ public class VoiceService {
 
 		byte[] wav;
 		try {
-			wav = synthesizer.synthesize(text, voiceName);
+			wav = synthesizer.synthesize(text, voiceName, personaInstructions.get(siteId));
 		} catch (SynthesisException e) {
 			throw switch (e.kind()) {
 				case TIMEOUT -> new ApiException(HttpStatus.GATEWAY_TIMEOUT, "VOICE_TIMEOUT",
