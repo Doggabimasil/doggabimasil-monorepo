@@ -207,6 +207,6 @@ Worker protocol v1은 stdin JSON 하나(64KiB 이하)의 protocolVersion/request
 
 - 2026-11-02: 민섭 글자/출처/상태 API·원섭 음성 생성/재생 역할을 반영한 v0.3 계약 제안.
 - 2026-11-03: PR #12·ai-develop ac01413의 실제 API v0.1.0·설치형 worker와 대조한 v0.4. presenceProof 제안을 현재 presence 입력으로 대체하고 구현·실험 snapshot·미구현 후속 요구·검증 단계를 구분했다. 기본 해설은 최신 사용자 결정에 따라 원섭이 대본·사실/출처 검수·음성을 담당하고 민섭의 RAG 검증과 분리했다.
-- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Gemini 임베딩](https://ai.google.dev/gemini-api/docs/embeddings), [구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)는 기술 참고 자료다. 현재 구현은 위 상대 링크와 코드, 실제 실행 범위는 QA 기록으로 확인한다. Gemini 문서는 명시적 대체 공급자 선택 시의 기술 참고다.
+- [Firebase ID 토큰 서버 검증](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [OpenAI 임베딩](https://platform.openai.com/docs/guides/embeddings), [Gemini 구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)은 기술 참고 자료다. 현재 구현은 위 상대 링크와 코드, 실제 실행 범위는 QA 기록으로 확인한다. Gemini 문서는 명시적 대체 공급자 선택 시의 기술 참고다.
 
 - 2026-11-11: 현재 코드의 OpenAI 생성/임베딩/TTS, 세 장소 패키지 설정, Firebase 어댑터와 요약·신고·도감 구현 계약을 반영했다. 과거 검증 기록은 당시 구성으로 보존한다.
