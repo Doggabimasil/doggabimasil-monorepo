@@ -1,6 +1,7 @@
 """Offline transport regression checks; no credentials, real model calls or historical fixtures."""
 import http.client
 import json
+import os
 import ssl
 import socket
 import time
@@ -33,6 +34,9 @@ class Connection:
         return r
 class TransportTests(unittest.TestCase):
     def setUp(self):
+        # Gemini transport alone: no provider replacement in these checks.
+        env=patch.dict(os.environ,{'RAG_GENERATION_PROVIDER':'gemini','RAG_GENERATION_FALLBACK':'none'})
+        env.start();self.addCleanup(env.stop)
         Connection.responses=[];Connection.instances=[];p.set_deadline(time.monotonic()+15)
         self.mock=patch.object(p.http.client,'HTTPSConnection',Connection);self.mock.start();self.addCleanup(self.mock.stop)
         self.addCleanup(p._close_connection)
