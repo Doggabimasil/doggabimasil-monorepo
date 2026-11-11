@@ -6,6 +6,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseUser;
 
 import org.json.JSONException;
@@ -145,7 +146,9 @@ public final class MemberApi {
 		}
 		user.getIdToken(forceRefresh).addOnCompleteListener(task -> {
 			if (!task.isSuccessful() || task.getResult() == null || task.getResult().getToken() == null) {
-				callback.onResult(new Result(Outcome.NETWORK, null));
+				Outcome outcome = task.getException() instanceof FirebaseAuthInvalidUserException
+                        ? Outcome.AUTH_REQUIRED : Outcome.NETWORK;
+                callback.onResult(new Result(outcome, null));
 				return;
 			}
 			String token = task.getResult().getToken();
@@ -153,6 +156,9 @@ public final class MemberApi {
 				Result result;
 				try {
 					result = call.run(token);
+                    if (result.member != null && !user.getUid().equals(result.member.uid)) {
+                        result = new Result(Outcome.AUTH_REQUIRED, null);
+                    }
 				} catch (IOException e) {
 					Log.w(TAG, "member request failed: " + e.getClass().getSimpleName());
 					result = new Result(Outcome.NETWORK, null);

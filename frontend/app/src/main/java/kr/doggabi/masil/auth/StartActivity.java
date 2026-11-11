@@ -115,7 +115,7 @@ public class StartActivity extends AppCompatActivity {
 		}
 	}
 
-	/** 앱 시작 시 세션이 있을 때. 서버에 닿지 못하면 이전처럼 들어가고, 개인 기능 요청 때 서버가 다시 판정한다. */
+	/** 앱 시작 시 세션이 있을 때. 서버가 회원을 확인한 뒤 로그인 화면을 벗어난다. */
 	private void onLaunchMember(FirebaseUser user, MemberApi.Result result) {
 		switch (result.outcome) {
 			case OK:
@@ -130,8 +130,7 @@ public class StartActivity extends AppCompatActivity {
 			case NETWORK:
 			case SERVER_ERROR:
 			case NOT_CONFIGURED:
-				AuthSession.routeSignedIn(this, user);
-				finish();
+				toast.show(AuthSession.memberMessage(result.outcome));
 				break;
 			case ACCOUNT_DELETING:
 				AuthSession.showDeletingAccountPrompt(this, user);
