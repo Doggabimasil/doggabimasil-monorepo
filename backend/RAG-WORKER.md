@@ -86,7 +86,7 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 {"JEONGNEUNG": "/abs/content/jeongneung", "UIREUNG": "/abs/content/uireung"}
 ```
 
-각 폴더에는 content-info.json(siteId·storyId·contentVersion·files)과 index·corpus·catalog·manifest가 있어야 한다. 서버는 시작할 때 장소·이야기·버전 일치와 폴더 밖 경로를 검사하고, 질문마다 해당 장소의 RAG_* 값만 worker에 넘긴다. 지도에 없는 장소의 질문은 AI_CONTENT_NOT_READY다. 의릉·심우장 인물 말투는 검수 전이라 worker가 운영 승인 모드에서 시작을 거부한다(ai/src/doggabi_rag/_site_profile.py).
+각 폴더에는 content-info.json(siteId·storyId·contentVersion·files)과 index·corpus·catalog·manifest가 있어야 한다. 서버는 시작할 때 장소·이야기·버전 일치와 폴더 밖 경로를 검사하고, 질문마다 해당 장소의 RAG_* 값만 worker에 넘긴다. 지도에 없는 장소의 질문은 AI_CONTENT_NOT_READY다. 장소별 인물 말투는 ai/src/doggabi_rag/_site_profile.py와 AiSiteWording을 함께 맞춘다.
 
 설치형 worker는 요청 메모리 캐시만 사용하고, 임의 런타임 폴더나 factory 설정을 로드하지 않는다. 최근 대화는 아직 미지원이며 비어 있지 않은 문맥은 AI_CONTEXT_UNAVAILABLE로 차단한다.
 
