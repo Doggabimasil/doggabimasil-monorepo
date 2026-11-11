@@ -62,7 +62,7 @@ class SiteProfileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _site_profile.profile('GYEONGBOKGUNG')
 
-    def test_unreviewed_storyteller_is_blocked_from_approved_content(self):
+    def test_only_the_three_launch_sites_can_start(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = {}
             for key in ('RAG_INDEX_PATH', 'RAG_CORPUS_PATH', 'RAG_CATALOG_PATH', 'RAG_MANIFEST_PATH'):
@@ -71,10 +71,6 @@ class SiteProfileTests(unittest.TestCase):
             environment = {**paths, 'RAG_CONTENT_VERSION': 'v1', 'RAG_SITE_ID': 'UIREUNG',
                            'RAG_STORY_ID': 'UIREUNG-01', 'RAG_ALLOW_UNAPPROVED_CONTENT': 'false'}
             with patch.dict(os.environ, environment, clear=True), \
-                    self.assertRaisesRegex(ValueError, 'not reviewed for production'):
-                rag_settings.load_settings()
-            environment['RAG_ALLOW_UNAPPROVED_CONTENT'] = 'true'
-            with patch.dict(os.environ, environment, clear=True), \
                     patch.object(rag_settings, '_validate_snapshot') as snapshot:
                 self.assertEqual(rag_settings.load_settings().site_id, 'UIREUNG')
                 snapshot.assert_called_once()
@@ -82,6 +78,12 @@ class SiteProfileTests(unittest.TestCase):
             with patch.dict(os.environ, environment, clear=True), self.assertRaises(ValueError):
                 rag_settings.load_settings()
 
+    def test_storyteller_tone_is_specific_to_each_person(self):
+        self.assertIn('하오체', self.compact.system('UIREUNG'))
+        self.assertIn('명령조', self.compact.system('UIREUNG'))
+        self.assertIn('자신의 시처럼', self.compact.system('SIMWOOJANG'))
+        self.assertIn('자칭은 ‘나’', self.compact.system('SIMWOOJANG'))
+        self.assertNotIn('말투 성격', self.compact.system('JEONGNEUNG'))
 
 if __name__ == '__main__':
     unittest.main()

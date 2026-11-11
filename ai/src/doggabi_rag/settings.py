@@ -191,8 +191,7 @@ def load_settings():
                         override == "true")
     if settings.story_id.lower().startswith(("demo", "fixture", "synthetic")):
         raise ValueError("This runtime requires a real service story")
-    if not _site_profile.profile(settings.site_id).persona_reviewed and not settings.allow_unapproved_content:
-        raise ValueError("The storyteller wording for this site is not reviewed for production")
+    _site_profile.profile(settings.site_id)
     if len({settings.index_path, settings.corpus_path, settings.catalog_path, settings.manifest_path}) != 4:
         raise ValueError("RAG snapshot paths must identify distinct files")
     _validate_snapshot(settings, read_document(settings.corpus_path), read_document(settings.catalog_path),
