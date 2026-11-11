@@ -42,8 +42,10 @@ class CollectionContentIdentityTests(unittest.TestCase):
             for table in ('users','visits','collection','chat_summaries','reports'):
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM '+table).fetchone()[0],0)
 
-    def test_unchanged_reviewed_vectors_are_retrievable_with_new_version(self):
+    def test_openai_vectors_match_runtime_model_and_are_retrievable(self):
         with closing(sqlite3.connect(self.content/'index.sqlite3')) as db:
+            self.assertEqual(db.execute('SELECT DISTINCT embed_model FROM rag_chunks').fetchall(), [('text-embedding-3-small',)])
+            self.assertEqual(dict(db.execute('SELECT key,value FROM experiment_settings'))['embedding_model'], 'text-embedding-3-small')
             vector=db.execute('SELECT embedding FROM rag_chunks ORDER BY chunk_id LIMIT 1').fetchone()[0]
         with patch.dict(os.environ, self.environment(), clear=True):
             self.assertEqual(_index.eligible_chunk_count(self.content/'index.sqlite3','JEONGNEUNG'),37)

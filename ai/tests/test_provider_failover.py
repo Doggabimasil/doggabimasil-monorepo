@@ -50,14 +50,14 @@ class FailoverTests(unittest.TestCase):
             self.assertEqual(self.hosts(),[OPENAI_HOST,GOOGLE_HOST])
 
     def test_two_generation_stages_allow_four_actual_attempts_and_only_one_embedding(self):
-        Connection.responses=[Response(503,b'private provider error'),Response(body=GOOGLE),Response(),
+        Connection.responses=[Response(503,b'private provider error'),Response(body=GOOGLE),Response(body=json.dumps({'model': p.EMBED_MODEL, 'data':[{'index':0,'embedding':[0.1]*768}]}).encode()),
                               TimeoutError(),Response(body=GOOGLE)]
-        self.call();p.post(p.EMBED_MODEL,'embedContent',{},GEMINI);self.call()
+        self.call();p.post(p.EMBED_MODEL,'embedContent',{'content':{'parts':[{'text':'query'}]}},None);self.call()
         usage=p.usage_snapshot()
         self.assertEqual((usage['generationCalls'],usage['embeddingCalls']),(4,1))
         self.assertEqual([e['stage'] for e in usage['providerCalls']],['planning','planning','embedding','answer','answer'])
         with self.assertRaises(RuntimeError):self.call()
-        with self.assertRaises(RuntimeError):p.post(p.EMBED_MODEL,'embedContent',{},GEMINI)
+        with self.assertRaises(RuntimeError):p.post(p.EMBED_MODEL,'embedContent',{'content':{'parts':[{'text':'query'}]}},None)
         self.assertEqual(sum(len(c.requests) for c in Connection.instances),5)
 
     def test_credential_and_invalid_output_are_never_replaced(self):
