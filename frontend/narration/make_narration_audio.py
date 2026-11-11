@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""검수한 해설 대본(txt)을 서버 음성 API와 같은 Gemini TTS 모델·인물 목소리로 WAV 음원으로 만든다.
+"""검수한 해설 대본(txt)을 서버 음성 API와 같은 OpenAI TTS 모델·coral 목소리로 WAV 음원으로 만든다.
 
-키는 서버와 같은 방식(GEMINI_API_KEY 또는 저장소 밖 GEMINI_API_KEY_FILE)으로만 받고, 출력·명령 인자·파일에 남기지 않는다.
-대본 문장은 바꾸지 않는다. 현재 TTS 모델은 말투 지시를 소리 내어 읽으므로 지시문을 붙이지 않는다.
+키는 서버와 같은 방식(OPENAI_API_KEY 또는 저장소 밖 OPENAI_API_KEY_FILE)으로만 받고, 출력·명령 인자·파일에 남기지 않는다.
+대본 문장은 바꾸지 않는다. 말투 지시는 input과 별도 instructions 필드로 보낸다. PCM을 WAV로 감싸 스트리밍 헤더 길이 문제를 피한다.
 
 사용(WSL/Linux/macOS):
   python3 frontend/narration/make_narration_audio.py \
@@ -10,55 +10,52 @@
       --output frontend/app/src/main/assets/narration/jeongneung_01.wav
 """
 import argparse
-import base64
 import json
 import os
-import subprocess
 import sys
-import tempfile
 import wave
 
 # 서버 backend/src/main/resources/application.yml의 doggabi.voice 기본값과 같게 유지한다.
-DEFAULT_MODEL = "gemini-3.8-flash-tts"
-DEFAULT_VOICE = "Kore"  # 정릉 신덕왕후
-ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
+DEFAULT_MODEL = "gpt-4o-mini-tts-2025-12-15"
+DEFAULT_VOICE = "coral"  # 정릉 신덕왕후
+DEFAULT_INSTRUCTIONS = "조선 초 왕비가 현대의 방문객에게 지난 일을 들려주듯, 차분하고 기품 있는 낮은 목소리로 천천히 또박또박 말한다. 감정을 과장하지 않는다."
 
 
 def load_key():
-    direct, path = os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_FILE")
+    direct, path = os.environ.get("OPENAI_API_KEY"), os.environ.get("OPENAI_API_KEY_FILE")
     if bool(direct) == bool(path):
-        sys.exit("GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE 중 하나만 설정하세요.")
+        sys.exit("OPENAI_API_KEY 또는 OPENAI_API_KEY_FILE 중 하나만 설정하세요.")
     if path:
+        from pathlib import Path
+        repo = Path(__file__).resolve().parents[2]
+        if Path(path).resolve().is_relative_to(repo):
+            sys.exit("키 파일은 저장소 밖에 보관하세요.")
         if not os.path.isabs(path) or not os.path.isfile(path):
-            sys.exit("GEMINI_API_KEY_FILE은 저장소 밖 절대 경로의 파일이어야 합니다.")
+            sys.exit("OPENAI_API_KEY_FILE은 저장소 밖 절대 경로의 파일이어야 합니다.")
         direct = open(path, encoding="utf-8").read().strip()
-        if direct.startswith("GEMINI_API_KEY="):
+        if direct.startswith("OPENAI_API_KEY="):
             direct = direct.split("=", 1)[1]
     return direct.strip()
 
 
-def synthesize(text, model, voice, key):
-    body = {"contents": [{"parts": [{"text": text}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    # 키는 curl 설정 표준 입력으로만 넘겨 프로세스 목록에 보이지 않게 한다.
-    config = 'header = "x-goog-api-key: %s"\nheader = "Content-Type: application/json"\nurl = "%s"\n' % (
-        key, ENDPOINT % model)
-    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as payload:
-        json.dump(body, payload, ensure_ascii=False)
+def synthesize(text, model, voice, key, instructions=DEFAULT_INSTRUCTIONS):
+    import urllib.request
+    import urllib.error
+    body = {"model": model, "voice": voice, "input": text, "response_format": "pcm",
+            "instructions": instructions}
+    if len(text) > 4096:
+        sys.exit("TTS 대본은 4096자 이하로 나누세요.")
+    req = urllib.request.Request("https://api.openai.com/v1/audio/speech",
+            data=json.dumps(body, ensure_ascii=False).encode(),
+            headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
-        out = subprocess.run(["curl", "--silent", "--max-time", "300", "--config", "-",
-                              "--data-binary", "@" + payload.name, "--write-out", "\n%{http_code}"],
-                             input=config, capture_output=True, text=True).stdout
-    finally:
-        os.remove(payload.name)
-    response, _, status = out.rpartition("\n")
-    data = json.loads(response or "{}")
-    if status != "200":
-        error = data.get("error", {})
-        sys.exit("TTS 실패: HTTP %s %s %s" % (status, error.get("status", ""), error.get("message", "")[:160]))
-    inline = data["candidates"][0]["content"]["parts"][0]["inlineData"]
-    return base64.b64decode(inline["data"]), inline.get("mimeType", "")
+        with urllib.request.urlopen(req, timeout=300) as response:
+            pcm = response.read()
+    except urllib.error.HTTPError as exc:
+        sys.exit("TTS 실패: HTTP %s" % exc.code)
+    if not pcm or len(pcm) % 2:
+        sys.exit("TTS PCM 응답 형식 오류")
+    return pcm, "audio/pcm;rate=24000"
 
 
 def main():
@@ -67,11 +64,13 @@ def main():
     parser.add_argument("--output", required=True)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--voice", default=DEFAULT_VOICE)
+    parser.add_argument("--instructions-file", help="낭독문과 분리해 보낼 말투 지시 파일")
     args = parser.parse_args()
 
     # 문단은 줄바꿈으로 이어 붙여 한 번에 읽힌다(문단 사이 쉼은 모델이 정한다).
     paragraphs = [p.strip() for p in open(args.script, encoding="utf-8").read().split("\n\n") if p.strip()]
-    audio, mime = synthesize("\n\n".join(paragraphs), args.model, args.voice, load_key())
+    audio, mime = synthesize("\n\n".join(paragraphs), args.model, args.voice, load_key(),
+        open(args.instructions_file, encoding="utf-8").read().strip() if args.instructions_file else DEFAULT_INSTRUCTIONS)
 
     if audio[:4] == b"RIFF":
         with open(args.output, "wb") as f:

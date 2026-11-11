@@ -92,7 +92,7 @@ def main():
             "audioAsset": audio if has_audio else None,
             "audioUrl": None,
             "durationMs": duration,
-            "voice": "Gemini TTS gemini-3.8-flash-tts · Kore(신덕왕후 목소리)" if has_audio else None,
+            "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · coral(신덕왕후 연출 목소리)" if has_audio else None,
             "bgmAsset": "narration/bgm/%s.wav" % bgm,
             "sfxCues": cues,
             "speech": speech,
@@ -102,7 +102,7 @@ def main():
                                                     [(c["sfx"], round(c["atMs"] / 1000, 1)) for c in cues]))
     doc = {
         "version": 1,
-        "note": "해설은 공개 자료 기반 Gemini TTS 합성 음성. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
+        "note": "해설은 공개 자료 기반 OpenAI TTS coral 합성 음성. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
         "narrations": out,
     }
     with open(os.path.join(ASSETS, "narration", "topics", "catalog.json"), "w", encoding="utf-8") as f:
