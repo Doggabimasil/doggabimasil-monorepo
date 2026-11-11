@@ -152,16 +152,23 @@ class HandoffLauncherTests(unittest.TestCase):
             launcher.content(self.root)
 
     def test_missing_or_duplicate_credentials_fail_without_echo(self):
-        for env in ({}, {"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key, "GEMINI_API_KEY_FILE": "/unused"}):
+        for env in ({}, {"OPENAI_API_KEY": OPENAI, "OPENAI_API_KEY_FILE": "/unused"}):
             with self.assertRaises(launcher.HandoffError) as caught:
                 launcher.credentials(env)
             self.assertNotIn(self.fake_key, str(caught.exception))
-        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI})
 
     def test_openai_is_the_default_generator_and_gemini_only_is_explicit(self):
         with self.assertRaises(launcher.HandoffError):
             launcher.credentials({"GEMINI_API_KEY": self.fake_key})
-        launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_GENERATION_PROVIDER": "gemini"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_GENERATION_PROVIDER": "gemini"})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
+                              "RAG_GENERATION_PROVIDER": "gemini"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini"})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
+                              "RAG_GENERATION_FALLBACK": "gemini"})
         with self.assertRaises(launcher.HandoffError):
             launcher.credentials({"GEMINI_API_KEY": self.fake_key, "OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "openai"})
 
@@ -183,22 +190,33 @@ class HandoffLauncherTests(unittest.TestCase):
         key.write_text("not read by launcher")
         key.chmod(0o600)
         with patch.object(Path, "read_text", side_effect=AssertionError("key contents must not be read")):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o644)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o600)
         with patch.object(launcher.os, "getuid", return_value=os.getuid() + 1):
             with self.assertRaises(launcher.HandoffError):
-                launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+                launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         alias = Path(self.temp.name) / "key-link"
         alias.symlink_to(key)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(alias)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(alias)})
         key_in_repo = self.root / "fixture.key"
         key_in_repo.write_text("fixture");key_in_repo.chmod(0o600)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key_in_repo)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key_in_repo)})
+
+    def test_openai_file_is_required_and_checked_without_reading_contents(self):
+        key = Path(self.temp.name) / "openai.env"
+        key.write_text("not read by launcher")
+        key.chmod(0o600)
+        env = {"OPENAI_API_KEY_FILE": str(key)}
+        with patch.object(Path, "read_text", side_effect=AssertionError("must not read credentials")):
+            launcher.credentials(env)
+        key.chmod(0o644)
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials(env)
 
     def test_saved_token_and_hmac_are_reused_with_owner_only_permissions(self):
         with launcher.private_state(self.root, self.info) as (state, first):
