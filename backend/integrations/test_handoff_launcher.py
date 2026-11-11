@@ -294,12 +294,12 @@ class HandoffLauncherTests(unittest.TestCase):
 
     def test_opt_in_generation_config_and_secrets_reach_only_runtime(self):
         env={'GEMINI_API_KEY':self.fake_key,'OPENAI_API_KEY':'sk-'+'synthetic'*6,
-             'RAG_GENERATION_PROVIDER':'openai','RAG_EXPERIMENTAL_FAILOVER':'true'}
+             'RAG_GENERATION_PROVIDER':'openai','RAG_GENERATION_FALLBACK':'gemini'}
         launcher.credentials(env)
         runtime=launcher.runtime_environment(env,self.root,self.info,self.files,self.root/'state',
                                              't'*64,'h'*64,8080,self.root/'python')
         self.assertEqual(runtime['RAG_GENERATION_PROVIDER'],'openai')
-        self.assertEqual(runtime['RAG_EXPERIMENTAL_FAILOVER'],'true')
+        self.assertEqual(runtime['RAG_GENERATION_FALLBACK'],'gemini')
         self.assertEqual(runtime['OPENAI_API_KEY'],env['OPENAI_API_KEY'])
         built=launcher.build_environment(env,Path('/fixture/jdk/bin/java'))
         self.assertNotIn('OPENAI_API_KEY',built)
@@ -316,9 +316,9 @@ class HandoffLauncherTests(unittest.TestCase):
         with self.assertRaises(launcher.HandoffError):
             launcher.credentials({**base,'OPENAI_API_KEY_FILE':str(key)})
 
-    def test_invalid_experiment_flags_fail_before_launch(self):
-        for extra in ({'RAG_GENERATION_PROVIDER':'other'}, {'RAG_EXPERIMENTAL_FAILOVER':'yes'},
-                      {'RAG_EXPERIMENTAL_FAILOVER':'true'}):
+    def test_invalid_generation_flags_fail_before_launch(self):
+        for extra in ({'RAG_GENERATION_PROVIDER':'other'}, {'RAG_GENERATION_FALLBACK':'yes'},
+                      {'RAG_GENERATION_FALLBACK':'gemini'}, {'RAG_GENERATION_FALLBACK':'openai'}):
             with self.assertRaises(launcher.HandoffError):
                 launcher.credentials({'GEMINI_API_KEY':self.fake_key,**extra})
 

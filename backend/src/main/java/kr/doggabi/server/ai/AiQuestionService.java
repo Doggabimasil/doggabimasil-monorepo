@@ -25,6 +25,7 @@ final class AiQuestionService {
     private final Clock clock;
     private final JsonMapper mapper;
     private final TransactionTemplate tx;
+    private final AiProviderGuard guard;
     private final Map<String,String> active=new HashMap<>();
     private final Map<String,Memory> memory=new LinkedHashMap<>();
     private final Map<String,AiSummaryBridge.Preview> previews=new HashMap<>();
@@ -43,7 +44,9 @@ final class AiQuestionService {
         Memory(String uid,Question q,Instant now) { this.uid=uid;question=q;touched=now; }
     }
     AiQuestionService(AiRepository repo,RagGateway gateway,AiEvidenceCatalog catalog,AiPresencePolicy presence,
-                      AiSettings settings,Clock clock,JsonMapper mapper,TransactionTemplate tx,AiStoreLock storeLock) {
+                      AiSettings settings,Clock clock,JsonMapper mapper,TransactionTemplate tx,AiStoreLock storeLock,
+                      AiProviderGuard guard) {
+        this.guard=guard;
         this.repo=repo;this.gateway=gateway;this.catalog=catalog;this.presence=presence;
         this.settings=settings;this.clock=clock;this.mapper=mapper;this.tx=tx;
         tx.executeWithoutResult(s->{for(Row r:repo.unfinished()) terminal(r,State.RESULT_UNAVAILABLE,"AI_RESULT_UNAVAILABLE");});
@@ -68,6 +71,7 @@ final class AiQuestionService {
         turns(uid,q);
         Instant now=clock.instant();String day=day(now),month=month(now);
         String id=UUID.randomUUID().toString();
+        guard.checkAdmission();
         Row row=new Row(id,uid,q.clientRequestId(),fingerprint,q.contextId(),q.chatSessionId(),q.siteId(),q.storyId(),
                 State.PROCESSING,null,Charge.RESERVED,null,day,time(now),time(now.plus(settings.deadline())),
                 time(now.plus(settings.metadataRetention())),q.retryOfRequestId(),null);
@@ -91,6 +95,7 @@ final class AiQuestionService {
             }
             repo.reserve(uid,day);repo.insert(row);
         });
+        guard.admitted();
         sessions.computeIfAbsent(key,k->new Session(q,now)).touched=now;
         memory.put(id,new Memory(uid,q,now));active.put(uid,id);
         try { executor.execute(()->run(uid,id)); }
