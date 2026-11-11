@@ -543,11 +543,14 @@ class AiApiTests {
     }
     @Test void retentionRemovesReportAtNinetyDaysAndSummaryMetadataAtTwentyFourHours() throws Exception {
         var answer=delivered("질문");summarize(UUID.randomUUID().toString());service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null);
+        jdbc.update("INSERT INTO report_review_events(report_id,from_status,to_status,reviewer,created_at) SELECT report_id,'received','reviewing','fixture',created_at FROM reports");
         clock.advance(Duration.ofHours(24));service.sweep();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM report_review_events",Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isEqualTo(1);
         clock.advance(Duration.ofDays(89));service.sweep();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM report_review_events",Integer.class)).isZero();
     }
 
     @Test void extractsNewestThreeDistinctFactsAndNeverAddsUnselectedFacts() throws Exception {
