@@ -1,6 +1,6 @@
 package kr.doggabi.masil.chat;
 
-/** 민섭 질문 API(v0.1.0) 연결 지점. HttpQuestionApi가 실제 서버, MockQuestionApi가 서버 없는 화면 확인용. */
+/** 민섭 질문 API(v0.1.0) 연결 지점. HttpQuestionApi가 실제 서버를 사용하며 설정 누락은 UnavailableQuestionApi로 표시한다. */
 public interface QuestionApi {
 
     interface Callback {
