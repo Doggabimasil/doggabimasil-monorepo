@@ -2,7 +2,7 @@
 """추천 질문 칩의 검수 답변 원본에 AI 콘텐츠 manifest의 출처를 붙여 앱 자산을 만든다.
 
 모든 문장의 근거 앵커가 같은 장소·이야기·버전의 manifest에 있는지, 3문장 이내인지 검사한다.
-외부 호출은 하지 않는다. 음성은 make_narration_audio.py로 따로 만든다.
+외부 호출은 하지 않는다. 음성은 실시간 답변과 같은 OpenAI TTS(coral, 서버 doggabi.voice.instructions.jeongneung와 같은 말투 지시)로 따로 만든다.
 
 사용(저장소 루트):
   python3 frontend/narration/suggested/build_suggested_answers.py \
