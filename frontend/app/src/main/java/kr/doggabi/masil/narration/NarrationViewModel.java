@@ -28,10 +28,7 @@ import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
 import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.Scheduler;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import kr.doggabi.masil.chat.ReportTracker;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
 import kr.doggabi.masil.voice.AnswerVoice;
@@ -119,6 +116,7 @@ public class NarrationViewModel extends AndroidViewModel
     private boolean sending;
     private boolean slow;
     private QuestionResult lastResult;
+    private kr.doggabi.masil.chat.SuggestedAnswers suggestions;
     private boolean lastCanRetry;
 
     private final Scheduler scheduler = new MainThreadScheduler();
@@ -128,12 +126,7 @@ public class NarrationViewModel extends AndroidViewModel
     private Scheduler.Task sessionExpiry;
     private VoiceNote voiceNote = VoiceNote.NONE;
 
-    /** 접수 완료한 answerId 목록. 화면 전환 후에도 중복 탭을 막는다. */
-    private final Set<String> reportedAnswerIds = new HashSet<>();
-    /** 진행 중인 신고의 clientReportId. 재전송 시 같은 값을 재사용한다. */
-    private String pendingReportClientId;
-    /** 진행 중인 신고의 answerId. */
-    private String pendingReportAnswerId;
+    private final ReportTracker reports = new ReportTracker();
 
     private Host host;
 
@@ -153,8 +146,7 @@ public class NarrationViewModel extends AndroidViewModel
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
                 && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
-                && AuthSession.isConfigured(application)
-                && AuthSession.currentUser(application) != null;
+                && AuthSession.isConfigured(application);
         usingServer = config != null && !config.firebaseAuth || usingFirebaseAuth;
         questionApi = usingFirebaseAuth ? firebaseApi()
                 : config != null && !config.firebaseAuth ? new HttpQuestionApi(config, presenceGate)
@@ -166,6 +158,7 @@ public class NarrationViewModel extends AndroidViewModel
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         catalog = NarrationCatalog.load(application);
+        suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(application, story.siteId, story.storyId);
         collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(application, story.storyId);
         audioSettings = new AudioSettings(application);
         completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
@@ -202,7 +195,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (sessionExpiry != null) sessionExpiry.cancel();
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
-        reportedAnswerIds.clear(); pendingReportAnswerId = null; pendingReportClientId = null;
+        reports.reset();
         voice.stop(); pausePlayback();
         questionApi = firebaseApi();
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
@@ -401,37 +394,31 @@ public class NarrationViewModel extends AndroidViewModel
     public QuestionResult getLastResult() { return lastResult; }
 
     /** 현재 답변을 지정한 사유로 신고한다. 이미 신고됐거나 진행 중이면 무시한다. */
-    public void submitReport(String reason) {
-        if (lastResult == null || lastResult.requestId == null) return;
-        String answerId = lastResult.requestId;
-        if (reportedAnswerIds.contains(answerId)) {
+    public void submitReport(String answerId, String reason) {
+        if (lastResult == null || answerId == null || !answerId.equals(lastResult.answerId)) return;
+        if (reports.isReported(answerId)) {
             if (host != null) host.onReported(answerId);
             return;
         }
-        // 같은 answerId 재전송은 pendingReportClientId를 재사용한다.
-        if (!answerId.equals(pendingReportAnswerId)) {
-            pendingReportClientId = UUID.randomUUID().toString();
-            pendingReportAnswerId = answerId;
-        }
-        questionApi.report(answerId, reason, pendingReportClientId, new QuestionApi.ReportCallback() {
-            @Override
-            public void onReported() {
-                reportedAnswerIds.add(answerId);
-                pendingReportAnswerId = null;
-                if (host != null) host.onReported(answerId);
+        ReportTracker.Attempt attempt = reports.begin(answerId, reason);
+        if (attempt == null) return;
+        questionApi.report(answerId, reason, attempt.clientReportId, new QuestionApi.ReportCallback() {
+            @Override public void onReported() {
+                if (!reports.succeed(attempt)) return;
+                if (host != null && lastResult != null && answerId.equals(lastResult.answerId))
+                    host.onReported(answerId);
             }
-            @Override
-            public void onReportFailed(boolean retryable) {
-                if (!retryable) pendingReportAnswerId = null;
-                if (host != null) host.onReportFailed(retryable);
+            @Override public void onReportFailed(boolean retryable) {
+                if (!reports.fail(attempt, retryable)) return;
+                if (host != null && lastResult != null && answerId.equals(lastResult.answerId))
+                    host.onReportFailed(retryable);
             }
         });
     }
 
     /** 현재 답변이 이미 신고 완료됐는지. */
     public boolean isCurrentAnswerReported() {
-        return lastResult != null && lastResult.requestId != null
-                && reportedAnswerIds.contains(lastResult.requestId);
+        return lastResult != null && reports.isReported(lastResult.answerId);
     }
 
     /** 질문 입력을 시작하면 해설을 멈춘다. */
@@ -448,6 +435,30 @@ public class NarrationViewModel extends AndroidViewModel
             voice.stop();
         }
         return result;
+    }
+
+    public kr.doggabi.masil.chat.SuggestedAnswers getSuggestions() { return suggestions; }
+
+    /** 추천 질문 칩: 검수 답변을 바로 보여 주고 미리 만든 음성을 재생한다. 서버 질문·차감 없음. */
+    public boolean askSuggested(String id) {
+        kr.doggabi.masil.chat.SuggestedAnswers.Item item = suggestions.find(id);
+        if (item == null || questions.isSending()) return false;
+        expireConversationIfIdle();
+        QuestionResult result = item.toResult(java.util.UUID.randomUUID().toString());
+        conversation.addCompleted(item.question, result);
+        scheduleSessionExpiry();
+        myQuestion = item.question;
+        lastResult = result;
+        lastCanRetry = false;
+        slow = false;
+        sentAtMs = SystemClock.elapsedRealtime();
+        voiceNote = VoiceNote.NONE;
+        pausePlayback();
+        voice.stop();
+        if (host != null) host.onResult(result, false);
+        speakIfAllowed(result, true);
+        notifyVoice();
+        return true;
     }
 
     public void retry() {
@@ -607,8 +618,20 @@ public class NarrationViewModel extends AndroidViewModel
                 : FIRST_VOICE_LIMIT_MS;
         voiceNote = VoiceNote.NONE;
         pausePlayback();
-        voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
+        if (result.isSuggested()) playSuggested(result);
+        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
         notifyVoice();
+    }
+
+    private void playSuggested(QuestionResult result) {
+        byte[] wav;
+        try (java.io.InputStream in = getApplication().getAssets().open(result.suggestedAudioAsset)) {
+            wav = kr.doggabi.masil.chat.SuggestedAnswers.readAll(in);
+        } catch (java.io.IOException e) {
+            voice.speak(story.siteId, result.text, result.clientRequestId, 0);
+            return;
+        }
+        voice.playRecorded(wav, result.text, result.clientRequestId);
     }
 
     @Override

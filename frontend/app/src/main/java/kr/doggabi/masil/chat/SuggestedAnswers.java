@@ -1,0 +1,111 @@
+package kr.doggabi.masil.chat;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Reviewed answers for the story's suggested-question chips (assets/suggested/{storyId}.json).
+ * A chip answer is shown without a server question, quota charge, receipt or report.
+ */
+public final class SuggestedAnswers {
+    public static final int MAX_ITEMS = 4;
+
+    public static final class Item {
+        public final String id;
+        public final String question;
+        public final String text;
+        public final List<AnswerSource> sources;
+        public final String audioAsset;
+
+        Item(String id, String question, String text, List<AnswerSource> sources, String audioAsset) {
+            this.id = id; this.question = question; this.text = text;
+            this.sources = sources; this.audioAsset = audioAsset;
+        }
+
+        public QuestionResult toResult(String clientRequestId) {
+            return QuestionResult.suggested(clientRequestId, text, sources, audioAsset);
+        }
+    }
+
+    public final List<Item> items;
+
+    private SuggestedAnswers(List<Item> items) { this.items = Collections.unmodifiableList(items); }
+
+    public static SuggestedAnswers empty() { return new SuggestedAnswers(new ArrayList<>()); }
+
+    public static String assetPath(String storyId) {
+        return "suggested/" + storyId.toLowerCase(Locale.ROOT) + ".json";
+    }
+
+    /** A missing or invalid file shows no chips rather than another story's answers. */
+    public static SuggestedAnswers load(Context context, String siteId, String storyId) {
+        try (InputStream in = context.getAssets().open(assetPath(storyId))) {
+            return parse(new String(readAll(in), StandardCharsets.UTF_8), siteId, storyId);
+        } catch (IOException | JSONException | IllegalArgumentException e) {
+            return empty();
+        }
+    }
+
+    static SuggestedAnswers parse(String json, String siteId, String storyId) throws JSONException {
+        JSONObject root = new JSONObject(json);
+        if (root.getInt("schemaVersion") != 1 || !siteId.equals(root.getString("siteId"))
+                || !storyId.equals(root.getString("storyId"))) {
+            throw new IllegalArgumentException("Suggested answers belong to another story");
+        }
+        String audioPrefix = "suggested/" + storyId.toLowerCase(Locale.ROOT) + "/";
+        JSONArray array = root.getJSONArray("items");
+        if (array.length() < 1 || array.length() > MAX_ITEMS) throw new IllegalArgumentException("Invalid item count");
+        List<Item> items = new ArrayList<>();
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.getJSONObject(i);
+            String id = item.getString("id"), audio = item.getString("audio");
+            if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)
+                    || !audio.equals(audioPrefix + id + ".wav")) {
+                throw new IllegalArgumentException("Invalid suggested answer identity");
+            }
+            ids.add(id);
+            JSONArray sourceArray = item.getJSONArray("sources");
+            if (sourceArray.length() < 1) throw new IllegalArgumentException("Suggested answer without source");
+            List<AnswerSource> sources = new ArrayList<>();
+            for (int j = 0; j < sourceArray.length(); j++) {
+                JSONObject source = sourceArray.getJSONObject(j);
+                String url = source.getString("url");
+                if (!url.startsWith("https://")) throw new IllegalArgumentException("Source must be https");
+                sources.add(new AnswerSource(source.getString("title"), source.getString("publisher"), url,
+                        source.optString("excerpt", "")));
+            }
+            items.add(new Item(id, nonBlank(item.getString("question")), nonBlank(item.getString("text")),
+                    Collections.unmodifiableList(sources), audio));
+        }
+        return new SuggestedAnswers(items);
+    }
+
+    public Item find(String id) {
+        for (Item item : items) if (item.id.equals(id)) return item;
+        return null;
+    }
+
+    private static String nonBlank(String value) {
+        if (value.trim().isEmpty()) throw new IllegalArgumentException("Blank suggested text");
+        return value;
+    }
+
+    public static byte[] readAll(InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[16384];
+        for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
+        return out.toByteArray();
+    }
+}

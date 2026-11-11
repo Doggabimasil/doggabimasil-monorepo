@@ -67,7 +67,7 @@ public final class QuestionJson {
         if (result != null && ("DELIVERY_PENDING".equals(state) || "COMPLETED".equals(state))) {
             AnswerStatus status = AnswerStatus.fromResult(nullableString(result, "status"));
             String deliveryId = "DELIVERY_PENDING".equals(state) ? nullableString(view, "deliveryId") : null;
-            return new QuestionResult(request.clientRequestId, requestId, status,
+            return new QuestionResult(request.clientRequestId, requestId, nullableString(result, "answerId"), status,
                     nullableString(result, "text"), sources(result.optJSONArray("sources")),
                     deliveryId, status.hasAnswer() && result.optBoolean("voiceEligible", false),
                     errorCode, false);
@@ -120,6 +120,18 @@ public final class QuestionJson {
         }
         return new QuestionResult(request.clientRequestId, requestId, status, null, null, null,
                 false, code, retryable);
+    }
+
+    /** 409 중 실제 중복 접수만 성공으로 취급한다. 요청 ID 충돌은 접수 성공이 아니다. */
+    public static boolean reportAccepted(int httpStatus, String body) {
+        if (httpStatus >= 200 && httpStatus < 300) return true;
+        if (httpStatus != 409) return false;
+        try {
+            JSONObject error = new JSONObject(body).optJSONObject("error");
+            return error != null && "AI_ANSWER_ALREADY_REPORTED".equals(error.optString("code"));
+        } catch (JSONException | NullPointerException invalid) {
+            return false;
+        }
     }
 
     private static List<AnswerSource> sources(JSONArray array) {

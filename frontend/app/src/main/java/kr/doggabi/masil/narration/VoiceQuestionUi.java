@@ -32,6 +32,7 @@ final class VoiceQuestionUi {
         void stopAnswer();
         void close();
         void speed(float speed);
+        void askSuggested(String id);
     }
     private final AppCompatActivity activity;
     private final Host host;
@@ -71,10 +72,6 @@ final class VoiceQuestionUi {
         activity.findViewById(R.id.voice_keyboard).setOnClickListener(v -> textMode(true));
         activity.findViewById(R.id.voice_end).setOnClickListener(v -> host.close());
         activity.findViewById(R.id.question_settings).setOnClickListener(v -> settings());
-        int[] chips = {R.id.voice_suggestion_one, R.id.voice_suggestion_two, R.id.voice_suggestion_three, R.id.voice_suggestion_four};
-        for (int id : chips) activity.findViewById(id).setOnClickListener(v -> {
-            textMode(true); input.setText(((TextView)v).getText()); input.setSelection(input.length());
-        });
         // Accessibility click starts/stops recognition; touch uses push-to-talk.
         mic.setOnClickListener(v -> {
             if (touchClick) return;
@@ -106,6 +103,20 @@ final class VoiceQuestionUi {
             }
         });
         input.setOnFocusChangeListener((v, focused) -> { if (focused) host.pauseAudio(); });
+    }
+
+    /** Chips come from the story's reviewed answers; a story without them shows none. */
+    void setSuggestions(java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items) {
+        int[] chips = {R.id.voice_suggestion_one, R.id.voice_suggestion_two, R.id.voice_suggestion_three, R.id.voice_suggestion_four};
+        activity.findViewById(R.id.voice_suggestions_label).setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        for (int i = 0; i < chips.length; i++) {
+            TextView chip = activity.findViewById(chips[i]);
+            if (i >= items.size()) { chip.setVisibility(View.GONE); chip.setOnClickListener(null); continue; }
+            kr.doggabi.masil.chat.SuggestedAnswers.Item item = items.get(i);
+            chip.setVisibility(View.VISIBLE);
+            chip.setText(item.question);
+            chip.setOnClickListener(v -> { if (!sending) host.askSuggested(item.id); });
+        }
     }
 
     void open(boolean hasQuestion) {
