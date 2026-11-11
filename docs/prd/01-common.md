@@ -131,7 +131,7 @@
 
 - 개인 기록의 원본은 서버 SQLite에 두고 Firebase UID로 소유권을 확인한다. AI 비밀키는 서버에 보관하며 로그에 대화·음성 원문을 남기지 않는다. 앱 재설치·기기 변경 후 로그인하면 서버 기록을 조회한다.
 
-개발 구성은 Android Java/XML, Spring Boot, 서버 SQLite·Spring JDBC, Firebase Auth, 네이버 지도, 검수 자료 기반 RAG다. 답변 생성은 OpenAI API가 주 공급자이고 Gemini API가 장애 시 대체 공급자이며, 질문 임베딩과 음성은 Gemini API를 쓴다. OpenAI 키는 팀 프로젝트에서 사람·서버별로 발급하고 공유하지 않는다. 기존 기획의 단일 Linux VM·영구 디스크 구성을 유지하며 DB와 해설 파일을 배포와 분리한다. Android 10 이상(minSdk 29)을 지원하고 Play 제출 빌드는 targetSdk 36 이상으로 맞춘다.
+개발 구성은 Android Java/XML, Spring Boot, 서버 SQLite·Spring JDBC, Firebase Auth, 네이버 지도, 검수 자료 기반 RAG다. 답변 생성은 OpenAI API가 주 공급자이고 Gemini API가 장애 시 대체 공급자이며, 질문 임베딩은 Gemini API를, 즉석 답변 음성은 OpenAI TTS(신덕왕후 coral)를 쓴다. OpenAI 키는 팀 프로젝트에서 사람·서버별로 발급하고 공유하지 않는다. 기존 기획의 단일 Linux VM·영구 디스크 구성을 유지하며 DB와 해설 파일을 배포와 분리한다. Android 10 이상(minSdk 29)을 지원하고 Play 제출 빌드는 targetSdk 36 이상으로 맞춘다.
 
 # 제품 정책
 
