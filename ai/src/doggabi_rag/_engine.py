@@ -5,6 +5,7 @@ import json
 import time
 
 from ._retrieval import search
+from . import _site_profile
 from .provider import ANSWER_MODEL, EMBED_MODEL, load_key, post
 
 
@@ -48,9 +49,13 @@ def _empty_result(value):
                            "semantic_entailment": "pending_independent_review"}}
 
 
+# Typical query embedding is under 1s; a stalled call must leave time to answer.
+EMBEDDING_TIMEOUT_SECONDS = 5
+
+
 class AnswerEngine:
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
-                 provider=None, clock=time.monotonic, retriever=None, site_id="JEONGNEUNG"):
+                 provider=None, clock=time.monotonic, retriever=None, site_id):
         self.cache, self.provider, self.clock, self.db_path = cache, provider or self._generate, clock, db_path
         self.key, self.deadline, self.generation_calls = None, None, 0
         self.claim_binder = claim_binder
@@ -76,7 +81,7 @@ class AnswerEngine:
     def embed(self, formatted):
         return post(EMBED_MODEL, "embedContent", {"model": "models/" + EMBED_MODEL,
                     "content": {"parts": [{"text": formatted}]}, "outputDimensionality": 768},
-                    self._key(), timeout_seconds=min(15, self._remaining()))
+                    self._key(), timeout_seconds=min(EMBEDDING_TIMEOUT_SECONDS, self._remaining()))
 
     def _generate(self, payload, remaining):
         return post(ANSWER_MODEL, "generateContent", payload, self._key(), timeout_seconds=remaining)
@@ -100,7 +105,7 @@ class AnswerEngine:
                 output["retrieval"]["matches"] = matches
             if not matches:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
-                    "kind": "limitation", "text": "지금의 정릉 자료에서는 이 물음에 답할 근거를 찾지 못하였사옵니다.", "citations": []}]}
+                    "kind": "limitation", "text": _site_profile.profile(self.site_id).no_match, "citations": []}]}
             else:
                 payload = self.payload_builder(output["retrieval"]["question"], matches)
                 output["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()

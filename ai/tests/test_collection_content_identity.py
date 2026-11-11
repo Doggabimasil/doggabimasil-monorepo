@@ -68,4 +68,58 @@ class CollectionContentIdentityTests(unittest.TestCase):
         env=self.environment();env['RAG_ALLOW_UNAPPROVED_CONTENT']='false'
         with patch.dict(os.environ,env,clear=True),self.assertRaises(ValueError):load_settings()
 
+    def test_lexical_snapshot_retrieval_without_embeddings_and_unknown_terms(self):
+        from doggabi_rag import _hybrid
+        from unittest.mock import Mock
+        cache = Mock()
+        with patch.dict(os.environ, self.environment(), clear=True):
+            result = _hybrid.search_lexical(cache, 'JEONGNEUNG', '신덕왕후 정릉 이전')
+            self.assertEqual(result['mode'], 'lexical')
+            self.assertEqual(len(result['matches']), 4)
+            self.assertTrue(all(m['sources'] and 'answer_constraints' in m and
+                                'claim_evidence' in m for m in result['matches']))
+            empty = _hybrid.search_lexical(cache, 'JEONGNEUNG', 'zxqv987654321')
+            self.assertEqual(empty['matches'], [])
+        cache.get.assert_not_called()
+
+    def test_failed_query_embedding_degrades_to_lexical_but_deadline_still_fails(self):
+        from doggabi_rag import _hybrid
+        from unittest.mock import Mock
+        with patch.dict(os.environ, self.environment(), clear=True):
+            for failure in (RuntimeError('Embedding request failed'), ConnectionResetError()):
+                cache = Mock(); cache.get.side_effect = failure
+                result = _hybrid.search_hybrid(cache, 'JEONGNEUNG', '신덕왕후 정릉 이전')
+                self.assertEqual((result['mode'], result['embeddingFallback']), ('lexical', True))
+                self.assertEqual(len(result['matches']), 4)
+            cache = Mock(); cache.get.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                _hybrid.search_hybrid(cache, 'JEONGNEUNG', '신덕왕후 정릉 이전')
+
+    def test_lexical_retrieval_rejects_corpus_metadata_drift(self):
+        from doggabi_rag import _hybrid
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as directory:
+            index = Path(directory)/'index.sqlite3'
+            shutil.copyfile(self.content/'index.sqlite3', index)
+            with closing(sqlite3.connect(index)) as db:
+                db.execute("UPDATE rag_chunks SET content='tampered'")
+                db.commit()
+            env = self.environment(); env['RAG_INDEX_PATH'] = str(index)
+            with patch.dict(os.environ, env, clear=True), self.assertRaises(ValueError):
+                _hybrid.search_lexical(Mock(), 'JEONGNEUNG', '정릉')
+
+
+    def test_lexical_empty_search_returns_persona_limitation_without_network(self):
+        with patch.dict(os.environ, {**self.environment(), 'RAG_PIPELINE': 'compact-lexical-v1'}, clear=True):
+            from doggabi_rag import _planner
+            engine = _planner.create_engine()
+            with patch.object(engine, '_key', side_effect=AssertionError('Unexpected credential access')):
+                result = engine.answer('zxqv987654321')
+        self.assertEqual(result['state'], 'LOCAL_RESULT_READY')
+        self.assertEqual(result['result']['status'], 'INSUFFICIENT_EVIDENCE')
+        self.assertIn('제가 확실히', result['result']['text'])
+        self.assertEqual(engine.cache.api_calls, 0)
+        self.assertEqual(engine.generation_calls, 0)
+
+
 if __name__=='__main__':unittest.main()

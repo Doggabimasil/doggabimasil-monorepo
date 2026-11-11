@@ -21,7 +21,12 @@ def terms(text):
     return Counter(result)
 
 
-def search_hybrid(cache, site_id, question, db_path=None):
+def search_lexical(cache, site_id, question, db_path=None):
+    """Opt-in BM25 over the same validated snapshot, without an embedding call."""
+    return search_hybrid(cache, site_id, question, db_path, lexical_only=True)
+
+
+def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False):
     from .settings import load_settings
 
     settings = load_settings()
@@ -33,14 +38,22 @@ def search_hybrid(cache, site_id, question, db_path=None):
         raise ValueError("Invalid question")
     question = " ".join(question.split())
     started = time.monotonic()
-    query = _index.unpack_vector(cache.get(question, "query"))
+    query, embedding_fallback = None, False
+    if not lexical_only:
+        try:
+            query = _index.unpack_vector(cache.get(question, "query"))
+        except TimeoutError:
+            raise
+        except (RuntimeError, OSError):
+            # A failed query embedding degrades to the reviewed BM25 ranking instead of failing the question.
+            lexical_only = embedding_fallback = True
     embed_ms = round((time.monotonic() - started) * 1000)
     conn, index_settings = _index._open(settings.index_path)
     try:
         rows = list(_index._eligible_rows(conn, index_settings, settings.site_id))
-        qnorm = math.sqrt(sum(x * x for x in query))
+        qnorm = math.sqrt(sum(x * x for x in query)) if query is not None else None
         dense = {}
-        for r in rows:
+        for r in ([] if lexical_only else rows):
             v = _index.unpack_vector(r["embedding"])
             dense[r["chunk_id"]] = sum(a * b for a, b in zip(query, v)) / (
                 qnorm * math.sqrt(sum(a * a for a in v))
@@ -59,13 +72,13 @@ def search_hybrid(cache, site_id, question, db_path=None):
                 math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))
                 * t[w]
                 * 2.2
-                / (t[w] + 1.2 * (0.25 + 0.75 * length / avg))
+                / (t[w] + 1.2 * (0.25 + 0.75 * length / max(1, avg)))
                 for w in qt
                 if t[w]
             )
         dr = sorted(dense, key=lambda c: (-dense[c], c))
         lr = sorted(lex, key=lambda c: (-lex[c], c))
-        scores = {cid: 0 for cid in set(dr[:12]) | set(lr[:12])}
+        scores = {cid: 0 for cid in set(dr[:12]) | {c for c in lr[:12] if lex[c] > 0}}
         for ranking, values in [(dr, dense), (lr, lex)]:
             for rank, cid in enumerate(ranking[:12], 1):
                 if ranking is lr and values[cid] <= 0:
@@ -93,7 +106,7 @@ def search_hybrid(cache, site_id, question, db_path=None):
                     title=r["title"],
                     text=r["content"],
                     classification=r["classification"],
-                    score=dense[cid],
+                    score=lex[cid] if lexical_only else dense[cid],
                     sources=sources,
                     answer_constraints=json.loads(r["answer_constraints"]),
                     claim_evidence=json.loads(r["claim_evidence"]),
@@ -102,6 +115,9 @@ def search_hybrid(cache, site_id, question, db_path=None):
             )
         return {
             "status": "retrieved",
+            "mode": "lexical" if lexical_only else "hybrid",
+            "embeddingFallback": embedding_fallback,
+            "candidateDocumentIds": sorted({by_id[cid]['document_id'] for cid in scores}),
             "site_id": site_id,
             "question": question,
             "matches": matches,
