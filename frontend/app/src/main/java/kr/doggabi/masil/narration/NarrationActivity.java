@@ -167,7 +167,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
             @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
+            @Override public void askSuggested(String id) { model.askSuggested(id); }
         });
+        voiceQuestion.setSuggestions(model.getSuggestions().items);
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
@@ -824,6 +826,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onResult(QuestionResult result, boolean canRetry) {
+        if (result.isSuggested()) {
+            renderHistory();
+            findViewById(R.id.question_empty_hint).setVisibility(View.GONE);
+            myQuestion.setText(model.myQuestion);
+            myQuestion.setVisibility(View.VISIBLE);
+            voiceQuestion.sent();
+        }
         sendingIndicator.setVisibility(View.GONE);
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
         answerRow.setVisibility(View.VISIBLE);
@@ -837,6 +846,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
+        reportButton.setVisibility(result.isSuggested() ? View.GONE : View.VISIBLE);
         boolean alreadyReported = model.isCurrentAnswerReported();
         reportButton.setEnabled(!alreadyReported);
         reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
@@ -917,6 +927,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @StringRes private int statusLabel(QuestionResult result) {
+        if (result.isSuggested()) return R.string.chat_status_suggested;
         if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
         return statusLabel(result.status);
