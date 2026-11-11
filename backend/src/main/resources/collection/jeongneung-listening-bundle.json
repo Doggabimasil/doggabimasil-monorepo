@@ -1,56 +1,56 @@
 {
   "storyId": "JEONGNEUNG-01",
-  "version": "jeongneung-listening-ee51ca4997abf44a",
-  "totalDurationMs": 1058720,
+  "version": "jeongneung-listening-be93d168759d22f3",
+  "totalDurationMs": 952900,
   "tracks": [
     {
       "trackId": "JEONGNEUNG-01",
       "audioAsset": "narration/jeongneung_01.wav",
-      "durationMs": 201640,
+      "durationMs": 162200,
       "offsetMs": 0,
-      "audioSha256": "b90cc24131077c778c9ce681ec98c26e8d6f74d1f4df6535928fad2012b62b36"
+      "audioSha256": "f4b3b15df256e90ba69fc570878f32353c0fc3415249d4d55a4177169d0636ac"
     },
     {
       "trackId": "jn_topic_01",
       "audioAsset": "narration/topics/jn_topic_01_queen.wav",
-      "durationMs": 158420,
-      "offsetMs": 201640,
-      "audioSha256": "60b38c5049dbaaa5e62d914b8d61ec7e05cfe50839f7996d096ed90cae21b224"
+      "durationMs": 142020,
+      "offsetMs": 162200,
+      "audioSha256": "fa05b81d01381190eb8e1528eac43436ba05bf5c100c5e5f3d808ec0b9d625ec"
     },
     {
       "trackId": "jn_topic_02",
       "audioAsset": "narration/topics/jn_topic_02_strife.wav",
-      "durationMs": 133680,
-      "offsetMs": 360060,
-      "audioSha256": "47d02faf162fced8eecfc3f0f687917c3e5a140f24428fa1e986eaf32d41dc43"
+      "durationMs": 120380,
+      "offsetMs": 304220,
+      "audioSha256": "e9aee367bcc2d7a122d8a550296a7006e3cdd6f166d182beecbe317318da5acd"
     },
     {
       "trackId": "jn_topic_03",
       "audioAsset": "narration/topics/jn_topic_03_bridge.wav",
-      "durationMs": 133720,
-      "offsetMs": 493740,
-      "audioSha256": "6d3fb3ad9b9af47e5a077d00f99715fdb33ad45c15c70adfa6179f9eecd1ee5a"
+      "durationMs": 121600,
+      "offsetMs": 424600,
+      "audioSha256": "de094167cc8e5b0506c8041fbd10df678b3c7006b11e5dc77682dc367c81f042"
     },
     {
       "trackId": "jn_topic_04",
       "audioAsset": "narration/topics/jn_topic_04_timeline.wav",
-      "durationMs": 135680,
-      "offsetMs": 627460,
-      "audioSha256": "4ecafbe49fa77bafcde3a4ba4d67ee685cd1d444baba507570a9283b36658c1a"
+      "durationMs": 125240,
+      "offsetMs": 546200,
+      "audioSha256": "5e512da89d273aca256214d9cb891be8045f1d7788f418abda47ef738fd11d2d"
     },
     {
       "trackId": "jn_topic_05",
       "audioAsset": "narration/topics/jn_topic_05_architecture.wav",
-      "durationMs": 168740,
-      "offsetMs": 763140,
-      "audioSha256": "1a95a3fb0b4e571ca2975159631fee7908ed2cc8cfbe56f40600176eab21ff99"
+      "durationMs": 154440,
+      "offsetMs": 671440,
+      "audioSha256": "d462c9d0bb5eb803237275d85e93a7375093827938c8f1c389a6050f7455dc16"
     },
     {
       "trackId": "jn_topic_06",
       "audioAsset": "narration/topics/jn_topic_06_landscape.wav",
-      "durationMs": 126840,
-      "offsetMs": 931880,
-      "audioSha256": "9ed1d9173b84397854dc5657adb8cf19c652c3a3539741edb2f80c0ee5b54a76"
+      "durationMs": 127020,
+      "offsetMs": 825880,
+      "audioSha256": "d0273ede45e17f1b380909baf817864cefb7775304afd6c48543224736c75d45"
     }
   ]
 }

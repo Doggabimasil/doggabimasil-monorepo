@@ -3,6 +3,7 @@ package kr.doggabi.server.voice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -34,6 +35,7 @@ import kr.doggabi.server.voice.SpeechSynthesizer.SynthesisException.Kind;
  * 자동 재시도는 하지 않는다.
  */
 @Component
+@ConditionalOnProperty(name = "doggabi.voice.provider", havingValue = "gemini")
 public class GeminiSpeechSynthesizer implements SpeechSynthesizer {
 
 	private static final Logger log = LoggerFactory.getLogger(GeminiSpeechSynthesizer.class);
@@ -96,7 +98,8 @@ public class GeminiSpeechSynthesizer implements SpeechSynthesizer {
 	}
 
 	@Override
-	public byte[] synthesize(String text, String voiceName) {
+	public byte[] synthesize(String text, String voiceName, String instructions) {
+		// This TTS model reads style instructions aloud, so only the reviewed sentence is sent.
 		if (apiKey == null) throw new SynthesisException(Kind.FAILED, "Voice provider is not configured");
 		HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint + "/models/" + model + ":generateContent"))
 				.timeout(timeout)

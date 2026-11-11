@@ -12,10 +12,11 @@ doggabi:
       sites: ${AI_RAG_SITES:}
       context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
     # 서버 전체 공급자 보호(서버 1대 기준). 회원별 한도(분 3·일 20)와 별개로, 공급자 공유 한도보다 낮게 둔다.
+    # 기준(2026-11-11 AI Studio 무료 등급): 답변 모델 3.5 Flash Lite 15 RPM·500 RPD, 질문당 생성 최대 2회.
     provider:
-      primary: ${AI_PROVIDER_PRIMARY:gemini}   # worker의 RAG_GENERATION_PROVIDER와 같게
-      questions-per-minute: ${AI_PROVIDER_QUESTIONS_PER_MINUTE:10}
-      questions-per-day: ${AI_PROVIDER_QUESTIONS_PER_DAY:400}
+      primary: ${AI_PROVIDER_PRIMARY:${RAG_GENERATION_PROVIDER:openai}}   # 기본은 worker의 생성 공급자 설정을 따른다
+      questions-per-minute: ${AI_PROVIDER_QUESTIONS_PER_MINUTE:6}
+      questions-per-day: ${AI_PROVIDER_QUESTIONS_PER_DAY:200}
       failure-threshold: ${AI_PROVIDER_FAILURE_THRESHOLD:3}   # 연속 장애 횟수 → 대체 공급자 우선
       open-seconds: ${AI_PROVIDER_OPEN_SECONDS:30}
       rate-limited-seconds: ${AI_PROVIDER_RATE_LIMITED_SECONDS:60}   # 공급자 429 직후 대체 우선 시간
@@ -30,7 +31,15 @@ doggabi:
     # 앱이 보여 주는 약관 버전 (앱 Consents.TERMS_VERSION과 같아야 가입 가능). 약관 확정 시 함께 올린다.
     version: draft-2026-11
   voice:
-    # 인물 목소리 음성(Gemini TTS). 키는 서버 환경에만 두고 둘 중 하나만 설정한다(없으면 음성 API만 503).
+    # 인물 목소리 음성. 기본은 OpenAI TTS(coral). Gemini TTS는 무료 등급 하루 10회라 VOICE_PROVIDER=gemini일 때만 쓴다.
+    # 키는 서버 환경에만 두고 공급자마다 둘 중 하나만 설정한다(없으면 음성 API만 503).
+    provider: ${VOICE_PROVIDER:openai}
+    openai:
+      endpoint: https://api.openai.com/v1
+      model: ${VOICE_OPENAI_MODEL:gpt-4o-mini-tts-2025-12-15}
+      api-key: ${OPENAI_API_KEY:}
+      api-key-file: ${OPENAI_API_KEY_FILE:}
+    # 아래 api-key·endpoint·model은 Gemini TTS 설정이다.
     api-key: ${GEMINI_API_KEY:}
     api-key-file: ${GEMINI_API_KEY_FILE:}   # 저장소 밖 키 파일의 절대 경로
     endpoint: https://generativelanguage.googleapis.com/v1beta
@@ -41,7 +50,13 @@ doggabi:
     per-day: 60
     cache-entries: 64                        # 같은 문장 재생용 메모리 캐시 개수
     personas:
-      jeongneung: ${VOICE_JEONGNEUNG:Kore}   # 정릉 신덕왕후 목소리(Gemini 기본 목소리 이름)
+      jeongneung: ${VOICE_JEONGNEUNG:coral}   # 정릉 신덕왕후 목소리(OpenAI). Gemini로 바꾸면 Kore
+      uireung: ${VOICE_UIREUNG:cedar}        # 의릉 경종: 절제된 왕의 말투
+      simujang: ${VOICE_SIMUJANG:onyx}       # 심우장 한용운: 담담하고 단단한 문인의 말투
+    instructions:                              # 낭독 문장과 분리해 보내는 말투 지시(OpenAI만 사용)
+      jeongneung: 조선 초 왕비가 현대의 방문객에게 지난 일을 들려주듯, 차분하고 기품 있는 낮은 목소리로 천천히 또박또박 말한다. 감정을 과장하지 않는다.
+      uireung: 조선의 왕 경종을 연출한 합성 목소리다. 현대의 방문객 한 사람에게 곁에서 이야기하듯, 낮고 부드러운 중저음으로 절제된 위엄과 따뜻함을 담는다. 문장 사이 짧은 쉼을 두고 역사적 이름과 연도를 분명하게 읽는다. 병약함이나 극적인 신음은 연기하지 않는다. 배경음·웃음·추가 대사 없이 주어진 한국어 문장만 읽는다.
+      simujang: 만해 한용운을 연출한 합성 목소리다. 작은 서재에서 방문객에게 생각을 건네듯, 깊고 담담한 중저음으로 단단한 의지와 온기를 담는다. 명료한 한국어 발음과 자연스러운 호흡으로 말하고 중요한 말 뒤에는 짧게 쉰다. 구호나 웅변처럼 외치지 않으며 노래·배경음·추가 대사 없이 주어진 문장만 읽는다.
 
 spring:
   application:

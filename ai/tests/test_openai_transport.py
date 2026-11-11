@@ -22,7 +22,7 @@ def completed():
 
 class OpenAiTransportTests(unittest.TestCase):
     def setUp(self):
-        self.env = patch.dict(os.environ, {'RAG_GENERATION_PROVIDER': 'openai', 'OPENAI_API_KEY': KEY})
+        self.env = patch.dict(os.environ, {'RAG_GENERATION_PROVIDER': 'openai', 'RAG_GENERATION_FALLBACK': 'none', 'OPENAI_API_KEY': KEY})
         self.env.start(); self.addCleanup(self.env.stop)
         self.file_env = patch.dict(os.environ)
         self.file_env.start(); os.environ.pop('OPENAI_API_KEY_FILE', None); self.addCleanup(self.file_env.stop)
@@ -97,8 +97,10 @@ class OpenAiTransportTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.call()
         self.assertEqual(Connection.instances,[])
 
-    def test_default_remains_gemini_and_unknown_provider_fails_closed(self):
-        os.environ.pop('RAG_GENERATION_PROVIDER'); self.assertEqual(p.generation_provider(),'gemini')
+    def test_default_is_openai_with_gemini_fallback_and_unknown_provider_fails_closed(self):
+        os.environ.pop('RAG_GENERATION_PROVIDER'); os.environ.pop('RAG_GENERATION_FALLBACK')
+        self.assertEqual(p.generation_order(),['openai','gemini'])
+        os.environ['RAG_GENERATION_PROVIDER']='gemini'; self.assertEqual(p.generation_order(),['gemini'])
         os.environ['RAG_GENERATION_PROVIDER']='unsupported'
         with self.assertRaises(ValueError):self.call()
 

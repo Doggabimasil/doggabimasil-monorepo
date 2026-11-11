@@ -19,6 +19,8 @@ launcher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(launcher)
 
 
+OPENAI = 'sk-' + 'synthetic' * 6
+
 class HandoffLauncherTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -150,46 +152,53 @@ class HandoffLauncherTests(unittest.TestCase):
             launcher.content(self.root)
 
     def test_missing_or_duplicate_credentials_fail_without_echo(self):
-        for env in ({}, {"GEMINI_API_KEY": self.fake_key, "GEMINI_API_KEY_FILE": "/unused"}):
+        for env in ({}, {"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key, "GEMINI_API_KEY_FILE": "/unused"}):
             with self.assertRaises(launcher.HandoffError) as caught:
                 launcher.credentials(env)
             self.assertNotIn(self.fake_key, str(caught.exception))
-        launcher.credentials({"GEMINI_API_KEY": self.fake_key})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key})
+
+    def test_openai_is_the_default_generator_and_gemini_only_is_explicit(self):
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key})
+        launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_GENERATION_PROVIDER": "gemini"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "openai"})
 
     def test_compact_mode_and_model_are_explicit_and_bounded(self):
-        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
                               "RAG_PIPELINE": "compact-hybrid-v1", "RAG_OPENAI_MODEL": "gpt-6-sol"})
         for name in ("RAG_PIPELINE", "RAG_OPENAI_MODEL"):
             with self.assertRaises(launcher.HandoffError):
-                launcher.credentials({"GEMINI_API_KEY": self.fake_key, name: "unsupported"})
+                launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key, name: "unsupported"})
 
     def test_low_reasoning_requires_explicit_sol_model(self):
-        launcher.credentials({"GEMINI_API_KEY": self.fake_key,
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
                               "RAG_OPENAI_MODEL": "gpt-6-sol", "RAG_OPENAI_REASONING": "low"})
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_OPENAI_REASONING": "low"})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key, "RAG_OPENAI_REASONING": "low"})
 
     def test_key_file_is_never_read_and_permissions_and_location_are_checked(self):
         key = Path(self.temp.name) / "fixture.key"
         key.write_text("not read by launcher")
         key.chmod(0o600)
         with patch.object(Path, "read_text", side_effect=AssertionError("key contents must not be read")):
-            launcher.credentials({"GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o644)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o600)
         with patch.object(launcher.os, "getuid", return_value=os.getuid() + 1):
             with self.assertRaises(launcher.HandoffError):
-                launcher.credentials({"GEMINI_API_KEY_FILE": str(key)})
+                launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
         alias = Path(self.temp.name) / "key-link"
         alias.symlink_to(key)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"GEMINI_API_KEY_FILE": str(alias)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(alias)})
         key_in_repo = self.root / "fixture.key"
         key_in_repo.write_text("fixture");key_in_repo.chmod(0o600)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"GEMINI_API_KEY_FILE": str(key_in_repo)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key_in_repo)})
 
     def test_saved_token_and_hmac_are_reused_with_owner_only_permissions(self):
         with launcher.private_state(self.root, self.info) as (state, first):
@@ -374,7 +383,7 @@ class HandoffLauncherTests(unittest.TestCase):
         process = Mock(pid=12345)
         process.wait.return_value = 0
         output, errors = io.StringIO(), io.StringIO()
-        with patch.object(launcher, "ROOT", self.root), patch.dict(os.environ, {"GEMINI_API_KEY": self.fake_key}, clear=True), \
+        with patch.object(launcher, "ROOT", self.root), patch.dict(os.environ, {"GEMINI_API_KEY": self.fake_key, "OPENAI_API_KEY": OPENAI}, clear=True), \
                 patch.object(launcher, "tools", return_value=Path("/fixture/jdk/bin/java")), \
                 patch.object(launcher, "validate_settings"), patch.object(launcher, "install_and_build", return_value=(self.root / "python", self.root / "server.jar")), \
                 patch.object(launcher, "wait_ready") as ready, patch.object(launcher, "prepare_story") as story, \
@@ -407,7 +416,7 @@ class HandoffLauncherTests(unittest.TestCase):
             if owned is not None:
                 with self.assertRaises(launcher.HandoffError):
                     with launcher.private_state(self.root, self.info):pass
-        with patch.object(launcher, "ROOT", self.root), patch.dict(os.environ, {"GEMINI_API_KEY": self.fake_key}, clear=True), \
+        with patch.object(launcher, "ROOT", self.root), patch.dict(os.environ, {"GEMINI_API_KEY": self.fake_key, "OPENAI_API_KEY": OPENAI}, clear=True), \
                 patch.object(launcher, "tools", return_value=Path("/java")), patch.object(launcher, "validate_settings"), \
                 patch.object(launcher, "install_and_build", return_value=(self.root / "python", self.root / "server.jar")), \
                 patch.object(launcher, "wait_ready", side_effect=launcher.HandoffError("readiness failed")), \

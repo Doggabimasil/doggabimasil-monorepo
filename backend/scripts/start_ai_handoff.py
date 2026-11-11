@@ -171,10 +171,11 @@ def credentials(environ):
         raise HandoffError('Unsupported OpenAI model.')
     if environ.get('RAG_OPENAI_REASONING', 'none') not in ('none', 'low') or (environ.get('RAG_OPENAI_REASONING') == 'low' and environ.get('RAG_OPENAI_MODEL') != 'gpt-6-sol'):
         raise HandoffError('Unsupported reasoning configuration.')
-    if environ.get('RAG_GENERATION_PROVIDER', 'gemini') not in ('gemini', 'openai'):
+    provider = environ.get('RAG_GENERATION_PROVIDER', 'openai')
+    if provider not in ('gemini', 'openai'):
         raise HandoffError('Unsupported generation provider.')
-    fallback = environ.get('RAG_GENERATION_FALLBACK', 'none')
-    if fallback not in ('none', 'gemini', 'openai') or fallback == environ.get('RAG_GENERATION_PROVIDER', 'gemini'):
+    fallback = environ.get('RAG_GENERATION_FALLBACK', 'gemini' if provider == 'openai' else 'none')
+    if fallback not in ('none', 'gemini', 'openai') or fallback == provider:
         raise HandoffError('The generation fallback must be none or a different provider.')
     direct, filename = environ.get("GEMINI_API_KEY"), environ.get("GEMINI_API_KEY_FILE")
     if bool(direct) == bool(filename):
@@ -189,7 +190,7 @@ def credentials(environ):
         if any((parent / ".git").exists() for parent in path.resolve().parents):
             raise HandoffError("GEMINI_API_KEY_FILE must be outside every Git checkout.")
         # The provider alone reads key-file contents when an actual question is sent.
-    if 'openai' in (environ.get('RAG_GENERATION_PROVIDER'), fallback):
+    if 'openai' in (provider, fallback):
         direct, filename = environ.get('OPENAI_API_KEY'), environ.get('OPENAI_API_KEY_FILE')
         if bool(direct) == bool(filename):
             raise HandoffError('Set exactly one OpenAI credential source.')

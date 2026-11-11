@@ -93,7 +93,7 @@ def _load_credential(name, pattern):
 
 
 def generation_provider():
-    value = os.environ.get('RAG_GENERATION_PROVIDER', 'gemini')
+    value = os.environ.get('RAG_GENERATION_PROVIDER', 'openai')
     if value not in ('gemini', 'openai'):
         raise ValueError('Unsupported generation provider')
     return value
@@ -106,7 +106,9 @@ FALLBACK_RESERVE_SECONDS = 5.0
 
 
 def fallback_provider():
-    value = os.environ.get('RAG_GENERATION_FALLBACK', 'none')
+    # OpenAI is the primary generator; Gemini stays available as its replacement by default.
+    default = 'gemini' if generation_provider() == 'openai' else 'none'
+    value = os.environ.get('RAG_GENERATION_FALLBACK', default)
     if value not in ('none', 'gemini', 'openai') or value == generation_provider():
         raise ValueError('The generation fallback must be a different provider')
     return None if value == 'none' else value
