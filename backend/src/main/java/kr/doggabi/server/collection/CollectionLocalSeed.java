@@ -6,15 +6,16 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.core.io.ClassPathResource;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Component;
 
 /**
- * 로컬 실행(bootRun = local 프로필) 전용 임시 이야기 3개. 도감 저장(collection.story_id)이 stories를 참조하므로
- * 해설 콘텐츠가 들어오기 전에도 앱에서 도감을 시험할 수 있게 한다.
- * <p>
- * 운영·테스트 DB에는 넣지 않는다 (이야기 콘텐츠는 해설 담당의 콘텐츠 반영 경로로 들어온다).
- * 같은 story_id나 같은 장소의 seq 1 이야기가 이미 있으면 건드리지 않는다.
- * story_id는 앱 StoryContent의 'JEONGNEUNG-01'과 같은 형식, 제목은 Figma 기준 임시값이다.
+ * 로컬 실행 전용 첫 출시 이야기 식별자. 검수된 정릉 대본은 jar 리소스에서 읽는다.
+ * 의릉·심우장은 완성 해설을 반영하기 전까지 script를 비워 둔다.
+ * 운영에는 실행하지 않으며 기존 콘텐츠는 보존한다. 과거 시드의 정확한 임시 문구만 갱신한다.
  */
 @Component
 @Profile("local")
@@ -36,15 +37,36 @@ class CollectionLocalSeed implements ApplicationRunner {
 
 	@Override
 	public void run(ApplicationArguments args) {
+		// 파일을 먼저 읽어 검수 대본이 없으면 DB를 일부만 바꾸지 않고 실패한다.
+		String jeongneung = reviewedJeongneungScript();
 		int inserted = 0;
+		int migrated = 0;
 		for (String[] s : STORIES) {
+			String script = s[0].equals("JEONGNEUNG-01") ? jeongneung : "";
 			inserted += jdbc.update("""
 					INSERT OR IGNORE INTO stories (story_id, site_id, seq, title, script)
-					VALUES (?, ?, ?, ?, '대본 준비 중 (로컬 임시)')""",
-					s[0], s[1], CollectionRepository.FIRST_RELEASE_SEQ, s[2]);
+					VALUES (?, ?, ?, ?, ?)""",
+					s[0], s[1], CollectionRepository.FIRST_RELEASE_SEQ, s[2], script);
+			migrated += jdbc.update("""
+					UPDATE stories SET script = ?
+					WHERE story_id = ? AND site_id = ? AND seq = ? AND title = ?
+					AND script = '대본 준비 중 (로컬 임시)'""",
+					script, s[0], s[1], CollectionRepository.FIRST_RELEASE_SEQ, s[2]);
 		}
-		if (inserted > 0) {
-			log.info("로컬 도감 시험용 임시 이야기 {}개를 넣었어요.", inserted);
+		if (inserted > 0 || migrated > 0) {
+			log.info("로컬 이야기 메타데이터 {}개 추가, 이전 임시 대본 {}개 갱신", inserted, migrated);
+		}
+	}
+
+	private static String reviewedJeongneungScript() {
+		try (var input = new ClassPathResource("narration/jeongneung_01.txt").getInputStream()) {
+			String script = new String(input.readAllBytes(), StandardCharsets.UTF_8).strip();
+			if (script.isBlank()) {
+				throw new IllegalStateException("검수된 정릉 대본이 비어 있습니다.");
+			}
+			return script;
+		} catch (IOException e) {
+			throw new IllegalStateException("검수된 정릉 대본 리소스를 읽을 수 없습니다.", e);
 		}
 	}
 }
