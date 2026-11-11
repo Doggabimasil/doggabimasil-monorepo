@@ -48,6 +48,26 @@ class CompactPipelineTests(unittest.TestCase):
             with self.subTest(status=status), self.assertRaises(ValueError):
                 self.compact.validate_output(self.candidate(status=status), self.matches(), 'question')
 
+    def test_answered_with_a_limitation_is_relabelled_partial_only_in_that_direction(self):
+        fact = {'kind': 'fact', 'text': '확인한 내용입니다.', 'anchor_ids': ['anchor-one']}
+        limit = {'kind': 'limitation', 'text': '그 부분은 확인하기 어렵습니다.', 'anchor_ids': []}
+        result = self.compact.validate_output({'status': 'ANSWERED', 'sentences': [fact, limit]}, self.matches(), 'q')
+        self.assertEqual(result['status'], 'PARTIAL')
+        for status, sentences in [('PARTIAL', [fact]), ('INSUFFICIENT_EVIDENCE', [fact, limit]),
+                                  ('REFUSED', [fact, limit]), ('ANSWERED', [limit])]:
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                self.compact.validate_output({'status': status, 'sentences': sentences}, self.matches(), 'q')
+
+    def test_dates_must_come_from_the_question_or_retrieved_evidence(self):
+        matches = self.matches()
+        matches[0]['anchors'][0]['text'] = '1669년 10월 1일 부묘가 거행되었다.'
+        ok = self.compact.validate_output(self.candidate(text='1669년 10월 1일에 모셨사옵니다.'), matches, 'q')
+        self.assertEqual(ok['status'], 'ANSWERED')
+        self.compact.validate_output(self.candidate(text='1398년보다 앞서 1669년에 모셨사옵니다.'), matches, '1398년에도?')
+        for text in ['1669년 10월 1분에 모셨사옵니다.', '1670년에 모셨사옵니다.']:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.compact.validate_output(self.candidate(text=text), matches, 'q')
+
     def test_visible_sentence_cap_and_malformed_output(self):
         value = self.compact.validate_output(self.candidate(text='첫째입니다. 둘째입니다.'), self.matches(), 'q')
         self.assertEqual(len(value['sentences']), 2)
