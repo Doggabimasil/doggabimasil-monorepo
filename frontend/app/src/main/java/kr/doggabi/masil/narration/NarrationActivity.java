@@ -917,9 +917,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @StringRes private int statusLabel(QuestionResult result) {
-        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
+        if (providerBusy(result)) return R.string.chat_status_provider_busy;
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
         return statusLabel(result.status);
+    }
+
+    /** Provider congestion or the server-wide limit is not the visitor's own pace. */
+    private static boolean providerBusy(QuestionResult result) {
+        return "AI_PROVIDER_UNAVAILABLE".equals(result.errorCode) || "AI_PROVIDER_BUSY".equals(result.errorCode);
     }
 
     @StringRes private int statusLabel(AnswerStatus status) {
@@ -940,7 +945,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private String answerMessage(QuestionResult result, boolean canRetry) {
         if (result.status.hasAnswer()) return result.text == null ? getString(R.string.answer_partial_note) : result.text;
-        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return getString(R.string.chat_provider_busy);
+        if (providerBusy(result)) return getString(R.string.chat_provider_busy);
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return getString(R.string.chat_provider_limit);
         switch (result.status) {
             case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);

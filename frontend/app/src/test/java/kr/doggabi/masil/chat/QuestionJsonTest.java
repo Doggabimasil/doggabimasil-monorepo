@@ -91,6 +91,15 @@ public class QuestionJsonTest {
         assertEquals(AnswerStatus.AUTH_REQUIRED, QuestionJson.fromFailure(REQUEST, 401, null).status);
     }
     @Test
+    public void serverWideProviderLimitKeepsItsCodeForTheBusyMessage() {
+        String body = "{\"requestId\":null,\"error\":{\"code\":\"AI_PROVIDER_BUSY\",\"message\":\"m\","
+                + "\"retryable\":true,\"retryAt\":\"2026-11-11T03:01:00.000Z\"}}";
+        QuestionResult result = QuestionJson.fromFailure(REQUEST, 429, body);
+        assertEquals(AnswerStatus.RATE_LIMITED, result.status);
+        assertEquals("AI_PROVIDER_BUSY", result.errorCode);
+        assertEquals(null, result.requestId);
+    }
+    @Test
     public void absentAnswerIdNeverFallsBackToQuestionId() throws Exception {
         JSONObject v = view("COMPLETED", result("ANSWERED", true));
         v.getJSONObject("result").remove("answerId");
