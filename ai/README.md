@@ -60,7 +60,9 @@ python3 -m venv .venv
 
 필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·이야기 ID를 명시한다. 운영 연결에는 실제 DB의 이야기 ID를 쓰며 합성 이야기로 대체하지 않는다. 내부 연결 패키지도 도감과 같은 `JEONGNEUNG-01`을 사용한다. 명시적인 내부 개발 모드와 별도 DB에서 해당 이야기 행을 검증해 연결하며, 같은 ID를 쓴다는 이유로 콘텐츠 공개·권리 승인이 부여되지 않는다. 개인 컴퓨터 경로를 코드에 고정하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
 
-현재 실험 색인의 `execution_scope=local_experiment_only`와 미승인 상태를 유지한다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 내부 개발용으로만 명시하는 선택이며 콘텐츠 공개 승인이 아니다. 기본값은 false다. 사용 조건·검수·승인 상태가 준비되지 않은 현재 데이터를 운영 준비 완료로 취급하지 않는다.
+저장소의 실험 색인은 `execution_scope=local_experiment_only`와 미승인 상태를 유지한다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 내부 개발용으로만 명시하는 선택이며 콘텐츠 공개 승인이 아니다. 기본값은 false다.
+
+별도로 운영 사용이 승인된 패키지는 corpus의 `scope`, catalog와 SQLite 설정의 `execution_scope`를 모두 `production`으로 맞춘다. manifest·catalog·corpus provenance의 운영 승인, catalog의 이용 승인(`legal_clearance`)·색인 허용, 문서별 corpus·catalog·SQLite의 운영 승인값도 일치해야 한다. 본문·출처·근거 ID·벡터·콘텐츠 버전 검사는 유지된다. 승인값이나 scope 하나만 바꾸면 실행되지 않으며, `production`으로 표시된 자료에는 내부 override로 미승인값을 우회할 수 없다. 승인은 해당 버전과 사용 범위를 확인한 운영자의 명시적 결정에만 근거하며, 패키지 변환이나 재임베딩으로 자동 부여하지 않는다. 실제 자료는 승인된 배포 범위에 한해 별도로 전달하고 원문·평가 풀을 일괄 Git에 올리지 않는다.
 
 ## 연결과 확인 경계
 
