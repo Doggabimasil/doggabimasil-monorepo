@@ -80,7 +80,7 @@
 
 서버는 본인에게 전달 완료된 답변을 찾아 접수하며 본문·출처를 앱에서 받지 않는다. 신고 답변·검증 출처·사유만 90일 보관하고 질문 원문은 새로 보관하지 않는다. 익명도 `principal_uid`로 소유권을 보존하며 가짜 회원을 만들지 않는다. 동일 UID의 회원 전환 후 회원 삭제 시 연결 신고가 함께 삭제된다. 익명 주체 삭제도 `ai_principals` 삭제 시 CASCADE 대상이며, 계정 삭제 접수·외부 Firebase 삭제·백업 복원 절차는 기존 인증 운영 범위다.
 
-접수 트랜잭션이 성공한 뒤에만 문맥·새 요약에서 제외하고 해당 답변을 포함한 미저장 미리보기를 폐기한다. 이미 저장된 요약은 변경하지 않는다. `reviewDueAt`은 3일 내 검토 기한이며 자동 검토 완료를 뜻하지 않는다. 담당자는 검수 자료와 대조해 기존 `reports.status/handled_at`과 처리 기록을 관리한다. 사용자용 신고 현황 API는 추가하지 않았다.
+접수 트랜잭션이 성공한 뒤에만 문맥·새 요약에서 제외하고 해당 답변을 포함한 미저장 미리보기를 폐기한다. 이미 저장된 요약은 변경하지 않는다. `reviewDueAt`은 3일 내 검토 기한이며 자동 검토 완료를 뜻하지 않는다. 담당자는 검수 자료와 대조해 아래 운영 도구로 `reports.status/handled_at`과 처리 기록을 관리한다. 접수 응답의 `state: RECEIVED`는 접수 확인이며 운영 검토 상태 조회가 아니다. 사용자용 신고 현황 API는 추가하지 않았다.
 
 ### 오류·앱 처리
 
@@ -151,3 +151,21 @@ AI 경로는 기존과 같이 `{ "requestId": null, "error": { "code", "message"
 - 저장 재전송의 `replayed: true`에서는 획득 팝업을 띄우지 않는다. 이전 장소 변경 요청의 늦은 저장 응답이 새 목적지를 선택하지 못하도록 전환 요청 ID도 확인한다.
 - Android의 `-PdoggabiApiBaseUrl`로 지정하는 회원/도감 서버와, 디버그 AI 설정 파일의 `baseUrl`은 같은 통합 서버를 가리켜야 한다. 컴퓨터별 주소·포트·인증 파일은 로컬 설정이며 공유 코드에 고정하지 않는다.
 - 자동 테스트와 실제 Firebase 테스트 회원·공급자를 통한 HTTP 검증을 앱 화면 조작 검증과 구분한다. 합성 위치·청취 구간은 실제 현장·실제 청취 증거가 아니며, 콘텐츠 공개 승인·배포 완료를 뜻하지 않는다.
+
+
+## 신고 검토 운영 (D05)
+
+V9 migration 적용 후 서버 OS의 DB 접근 권한을 가진 담당자가 Python 3 표준 라이브러리 도구를 실행한다. 공개 관리자 HTTP 경로는 제공하지 않는다. 운영 별칭은 영문·숫자·밑줄·하이픈 1~64자로 고정하며 이메일·Firebase UID를 기록하지 않는다.
+
+```sh
+python3 backend/scripts/report_review.py --db /srv/doggabi/data/doggabi.db queue
+python3 backend/scripts/report_review.py --db /srv/doggabi/data/doggabi.db inspect 123
+python3 backend/scripts/report_review.py --db /srv/doggabi/data/doggabi.db start 123 --reviewer minseop
+python3 backend/scripts/report_review.py --db /srv/doggabi/data/doggabi.db resolve 123 --reviewer minseop --outcome content_fix_required --finding '연대 대조 결과 수정 필요'
+```
+
+DB 경로와 신고 번호는 실제 배포 값으로 지정한다. `queue`는 미처리 건을 접수 순서로 보여주고 접수+3일 경계부터 `overdue=1`로 표시한다. 만료 건은 출력하지 않는다. 기본 목록에는 답변·출처·질문·신고자 UID가 없으며, 명시적인 `inspect`만 해당 신고의 답변·출처·사유와 처리 이력을 반환한다. 출력 원문을 공용 로그·이슈·PR에 복사하지 않는다.
+
+매일 대기열을 확인해 3일 기한 전에 근거를 대조한다. `start`는 received → reviewing, `resolve`는 reviewing → resolved만 허용한다. 확인 결과는 `content_fix_required`, `source_fix_required`, `safety_fix_required`, `no_action` 중 하나로 기록한다. resolved는 신고 검토 처리가 끝났다는 뜻이며 필요한 콘텐츠 수정·배포가 완료됐다는 뜻은 아니다. 수정이 필요하면 해당 변경의 PR·검증 근거를 별도로 관리한다. 완료 시 `--finding`에 확인한 내용과 조치 근거를 한 줄 1~1,000자로 반드시 남긴다. 개인정보·질문·답변 원문·출처 스냅샷은 복사하지 않는다.
+
+상태 전이와 `report_review_events` 기록은 같은 SQLite 쓰기 트랜잭션으로 커밋한다. 동시에 같은 건을 처리하거나 이전 상태로 재시도하면 거절하며 현재 상태를 확인해야 한다. 처리 기록에는 원문·출처·신고자 정보를 복제하지 않는다. 처리 시 `purge_at`을 연장하지 않으며 신고 파기·회원 삭제 시 FK CASCADE로 같이 삭제된다. 서버가 중단돼 있으면 예약 정리도 실행되지 않으므로 재시작 후 정리 상태를 확인한다. 이 도구는 담당자의 실제 검토와 배포 환경의 매일 확인을 대신하지 않는다.

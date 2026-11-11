@@ -89,6 +89,7 @@ class AiApiTests {
     @Autowired AiQuestionService service;
     @Autowired AiRepository repo;
     @Autowired AiEvidenceCatalog catalog;
+    @Autowired AiProviderGuard providerGuard;
     @Autowired AiPresencePolicy presence;
     @Autowired AiSettings settings;
     @Autowired org.springframework.transaction.support.TransactionTemplate tx;
@@ -330,7 +331,7 @@ class AiApiTests {
         String id=create(question("재시작 질문")).path("requestId").asString();await(id);
         int attempts=gateway.calls.get();
         // Simulate a new API service with the same durable metadata and no in-memory body.
-        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,presence,settings,clock,mapper,tx,storeLock);
+        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,presence,settings,clock,mapper,tx,storeLock,providerGuard);
         try {
             var view=restarted.get("alice",id);
             assertThat(view.state()).isEqualTo(State.RESULT_UNAVAILABLE);
@@ -543,11 +544,14 @@ class AiApiTests {
     }
     @Test void retentionRemovesReportAtNinetyDaysAndSummaryMetadataAtTwentyFourHours() throws Exception {
         var answer=delivered("질문");summarize(UUID.randomUUID().toString());service.report("alice",UUID.randomUUID().toString(),answerId(answer),"etc",null);
+        jdbc.update("INSERT INTO report_review_events(report_id,from_status,to_status,reviewer,created_at) SELECT report_id,'received','reviewing','fixture',created_at FROM reports");
         clock.advance(Duration.ofHours(24));service.sweep();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM report_review_events",Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_summary_requests",Integer.class)).isZero();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isEqualTo(1);
         clock.advance(Duration.ofDays(89));service.sweep();
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM reports",Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM report_review_events",Integer.class)).isZero();
     }
 
     @Test void extractsNewestThreeDistinctFactsAndNeverAddsUnselectedFacts() throws Exception {
