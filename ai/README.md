@@ -8,7 +8,7 @@
 |---|---|
 | 지원 범위 | worker 1개당 장소 1곳(`RAG_SITE_ID`: `JEONGNEUNG`·`UIREUNG`·`SIMWOOJANG`)과 이야기 1개. 장소별 인물 말투는 `src/doggabi_rag/_site_profile.py` |
 | 프롬프트 | `jeongneung-grounded-v4.13-persona-guards` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
-| 생성 | `gemini-3.5-flash-lite`, 질문 정리 1회 + 답변 최대 1회, temperature 0 |
+| 생성 | 주 공급자 OpenAI `gpt-6-luna`, 대체 Gemini `gemini-3.5-flash-lite`(장애 시 1회). 질문 정리 1회 + 답변 최대 1회, temperature 0 |
 | 검색 | `gemini-embedding-2`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
 | 질의 형식 | `task: question answering \| query: …` |
 | 기한 | 서버가 보낸 마감 시각과 전체 15초 중 빠른 시각 |

@@ -16,9 +16,9 @@
 
 ### 선택 가능한 내부 지연 실험
 
-기본 생성 공급자는 Gemini다. `RAG_GENERATION_PROVIDER=openai`와 서버의 `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` 하나를 명시하면 기본 두 생성 단계를 GPT-6 Luna Responses API로 보낼 수 있다. `RAG_OPENAI_MODEL=gpt-6-sol`로 Sol을 선택할 수 있고, 허용하지 않은 모델 ID는 차단한다. 기존 Google 임베딩·768차원·Top 4·근거 검증은 유지하며 OpenAI에는 UID·토큰·좌표를 보내지 않는다. 키 파일은 저장소 밖의 본인 소유 일반 파일·0600이어야 한다. Responses 저장은 `store=false`, 추론 기본값은 `none`, 서비스 등급은 `default`다. Sol만 `RAG_OPENAI_REASONING=low`로 제한 비교할 수 있으며 이때 샘플링 온도를 별도 지정하지 않는다. 작은 자체 비교만으로 low를 기본값으로 바꾸지 않는다.
+기본 생성 공급자는 OpenAI GPT-6 Luna(Responses API)이고 Gemini는 대체 공급자다. 서버에 `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` 하나와, 임베딩·대체용 Gemini 키가 필요하다. 개발자도 각자 발급받은 OpenAI 프로젝트 키를 쓴다. Gemini만으로 실행할 때는 `RAG_GENERATION_PROVIDER=gemini`를 명시한다. `RAG_OPENAI_MODEL=gpt-6-sol`로 Sol을 선택할 수 있고, 허용하지 않은 모델 ID는 차단한다. 기존 Google 임베딩·768차원·Top 4·근거 검증은 유지하며 OpenAI에는 UID·토큰·좌표를 보내지 않는다. 키 파일은 저장소 밖의 본인 소유 일반 파일·0600이어야 한다. Responses 저장은 `store=false`, 추론 기본값은 `none`, 서비스 등급은 `default`다. Sol만 `RAG_OPENAI_REASONING=low`로 제한 비교할 수 있으며 이때 샘플링 온도를 별도 지정하지 않는다. 작은 자체 비교만으로 low를 기본값으로 바꾸지 않는다.
 
-`RAG_GENERATION_FALLBACK`(기본 `none`)에 주 공급자와 다른 공급자(`openai` 또는 `gemini`)를 지정하면 운영에서도 공급자 대체를 쓴다. 주 공급자의 429·5xx·시간 초과·연결 실패에만 해당 생성 단계를 다른 공급자로 한 번 바꾸며, 같은 공급자 재시도는 하지 않는다. 인증 오류·잘못된 응답·출처 검증 오류는 대체하지 않는다. 우선 호출은 질문 정리 최대 3초·답변 생성 최대 8초이고, 대체용으로 5초를 남긴다. `RAG_GENERATION_ORDER`는 서버 회로 차단기가 질문마다 넣는 값(`primary-first`/`fallback-first`)이다. 질문 임베딩이 실패하면 hybrid 검색은 같은 색인의 BM25 순위로 이어 간다. 두 생성 공급자가 모두 실패하면 기존 실패 안내를 반환한다.
+`RAG_GENERATION_FALLBACK`(주 공급자가 OpenAI이면 기본 `gemini`, Gemini이면 기본 `none`)은 주 공급자와 다른 공급자여야 한다. 주 공급자의 429·5xx·시간 초과·연결 실패에만 해당 생성 단계를 다른 공급자로 한 번 바꾸며, 같은 공급자 재시도는 하지 않는다. 인증 오류·잘못된 응답·출처 검증 오류는 대체하지 않는다. 우선 호출은 질문 정리 최대 3초·답변 생성 최대 8초이고, 대체용으로 5초를 남긴다. `RAG_GENERATION_ORDER`는 서버 회로 차단기가 질문마다 넣는 값(`primary-first`/`fallback-first`)이다. 질문 임베딩이 실패하면 hybrid 검색은 같은 색인의 BM25 순위로 이어 간다. 두 생성 공급자가 모두 실패하면 기존 실패 안내를 반환한다.
 
 최대 생성 전송은 4회, 임베딩은 1회다. 모든 시도를 사용량으로 집계하며 알 수 없는 토큰은 null로 남긴다. 원래 서버·앱 15초 기한, 수신 확인 이후 한 번만 차감, 취소·늦은 응답 폐기 규칙은 유지한다. 이 설정은 PRD의 서비스 정책을 변경하거나 공개 환경 사용을 승인한 것이 아니다. 합성 인증 개발 모드에서의 성공과 실제 Firebase·앱의 성공을 구분하고, 원격 AI 장애가 전혀 발생하지 않는다고 해석하지 않는다.
 
