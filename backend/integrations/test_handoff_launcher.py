@@ -27,6 +27,9 @@ class HandoffLauncherTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "checkout"
         self.root.mkdir()
+        narration = self.root / "backend/src/main/resources/narration/jeongneung_01.txt"
+        narration.parent.mkdir(parents=True)
+        narration.write_text("검수된 정릉 대본", encoding="utf-8")
         (self.root / ".git").write_text("gitdir: fixture")
         folder = self.root / "ai/content/jeongneung"
         folder.mkdir(parents=True)
@@ -111,7 +114,7 @@ class HandoffLauncherTests(unittest.TestCase):
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
                 conn.execute("INSERT INTO stories VALUES(?,?,?,?,?)",(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
             database.chmod(0o600)
-            launcher.prepare_story(state,self.info)
+            launcher.prepare_story(state,self.info,self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 row=conn.execute("SELECT story_id,site_id,seq,title,script FROM stories").fetchone()
                 self.assertEqual(row,(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
@@ -124,20 +127,41 @@ class HandoffLauncherTests(unittest.TestCase):
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
             database.chmod(0o600)
-            launcher.prepare_story(state,self.info)
+            launcher.prepare_story(state,self.info,self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT story_id,site_id,seq FROM stories").fetchone(),(launcher.CANONICAL_STORY,launcher.SITE,1))
+                self.assertEqual(conn.execute("SELECT script FROM stories").fetchone()[0], "검수된 정릉 대본")
+                conn.execute("UPDATE stories SET script='대본 준비 중 (로컬 임시)'")
+            launcher.prepare_story(state,self.info,self.root)
+            with closing(sqlite3.connect(database)) as conn, conn:
+                self.assertEqual(conn.execute("SELECT script FROM stories").fetchone()[0], "검수된 정릉 대본")
                 conn.execute("UPDATE stories SET site_id='UIREUNG'")
             before=database.read_bytes()
-            with self.assertRaises(launcher.HandoffError):launcher.prepare_story(state,self.info)
+            with self.assertRaises(launcher.HandoffError):launcher.prepare_story(state,self.info,self.root)
             self.assertEqual(database.read_bytes(),before)
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("DELETE FROM stories")
                 conn.execute("INSERT INTO stories VALUES('existing-first-release','JEONGNEUNG',1,'owned title','owned script')")
             before=database.read_bytes()
             with self.assertRaisesRegex(launcher.HandoffError,"sequence is already occupied"):
-                launcher.prepare_story(state,self.info)
+                launcher.prepare_story(state,self.info,self.root)
             self.assertEqual(database.read_bytes(),before)
+
+    def test_missing_or_empty_reviewed_narration_does_not_mutate_database(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        with launcher.private_state(self.root,self.info) as (state,_):
+            database=state/"handoff.db"
+            with closing(sqlite3.connect(database)) as conn, conn:
+                conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
+            database.chmod(0o600)
+            narration=self.root/"backend/src/main/resources/narration/jeongneung_01.txt"
+            before=database.read_bytes()
+            for contents in ("", None):
+                if contents is None:narration.unlink()
+                else:narration.write_text(contents,encoding="utf-8")
+                with self.subTest(contents=contents),self.assertRaises(launcher.HandoffError):
+                    launcher.prepare_story(state,self.info,self.root)
+                self.assertEqual(database.read_bytes(),before)
 
     def test_content_escape_and_symlinks_are_rejected(self):
         self.info["files"]["index"] = "../index.sqlite3"
@@ -289,12 +313,12 @@ class HandoffLauncherTests(unittest.TestCase):
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT)")
             database.chmod(0o600)
-            launcher.prepare_story(state, self.info);launcher.prepare_story(state, self.info)
+            launcher.prepare_story(state, self.info, self.root);launcher.prepare_story(state, self.info, self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0], 1)
                 conn.execute("UPDATE stories SET title='existing conflicting title'")
             with self.assertRaises(launcher.HandoffError):
-                launcher.prepare_story(state, self.info)
+                launcher.prepare_story(state, self.info, self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT title FROM stories").fetchone()[0], "existing conflicting title")
 

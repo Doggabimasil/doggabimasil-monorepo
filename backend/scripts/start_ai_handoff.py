@@ -350,11 +350,19 @@ def wait_ready(process, port, token, timeout=45):
     raise HandoffError("Loopback server readiness timed out; inspect private server.log.")
 
 
-def prepare_story(state, info):
+def prepare_story(state, info, root=ROOT):
     """Prepare only the package's identity in its private DB; never rename/overwrite stories."""
     site, story = story_identity(info)
     canonical = story == CANONICAL_STORY
-    expected = ((story, site, 1, "도성 밖으로 옮겨진 능", "대본 준비 중 (로컬 임시)")
+    script = ""
+    if canonical:
+        try:
+            script = (root / "backend/src/main/resources/narration/jeongneung_01.txt").read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError):
+            raise HandoffError("The reviewed Jeongneung narration resource could not be read.") from None
+        if not script:
+            raise HandoffError("The reviewed Jeongneung narration resource is empty.")
+    expected = ((story, site, 1, "도성 밖으로 옮겨진 능", script)
                 if canonical else (story, site, 998, STORY_ROW[3], STORY_ROW[4]))
     database = state / "handoff.db"
     _private_file(database)
@@ -368,6 +376,9 @@ def prepare_story(state, info):
                 compatible = found[:3] == expected[:3] if canonical else found == expected
                 if not compatible:
                     raise HandoffError("The package story conflicts with an existing row; nothing was overwritten.")
+                # Only the exact old local seed is ours to migrate; preserve authored content.
+                if canonical and found[3:] == (expected[3], "대본 준비 중 (로컬 임시)"):
+                    connection.execute("UPDATE stories SET script=? WHERE story_id=?", (script, story))
                 return
             occupied = connection.execute("SELECT story_id FROM stories WHERE site_id=? AND seq=?", expected[1:3]).fetchone()
             if occupied is not None:
