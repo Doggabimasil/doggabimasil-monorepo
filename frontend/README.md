@@ -171,3 +171,9 @@ macOS/Linux는 `frontend/`에서 실행한다. Windows는 `./gradlew` 대신 `gr
 ### 방문객용 지도 라벨
 
 지역명·역/노선·정류장·도로 정보를 우선한다. 팀 발행 스타일 ID는 공개 설정 `map-style.properties`에서 기본 제공하며 환경변수/무시된 local.properties로 재정의할 수 있다. API 키는 이 파일에 넣지 않는다. 스타일이 없거나 로딩에 실패해도 기본 지도와 대중교통 라벨은 유지한다. 세부 분류와 검증 범위는 [표시 기준](docs/map-wayfinding.md)을 따른다.
+
+### 공통 서버 설정과 내부 시험의 구분
+
+`API_BASE_URL`은 `-PdoggabiApiBaseUrl`, 환경 변수, `local.properties` 순서로 설정한다. `SITE_API_BASE_URL`과 `VOICE_API_BASE_URL`은 각각 `-PdoggabiSiteApiBaseUrl`·`-PdoggabiVoiceApiBaseUrl`로 분리할 수 있으며, 생략하면 공통 주소를 사용한다. 설정이 없으면 지도·질문은 구성 오류를 표시한다. 모의 질문 답변은 단위 테스트에서만 사용한다.
+
+오프라인 장소 화면 검토는 debug 빌드에 `-PdoggabiSiteFixtures=true`를 명시한 경우에만 가능하다. 이 경우에도 실제 서버·RAG·현장 검증을 완료한 것으로 보지 않는다. 합성 현장 통과는 앱 내부에 유효한 `app-development.json`을 별도로 넣은 debug 앱에서만 허용하며, 설정이 없는 debug 앱도 자동 통과하지 않는다. 정식 현장 사용에는 검수된 허용 지점과 실제 위치 판정 연결이 필요하다.

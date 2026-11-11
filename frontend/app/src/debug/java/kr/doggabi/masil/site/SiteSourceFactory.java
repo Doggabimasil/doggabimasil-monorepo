@@ -9,9 +9,10 @@ import kr.doggabi.masil.BuildConfig;
 /** The fixture and its factory exist only in the debug source set. */
 public final class SiteSourceFactory {
     private SiteSourceFactory() { }
-    public static boolean isFixture() { return BuildConfig.SITE_API_BASE_URL.isEmpty(); }
+    public static boolean isFixture() { return BuildConfig.SITE_FIXTURES_ENABLED && BuildConfig.SITE_API_BASE_URL.isEmpty(); }
     public static SiteRepository.Source create(Context context) {
         if (!isFixture()) {
+            if (BuildConfig.SITE_API_BASE_URL.isEmpty()) return () -> { throw new SiteApi.Failure("NOT_CONFIGURED"); };
             try { return new SiteApi(BuildConfig.SITE_API_BASE_URL, true); }
             catch (IllegalArgumentException e) { return () -> { throw new SiteApi.Failure("CONFIGURATION_ERROR"); }; }
         }

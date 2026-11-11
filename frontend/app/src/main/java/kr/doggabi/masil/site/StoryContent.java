@@ -44,7 +44,7 @@ public final class StoryContent {
 
     public String transcriptAsset() { return audioAsset.replaceFirst("\\.wav$", ".txt"); }
 
-    /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 임시, 제목은 Figma 정릉 해설 기준. */
+    /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 JEONGNEUNG-01, 제목은 Figma 정릉 해설 기준. */
     public static StoryContent jeongneung() {
         return new StoryContent("JEONGNEUNG", SiteStory.JEONGNEUNG_STORY_ID, "정릉", "신덕왕후",
                 "도성 밖으로 옮겨진 능", "narration/jeongneung_01.wav",
