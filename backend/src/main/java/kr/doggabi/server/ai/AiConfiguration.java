@@ -61,11 +61,23 @@ class AiConfiguration {
             return new AiMemberVerifier.VerifiedMember("ai-demo-user",true);
         };
     }
-    @Bean AiEvidenceCatalog aiEvidenceCatalog(Environment env,JsonMapper mapper) throws java.io.IOException {
+    /** Optional multi-site content map; unset keeps the single-site manifest and worker environment. */
+    @Bean AiSiteContents aiSiteContents(Environment env,JsonMapper mapper) throws java.io.IOException {
+        String name=env.getProperty("doggabi.ai.rag.sites","");
+        if(name.isBlank()) return AiSiteContents.none();
+        if(!env.getProperty("doggabi.ai.rag.manifest","").isBlank())
+            throw new IllegalStateException("Configure either doggabi.ai.rag.sites or doggabi.ai.rag.manifest");
+        Path path=Path.of(name);
+        if(!path.isAbsolute() || !Files.isRegularFile(path)) throw new IllegalStateException("AI configuration file requires an existing absolute path");
+        return AiSiteContents.load(path,mapper);
+    }
+    @Bean AiEvidenceCatalog aiEvidenceCatalog(Environment env,JsonMapper mapper,AiSiteContents sites) throws java.io.IOException {
         JsonNode manifest;
         if(demo(env) && env.getProperty("doggabi.ai.rag.mode","disabled").equals("fixture")) {
             guardDemo(env);
             try(var in=getClass().getResourceAsStream("/ai-demo/evidence.json")) {manifest=mapper.readTree(in);}
+        } else if(sites.configured()) {
+            return new AiEvidenceCatalog(sites.manifests(),demo(env) || integration(env));
         } else manifest=readOptional(env,"doggabi.ai.rag.manifest",mapper);
         return new AiEvidenceCatalog(manifest,demo(env) || integration(env));
     }
@@ -80,7 +92,7 @@ class AiConfiguration {
         return new AiPresencePolicy(readOptional(env,"doggabi.ai.presence.config",mapper));
     }
     @Bean @ConditionalOnMissingBean(RagGateway.class)
-    RagGateway aiRagGateway(Environment env,JsonMapper mapper) {
+    RagGateway aiRagGateway(Environment env,JsonMapper mapper,AiSiteContents sites) {
         return switch(env.getProperty("doggabi.ai.rag.mode","disabled")) {
             case "fixture" -> {
                 if(!demo(env)) throw new IllegalStateException("Synthetic RAG requires the guarded ai-demo profile");
@@ -88,7 +100,7 @@ class AiConfiguration {
             }
             case "process" -> new ProcessRagGateway(env.getRequiredProperty("doggabi.ai.rag.python"),
                     env.getRequiredProperty("doggabi.ai.rag.worker"),mapper,
-                    env.getProperty("doggabi.ai.rag.context-supported",Boolean.class,false));
+                    env.getProperty("doggabi.ai.rag.context-supported",Boolean.class,false),sites.environments());
             case "disabled" -> new RagGateway() {
                 public boolean ready() {return false;}
                 public Execution execute(Input input) {throw new AiException(503,"AI_CONTENT_NOT_READY");}

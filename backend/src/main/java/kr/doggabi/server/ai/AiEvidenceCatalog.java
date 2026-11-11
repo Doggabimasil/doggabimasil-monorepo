@@ -7,17 +7,30 @@ import static kr.doggabi.server.ai.AiTypes.*;
 
 /** Public source metadata and quotations come exclusively from the operator-reviewed manifest. */
 final class AiEvidenceCatalog {
-    private final JsonNode manifest;
+    /** One reviewed manifest per site; each story resolves to exactly one manifest. */
+    private final Map<String, JsonNode> manifestsByStory = new HashMap<>();
     private final boolean allowExperimental;
     AiEvidenceCatalog(JsonNode manifest, boolean allowExperimental) {
-        this.manifest = manifest; this.allowExperimental = allowExperimental;
+        this(manifest == null ? List.of() : List.of(manifest), allowExperimental);
+    }
+    AiEvidenceCatalog(List<JsonNode> manifests, boolean allowExperimental) {
+        this.allowExperimental = allowExperimental;
+        for (JsonNode manifest : manifests)
+            for (var story : manifest.path("stories").properties())
+                if (manifestsByStory.putIfAbsent(story.getKey(), manifest) != null)
+                    throw new IllegalStateException("A story is mapped by more than one content manifest");
+    }
+    private JsonNode manifest(String site, String story) {
+        JsonNode manifest = manifestsByStory.get(story);
+        return manifest != null && site.equals(manifest.path("stories").path(story).asString("")) ? manifest : null;
     }
     boolean available(String site, String story) {
-        return manifest != null && (allowExperimental || manifest.path("approvedForProduction").asBoolean(false))
-                && site.equals(manifest.path("stories").path(story).asString(""));
+        JsonNode manifest = manifest(site, story);
+        return manifest != null && (allowExperimental || manifest.path("approvedForProduction").asBoolean(false));
     }
-    boolean currentVersion(String version) {
-        return manifest!=null && version.equals(manifest.path("version").asString());
+    boolean currentVersion(String site, String story, String version) {
+        JsonNode manifest = manifest(site, story);
+        return manifest != null && version.equals(manifest.path("version").asString());
     }
     record Fact(String text,List<Source> sources) {}
     List<Fact> facts(String site,String story,JsonNode answer) {
@@ -36,6 +49,8 @@ final class AiEvidenceCatalog {
     Result validate(String site, String story, JsonNode answer) {
         try {
             if (!available(site, story)) throw new IllegalArgumentException();
+            JsonNode manifest = manifest(site, story);
+            AiSiteWording wording = AiSiteWording.of(site);
             AiJson.fields(answer, Set.of("status","sentences","contentVersion","retrievedChunkIds"));
             String version = AiJson.text(answer, "contentVersion", 200);
             if (!version.equals(manifest.path("version").asString())) throw new IllegalArgumentException();
@@ -89,9 +104,9 @@ final class AiEvidenceCatalog {
                     AiJson.fields(sentence, Set.of("kind","text"));
                     limits++;
                     texts.add(switch (status) {
-                        case REFUSED -> "그 청은 안전상 답하여 드릴 수 없사옵니다.";
-                        case NEEDS_CLARIFICATION -> "어느 인물이나 어떤 일을 이르는 것인지 조금 더 자세히 말해 주시오.";
-                        default -> "제공된 검수 자료로는 이 부분을 확인할 수 없사옵니다.";
+                        case REFUSED -> wording.refused();
+                        case NEEDS_CLARIFICATION -> wording.clarification();
+                        default -> wording.unavailable();
                     });
                 } else throw new IllegalArgumentException();
             }
