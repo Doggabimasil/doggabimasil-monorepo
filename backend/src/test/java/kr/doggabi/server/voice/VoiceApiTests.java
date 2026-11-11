@@ -107,9 +107,19 @@ class VoiceApiTests {
 		verify(synthesizer, times(1)).synthesize(anyString(), anyString(), any());
 	}
 
+    @Test
+    void returnsUireungAndSimujangPersonaWav() throws Exception {
+        speech("good", "UIREUNG", "의릉입니다. " + uid)
+                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "cedar"));
+        speech("good", "SIMWOOJANG", "심우장입니다. " + uid)
+                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "onyx"));
+        verify(synthesizer).synthesize(contains("의릉"), eq("cedar"), contains("경종"));
+        verify(synthesizer).synthesize(contains("심우장"), eq("onyx"), contains("한용운"));
+    }
+
 	@Test
-	void otherPersonasAreNotReadyYet() throws Exception {
-		speech("good", "UIREUNG", "의릉입니다.").andExpect(status().isNotFound())
+	void rejectsUnknownPersonas() throws Exception {
+		speech("good", "UNKNOWN", "의릉입니다.").andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.code").value("VOICE_PERSONA_NOT_FOUND"));
 		speech("good", null, "정릉입니다.").andExpect(status().isNotFound());
 		verify(synthesizer, never()).synthesize(anyString(), anyString(), any());

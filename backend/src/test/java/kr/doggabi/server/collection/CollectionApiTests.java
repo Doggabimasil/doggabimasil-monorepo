@@ -146,20 +146,20 @@ class CollectionApiTests {
 	private static String withSummary(String saveRequestId, String previewId, boolean replaceConfirmed, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"%s",
-				 "replaceConfirmed":%s,"listening":{"durationMs":1058720,"segments":%s}}"""
+				 "replaceConfirmed":%s,"listening":{"durationMs":952900,"segments":%s}}"""
 				.formatted(saveRequestId, JN, previewId, replaceConfirmed, bundleSegments(segments));
 	}
 
 	private static String storyOnlyWithId(String saveRequestId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":1058720,"segments":%s}}""".formatted(saveRequestId, JN, bundleSegments(segments));
+				 "listening":{"durationMs":952900,"segments":%s}}""".formatted(saveRequestId, JN, bundleSegments(segments));
 	}
 
     private static String bundleSegments(String segments) {
         var m = java.util.regex.Pattern.compile("[0-9]+").matcher(segments);
         StringBuilder out = new StringBuilder();
-        while (m.find()) m.appendReplacement(out, Long.toString(Long.parseLong(m.group()) * 1_058_720L / 10_000L));
+        while (m.find()) m.appendReplacement(out, Long.toString(Long.parseLong(m.group()) * 952_900L / 10_000L));
         m.appendTail(out);
         return out.toString();
     }
@@ -198,7 +198,7 @@ class CollectionApiTests {
 	private static String listened(String storyId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":1058720,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, bundleSegments(segments));
+				 "listening":{"durationMs":952900,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, bundleSegments(segments));
 	}
 
 	@Test
@@ -301,7 +301,7 @@ class CollectionApiTests {
 	void modeDefaultsToStoryOnly() throws Exception {
 		member("t1", "u1", true);
 		save("t1", """
-				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":1058720,"segments":[[0,1058720]]}}""".formatted(JN))
+				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":952900,"segments":[[0,952900]]}}""".formatted(JN))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
 	}
 
@@ -327,8 +327,8 @@ class CollectionApiTests {
     @Test void basicNarrationAloneNeverUnlocksTheNewCollectionBundle() throws Exception {
         member("t1", "u1", true);
         for (String listening : List.of(
-                "{\"durationMs\":201640,\"segments\":[[0,201640]]}",
-                "{\"durationMs\":1058720,\"segments\":[[0,201640],[0,201640],[0,201640]]}")) {
+                "{\"durationMs\":162200,\"segments\":[[0,162200]]}",
+                "{\"durationMs\":952900,\"segments\":[[0,162200],[0,162200],[0,162200]]}")) {
             save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN+"\",\"listening\":"+listening+"}")
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
         }
@@ -337,10 +337,10 @@ class CollectionApiTests {
 
     @Test void exactBundleEightyPercentBoundaryIsEnforced() throws Exception {
         member("t1", "u1", true);
-        for (long covered : new long[]{846975, 846976}) {
+        for (long covered : new long[]{762319, 762320}) {
             var response = save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN
-                +"\",\"listening\":{\"durationMs\":1058720,\"segments\":[[0,"+covered+"]]}}");
-            response.andExpect(covered == 846976 ? status().isCreated() : status().isForbidden());
+                +"\",\"listening\":{\"durationMs\":952900,\"segments\":[[0,"+covered+"]]}}");
+            response.andExpect(covered == 762320 ? status().isCreated() : status().isForbidden());
         }
     }
 

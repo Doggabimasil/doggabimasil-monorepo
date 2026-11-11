@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 인물 목소리 음성 생성. 지금은 정릉(신덕왕후)만 목소리를 설정했다.
+ * 정릉(신덕왕후)·의릉(경종)·심우장(한용운)의 인물 목소리 음성 생성.
  * 공급자 비용을 지키기 위해 문장 길이·사용자별 분당/일 한도를 두고, 같은 문장은 메모리 캐시로 다시 쓴다.
  * 캐시 재생은 한도를 쓰지 않는다. 한도·캐시는 프로세스 메모리에만 있고 재시작하면 비워진다.
  */
@@ -58,11 +58,16 @@ public class VoiceService {
 	public VoiceService(SpeechSynthesizer synthesizer,
 			@Value("${doggabi.voice.personas.jeongneung}") String jeongneungVoice,
 			@Value("${doggabi.voice.instructions.jeongneung:}") String jeongneungInstructions,
+			@Value("${doggabi.voice.personas.uireung}") String uireungVoice,
+			@Value("${doggabi.voice.instructions.uireung:}") String uireungInstructions,
+			@Value("${doggabi.voice.personas.simujang}") String simujangVoice,
+			@Value("${doggabi.voice.instructions.simujang:}") String simujangInstructions,
 			@Value("${doggabi.voice.max-chars}") int maxChars,
 			@Value("${doggabi.voice.per-minute}") int perMinute,
 			@Value("${doggabi.voice.per-day}") int perDay,
 			@Value("${doggabi.voice.cache-entries}") int cacheEntries) {
-		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice), Map.of("JEONGNEUNG", jeongneungInstructions),
+		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice, "UIREUNG", uireungVoice, "SIMWOOJANG", simujangVoice),
+				Map.of("JEONGNEUNG", jeongneungInstructions, "UIREUNG", uireungInstructions, "SIMWOOJANG", simujangInstructions),
 				maxChars, perMinute, perDay, cacheEntries, Clock.systemUTC());
 	}
 
