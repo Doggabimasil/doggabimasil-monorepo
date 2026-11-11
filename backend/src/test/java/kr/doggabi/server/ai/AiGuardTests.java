@@ -14,7 +14,7 @@ class AiGuardTests {
     @Test void fixtureAndDemoModesCannotBeAccidentallyExposed() {
         var config=new AiConfiguration();var mapper=JsonMapper.builder().build();
         MockEnvironment ordinary=new MockEnvironment().withProperty("doggabi.ai.rag.mode","fixture");
-        assertThatThrownBy(()->config.aiRagGateway(ordinary,mapper,AiSiteContents.none())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(()->config.aiRagGateway(ordinary,mapper,AiSiteContents.none(),config.aiProviderGuard(ordinary,java.time.Clock.systemUTC()))).isInstanceOf(IllegalStateException.class);
         MockEnvironment publicDemo=new MockEnvironment().withProperty("doggabi.ai.demo.enabled","true")
                 .withProperty("doggabi.ai.demo.token","synthetic-long-enough-test-token").withProperty("server.address","0.0.0.0");
         publicDemo.setActiveProfiles("ai-demo");

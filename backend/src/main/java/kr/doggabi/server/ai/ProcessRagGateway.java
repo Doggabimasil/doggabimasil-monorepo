@@ -17,14 +17,17 @@ final class ProcessRagGateway implements RagGateway {
     private final boolean contextSupported;
     /** Empty: the worker inherits the single-site server environment. */
     private final Map<String,Map<String,String>> siteEnvironments;
+    /** Null in tests that exercise the transport alone. */
+    private final AiProviderGuard guard;
     ProcessRagGateway(String python, String script, JsonMapper mapper) {
         this(python,script,mapper,false);
     }
     ProcessRagGateway(String python,String script,JsonMapper mapper,boolean contextSupported) {
-        this(python,script,mapper,contextSupported,Map.of());
+        this(python,script,mapper,contextSupported,Map.of(),null);
     }
     ProcessRagGateway(String python,String script,JsonMapper mapper,boolean contextSupported,
-                      Map<String,Map<String,String>> siteEnvironments) {
+                      Map<String,Map<String,String>> siteEnvironments,AiProviderGuard guard) {
+        this.guard=guard;
         this.python = Path.of(python); this.script = Path.of(script); this.mapper = mapper;
         this.contextSupported=contextSupported; this.siteEnvironments=Map.copyOf(siteEnvironments);
         if (!this.python.isAbsolute() || !Files.isExecutable(this.python)
@@ -40,6 +43,7 @@ final class ProcessRagGateway implements RagGateway {
         if (!siteEnvironments.isEmpty() && site == null) throw new AiException(503,"AI_CONTENT_NOT_READY");
         ProcessBuilder builder = new ProcessBuilder(python.toString(),script.toString());
         if (site != null) builder.environment().putAll(site);
+        if (guard != null) builder.environment().put("RAG_GENERATION_ORDER",guard.generationOrder());
         builder.redirectError(ProcessBuilder.Redirect.DISCARD);
         builder.environment().remove("AI_DEMO_TOKEN");
         builder.environment().remove("AI_REQUEST_HMAC_KEY");
@@ -69,6 +73,7 @@ final class ProcessRagGateway implements RagGateway {
                 if (envelope.path("protocolVersion").asInt(-1) != 1) throw new IllegalArgumentException();
                 JsonNode usage = envelope.path("usage");
                 logTimings(usage);
+                if (guard != null) guard.record(usage.path("providerCalls"));
                 String error=null;
                 if(envelope.hasNonNull("error")) {
                     error=envelope.path("error").asString();
@@ -89,7 +94,9 @@ final class ProcessRagGateway implements RagGateway {
         // Internal opt-in replacement experiment: two attempts per generation stage + one embedding.
         if(!calls.isArray() || calls.size()>5)throw new IllegalArgumentException();
         for(JsonNode call:calls) {
-            AiJson.fields(call,Set.of("stage","elapsedMs","httpStatus","outcome","connectionReused","phaseTimings","failurePhase","failureKind"));
+            AiJson.fields(call,Set.of("stage","provider","elapsedMs","httpStatus","outcome","connectionReused","phaseTimings","failurePhase","failureKind"));
+            if(!call.path("provider").isMissingNode() && !Set.of("gemini","openai").contains(call.path("provider").asString()))
+                throw new IllegalArgumentException();
             if(!Set.of("planning","embedding","answer").contains(call.path("stage").asString())
                     || !call.path("elapsedMs").isIntegralNumber() || call.path("elapsedMs").asLong()<0 || call.path("elapsedMs").asLong()>30000
                     || !Set.of("response_received","api_failed","invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())

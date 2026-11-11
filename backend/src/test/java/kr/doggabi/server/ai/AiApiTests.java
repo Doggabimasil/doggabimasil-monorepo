@@ -89,6 +89,7 @@ class AiApiTests {
     @Autowired AiQuestionService service;
     @Autowired AiRepository repo;
     @Autowired AiEvidenceCatalog catalog;
+    @Autowired AiProviderGuard providerGuard;
     @Autowired AiPresencePolicy presence;
     @Autowired AiSettings settings;
     @Autowired org.springframework.transaction.support.TransactionTemplate tx;
@@ -330,7 +331,7 @@ class AiApiTests {
         String id=create(question("재시작 질문")).path("requestId").asString();await(id);
         int attempts=gateway.calls.get();
         // Simulate a new API service with the same durable metadata and no in-memory body.
-        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,presence,settings,clock,mapper,tx,storeLock);
+        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,presence,settings,clock,mapper,tx,storeLock,providerGuard);
         try {
             var view=restarted.get("alice",id);
             assertThat(view.state()).isEqualTo(State.RESULT_UNAVAILABLE);

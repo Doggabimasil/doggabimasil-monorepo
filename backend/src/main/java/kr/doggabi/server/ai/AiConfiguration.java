@@ -91,8 +91,18 @@ class AiConfiguration {
         }
         return new AiPresencePolicy(readOptional(env,"doggabi.ai.presence.config",mapper));
     }
+    /** Server-wide limits sized below the shared provider quota; per-member limits stay in AiSettings. */
+    @Bean AiProviderGuard aiProviderGuard(Environment env,Clock clock) {
+        return new AiProviderGuard(env.getProperty("doggabi.ai.provider.primary","gemini"),
+                new AiProviderGuard.Limits(env.getProperty("doggabi.ai.provider.questions-per-minute",Integer.class,10),
+                        env.getProperty("doggabi.ai.provider.questions-per-day",Integer.class,400),
+                        env.getProperty("doggabi.ai.provider.failure-threshold",Integer.class,3),
+                        java.time.Duration.ofSeconds(env.getProperty("doggabi.ai.provider.open-seconds",Integer.class,30)),
+                        java.time.Duration.ofSeconds(env.getProperty("doggabi.ai.provider.rate-limited-seconds",Integer.class,60))),
+                clock);
+    }
     @Bean @ConditionalOnMissingBean(RagGateway.class)
-    RagGateway aiRagGateway(Environment env,JsonMapper mapper,AiSiteContents sites) {
+    RagGateway aiRagGateway(Environment env,JsonMapper mapper,AiSiteContents sites,AiProviderGuard guard) {
         return switch(env.getProperty("doggabi.ai.rag.mode","disabled")) {
             case "fixture" -> {
                 if(!demo(env)) throw new IllegalStateException("Synthetic RAG requires the guarded ai-demo profile");
@@ -100,7 +110,7 @@ class AiConfiguration {
             }
             case "process" -> new ProcessRagGateway(env.getRequiredProperty("doggabi.ai.rag.python"),
                     env.getRequiredProperty("doggabi.ai.rag.worker"),mapper,
-                    env.getProperty("doggabi.ai.rag.context-supported",Boolean.class,false),sites.environments());
+                    env.getProperty("doggabi.ai.rag.context-supported",Boolean.class,false),sites.environments(),guard);
             case "disabled" -> new RagGateway() {
                 public boolean ready() {return false;}
                 public Execution execute(Input input) {throw new AiException(503,"AI_CONTENT_NOT_READY");}

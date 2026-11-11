@@ -87,13 +87,17 @@ class AiMultiSiteTests {
         }
     }
 
-    @Test void workerReceivesOnlyTheRequestedSiteEnvironment() throws Exception {
+    @Test void workerReceivesOnlyTheRequestedSiteEnvironmentAndTheServerGenerationOrder() throws Exception {
+        var guard = new AiProviderGuard("gemini", new AiProviderGuard.Limits(10, 100, 1,
+                java.time.Duration.ofMinutes(1), java.time.Duration.ofMinutes(1)), java.time.Clock.systemUTC());
+        guard.record(mapper.readTree("[{\"stage\":\"answer\",\"provider\":\"gemini\",\"httpStatus\":503,\"outcome\":\"api_failed\"}]"));
         Path source = dir.resolve("Worker.java");
         Files.writeString(source, "class Worker { public static void main(String[] a) throws Exception { System.in.readAllBytes();"
                 + "if(!\"UIREUNG\".equals(System.getenv(\"RAG_SITE_ID\")))System.exit(9);"
+                + "if(!\"fallback-first\".equals(System.getenv(\"RAG_GENERATION_ORDER\")))System.exit(10);"
                 + "System.out.print(\"{\\\"protocolVersion\\\":1,\\\"result\\\":null,\\\"error\\\":\\\"AI_PROVIDER_FAILED\\\",\\\"usage\\\":{}}\"); } }");
         var gateway = new ProcessRagGateway(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                source.toString(), mapper, false, Map.of("UIREUNG", Map.of("RAG_SITE_ID", "UIREUNG")));
+                source.toString(), mapper, false, Map.of("UIREUNG", Map.of("RAG_SITE_ID", "UIREUNG")), guard);
         var uireung = new RagGateway.Input(UUID.randomUUID().toString(), "UIREUNG", "UIREUNG-01", "질문", List.of(),
                 Instant.now().plusSeconds(15));
         assertThat(gateway.execute(uireung).errorCode()).isEqualTo("AI_PROVIDER_FAILED");
