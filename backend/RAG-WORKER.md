@@ -80,7 +80,9 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 
 ### 공급자 장애 대응
 
-- `RAG_GENERATION_FALLBACK`: `none`(기본)·`openai`·`gemini`. 주 공급자(`RAG_GENERATION_PROVIDER`)와 다른 공급자여야 한다. 지정하면 같은 질문의 15초 안에서 주 공급자가 429·5xx·시간 초과·연결 실패일 때만 대체 공급자로 1회 바꾼다. 같은 공급자 재시도는 하지 않으며 인증 오류·출력 검증 실패는 바꾸지 않는다. 대체 시도도 생성 시도로 월 한도에 포함한다.
+- 기본 구성: 답변 생성은 OpenAI(`RAG_GENERATION_PROVIDER=openai`, `gpt-6-luna`)가 주 공급자이고 Gemini가 대체 공급자다. 질문 임베딩은 기존 색인 때문에 Gemini를 쓴다. 따라서 서버와 개발자 실행 환경 모두 OpenAI 키와 Gemini 키가 필요하다.
+- 키 관리: OpenAI 키는 팀 프로젝트(doggabimasil)에서 **사람별·서버별로 따로** 발급한다. 키를 채팅·노션·저장소로 공유하지 않고, 유출되거나 그만 쓰면 그 키만 삭제한다. Gemini만으로 실행할 때는 `RAG_GENERATION_PROVIDER=gemini`를 명시한다.
+- `RAG_GENERATION_FALLBACK`: 주 공급자가 OpenAI이면 기본 `gemini`, Gemini이면 기본 `none`. 주 공급자(`RAG_GENERATION_PROVIDER`)와 다른 공급자여야 한다. 서버의 회로 차단기는 `AI_PROVIDER_PRIMARY`(미지정 시 `RAG_GENERATION_PROVIDER`)를 주 공급자로 본다. 지정하면 같은 질문의 15초 안에서 주 공급자가 429·5xx·시간 초과·연결 실패일 때만 대체 공급자로 1회 바꾼다. 같은 공급자 재시도는 하지 않으며 인증 오류·출력 검증 실패는 바꾸지 않는다. 대체 시도도 생성 시도로 월 한도에 포함한다.
 - 주 공급자 대기 상한은 계획 3초·답변 8초이며 대체용으로 5초를 남긴다.
 - `RAG_GENERATION_ORDER`는 서버가 질문마다 넣는다. 주 공급자가 연속 장애(기본 3회)나 429를 내면 서버의 회로 차단기가 일정 시간(30초·429는 60초) `fallback-first`를 넘겨 대체 공급자를 먼저 쓴다. 직접 지정하지 않는다.
 - 질문 임베딩(Gemini)이 실패하면 hybrid 검색 경로는 같은 검수 색인의 BM25 순위로 이어 간다(`embeddingFallback: true`). 임베딩 대기 상한은 5초다.
