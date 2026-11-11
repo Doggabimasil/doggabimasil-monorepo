@@ -1,4 +1,4 @@
-"""Bounded, request-local Gemini HTTPS transport; no retries or private diagnostic bodies."""
+"""Bounded, request-local provider transport; no same-provider retries or private diagnostic bodies."""
 
 import json
 import math
@@ -99,14 +99,32 @@ def generation_provider():
     return value
 
 
-def _failover_enabled():
-    value = os.environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')
-    if value not in ('true', 'false'):
-        raise ValueError('Invalid experimental failover configuration')
-    if value == 'true' and (generation_provider() != 'openai' or
-                           os.environ.get('RAG_ALLOW_UNAPPROVED_CONTENT') != 'true'):
-        raise ValueError('Failover is restricted to explicit internal OpenAI experiments')
-    return value == 'true'
+# Capacity failures only: another provider has its own capacity and quota.
+CAPACITY_STATUSES = (429, 500, 502, 503, 504)
+# Time kept for the other provider inside the single 15s request deadline.
+FALLBACK_RESERVE_SECONDS = 5.0
+
+
+def fallback_provider():
+    value = os.environ.get('RAG_GENERATION_FALLBACK', 'none')
+    if value not in ('none', 'gemini', 'openai') or value == generation_provider():
+        raise ValueError('The generation fallback must be a different provider')
+    return None if value == 'none' else value
+
+
+def generation_order():
+    """The server puts the fallback first while the primary provider's circuit is open."""
+    order = os.environ.get('RAG_GENERATION_ORDER', 'primary-first')
+    if order not in ('primary-first', 'fallback-first'):
+        raise ValueError('Invalid generation order')
+    primary, fallback = generation_provider(), fallback_provider()
+    if fallback is None:
+        return [primary]
+    return [fallback, primary] if order == 'fallback-first' else [primary, fallback]
+
+
+def _capacity_failure(meta):
+    return meta.get('http_status') in CAPACITY_STATUSES or meta.get('status') == 'transport_failed'
 
 
 def _close_connection():
@@ -199,7 +217,7 @@ def _exchange(path, body, key, deadline, event=None):
 
 
 def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=None):
-    """Default: one attempt. Explicit internal experiment: at most one provider replacement."""
+    """One attempt per provider: a capacity failure may move once to the configured other provider."""
     global _logical_generation_calls
     # Validate before using or reserving the experiment's physical-attempt budget.
     if (model, method) not in ((ANSWER_MODEL, 'generateContent'), (EMBED_MODEL, 'embedContent')):
@@ -211,7 +229,8 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
         raise ValueError('Invalid provider deadline')
     if time.monotonic() >= _deadline:
         raise TimeoutError('The worker deadline has expired')
-    enabled = _failover_enabled()
+    order = generation_order()
+    enabled = len(order) > 1
     if method == 'embedContent':
         return _attempt(model, method, payload, key, timeout_seconds=timeout_seconds,
                         use_openai=False, stage='embedding', max_generation=4 if enabled else 2)
@@ -219,28 +238,27 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
         raise RuntimeError('The logical generation call budget is exhausted')
     stage = generation_stage or ('planning' if _logical_generation_calls == 0 else 'answer')
     _logical_generation_calls += 1
-    use_openai = generation_provider() == 'openai'
     overall_deadline = min(_deadline, time.monotonic() + timeout_seconds)
     primary_budget = overall_deadline - time.monotonic()
     if enabled:
         # Leave room for the replacement. The single shared 15s deadline is never renewed.
-        primary_budget = min(3.0 if stage == 'planning' else 5.0,
-                             max(.01, primary_budget - 2.5))
+        primary_budget = min(3.0 if stage == 'planning' else 8.0,
+                             max(.01, primary_budget - FALLBACK_RESERVE_SECONDS))
     try:
         meta, result = _attempt(model, method, payload, key, timeout_seconds=primary_budget,
-                                use_openai=use_openai, stage=stage, max_generation=4 if enabled else 2)
+                                use_openai=order[0] == 'openai', stage=stage, max_generation=4 if enabled else 2)
     except TimeoutError:
         if not enabled or time.monotonic() >= overall_deadline:
             raise
     else:
-        # Invalid output/credentials/quota are not capacity failures and are never replaced.
-        if not enabled or meta.get('http_status') != 503:
+        # Invalid output and credential errors are not capacity failures and are never replaced.
+        if not enabled or not _capacity_failure(meta):
             return meta, result
     remaining = overall_deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError('The shared deadline has expired before replacement')
     return _attempt(model, method, payload, key, timeout_seconds=remaining,
-                    use_openai=False, stage=stage, max_generation=4)
+                    use_openai=order[1] == 'openai', stage=stage, max_generation=4)
 
 
 def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage, max_generation):
@@ -272,7 +290,7 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
     _calls[method] += 1
     token_index = len(_token_counts)
     _token_counts.append(None)
-    event = {"stage": stage,
+    event = {"stage": stage, "provider": "openai" if use_openai else "gemini",
              "elapsedMs": 0, "httpStatus": None, "outcome": "transport_failed",
              "connectionReused": (_openai._connection if use_openai else _connection) is not None}
     _trace.append(event)

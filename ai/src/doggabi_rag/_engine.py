@@ -48,6 +48,10 @@ def _empty_result(value):
                            "semantic_entailment": "pending_independent_review"}}
 
 
+# Typical query embedding is under 1s; a stalled call must leave time to answer.
+EMBEDDING_TIMEOUT_SECONDS = 5
+
+
 class AnswerEngine:
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
                  provider=None, clock=time.monotonic, retriever=None, site_id="JEONGNEUNG"):
@@ -76,7 +80,7 @@ class AnswerEngine:
     def embed(self, formatted):
         return post(EMBED_MODEL, "embedContent", {"model": "models/" + EMBED_MODEL,
                     "content": {"parts": [{"text": formatted}]}, "outputDimensionality": 768},
-                    self._key(), timeout_seconds=min(15, self._remaining()))
+                    self._key(), timeout_seconds=min(EMBEDDING_TIMEOUT_SECONDS, self._remaining()))
 
     def _generate(self, payload, remaining):
         return post(ANSWER_MODEL, "generateContent", payload, self._key(), timeout_seconds=remaining)
