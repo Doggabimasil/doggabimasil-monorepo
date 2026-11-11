@@ -2941,7 +2941,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 <image source="notion-file-block://4111e85e-e44d-8012-b32b-f17525567374/d2d87418-291a-4313-9606-b562f35adbd9?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
 
-## 
+##
 
 ### 화면·컴포넌트 동작
 
