@@ -71,6 +71,15 @@ SYSTEM = system(_contract._settings.site_id)
 
 # A later comparison can refer back to an already-cited subject in this answer.
 # Bind that same reviewed anchor explicitly; never introduce unselected evidence.
+# Dates and counts are copied, never derived; a number absent from the question and retrieved
+# evidence (e.g. "10월 1일" corrupted to "10월 1분") is rejected rather than shown.
+NUMBER_WITH_UNIT = re.compile(r"\d[\d,]*\s*(?:년|월|일|세|칸|척|명|분|시|차|대|번째|개)")
+
+
+def _unsupported_numbers(text, pool):
+    return [n for n in NUMBER_WITH_UNIT.findall(text) if re.sub(r"\s+", "", n) not in pool]
+
+
 COMPARISON_SUBJECT = re.compile(
     r"([가-힣A-Za-z][가-힣A-Za-z0-9]{1,29})(?:처럼|보다|와\s*달리|과\s*달리)"
 )
@@ -125,6 +134,7 @@ def validate_output(value, matches, question):
         expanded += [{**s, "text": text} for text in parts]
     if not 1 <= len(expanded) <= 3:
         raise _contract.OutputValidationError("More than three visible sentences")
+    pool = re.sub(r"\s+", "", " ".join([question] + [a["text"] for m in matches for a in m["anchors"]]))
     sentences = []
     facts = limits = 0
     for s in expanded:
@@ -145,6 +155,8 @@ def validate_output(value, matches, question):
                 anchors[i][0]["classification"] == _contract.LEGEND for i in ids
             ) and not _contract.LEGEND_MARKER.search(text):
                 raise _contract.OutputValidationError("Unmarked folklore")
+            if _unsupported_numbers(text, pool):
+                raise _contract.OutputValidationError("Unsupported number")
             facts += 1
             sentences.append(
                 {
@@ -165,6 +177,10 @@ def validate_output(value, matches, question):
             raise _contract.OutputValidationError("Invalid sentence kind")
     sentences = bind_comparison_context(sentences, anchors)
     status = value["status"]
+    # Facts plus a limitation is PARTIAL by definition; only this conservative relabel is allowed,
+    # and the PARTIAL result still goes through the relevance review.
+    if status == "ANSWERED" and facts and limits:
+        status = "PARTIAL"
     if (
         (status == "ANSWERED" and (not facts or limits))
         or (status == "PARTIAL" and (not facts or not limits))
