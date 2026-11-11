@@ -163,6 +163,13 @@ public final class AnswerVoice {
         });
     }
 
+    /** 미리 만든 인물 목소리 음원을 재생한다. 재생하지 못하면 기기 목소리로 같은 문장을 읽는다. */
+    public void playRecorded(byte[] wav, String text, String utteranceId) {
+        stop();
+        currentId = utteranceId;
+        playPersona(wav, text, utteranceId);
+    }
+
     private void playPersona(byte[] wav, String text, String id) {
         File file = new File(context.getCacheDir(), "answer_voice.wav");
         try (FileOutputStream out = new FileOutputStream(file)) {
