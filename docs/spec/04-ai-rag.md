@@ -48,7 +48,7 @@ V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비
 6. **검증:** 검색 Recall@4, 출처 ID/소유권, 본문의 정확성·필수 요소 충족을 각각 판정한다. 검수 anchor에서만 제목·기관·URL·근거 구절을 채운다.
 7. **공개:** 새 자료·색인·모델/설정 버전을 검증·승인한 뒤 활성화한다. 생성 중인 색인이나 미검수 자료로 정상 버전을 덮어쓰지 않는다.
 
-현재 생성은 `gemini-3.5-flash-lite`(temperature 0), 임베딩은 `gemini-embedding-2`·768차원·float32 little-endian이다. 질문 정리 1회 → 질의 임베딩 최대 1회 → 답변 생성 최대 1회로 생성 상한은 총 2회다. 문서는 제목·본문 형식, 질의는 `task: question answering | query: …` 형식이다. Top 4·전체 15초·자동 재시도 없음은 유지한다.
+현재 생성은 주 공급자 OpenAI `gpt-6-luna`(Responses API, `store=false`, 추론 none), 대체 공급자 Gemini `gemini-3.5-flash-lite`(temperature 0)이며, 임베딩은 `gemini-embedding-2`·768차원·float32 little-endian이다. 질문 정리 1회 → 질의 임베딩 최대 1회 → 답변 생성 최대 1회로 생성 상한은 총 2회다. 문서는 제목·본문 형식, 질의는 `task: question answering | query: …` 형식이다. Top 4·전체 15초·자동 재시도 없음은 유지한다. 공급자 대체(`RAG_GENERATION_FALLBACK`)를 켜면 주 공급자의 429·5xx·시간 초과·연결 실패에만 각 생성 단계를 다른 공급자로 1회 바꾼다(우선 호출 계획 3초·답변 8초, 대체 여유 5초). 서버 회로 차단기는 연속 장애 3회(30초)·429(60초) 동안 대체 공급자를 먼저 쓰게 한다. 질의 임베딩이 실패하면 hybrid 경로는 같은 색인의 BM25로 이어 간다. 서버 전체 접수 한도 초과는 `429 AI_PROVIDER_BUSY`다.
 
 현재 자료는 실험 승인 상태이며 이용 조건·출시 승인이 끝난 운영 콘텐츠가 아니다. `RAG_ALLOW_UNAPPROVED_CONTENT=true`는 명시적 내부 개발 override일 뿐 승인 값을 바꾸지 않는다. 일반 Spring 프로필의 manifest 승인 조건은 Python override로 풀리지 않는다. 전체 원본·평가 풀·개인 수령본을 Git에 자동 포함하지 않는다.
 
@@ -169,7 +169,7 @@ Spring은 패키지를 설치한 Python으로 고정 `ai/worker_entry.py`를 실
 | AI_RAG_SUPPORTS_CONTEXT | 현재 false |
 | GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE | 서버 비밀설정으로 하나만 공급. 파일은 저장소 밖·서비스 사용자 소유·0600·비심볼릭 링크 |
 
-.env 예시는 자동으로 읽히는 설정이 아니다. 실제 경로·키는 Git·앱·문서에 넣지 않는다. 요청 HMAC 키는 Gemini 키와 별개다. 키와 질문 payload는 curl 인자나 디스크에 남기지 않으며 질의 캐시는 요청 메모리만 쓴다.
+.env 예시는 자동으로 읽히는 설정이 아니다. 실제 경로·키는 Git·앱·문서에 넣지 않는다. 요청 HMAC 키는 OpenAI·Gemini 키와 별개다. 키와 질문 payload는 curl 인자나 디스크에 남기지 않으며 질의 캐시는 요청 메모리만 쓴다.
 
 Worker protocol v1은 stdin JSON 하나(64KiB 이하)의 protocolVersion/requestId/siteId/storyId/question/recentTurns/deadlineAt을 받는다. stdout JSON 하나(128KiB 이하)는 protocolVersion/result/error/usage다. result의 status/contentVersion/retrievedChunkIds/sentences와 `{chunkId,anchorId}`를 Spring이 검증한다. 실패 코드는 AI_TIMEOUT / AI_PROVIDER_FAILED / AI_SOURCE_VALIDATION_FAILED / AI_CONTEXT_UNAVAILABLE, usage는 generationCalls/embeddingCalls/totalTokens이며 미확인은 null이다. UID·Firebase 토큰·위치는 Python에 보내지 않는다.
 

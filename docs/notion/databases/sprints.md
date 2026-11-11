@@ -17,11 +17,12 @@
   "date:기간:start": "2026-10-28",
   "date:기간:end": "2026-11-03",
   "date:기간:is_datetime": 0,
-  "작업": "[\"https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d\",\"https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5\",\"https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f\",\"https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541\",\"https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564\",\"https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d\",\"https://app.notion.com/p/40c1e85ee44d804a8133e14cb98604e9\"]",
-  "목표": "",
+  "작업": "[\"https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d\",\"https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5\",\"https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f\",\"https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541\",\"https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564\",\"https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d\",\"https://app.notion.com/p/40c1e85ee44d804a8133e14cb98604e9\",\"https://app.notion.com/p/40c1e85ee44d81fc8a63dbec1187be33\",\"https://app.notion.com/p/40c1e85ee44d8122aa8ce48a3bb4ee33\",\"https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269\",\"https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf\",\"https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f\",\"https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d\",\"https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827\",\"https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c\",\"https://app.notion.com/p/40b1e85ee44d81d38098d2285974389e\",\"https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1\",\"https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6\",\"https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925\",\"https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896\"]",
+  "목표": null,
   "상태": "완료",
   "스프린트명": "9주차",
-  "url": "https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0"
+  "url": "https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0",
+  "회고록": "[\"https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd\"]"
 }
 ```
 
@@ -44,7 +45,7 @@
 
 ## 회고록
 
-<mention url="https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd" />
+<mention url="https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd">9주차 회고록</mention>
 
 스프린트 리뷰·팀 회고·다음 개선 행동은 위 회고록에서 확인하고 수정합니다. 상단 ‘회고록’ 관계 속성으로도 연결되어 있습니다.
 
@@ -67,12 +68,14 @@
 ```json
 {
   "date:기간:start": "2026-11-04",
-  "date:기간:end": "2026-11-08",
+  "date:기간:end": "2026-11-10",
   "date:기간:is_datetime": 0,
-  "목표": "",
-  "상태": "진행 중",
+  "목표": null,
+  "상태": "완료",
   "스프린트명": "10주차",
-  "url": "https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8"
+  "url": "https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8",
+  "작업": "[\"https://app.notion.com/p/40c1e85ee44d8104858ec7d8fe539240\",\"https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8\",\"https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247\",\"https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579\",\"https://app.notion.com/p/40c1e85ee44d81298d77f901a3ed8a28\",\"https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09\",\"https://app.notion.com/p/40c1e85ee44d814aa224cc1cea43ea5c\",\"https://app.notion.com/p/40c1e85ee44d8152a737dba0770b1764\",\"https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b\",\"https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03\",\"https://app.notion.com/p/40c1e85ee44d81c4991ed1da7c3a52aa\",\"https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae\",\"https://app.notion.com/p/40c1e85ee44d818891ccc40569d2f02e\",\"https://app.notion.com/p/40c1e85ee44d8191b010efbfb6db7523\",\"https://app.notion.com/p/40c1e85ee44d81e1baf1d5e257b32447\",\"https://app.notion.com/p/40c1e85ee44d81e28713ed5965534e6a\",\"https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5\",\"https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9\",\"https://app.notion.com/p/40e1e85ee44d818da246d89769b10680\",\"https://app.notion.com/p/40c1e85ee44d81b0a968cefa0424bd10\",\"https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887\",\"https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d\"]",
+  "회고록": "[\"https://app.notion.com/p/4111e85ee44d8089b23de032df8451ca\"]"
 }
 ```
 
@@ -183,3 +186,63 @@
 
 ---
 
+## 🌱 11주차
+
+<!-- notion-page-id: https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3 -->
+
+[노션 원문](https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3)
+
+### 속성
+
+```json
+{
+  "date:기간:start": "2026-11-11",
+  "date:기간:is_datetime": 0,
+  "상태": "예정",
+  "스프린트명": "11주차",
+  "url": "https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3",
+  "date:기간:end": "2026-11-17",
+  "작업": "[\"https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5\",\"https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399\",\"https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c\",\"https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db\",\"https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209\",\"https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223\",\"https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d\",\"https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2\",\"https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11\",\"https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b\",\"https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691\"]"
+}
+```
+
+### 본문
+
+## 이번 주 목표
+
+정릉·의릉·심우장 자료와 기능 연결 상태를 점검하고, 다음 주 통합 빌드와 배포 검수에 필요한 산출물·결정사항을 정리한다.
+
+<b>완료 기준</b><br />자료·질문 초안과 교차 검수 결과, 음원 구성, 기능 잔여 목록, 운영 환경·인증 점검 결과를 작업 카드에 기록한다. 마이페이지·해설의 로그인 필요 안내 팝업은 두 화면의 정상·실패 흐름을 확인한다.
+
+### 일정 제안
+
+- 11/13 자료·질문 초안, 개발 잔여 목록, 배포 경로 결정 목표
+- 11/15 자료 검수, 음원 구성, 운영 환경·정책 점검 목표
+- 다음 주 11/18 기능·서버 연결 마감 및 릴리스 후보 빌드, 11/19 실기기·현장·통합 검수, 11/20 출시 차단 오류 수정·재검수 및 배포 판단
+
+### 회의에서 확인할 사항
+
+3곳 제공·이월 범위, 담당별 작업량·실제 마감일, 배포 경로·권한·비용, 3곳 답변 합격 기준과 출시 차단 오류 유형을 확정한다. 11/11까지 우선 완료할 항목은 별도 합의한다. 코드 머지·서버 배포·앱 연결·실기기 검수를 각각 기록하고, 개발 완료와 출시 승인을 별도로 판정한다.
+
+<b>확정된 도감 기준</b><br />등록된 전체 이야기의 고유 청취율 합산 80%로 수집하는 현행 구현을 유지한다. 정릉은 7편 기준이다.
+
+<b>목표 달성 기준</b>
+
+- [ ] 계획한 결과를 실행·테스트 또는 조사·준비 산출물로 확인했다.
+- [ ] 선택한 작업의 완료 기준을 확인하고, 남은 작업과 구분했다.
+
+통합 빌드 검증은 기능 개발·연동 작업에 적용합니다. 조사 완료를 기능 구현 완료로 표시하지 않습니다.
+
+---
+
+## 회고록
+
+<mention url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" type="database">주간 회고록</mention>에서 해당 주차 회고를 작성한 뒤, 회고록의 ‘스프린트’에 이 페이지를 연결합니다. 그러면 이 페이지의 ‘회고록’ 속성에도 자동으로 나타납니다.
+
+스프린트 리뷰·잘된 점·어려웠던 점과 원인·개선 행동(담당자·확인 시점)·다음 목표를 기록합니다. 초안·확인 중·확정을 구분하고 실제로 합의한 내용만 확정합니다.
+
+---
+
+## 작업
+
+아래 작업 보기에는 이 스프린트에 연결된 카드만 표시합니다. 작업 상세·담당자·진행 상태는 카드에서 관리하며 본문에 같은 목록을 반복 작성하지 않습니다.

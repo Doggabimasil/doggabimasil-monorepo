@@ -93,4 +93,4 @@ PR·리뷰·병합·시연·테스트 증거:
 
 목표, 완료·미완료·미확인, 개인별 증거, 피드백·회고, 다음 작업, 테스트·심사 상태를 정리합니다.
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911" />
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
