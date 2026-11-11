@@ -7,7 +7,7 @@ import sqlite3
 import struct
 
 from .provider import EMBED_MODEL as MODEL
-from .settings import load_settings
+from .settings import load_settings, read_document
 
 
 DIMENSIONS = 768
@@ -53,10 +53,14 @@ def _open(db_path):
     conn.row_factory = sqlite3.Row
     try:
         settings = dict(conn.execute("SELECT key,value FROM experiment_settings"))
-        if (settings.get("execution_scope") != "local_experiment_only"
+        configured = load_settings()
+        scope = settings.get("execution_scope")
+        if (scope not in {"local_experiment_only", "production"}
+                or scope != read_document(configured.corpus_path).get("scope")
+                or (not configured.allow_unapproved_content and scope != "production")
                 or settings.get("embedding_model") != MODEL
                 or settings.get("dimensions") != str(DIMENSIONS)
-                or settings.get("index_version") != load_settings().content_version):
+                or settings.get("index_version") != configured.content_version):
             raise ValueError("Index scope, model, dimensionality or content version mismatch")
         return conn, settings
     except Exception:

@@ -84,6 +84,11 @@ def _text(value, maximum):
 
 
 def _validate_snapshot(settings, corpus, catalog, manifest):
+    production = (not settings.allow_unapproved_content or corpus.get("scope") == "production"
+                  or catalog.get("execution_scope") == "production")
+    if production and (corpus.get("scope") != "production"
+                       or catalog.get("execution_scope") != "production"):
+        raise ValueError("Production corpus and catalog scopes must agree")
     if corpus.get("version") != settings.content_version or manifest.get("version") != settings.content_version:
         raise ValueError("Corpus and manifest content versions must match configuration")
     stories = manifest.get("stories")
@@ -148,7 +153,7 @@ def _validate_snapshot(settings, corpus, catalog, manifest):
         # v4.11 retrieval_store builds one full-body chunk per document with this ID.
         # Keep ownership as well as global anchor contents bound to that snapshot.
         expected_chunks[identity + "-" + digest[:12] + "-001"] = document_anchors
-        if not settings.allow_unapproved_content and (
+        if production and (
                 document.get("production_index_ready") is not True or review.get("production_approved") is not True):
             raise ValueError("Document is not approved for production")
     if document_ids != set(reviewed):
@@ -170,7 +175,7 @@ def _validate_snapshot(settings, corpus, catalog, manifest):
             raise ValueError("Manifest anchor belongs to a different reviewed document")
     if actual != expected:
         raise ValueError("Manifest evidence anchors differ from the reviewed catalog")
-    if not settings.allow_unapproved_content and (
+    if production and (
             manifest.get("approvedForProduction") is not True
             or catalog.get("production_approved") is not True
             or catalog.get("legal_clearance") is not True
