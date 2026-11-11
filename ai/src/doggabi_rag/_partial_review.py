@@ -2,6 +2,7 @@
 
 import json
 from ._engine import OutputValidationError
+from . import _site_profile
 
 SCHEMA = {
     "type": "object",
@@ -48,7 +49,7 @@ def build_payload(question, result):
     }
 
 
-def apply_review(result, review):
+def apply_review(result, review, site_id):
     if not isinstance(review, dict) or set(review) != {"direct_fact_indices"}:
         raise OutputValidationError("Invalid partial relevance review")
     indices = review["direct_fact_indices"]
@@ -67,7 +68,7 @@ def apply_review(result, review):
             "sentences": [
                 {
                     "kind": "limitation",
-                    "text": "물으신 내용에 직접 답할 근거는 현재 검수 자료에서 확인할 수 없사옵니다.",
+                    "text": _site_profile.profile(site_id).partial_none,
                     "citations": [],
                 }
             ],
