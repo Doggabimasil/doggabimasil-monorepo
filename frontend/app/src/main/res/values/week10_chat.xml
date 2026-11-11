@@ -4,6 +4,7 @@
     <string name="chat_status_loading">답변 준비 중</string>
     <string name="chat_status_slow">근거를 확인하고 있어요</string>
     <string name="chat_status_answer">근거 답변</string>
+    <string name="chat_status_suggested">미리 준비한 답변</string>
     <string name="chat_status_partial">일부만 확인된 답변</string>
     <string name="chat_status_insufficient">근거 부족</string>
     <string name="chat_status_refused">응답 제한</string>

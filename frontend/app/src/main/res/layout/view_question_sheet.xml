@@ -114,14 +114,14 @@
                 </FrameLayout>
                 <TextView android:id="@+id/question_empty_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:fontFamily="@font/gowun_batang_bold" android:textSize="21sp" android:textColor="@color/narration_text_primary" android:text="@string/voice_greeting"/>
                 <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/voice_record_hint"/>
-                <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/voice_suggestions"/>
+                <TextView android:id="@+id/voice_suggestions_label" style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/voice_suggestions"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-                    <TextView android:id="@+id/voice_suggestion_one" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/voice_example_one"/>
-                    <TextView android:id="@+id/voice_suggestion_two" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="@string/voice_example_two"/>
+                    <TextView android:id="@+id/voice_suggestion_one" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" tools:text="@string/voice_example_one"/>
+                    <TextView android:id="@+id/voice_suggestion_two" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" tools:text="@string/voice_example_two"/>
                 </LinearLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-                    <TextView android:id="@+id/voice_suggestion_three" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/voice_example_three"/>
-                    <TextView android:id="@+id/voice_suggestion_four" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/voice_example_four"/>
+                    <TextView android:id="@+id/voice_suggestion_three" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" tools:text="@string/voice_example_three"/>
+                    <TextView android:id="@+id/voice_suggestion_four" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" tools:text="@string/voice_example_four"/>
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout android:id="@+id/voice_intro_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:visibility="gone" android:layout_marginBottom="14dp">

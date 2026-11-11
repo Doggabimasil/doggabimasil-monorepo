@@ -78,6 +78,24 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 - RAG_SITE_ID / RAG_STORY_ID / RAG_CONTENT_VERSION: 실제 API·manifest와 일치하는 장소·이야기·버전
 - GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE: 서버 비밀설정. 앱·로그·Git에 값을 넣지 않음
 
+### 공급자 장애 대응
+
+- `RAG_GENERATION_FALLBACK`: `none`(기본)·`openai`·`gemini`. 주 공급자(`RAG_GENERATION_PROVIDER`)와 다른 공급자여야 한다. 지정하면 같은 질문의 15초 안에서 주 공급자가 429·5xx·시간 초과·연결 실패일 때만 대체 공급자로 1회 바꾼다. 같은 공급자 재시도는 하지 않으며 인증 오류·출력 검증 실패는 바꾸지 않는다. 대체 시도도 생성 시도로 월 한도에 포함한다.
+- 주 공급자 대기 상한은 계획 3초·답변 8초이며 대체용으로 5초를 남긴다.
+- `RAG_GENERATION_ORDER`는 서버가 질문마다 넣는다. 주 공급자가 연속 장애(기본 3회)나 429를 내면 서버의 회로 차단기가 일정 시간(30초·429는 60초) `fallback-first`를 넘겨 대체 공급자를 먼저 쓴다. 직접 지정하지 않는다.
+- 질문 임베딩(Gemini)이 실패하면 hybrid 검색 경로는 같은 검수 색인의 BM25 순위로 이어 간다(`embeddingFallback: true`). 임베딩 대기 상한은 5초다.
+- 서버는 `AI_PROVIDER_QUESTIONS_PER_MINUTE`·`AI_PROVIDER_QUESTIONS_PER_DAY`로 전체 질문 접수를 제한한다(기본 10/분·400/일, 서버 1대 기준).
+
+### 여러 장소 동시 제공
+
+정릉·의릉·심우장을 서버 1대로 제공할 때는 위의 AI_CONTENT_MANIFEST와 RAG_* 대신 AI_RAG_SITES에 장소별 콘텐츠 폴더 지도를 지정한다.
+
+```json
+{"JEONGNEUNG": "/abs/content/jeongneung", "UIREUNG": "/abs/content/uireung"}
+```
+
+각 폴더에는 content-info.json(siteId·storyId·contentVersion·files)과 index·corpus·catalog·manifest가 있어야 한다. 서버는 시작할 때 장소·이야기·버전 일치와 폴더 밖 경로를 검사하고, 질문마다 해당 장소의 RAG_* 값만 worker에 넘긴다. 지도에 없는 장소의 질문은 AI_CONTENT_NOT_READY다. 장소별 인물 말투는 ai/src/doggabi_rag/_site_profile.py와 AiSiteWording을 함께 맞춘다.
+
 설치형 worker는 요청 메모리 캐시만 사용하고, 임의 런타임 폴더나 factory 설정을 로드하지 않는다. 최근 대화는 아직 미지원이며 비어 있지 않은 문맥은 AI_CONTEXT_UNAVAILABLE로 차단한다.
 
 ### 이전 factory 어댑터

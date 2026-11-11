@@ -142,7 +142,7 @@ def runtime_environment(environ, root, info, files, state, token, hmac, port, py
     site, story = story_identity(info)
     env = _base_environment(environ)
     for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
-                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING"):
+                "RAG_GENERATION_PROVIDER", "RAG_GENERATION_FALLBACK", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING"):
         if environ.get(key):
             env[key] = environ[key]
     env.update({"AI_DEMO_ENABLED": "true", "AI_DEMO_TOKEN": token, "AI_REQUEST_HMAC_KEY": hmac,
@@ -173,9 +173,9 @@ def credentials(environ):
         raise HandoffError('Unsupported reasoning configuration.')
     if environ.get('RAG_GENERATION_PROVIDER', 'gemini') not in ('gemini', 'openai'):
         raise HandoffError('Unsupported generation provider.')
-    failover = environ.get('RAG_EXPERIMENTAL_FAILOVER', 'false')
-    if failover not in ('true', 'false') or (failover == 'true' and environ.get('RAG_GENERATION_PROVIDER') != 'openai'):
-        raise HandoffError('Invalid internal failover configuration.')
+    fallback = environ.get('RAG_GENERATION_FALLBACK', 'none')
+    if fallback not in ('none', 'gemini', 'openai') or fallback == environ.get('RAG_GENERATION_PROVIDER', 'gemini'):
+        raise HandoffError('The generation fallback must be none or a different provider.')
     direct, filename = environ.get("GEMINI_API_KEY"), environ.get("GEMINI_API_KEY_FILE")
     if bool(direct) == bool(filename):
         raise HandoffError("Set exactly one server environment variable: GEMINI_API_KEY or GEMINI_API_KEY_FILE.")
@@ -189,7 +189,7 @@ def credentials(environ):
         if any((parent / ".git").exists() for parent in path.resolve().parents):
             raise HandoffError("GEMINI_API_KEY_FILE must be outside every Git checkout.")
         # The provider alone reads key-file contents when an actual question is sent.
-    if environ.get('RAG_GENERATION_PROVIDER') == 'openai':
+    if 'openai' in (environ.get('RAG_GENERATION_PROVIDER'), fallback):
         direct, filename = environ.get('OPENAI_API_KEY'), environ.get('OPENAI_API_KEY_FILE')
         if bool(direct) == bool(filename):
             raise HandoffError('Set exactly one OpenAI credential source.')

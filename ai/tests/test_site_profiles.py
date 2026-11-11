@@ -1,0 +1,89 @@
+"""Three-site storyteller wording without network or real content."""
+import hashlib
+import importlib
+import os
+from pathlib import Path
+import tempfile
+import types
+import unittest
+from unittest.mock import patch
+
+from doggabi_rag import _site_profile, settings as rag_settings
+
+# Changing Jeongneung wording invalidates its evaluated answer quality; re-evaluate before updating.
+JEONGNEUNG_PROMPTS = {
+    'contract': '8099089680c6b82e106c9fa9281f11c08bcfdf4cd0cde142cd22ada76536d604',
+    'compact': 'f38e13d6771e1737579b99e898278e7fc569d90430de8e8e5016932ee34db573',
+    'planner': '688324847f041603f8f23d228aaff2245448f6a5726fa66f67a250c6029941f7',
+    'plan': 'b3c9de2e8480718e0c86723597f72d804d6f269595a4b44682d3e46c9ca9a970',
+}
+JEONGNEUNG_WORDS = ('정릉', '신덕왕후', '태조', '태종', '이옵니다', '사옵니다')
+
+
+class SiteProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        loaded = types.SimpleNamespace(index_path=Path('/synthetic/index'), corpus_path=Path('/synthetic/corpus'),
+                                       catalog_path=Path('/synthetic/catalog'), site_id='JEONGNEUNG')
+        with patch('doggabi_rag.settings.load_settings', return_value=loaded):
+            cls.contract = importlib.import_module('doggabi_rag._contract')
+            cls.compact = importlib.import_module('doggabi_rag._compact')
+            cls.planner = importlib.import_module('doggabi_rag._planner')
+
+    def prompts(self, site):
+        return {'contract': self.contract.system(site), 'compact': self.compact.system(site),
+                'planner': self.planner.system(site), 'plan': self.planner.plan_system(site)}
+
+    def test_jeongneung_prompts_are_unchanged(self):
+        for name, text in self.prompts('JEONGNEUNG').items():
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), JEONGNEUNG_PROMPTS[name], name)
+
+    def test_other_sites_render_their_own_storyteller_only(self):
+        for site, persona in (('UIREUNG', '경종'), ('SIMWOOJANG', '한용운')):
+            profile = _site_profile.profile(site)
+            for name, text in self.prompts(site).items():
+                self.assertNotIn('{', text, name)
+                self.assertTrue(profile.site in text, name)
+                for word in JEONGNEUNG_WORDS:
+                    self.assertNotIn(word, text, (site, name, word))
+            self.assertIn(persona + '이 1인칭으로', self.contract.system(site))
+            self.assertIn(persona + '이나 다른', self.contract.system(site))
+
+    def test_fixed_messages_follow_the_site(self):
+        for site in _site_profile.PROFILES:
+            profile = _site_profile.profile(site)
+            value = importlib.import_module('doggabi_rag._partial_review').apply_review(
+                {'status': 'PARTIAL', 'sentences': [
+                    {'kind': 'fact', 'text': '사실입니다.', 'citations': []},
+                    {'kind': 'limitation', 'text': '한계입니다.', 'citations': []}]},
+                {'direct_fact_indices': []}, site)
+            self.assertEqual(value['sentences'][0]['text'], profile.partial_none)
+            self.assertIn(profile.unknown.rstrip('.'), self.contract._persona.instruction(site))
+        with self.assertRaises(ValueError):
+            _site_profile.profile('GYEONGBOKGUNG')
+
+    def test_only_the_three_launch_sites_can_start(self):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = {}
+            for key in ('RAG_INDEX_PATH', 'RAG_CORPUS_PATH', 'RAG_CATALOG_PATH', 'RAG_MANIFEST_PATH'):
+                paths[key] = os.path.join(directory, key.lower())
+                Path(paths[key]).write_text('{}')
+            environment = {**paths, 'RAG_CONTENT_VERSION': 'v1', 'RAG_SITE_ID': 'UIREUNG',
+                           'RAG_STORY_ID': 'UIREUNG-01', 'RAG_ALLOW_UNAPPROVED_CONTENT': 'false'}
+            with patch.dict(os.environ, environment, clear=True), \
+                    patch.object(rag_settings, '_validate_snapshot') as snapshot:
+                self.assertEqual(rag_settings.load_settings().site_id, 'UIREUNG')
+                snapshot.assert_called_once()
+            environment['RAG_SITE_ID'] = 'GYEONGBOKGUNG'
+            with patch.dict(os.environ, environment, clear=True), self.assertRaises(ValueError):
+                rag_settings.load_settings()
+
+    def test_storyteller_tone_is_specific_to_each_person(self):
+        self.assertIn('하오체', self.compact.system('UIREUNG'))
+        self.assertIn('명령조', self.compact.system('UIREUNG'))
+        self.assertIn('자신의 시처럼', self.compact.system('SIMWOOJANG'))
+        self.assertIn('자칭은 ‘나’', self.compact.system('SIMWOOJANG'))
+        self.assertNotIn('말투 성격', self.compact.system('JEONGNEUNG'))
+
+if __name__ == '__main__':
+    unittest.main()

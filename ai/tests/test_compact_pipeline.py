@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import types
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -116,6 +117,24 @@ class CompactPipelineTests(unittest.TestCase):
                 self.assertEqual(engine.answer(question), {'state': 'FAILED'})
             self.assertEqual(normal.call_count, 5)
 
+    def test_default_planner_clarifies_unbound_people_without_provider_or_retrieval(self):
+        cache = Mock()
+        with patch.object(self.planner, 'load_settings', return_value=self.settings):
+            engine = self.planner.PlanningAnswerEngine(cache, provider=Mock(side_effect=AssertionError('no provider')),
+                                                      db_path='/synthetic/index', topic_metadata=[{'document_id': 'synthetic', 'original_title': 'Synthetic', 'embedding_title': 'Synthetic'}])
+        engine.current_plan = {'stale': True}
+        with patch.object(self.planner.AnswerEngine, 'answer', side_effect=AssertionError('no retrieval')):
+            for question in ['그 사람은 언제 태어났어?', '그분이 죽은 날짜가 어떻게 돼?', '저 인물의 이름은 뭐야?']:
+                value = engine.answer(question)
+                self.assertEqual(value['result']['status'], 'NEEDS_CLARIFICATION')
+                self.assertEqual(value['retrieval']['matches'], [])
+                self.assertEqual(engine.generation_calls, 0)
+                self.assertIsNone(engine.current_plan)
+        with patch.object(self.planner.AnswerEngine, 'answer', return_value={'normal': True}) as normal:
+            for question in ['신덕왕후는 언제 죽었어?', '그분(태조)은 어디에 묻혔어?', '그분은 태조인데 정릉에 묻혔어?']:
+                self.assertEqual(engine.answer(question), {'normal': True})
+            self.assertEqual(normal.call_count, 3)
+
     def test_mode_is_opt_in_and_one_generation_uses_answer_budget(self):
         with patch('doggabi_rag.settings.load_settings', return_value=self.settings), \
              patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
@@ -149,7 +168,7 @@ class CompactPipelineTests(unittest.TestCase):
             value = engine.answer('명시한 대상의 질문')
             self.assertEqual(value['error'], 'AI_TIMEOUT');self.assertIsNone(value['result'])
 
-    def test_default_planner_and_unimplemented_persona_do_not_silently_change(self):
+    def test_default_planner_and_mismatched_site_do_not_silently_change(self):
         with patch.dict(os.environ):
             os.environ.pop('RAG_PIPELINE', None)
             with patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
@@ -159,6 +178,40 @@ class CompactPipelineTests(unittest.TestCase):
         other = types.SimpleNamespace(site_id='UIREUNG')
         with patch('doggabi_rag.settings.load_settings', return_value=other), self.assertRaises(ValueError):
             self.compact.CompactAnswerEngine(Mock(), '/synthetic/index')
+
+    def test_planned_hybrid_preserves_plan_and_uses_one_planning_call(self):
+        topics = [{'document_id': 'topic', 'original_title': 'Original', 'embedding_title': 'Search title'}]
+        plan = {'topic_ids': ['topic'], 'requirements': [
+            {'id': 'R1', 'request': 'time', 'scope': 'IN_SCOPE'}]}
+        response = {'candidates': [{'finishReason': 'STOP', 'content': {
+            'parts': [{'text': json.dumps(plan)}]}}]}
+        provider = Mock(return_value=({}, response))
+        with patch.object(self.planner, 'load_settings', return_value=self.settings):
+            engine = self.planner.PlanningAnswerEngine(Mock(), provider=provider,
+                db_path='/synthetic/index', topic_metadata=topics, retrieval_mode='hybrid')
+        engine.deadline = time.monotonic() + 15
+        with patch('doggabi_rag._hybrid.search_hybrid', return_value={
+                'question': 'compiled query', 'matches': []}) as hybrid, \
+             patch.object(self.planner, 'search', side_effect=AssertionError('dense path')):
+            result = engine._planned_retrieve(engine.cache, 'JEONGNEUNG', '정릉 질문', '/synthetic/index')
+        self.assertEqual(provider.call_count, 1)
+        hybrid.assert_called_once_with(engine.cache, 'JEONGNEUNG', '정릉 질문 Search title', '/synthetic/index')
+        self.assertEqual(result['question'], '정릉 질문')
+        self.assertEqual(result['planning']['requirements'][0]['question_span'], '정릉 질문')
+        self.assertFalse(result['planning']['historical_evidence'])
+
+    def test_planned_hybrid_is_explicit_and_ambiguous_subject_uses_no_calls(self):
+        topics = [{'document_id': 'topic', 'original_title': 'Original', 'embedding_title': 'Search title'}]
+        with patch.object(self.planner, 'load_settings', return_value=self.settings), \
+             patch.object(self.planner, 'topic_registry', return_value=topics), \
+             patch.dict(os.environ, {'RAG_PIPELINE': 'planned-hybrid-v1'}):
+            engine = self.planner.create_engine()
+        self.assertEqual(engine.retrieval_mode, 'hybrid')
+        with patch.object(engine, '_source_provider', side_effect=AssertionError('provider')), \
+             patch.object(engine.cache, 'get', side_effect=AssertionError('embedding')):
+            result = engine.answer('그 사람은 언제 태어났어?')
+        self.assertEqual(result['result']['status'], 'NEEDS_CLARIFICATION')
+        self.assertTrue(result['prompt_version'].endswith('-hybrid'))
 
     def test_model_selection_is_bounded(self):
         for model in ['gpt-6-luna', 'gpt-6-sol']:
@@ -186,6 +239,35 @@ class CompactPipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):_hybrid.search_hybrid(cache, 'UIREUNG', 'synthetic')
             with self.assertRaises(ValueError):_hybrid.search_hybrid(cache, 'JEONGNEUNG', 'synthetic', '/other/index')
             cache.get.assert_called_once_with('synthetic', 'query')
+
+
+    def test_spoken_persona_rejects_modern_attribution_in_facts_and_limits(self):
+        for text in ['국가유산청에 따르면 그러하옵니다.', '서울신문에서 전하였사옵니다.',
+                     '모든 기록에도 남아 있지 않사옵니다.', '공식 설명에 따르면 그러하옵니다.',
+                     '자료에 따르면 그러하옵니다.']:
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.compact.validate_output(self.candidate(text=text), self.matches(), 'q')
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.compact.validate_output(self.candidate(text=text, ids=[], kind='limitation',
+                    status='INSUFFICIENT_EVIDENCE'), self.matches(), 'q')
+        for text in ['제가 떠난 뒤 1669년에 옮겨졌다고 전하옵니다.',
+                     '예조에서 의례를 맡았사옵니다.', '이 부분은 제가 확실히 말씀드리기 어렵사옵니다.']:
+            self.compact._contract._sentence(text)
+        self.assertIn('사후 사건', self.planner.SYSTEM)
+        self.assertIn('사후 사건', self.compact.SYSTEM)
+
+    def test_lexical_pipeline_selection_and_clarification_use_no_provider(self):
+        from doggabi_rag import _hybrid
+        with patch('doggabi_rag.settings.load_settings', return_value=self.settings), \
+             patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
+             patch.dict(os.environ, {'RAG_PIPELINE': 'compact-lexical-v1'}):
+            engine = self.planner.create_engine()
+        self.assertIs(engine.retriever, _hybrid.search_lexical)
+        with patch.object(engine, '_generate') as generate, patch.object(engine.cache, 'get') as embed:
+            value = engine.answer('그 사람은 언제 태어났어?')
+        self.assertEqual(value['result']['status'], 'NEEDS_CLARIFICATION')
+        self.assertIn('compact-lexical', value['prompt_version'])
+        generate.assert_not_called(); embed.assert_not_called()
 
 
 if __name__ == '__main__':unittest.main()

@@ -167,7 +167,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
             @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
+            @Override public void askSuggested(String id) { model.askSuggested(id); }
         });
+        voiceQuestion.setSuggestions(model.getSuggestions().items);
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
@@ -190,11 +192,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 return;
             }
             kr.doggabi.masil.chat.QuestionResult r = model.getLastResult();
-            if (r == null || r.requestId == null) return;
+            if (r == null || r.answerId == null) return;
             String preview = r.text;
             String sourceLabel = (!r.sources.isEmpty())
                     ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
-            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(reason));
+            ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(r.answerId, reason));
         });
         sendButton.setOnClickListener(v -> onSend());
         questionInput.setOnEditorActionListener((v, actionId, event) -> {
@@ -824,6 +826,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     public void onResult(QuestionResult result, boolean canRetry) {
+        if (result.isSuggested()) {
+            renderHistory();
+            findViewById(R.id.question_empty_hint).setVisibility(View.GONE);
+            myQuestion.setText(model.myQuestion);
+            myQuestion.setVisibility(View.VISIBLE);
+            voiceQuestion.sent();
+        }
         sendingIndicator.setVisibility(View.GONE);
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
         answerRow.setVisibility(View.VISIBLE);
@@ -837,6 +846,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         sourceRow.setVisibility(result.status.hasAnswer() ? View.VISIBLE : View.GONE);
+        reportButton.setVisibility(result.isSuggested() ? View.GONE : View.VISIBLE);
         boolean alreadyReported = model.isCurrentAnswerReported();
         reportButton.setEnabled(!alreadyReported);
         reportButton.setAlpha(alreadyReported ? 0.45f : 1f);
@@ -917,9 +927,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     @StringRes private int statusLabel(QuestionResult result) {
-        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return R.string.chat_status_provider_busy;
+        if (result.isSuggested()) return R.string.chat_status_suggested;
+        if (providerBusy(result)) return R.string.chat_status_provider_busy;
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
         return statusLabel(result.status);
+    }
+
+    /** Provider congestion or the server-wide limit is not the visitor's own pace. */
+    private static boolean providerBusy(QuestionResult result) {
+        return "AI_PROVIDER_UNAVAILABLE".equals(result.errorCode) || "AI_PROVIDER_BUSY".equals(result.errorCode);
     }
 
     @StringRes private int statusLabel(AnswerStatus status) {
@@ -940,7 +956,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private String answerMessage(QuestionResult result, boolean canRetry) {
         if (result.status.hasAnswer()) return result.text == null ? getString(R.string.answer_partial_note) : result.text;
-        if ("AI_PROVIDER_UNAVAILABLE".equals(result.errorCode)) return getString(R.string.chat_provider_busy);
+        if (providerBusy(result)) return getString(R.string.chat_provider_busy);
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return getString(R.string.chat_provider_limit);
         switch (result.status) {
             case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);

@@ -8,7 +8,17 @@ doggabi:
       python: ${AI_RAG_PYTHON:}
       worker: ${AI_RAG_WORKER:}
       manifest: ${AI_CONTENT_MANIFEST:}
+      # 3곳 동시 제공: {"JEONGNEUNG":"/abs/content/jeongneung", ...} JSON 절대 경로. manifest와 함께 지정하지 않는다.
+      sites: ${AI_RAG_SITES:}
       context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
+    # 서버 전체 공급자 보호(서버 1대 기준). 회원별 한도(분 3·일 20)와 별개로, 공급자 공유 한도보다 낮게 둔다.
+    provider:
+      primary: ${AI_PROVIDER_PRIMARY:gemini}   # worker의 RAG_GENERATION_PROVIDER와 같게
+      questions-per-minute: ${AI_PROVIDER_QUESTIONS_PER_MINUTE:10}
+      questions-per-day: ${AI_PROVIDER_QUESTIONS_PER_DAY:400}
+      failure-threshold: ${AI_PROVIDER_FAILURE_THRESHOLD:3}   # 연속 장애 횟수 → 대체 공급자 우선
+      open-seconds: ${AI_PROVIDER_OPEN_SECONDS:30}
+      rate-limited-seconds: ${AI_PROVIDER_RATE_LIMITED_SECONDS:60}   # 공급자 429 직후 대체 우선 시간
   db:
     # DB 파일 위치: 배포 VM에서는 DB_PATH 환경변수로 영구 디스크의 절대 경로를 반드시 지정 (미지정 시 시작 실패)
     # 로컬 기본값은 application-local.yml
