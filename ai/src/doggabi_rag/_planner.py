@@ -13,7 +13,7 @@ from .settings import load_settings
 from ._question import clarification
 
 
-PROMPT_VERSION = "jeongneung-grounded-v4.12-persona-sageuk"
+PROMPT_VERSION = "jeongneung-grounded-v4.13-persona-guards"
 DB, CORPUS, CATALOG = v3.DB, v3.CORPUS, v3.CATALOG
 SCHEMA = deepcopy(v3.SCHEMA)
 _requirement_schema = SCHEMA["properties"]["requirements"]["items"]
@@ -252,9 +252,10 @@ def create_engine():
     settings = load_settings()
     cache = EmbeddingCache(max_calls=1)
     pipeline = os.environ.get('RAG_PIPELINE', 'planned-v4')
-    if pipeline == 'compact-hybrid-v1':
+    if pipeline in {'compact-hybrid-v1', 'compact-lexical-v1'}:
         from ._compact import CompactAnswerEngine
-        engine = CompactAnswerEngine(cache, db_path=settings.index_path)
+        engine = CompactAnswerEngine(cache, db_path=settings.index_path,
+                                     lexical_only=pipeline == 'compact-lexical-v1')
     elif pipeline == 'planned-v4':
         engine = PlanningAnswerEngine(cache, db_path=settings.index_path)
     else:
