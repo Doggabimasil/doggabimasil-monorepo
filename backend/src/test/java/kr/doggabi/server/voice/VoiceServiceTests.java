@@ -24,7 +24,7 @@ class VoiceServiceTests {
 		}
 
 		@Override
-		public byte[] synthesize(String text, String voiceName) {
+		public byte[] synthesize(String text, String voiceName, String instructions) {
 			calls.incrementAndGet();
 			return new byte[]{'R', 'I', 'F', 'F'};
 		}
@@ -35,7 +35,7 @@ class VoiceServiceTests {
 	@Test
 	void dailyLimitResetsAtKstMidnightAndCacheDoesNotCount() {
 		CountingSynthesizer synth = new CountingSynthesizer();
-		VoiceService service = new VoiceService(synth, Map.of("JEONGNEUNG", "Kore"), 500, 100, 2, 8,
+		VoiceService service = new VoiceService(synth, Map.of("JEONGNEUNG", "Kore"), Map.of(), 500, 100, 2, 8,
 				Clock.fixed(NOON_KST, ZoneOffset.UTC));
 
 		service.speak("u1", "JEONGNEUNG", "하나");

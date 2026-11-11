@@ -44,6 +44,7 @@ public class VoiceService {
 
 	private final SpeechSynthesizer synthesizer;
 	private final Map<String, String> personaVoices;
+	private final Map<String, String> personaInstructions;
 	private final int maxChars;
 	private final int perMinute;
 	private final int perDay;
@@ -56,18 +57,20 @@ public class VoiceService {
 	@Autowired
 	public VoiceService(SpeechSynthesizer synthesizer,
 			@Value("${doggabi.voice.personas.jeongneung}") String jeongneungVoice,
+			@Value("${doggabi.voice.instructions.jeongneung:}") String jeongneungInstructions,
 			@Value("${doggabi.voice.max-chars}") int maxChars,
 			@Value("${doggabi.voice.per-minute}") int perMinute,
 			@Value("${doggabi.voice.per-day}") int perDay,
 			@Value("${doggabi.voice.cache-entries}") int cacheEntries) {
-		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice), maxChars, perMinute, perDay, cacheEntries,
-				Clock.systemUTC());
+		this(synthesizer, Map.of("JEONGNEUNG", jeongneungVoice), Map.of("JEONGNEUNG", jeongneungInstructions),
+				maxChars, perMinute, perDay, cacheEntries, Clock.systemUTC());
 	}
 
-	VoiceService(SpeechSynthesizer synthesizer, Map<String, String> personaVoices, int maxChars, int perMinute,
-			int perDay, int cacheEntries, Clock clock) {
+	VoiceService(SpeechSynthesizer synthesizer, Map<String, String> personaVoices, Map<String, String> personaInstructions,
+			int maxChars, int perMinute, int perDay, int cacheEntries, Clock clock) {
 		this.synthesizer = synthesizer;
 		this.personaVoices = personaVoices;
+		this.personaInstructions = personaInstructions;
 		this.maxChars = maxChars;
 		this.perMinute = perMinute;
 		this.perDay = perDay;
@@ -110,7 +113,7 @@ public class VoiceService {
 
 		byte[] wav;
 		try {
-			wav = synthesizer.synthesize(text, voiceName);
+			wav = synthesizer.synthesize(text, voiceName, personaInstructions.get(siteId));
 		} catch (SynthesisException e) {
 			throw switch (e.kind()) {
 				case TIMEOUT -> new ApiException(HttpStatus.GATEWAY_TIMEOUT, "VOICE_TIMEOUT",
