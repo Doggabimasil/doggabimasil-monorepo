@@ -108,6 +108,7 @@ def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False)
         return {
             "status": "retrieved",
             "mode": "lexical" if lexical_only else "hybrid",
+            "candidateDocumentIds": sorted({by_id[cid]['document_id'] for cid in scores}),
             "site_id": site_id,
             "question": question,
             "matches": matches,
