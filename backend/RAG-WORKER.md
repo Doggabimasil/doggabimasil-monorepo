@@ -76,17 +76,17 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 - AI_RAG_SUPPORTS_CONTEXT=false
 - RAG_INDEX_PATH / RAG_CORPUS_PATH / RAG_CATALOG_PATH / RAG_MANIFEST_PATH: 같은 버전 콘텐츠의 절대 경로
 - RAG_SITE_ID / RAG_STORY_ID / RAG_CONTENT_VERSION: 실제 API·manifest와 일치하는 장소·이야기·버전
-- GEMINI_API_KEY 또는 GEMINI_API_KEY_FILE: 서버 비밀설정. 앱·로그·Git에 값을 넣지 않음
+- OPENAI_API_KEY 또는 OPENAI_API_KEY_FILE: 기본 생성·임베딩 서버 비밀설정. 앱·로그·Git에 값을 넣지 않음
 
 ### 공급자 장애 대응
 
-- 기본 구성: 답변 생성은 OpenAI(`RAG_GENERATION_PROVIDER=openai`, `gpt-6-luna`)가 주 공급자이고 Gemini가 대체 공급자다. 질문 임베딩은 기존 색인 때문에 Gemini를 쓴다. 따라서 서버와 개발자 실행 환경 모두 OpenAI 키와 Gemini 키가 필요하다.
+- 기본 구성: 답변 생성은 OpenAI(`RAG_GENERATION_PROVIDER=openai`, `gpt-6-luna`), 임베딩은 OpenAI(`text-embedding-3-small`, 768차원)다. 기본 대체 공급자는 없다. 기존 Gemini 벡터는 `python -m doggabi_rag.reembed /absolute/package/directory`로 재생성한 뒤 사용한다.
 - 키 관리: OpenAI 키는 팀 프로젝트(doggabimasil)에서 **사람별·서버별로 따로** 발급한다. 키를 채팅·노션·저장소로 공유하지 않고, 유출되거나 그만 쓰면 그 키만 삭제한다. Gemini만으로 실행할 때는 `RAG_GENERATION_PROVIDER=gemini`를 명시한다.
-- `RAG_GENERATION_FALLBACK`: 주 공급자가 OpenAI이면 기본 `gemini`, Gemini이면 기본 `none`. 주 공급자(`RAG_GENERATION_PROVIDER`)와 다른 공급자여야 한다. 서버의 회로 차단기는 `AI_PROVIDER_PRIMARY`(미지정 시 `RAG_GENERATION_PROVIDER`)를 주 공급자로 본다. 지정하면 같은 질문의 15초 안에서 주 공급자가 429·5xx·시간 초과·연결 실패일 때만 대체 공급자로 1회 바꾼다. 같은 공급자 재시도는 하지 않으며 인증 오류·출력 검증 실패는 바꾸지 않는다. 대체 시도도 생성 시도로 월 한도에 포함한다.
+- `RAG_GENERATION_FALLBACK`: 기본 `none`. 명시적으로 다른 공급자를 선택할 때만 활성화한다. 주 공급자(`RAG_GENERATION_PROVIDER`)와 다른 공급자여야 한다. 서버의 회로 차단기는 `AI_PROVIDER_PRIMARY`(미지정 시 `RAG_GENERATION_PROVIDER`)를 주 공급자로 본다. 지정하면 같은 질문의 15초 안에서 주 공급자가 429·5xx·시간 초과·연결 실패일 때만 대체 공급자로 1회 바꾼다. 같은 공급자 재시도는 하지 않으며 인증 오류·출력 검증 실패는 바꾸지 않는다. 대체 시도도 생성 시도로 월 한도에 포함한다.
 - 주 공급자 대기 상한은 계획 3초·답변 8초이며 대체용으로 5초를 남긴다.
 - `RAG_GENERATION_ORDER`는 서버가 질문마다 넣는다. 주 공급자가 연속 장애(기본 3회)나 429를 내면 서버의 회로 차단기가 일정 시간(30초·429는 60초) `fallback-first`를 넘겨 대체 공급자를 먼저 쓴다. 직접 지정하지 않는다.
-- 질문 임베딩(Gemini)이 실패하면 hybrid 검색 경로는 같은 검수 색인의 BM25 순위로 이어 간다(`embeddingFallback: true`). 임베딩 대기 상한은 5초다.
-- 서버는 `AI_PROVIDER_QUESTIONS_PER_MINUTE`·`AI_PROVIDER_QUESTIONS_PER_DAY`로 전체 질문 접수를 제한한다(기본 6/분·200/일, 서버 1대 기준). 기본값은 2026-11-11에 확인한 무료 등급 답변 모델 한도(15 RPM·500 RPD)와 질문당 생성 최대 2회를 기준으로 정했으며, 유료 전환 등으로 한도가 바뀌면 환경변수로 조정한다.
+- 질문 임베딩이 실패하면 hybrid 검색 경로는 같은 검수 색인의 BM25 순위로 이어 간다(`embeddingFallback: true`). 임베딩 대기 상한은 5초다.
+- 서버는 `AI_PROVIDER_QUESTIONS_PER_MINUTE`·`AI_PROVIDER_QUESTIONS_PER_DAY`로 전체 질문 접수를 제한한다(기본 6/분·200/일, 서버 1대 기준). 이는 질문당 생성 최대 2회를 고려한 보수적인 서버 설정이며 OpenAI 계정의 실제 RPM·TPM·일 한도나 사용 가능한 잔액을 뜻하지 않는다. 계정 한도와 트래픽을 확인한 뒤 환경변수로 조정한다.
 
 ### 여러 장소 동시 제공
 

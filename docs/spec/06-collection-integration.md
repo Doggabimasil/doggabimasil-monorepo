@@ -2,7 +2,7 @@
 
 [기능 PRD](../prd/06-collection-integration.md) · [SPEC 작성 가이드](../guides/02-spec.md) · [기능별 개발 백로그](../planning/feature-backlog.md)
 
-상태: 초안 v0.2 · 2026-11-02 · 작성 지훈 (v0.1 입력·출력 표에 API·DB·상태 설계 제안 추가). **제안**으로 표시한 경로·필드·오류 코드·스키마는 관련 담당자와 연결 실험으로 확정하기 전까지 최종 명세가 아니다. 제품 동작·범위는 기능 PRD v1.1을 따른다.
+상태: v0.2 설계를 바탕으로 구현된 API·청취 계약 반영. 제품 동작·범위는 기능 PRD를 따른다. 4장의 API는 현재 서버 계약이며, 제안으로 남아 있는 DB 보관·운영 항목은 별도 합의 대상이다.
 
 ## 1. 용어
 
@@ -67,82 +67,100 @@ stateDiagram-v2
 
 장소 변경·대화 종료 확인은 6장 공통 상태 계약의 `contextChangeRequested`를 따른다. 수집 자격 또는 기존 수집이 있으면 저장·버림·취소, 둘 다 없고 AI 대화만 있으면 “아직 저장할 수 없어요”와 돌아가서 듣기·대화 버리기·취소를 보여 준다.
 
-## 4. API (제안)
+## 4. API 계약
 
-공통: `Authorization: Bearer <Firebase ID 토큰>`. 인증·이메일 인증·삭제 대기 판정은 연주의 공통 인증 판정을 그대로 사용한다. 경로 접두사 `/api/v1`은 서버 공통 규칙이 정해지면 따른다.
+공통 접두사는 `/api/v1`, 인증 헤더는 `Authorization: Bearer <Firebase ID 토큰>`이다. [회원 API 계약 v1](05-auth-database.md#회원-api-계약-v1)의 등록·이메일 인증·삭제 대기 판정을 사용한다. 오류는 회원·도감의 공통 flat 형식 `{code, message, retryable, retryAt}`이며 AI API의 `{requestId, error:{...}}` 포장과 구분한다. 전체 구현 계약과 저장 원자성은 [도감 API](../../backend/COLLECTION_API.md)를 따른다.
 
 ### 4.1 도감 목록 `GET /api/v1/collection`
 
-본인 수집만 반환한다. 장소명·이미지·소개는 예림의 공개 콘텐츠 조회 결과와 앱에서 합쳐 표시하고, 진행도는 `수집 수 / 공개 이야기 수`로 계산한다.
+첫 출시 이야기(stories.seq = 1)를 장소 순서(정릉 · 의릉 · 심우장)대로 모두 돌려주고, 내가 모은 칸만 `collected: true`다. 앱은 이 응답 하나로 도깨비불 칸 · 모은 이야기 카드 · 남은 곳 안내를 그린다.
 
 ```json
 {
-  "items": [
-    { "storyId": "jeongneung-01", "siteId": "jeongneung", "acquiredAt": "2026-11-20T14:03:11+09:00",
-      "summary": { "exists": true, "updatedAt": "2026-11-20T14:03:11+09:00" } }
+  "collectedCount": 1,
+  "totalCount": 3,
+  "slots": [
+    { "siteId": "JEONGNEUNG", "siteName": "정릉", "persona": "신덕왕후",
+      "storyId": "JEONGNEUNG-01", "storyTitle": "도성 밖으로 옮겨진 능",
+      "collected": true, "acquiredAt": "2026-11-04T05:12:00Z",
+      "summary": { "updatedAt": "2026-11-04T05:12:00Z" } },
+    { "siteId": "UIREUNG", "siteName": "의릉", "persona": "경종",
+      "storyId": "UIREUNG-01", "storyTitle": "위아래로 놓인 두 봉분",
+      "collected": false, "acquiredAt": null, "summary": null }
   ]
 }
 ```
 
 ### 4.2 도감 상세 `GET /api/v1/collection/{storyId}`
 
+내가 모은 이야기 하나. 모으지 않았거나, 다른 회원 것이거나, 없는 이야기면 모두 `404 COLL_NOT_FOUND`(존재 여부를 드러내지 않음). 요약이 없으면 `summary: null` → 앱은 “저장한 대화 요약이 없어요”.
+
 ```json
 {
-  "storyId": "jeongneung-01", "siteId": "jeongneung", "acquiredAt": "2026-11-20T14:03:11+09:00",
+  "siteId": "JEONGNEUNG", "siteName": "정릉", "persona": "신덕왕후",
+  "storyId": "JEONGNEUNG-01", "storyTitle": "도성 밖으로 옮겨진 능",
+  "acquiredAt": "2026-11-04T05:12:00Z",
   "summary": {
-    "text": "…", "updatedAt": "2026-11-20T14:03:11+09:00",
-    "sources": [ { "sourceId": "src-jn-003", "title": "…", "url": "https://…" } ]
+    "text": "옛 정릉의 병풍석은 광통교 복구에 쓰였어요.",
+    "updatedAt": "2026-11-04T05:12:00Z",
+    "sources": [ { "sourceId": "jn-001", "title": "서울 정릉", "url": "https://…" } ]
   }
 }
 ```
 
-요약이 없으면 `"summary": null`이고 앱은 “저장한 대화 요약이 없어요”를 보여 준다. 생성 호출은 하지 않는다. 다른 회원의 `storyId` 수집은 존재 여부를 드러내지 않도록 `404 COLL_NOT_FOUND`로 응답한다.
-
 ### 4.3 저장 `POST /api/v1/collection/saves`
+
+사용자가 「도감에 담기」를 눌렀을 때만 보낸다 (자동 저장 없음).
 
 ```json
 {
   "saveRequestId": "6f1c7f2e-…",
-  "storyId": "jeongneung-01",
+  "storyId": "JEONGNEUNG-01",
   "mode": "STORY_ONLY",
-  "summaryPreviewId": null,
-  "replaceConfirmed": false
+  "listening": { "durationMs": 1058720, "segments": [[0, 201640], [201640, 846976]] }
 }
 ```
 
-- `mode`: `STORY_ONLY` (기본) 또는 `WITH_SUMMARY`. `WITH_SUMMARY`일 때만 `summaryPreviewId` 필수.
-- `replaceConfirmed`: 기존 요약을 바꿀 때 사용자가 확인했으면 `true`.
+대화 요약도 남길 때 (사용자가 「대화 요약도 남기기」를 고르고 미리보기를 확인한 뒤):
 
-| 결과 | HTTP | `result` | 뜻 |
-|---|---|---|---|
-| 새 수집 | 201 | `CREATED` | 수집 생성. `WITH_SUMMARY`면 요약도 저장. 획득 팝업 대상 |
-| 기존 수집 | 200 | `ALREADY_COLLECTED` | 수집·획득일·기존 요약 변경 없음 (이야기만 재저장) |
-| 요약 처음 저장 | 200 | `SUMMARY_SAVED` | 기존 수집에 요약 추가. 재청취 불필요 |
-| 요약 교체 | 200 | `SUMMARY_REPLACED` | `replaceConfirmed: true`일 때만 |
-| 같은 요청 재전송 | 처음과 같음 | 처음과 같음 + `"replayed": true` | DB 변경 없이 처음 결과를 그대로 돌려줌 |
+```json
+{
+  "saveRequestId": "6f1c7f2e-…",
+  "storyId": "JEONGNEUNG-01",
+  "mode": "WITH_SUMMARY",
+  "summaryPreviewId": "10000000-0000-4000-8000-000000000004",
+  "replaceConfirmed": false,
+  "listening": { "durationMs": 1058720, "segments": [[0, 1058720]] }
+}
+```
 
-| 오류 | HTTP | 코드 | 앱 처리 |
-|---|---|---|---|
-| 인증 없음·만료 | 401 | `AUTH_REQUIRED` | 로그인 필요 상태로 이동 (초안 유지) |
-| 이메일 미인증·삭제 대기 | 403 | `AUTH_EMAIL_NOT_VERIFIED` / `AUTH_ACCOUNT_DELETING` | 연주 화면으로 안내 |
-| 청취 자격 없음 | 403 | `COLL_NOT_ELIGIBLE` | 잠김 상태로 되돌림 |
-| 이야기 없음 | 404 | `COLL_STORY_NOT_FOUND` | 오류 안내 · 목록 재조회 |
-| 교체 확인 필요 | 409 | `COLL_REPLACE_CONFIRM_REQUIRED` | 교체확인 화면 |
-| 같은 식별자·다른 내용 | 409 | `COLL_REQUEST_ID_REUSED` | 새 식별자로 다시 저장 (앱 버그로 기록) |
-| 미리보기 무효 (신고·만료·다른 회원·다른 이야기) | 410 | `COLL_PREVIEW_INVALID` | 미리보기 폐기 · 이야기만 저장 또는 명시적 새 생성 안내 |
-| 서버 오류 | 500 | `COLL_SAVE_FAILED` | 저장실패 · 같은 식별자로 재시도 |
+- `mode`를 빼면 STORY_ONLY. `saveRequestId`는 필수(최대 64자).
+- **재전송**: 같은 회원 · 같은 `saveRequestId` · 같은 내용이면 다시 반영하지 않고 처음 결과를 `replayed: true`로 돌려준다(HTTP 상태도 처음과 같음). 응답이 끊겨 결과를 모를 때, 두 번 눌렀을 때 쓴다. 같은 ID로 내용(이야기 · 모드 · 미리보기 · 교체 확인 · 청취 구간)을 바꾸면 `409 COLL_REQUEST_ID_REUSED`. 저장이 실패(4xx · 롤백)하면 기록하지 않으므로 같은 ID로 다시 시도할 수 있다.
+- **WITH_SUMMARY**: 앱은 요약 본문 · 출처를 보내지 않는다. 서버가 `summaryPreviewId`로 미리보기를 가져와 본인 · 이야기 · 세션 · 만료 · 신고 · 콘텐츠 버전을 검사하고, 같은 트랜잭션에서 청취 자격 · 교체 확인 · 도감 · 요약 · 재전송 기록을 쓴다. 저장 직전에 검증하므로 미리보기 조회가 성공했어도 저장 시점에 거절될 수 있다. 쓰기가 실패하면 미리보기는 소비되지 않는다.
+- 이미 요약이 있으면 `replaceConfirmed: true`일 때만 교체한다. 없거나 false면 409이고 기존 요약은 그대로다(사용자가 취소한 것과 같다).
+- STORY_ONLY는 기존 요약을 바꾸지 않는다. STORY_ONLY에 `summaryPreviewId`를 넣거나 WITH_SUMMARY에 빼면 400.
+- `listening`: 장소의 전체 이야기 묶음 길이와 **실제로 재생된 구간** [시작ms, 끝ms]. 정릉은 기본 해설 + 주제별 6편(총 1,058,720ms)을 음원 순서대로 이어 붙인 고정 타임라인이다. 각 음원의 `offsetMs`에 실제 청취 위치를 더해 전송한다. 음원별 오프셋·길이는 `backend/src/main/resources/collection/jeongneung-listening-bundle.json`을 따른다. 서버는 앱이 보낸 길이를 그대로 신뢰하지 않고 이 등록된 전체 길이와 일치하는지 검사한다. 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 구간을 합집합으로 합쳐(같은 구간을 여러 번 들어도 한 번) 고유 청취율을 계산하고, **80% 이상일 때만 처음 저장**한다(79%는 거절). 이미 모은 이야기는 `listening` 없이 재저장해도 `ALREADY_COLLECTED`.
 
-### 4.4 서버 저장 순서 (한 트랜잭션)
+응답:
 
-1. 인증 판정 (연주 공통) → UID.
-2. `save_requests`에 같은 `saveRequestId`가 있으면: 같은 UID·내용이면 저장된 결과를 `replayed: true`로 반환, 다르면 `COLL_REQUEST_ID_REUSED`.
-3. 기존 수집이 없으면 청취 자격 확인 → 없으면 `COLL_NOT_ELIGIBLE`.
-4. `WITH_SUMMARY`면 미리보기 검증 (민섭 계약: 본인·같은 이야기·만료 전·신고 접수된 답변 미포함) → 실패 시 `COLL_PREVIEW_INVALID`.
-5. 기존 요약이 있고 `replaceConfirmed`가 아니면 `COLL_REPLACE_CONFIRM_REQUIRED`.
-6. `collection` 삽입 (`ON CONFLICT DO NOTHING`, 획득일은 최초 값 유지) · 요약 삽입 또는 교체.
-7. `save_requests`에 결과 기록 → 커밋.
+```json
+{ "result": "CREATED", "storyId": "JEONGNEUNG-01", "siteId": "JEONGNEUNG",
+  "acquiredAt": "2026-11-04T05:12:00Z", "summary": "SAVED", "replayed": false }
+```
 
-SQLite에서는 `BEGIN IMMEDIATE`로 쓰기 잠금을 먼저 잡아 4번 검증과 신고 접수가 엇갈리지 않게 한다. 신고 접수도 같은 DB에서 쓰기 트랜잭션으로 처리한다는 전제다 (민섭·연주 합의 필요).
+`summary`: `NONE`(요약 안 바꿈) · `SAVED`(처음 저장) · `REPLACED`(교체).
+
+| HTTP | result / code | 앱 처리 |
+|---|---|---|
+| 201 | `CREATED` | 획득 팝업 (도깨비불 켜짐). `replayed: true`이고 이 요청으로 이미 팝업을 띄웠으면 다시 띄우지 않는다 |
+| 200 | `ALREADY_COLLECTED` | 팝업 없음. 획득일 유지. `summary`가 SAVED/REPLACED면 요약만 저장됨 |
+| 403 | `COLL_NOT_ELIGIBLE` | 처음 저장인데 청취 기록 없음·고유 청취율 80% 미만 → 저장 버튼 잠금 |
+| 409 | `COLL_REPLACE_CONFIRM_REQUIRED` | 「기존 요약을 바꿀까요?」 → 바꾸기: `replaceConfirmed: true`로 다시 / 취소: 저장 안 함 (기존 유지) |
+| 409 | `COLL_REQUEST_ID_REUSED` | 같은 ID로 다른 내용. 새 저장이면 새 ID |
+| 410 | `COLL_PREVIEW_INVALID` | 만료 · 신고 접수 · 세션 종료 · 남의 미리보기. 미리보기를 버리고 「이야기만 저장」 또는 사용자가 고르는 새 요약 생성 (자동 재생성 없음) |
+| 400 | `REQUEST_INVALID` | 본문 확인 (saveRequestId·storyId 누락, 모르는 mode, 모드와 맞지 않는 summaryPreviewId, 길이를 넘거나 거꾸로 된 청취 구간) |
+| 404 | `COLL_STORY_NOT_FOUND` | 목록 다시 불러오기 |
+| 401 / 403 | `AUTH_*` | 공통 인증 처리 (AUTH_API.md) |
 
 ## 5. DB (제안 · 연주 공통 스키마와 합의)
 
@@ -242,7 +260,7 @@ Figma 지훈 파트(8:159, 8:457, 8:677)는 위 기준으로 수정한다: 필�
 | 현장 확인과 위치 거부 | MAP-S1-03대로 위치 거부 시 해설이 잠기면 수집도 불가가 맞는지 (기획안 “수동 시작”과 표현 차이) | 예림·민섭 |
 | 미리보기 계약 | `previewId` 만료 시간, 포함 답변 ID 목록, 신고와 저장의 순서 보장 | 민섭 |
 | 스키마 | `chat_summaries`를 이야기 기준 1개로 바꾸는 것, `save_requests` 추가와 보관 기간 | 연주 |
-| 경로·오류 형식 | `/api/v1` 접두사와 오류 응답 공통 형식 | 연주·민섭 |
+| 경로·오류 형식 | 4장의 `/api/v1`·회원/도감 flat 오류 형식으로 확정. AI 오류 포장은 별도 | 연주·민섭 |
 
 
 ## 장소 전체 이야기 청취 계약 (2026-11-09)

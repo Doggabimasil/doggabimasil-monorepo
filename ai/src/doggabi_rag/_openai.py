@@ -76,7 +76,7 @@ def normalize(data):
             'modelVersion': selected_model(), 'usageMetadata': {'totalTokenCount': tokens}}
 
 
-def exchange(body, key, deadline, connect, event=None):
+def exchange(body, key, deadline, connect, event=None, *, endpoint="/v1/responses"):
     """Reuse TLS only within one worker request, with no retry and a shared deadline."""
     global _connection
     def remaining():
@@ -94,7 +94,7 @@ def exchange(body, key, deadline, connect, event=None):
                 connect(_connection, deadline)
         _connection.sock.settimeout(remaining())
         with phase(event, 'send'):
-            _connection.request('POST', '/v1/responses', body=body, headers={
+            _connection.request('POST', endpoint, body=body, headers={
                 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
         wire = _connection.sock
         wire.settimeout(remaining())
@@ -122,3 +122,28 @@ def exchange(body, key, deadline, connect, event=None):
     except BaseException:
         reset()
         raise
+
+
+EMBED_MODEL = "text-embedding-3-small"
+
+def embedding_body(text):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Expected nonempty embedding text")
+    body = json.dumps({"model": EMBED_MODEL, "input": text, "dimensions": 768,
+                       "encoding_format": "float"}, ensure_ascii=False, allow_nan=False).encode()
+    if len(body) > 256 * 1024:
+        raise ValueError("Embedding payload exceeds transport limit")
+    return body
+
+def normalize_embedding(data):
+    from ._index import pack_vector
+    if not isinstance(data, dict) or data.get("model") != EMBED_MODEL:
+        raise ValueError("Unexpected embedding model")
+    rows = data.get("data")
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict) or rows[0].get("index") != 0:
+        raise ValueError("Expected one embedding")
+    values = rows[0].get("embedding")
+    pack_vector(values)
+    usage = data.get("usage", {})
+    return {"embedding": {"values": values}, "modelVersion": EMBED_MODEL,
+            "usageMetadata": {"totalTokenCount": usage.get("total_tokens") if isinstance(usage, dict) else None}}

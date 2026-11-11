@@ -10,7 +10,7 @@
   },
   "sha256": {
     "corpus.json": "5d3b2dbe3d21d044b69a31a8ce9def8f3e89da1fbf032f452cc5c6a2c00ffb13",
-    "index.sqlite3": "34f7b87888d801be17dd18c73c2e401e6e71bfc3c71f835bdc9784df677a10ea",
+    "index.sqlite3": "d61c83e3f77e0d594a5c0ac88ee2ac723cfe6e6bea78a341a202e39dd61f6c9e",
     "catalog.json": "90aae4ba1814f27c6a3ed1e6fdc943608f62f16a4486d58a961d87e287945ce9",
     "manifest.json": "bde71740effa97383fd54d26770dee12cb1ec8fb99178865d4d8457a32e994f6"
   },
@@ -40,7 +40,7 @@
     "internalDevelopmentOverrideRequired": true,
     "backendExperimentalModeRequired": true,
     "executionScope": "local_experiment_only",
-    "embeddingModel": "gemini-embedding-2",
+    "embeddingModel": "text-embedding-3-small",
     "dimensions": 768,
     "retrievalTopK": 4,
     "deadlineSeconds": 15
@@ -69,13 +69,13 @@
       "document/source/chunk/anchor IDs",
       "knowledge bodies and constraints",
       "claim/evidence mappings",
-      "all vector bytes",
       "review dates and false production/rights approvals"
     ],
     "changed": [
       "canonical collection story mapping",
       "content/index/embed version metadata only",
-      "packaging metadata and SQLite vacuum"
+      "packaging metadata and SQLite vacuum",
+      "OpenAI 768-dimensional document vectors and embedding model"
     ]
   },
   "verification": {
@@ -85,9 +85,10 @@
     "foreignKeyViolations": 0,
     "eligibleChunks": 37,
     "readOnlyTop4Returned": 4,
-    "sourceSemanticRecordsAndVectorsUnchanged": true,
-    "liveModelCalls": 0,
-    "credentialsAccessed": false,
-    "qualityEvaluationPerformed": false
+    "sourceSemanticRecordsAndVectorsUnchanged": false,
+    "liveModelCalls": 1,
+    "credentialsAccessed": true,
+    "qualityEvaluationPerformed": false,
+    "documentVectorsRebuilt": 37
   }
 }

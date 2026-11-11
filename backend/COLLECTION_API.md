@@ -111,7 +111,7 @@
 - `chat_summaries`에 저장하는 값: `summary`=미리보기 본문, `source_ids`=manifest **sourceId** 배열(chunkId 아님), `sources_json`=출처 전체 스냅샷, `preview_id`=미리보기 ID. 상세 조회는 스냅샷의 제목 · 원문 링크를 보여 준다.
 - `collection_save_requests`는 요청 내용의 SHA-256 해시와 결과(result · summary · acquiredAt)만 남긴다. 청취 구간 · 요약 원문은 넣지 않는다.
 - 도감 칸은 `stories.seq = 1`인 이야기다. 이야기 콘텐츠는 해설 담당의 콘텐츠 반영 경로로 들어오며, 그 전에는 목록이 0칸이다.
-- 로컬 실행(`./gradlew bootRun`, local 프로필)에서만 `CollectionLocalSeed`가 임시 이야기 3개(`JEONGNEUNG-01` · `UIREUNG-01` · `SIMWOOJANG-01`)를 `INSERT OR IGNORE`로 넣는다. 운영·테스트 DB에는 넣지 않는다. 실제 이야기와 ID가 정해지면 이 임시값을 맞추거나 지운다.
+- 로컬 실행(`./gradlew bootRun`, local 프로필)에서만 `CollectionLocalSeed`가 첫 출시 식별자 3개(`JEONGNEUNG-01` · `UIREUNG-01` · `SIMWOOJANG-01`)를 등록한다. 정릉은 jar에 포함한 검수 대본을 사용하며, 의릉·심우장은 완성 대본 반영 전까지 script가 빈 문자열이다. 운영에는 자동 등록하지 않는다. 기존 작성 콘텐츠는 보존하고, 이전 시드와 모든 필드가 일치하는 임시 대본만 갱신한다.
 
 ## 요약 저장 계약
 

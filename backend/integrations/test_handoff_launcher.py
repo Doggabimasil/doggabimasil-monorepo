@@ -27,6 +27,9 @@ class HandoffLauncherTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "checkout"
         self.root.mkdir()
+        narration = self.root / "backend/src/main/resources/narration/jeongneung_01.txt"
+        narration.parent.mkdir(parents=True)
+        narration.write_text("검수된 정릉 대본", encoding="utf-8")
         (self.root / ".git").write_text("gitdir: fixture")
         folder = self.root / "ai/content/jeongneung"
         folder.mkdir(parents=True)
@@ -111,7 +114,7 @@ class HandoffLauncherTests(unittest.TestCase):
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
                 conn.execute("INSERT INTO stories VALUES(?,?,?,?,?)",(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
             database.chmod(0o600)
-            launcher.prepare_story(state,self.info)
+            launcher.prepare_story(state,self.info,self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 row=conn.execute("SELECT story_id,site_id,seq,title,script FROM stories").fetchone()
                 self.assertEqual(row,(launcher.CANONICAL_STORY,launcher.SITE,1,"existing title","existing script"))
@@ -124,20 +127,41 @@ class HandoffLauncherTests(unittest.TestCase):
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
             database.chmod(0o600)
-            launcher.prepare_story(state,self.info)
+            launcher.prepare_story(state,self.info,self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT story_id,site_id,seq FROM stories").fetchone(),(launcher.CANONICAL_STORY,launcher.SITE,1))
+                self.assertEqual(conn.execute("SELECT script FROM stories").fetchone()[0], "검수된 정릉 대본")
+                conn.execute("UPDATE stories SET script='대본 준비 중 (로컬 임시)'")
+            launcher.prepare_story(state,self.info,self.root)
+            with closing(sqlite3.connect(database)) as conn, conn:
+                self.assertEqual(conn.execute("SELECT script FROM stories").fetchone()[0], "검수된 정릉 대본")
                 conn.execute("UPDATE stories SET site_id='UIREUNG'")
             before=database.read_bytes()
-            with self.assertRaises(launcher.HandoffError):launcher.prepare_story(state,self.info)
+            with self.assertRaises(launcher.HandoffError):launcher.prepare_story(state,self.info,self.root)
             self.assertEqual(database.read_bytes(),before)
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("DELETE FROM stories")
                 conn.execute("INSERT INTO stories VALUES('existing-first-release','JEONGNEUNG',1,'owned title','owned script')")
             before=database.read_bytes()
             with self.assertRaisesRegex(launcher.HandoffError,"sequence is already occupied"):
-                launcher.prepare_story(state,self.info)
+                launcher.prepare_story(state,self.info,self.root)
             self.assertEqual(database.read_bytes(),before)
+
+    def test_missing_or_empty_reviewed_narration_does_not_mutate_database(self):
+        self.use_story(launcher.CANONICAL_STORY)
+        with launcher.private_state(self.root,self.info) as (state,_):
+            database=state/"handoff.db"
+            with closing(sqlite3.connect(database)) as conn, conn:
+                conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT,UNIQUE(site_id,seq))")
+            database.chmod(0o600)
+            narration=self.root/"backend/src/main/resources/narration/jeongneung_01.txt"
+            before=database.read_bytes()
+            for contents in ("", None):
+                if contents is None:narration.unlink()
+                else:narration.write_text(contents,encoding="utf-8")
+                with self.subTest(contents=contents),self.assertRaises(launcher.HandoffError):
+                    launcher.prepare_story(state,self.info,self.root)
+                self.assertEqual(database.read_bytes(),before)
 
     def test_content_escape_and_symlinks_are_rejected(self):
         self.info["files"]["index"] = "../index.sqlite3"
@@ -152,16 +176,23 @@ class HandoffLauncherTests(unittest.TestCase):
             launcher.content(self.root)
 
     def test_missing_or_duplicate_credentials_fail_without_echo(self):
-        for env in ({}, {"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key, "GEMINI_API_KEY_FILE": "/unused"}):
+        for env in ({}, {"OPENAI_API_KEY": OPENAI, "OPENAI_API_KEY_FILE": "/unused"}):
             with self.assertRaises(launcher.HandoffError) as caught:
                 launcher.credentials(env)
             self.assertNotIn(self.fake_key, str(caught.exception))
-        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI})
 
     def test_openai_is_the_default_generator_and_gemini_only_is_explicit(self):
         with self.assertRaises(launcher.HandoffError):
             launcher.credentials({"GEMINI_API_KEY": self.fake_key})
-        launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_GENERATION_PROVIDER": "gemini"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"GEMINI_API_KEY": self.fake_key, "RAG_GENERATION_PROVIDER": "gemini"})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
+                              "RAG_GENERATION_PROVIDER": "gemini"})
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini"})
+        launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY": self.fake_key,
+                              "RAG_GENERATION_FALLBACK": "gemini"})
         with self.assertRaises(launcher.HandoffError):
             launcher.credentials({"GEMINI_API_KEY": self.fake_key, "OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "openai"})
 
@@ -183,22 +214,33 @@ class HandoffLauncherTests(unittest.TestCase):
         key.write_text("not read by launcher")
         key.chmod(0o600)
         with patch.object(Path, "read_text", side_effect=AssertionError("key contents must not be read")):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o644)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         key.chmod(0o600)
         with patch.object(launcher.os, "getuid", return_value=os.getuid() + 1):
             with self.assertRaises(launcher.HandoffError):
-                launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key)})
+                launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key)})
         alias = Path(self.temp.name) / "key-link"
         alias.symlink_to(key)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(alias)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(alias)})
         key_in_repo = self.root / "fixture.key"
         key_in_repo.write_text("fixture");key_in_repo.chmod(0o600)
         with self.assertRaises(launcher.HandoffError):
-            launcher.credentials({"OPENAI_API_KEY": OPENAI, "GEMINI_API_KEY_FILE": str(key_in_repo)})
+            launcher.credentials({"OPENAI_API_KEY": OPENAI, "RAG_GENERATION_FALLBACK": "gemini", "GEMINI_API_KEY_FILE": str(key_in_repo)})
+
+    def test_openai_file_is_required_and_checked_without_reading_contents(self):
+        key = Path(self.temp.name) / "openai.env"
+        key.write_text("not read by launcher")
+        key.chmod(0o600)
+        env = {"OPENAI_API_KEY_FILE": str(key)}
+        with patch.object(Path, "read_text", side_effect=AssertionError("must not read credentials")):
+            launcher.credentials(env)
+        key.chmod(0o644)
+        with self.assertRaises(launcher.HandoffError):
+            launcher.credentials(env)
 
     def test_saved_token_and_hmac_are_reused_with_owner_only_permissions(self):
         with launcher.private_state(self.root, self.info) as (state, first):
@@ -271,12 +313,12 @@ class HandoffLauncherTests(unittest.TestCase):
             with closing(sqlite3.connect(database)) as conn, conn:
                 conn.execute("CREATE TABLE stories(story_id TEXT PRIMARY KEY,site_id TEXT,seq INTEGER,title TEXT,script TEXT)")
             database.chmod(0o600)
-            launcher.prepare_story(state, self.info);launcher.prepare_story(state, self.info)
+            launcher.prepare_story(state, self.info, self.root);launcher.prepare_story(state, self.info, self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT COUNT(*) FROM stories").fetchone()[0], 1)
                 conn.execute("UPDATE stories SET title='existing conflicting title'")
             with self.assertRaises(launcher.HandoffError):
-                launcher.prepare_story(state, self.info)
+                launcher.prepare_story(state, self.info, self.root)
             with closing(sqlite3.connect(database)) as conn, conn:
                 self.assertEqual(conn.execute("SELECT title FROM stories").fetchone()[0], "existing conflicting title")
 

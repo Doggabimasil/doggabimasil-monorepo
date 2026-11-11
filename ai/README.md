@@ -7,9 +7,9 @@
 | 항목 | 값 |
 |---|---|
 | 지원 범위 | worker 1개당 장소 1곳(`RAG_SITE_ID`: `JEONGNEUNG`·`UIREUNG`·`SIMWOOJANG`)과 이야기 1개. 장소별 인물 말투는 `src/doggabi_rag/_site_profile.py` |
-| 프롬프트 | `jeongneung-grounded-v4.13-persona-guards` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
-| 생성 | 주 공급자 OpenAI `gpt-6-luna`, 대체 Gemini `gemini-3.5-flash-lite`(장애 시 1회). 질문 정리 1회 + 답변 최대 1회, temperature 0 |
-| 검색 | `gemini-embedding-2`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
+| 프롬프트 | `jeongneung-grounded-v4.14-sentence-grounding` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
+| 생성 | 기본 OpenAI `gpt-6-luna`, 대체 공급자는 기본 비활성(명시적 설정 시 장애에 한해 1회). 질문 정리 1회 + 답변 최대 1회, temperature 0 |
+| 검색 | `text-embedding-3-small`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
 | 질의 형식 | `task: question answering \| query: …` |
 | 기한 | 서버가 보낸 마감 시각과 전체 15초 중 빠른 시각 |
 | 출력 | 최대 3문장, 근거 ID, 상태, 실제 호출 사용량 |
@@ -56,7 +56,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install .
 ```
 
-패키지 설치 뒤 서버의 환경변수로 [.env.example](.env.example)의 항목을 설정한다. Python과 Spring이 `.env` 파일을 자동으로 읽는 구성은 아니다. 실제 값은 서버의 비밀설정·프로세스 환경으로 전달한다. 키를 셸 명령 인자·Git·앱 설정에 넣지 않는다. 파일로 키를 주입하면 모든 Git 저장소 밖의 일반 파일이어야 하며 서비스 사용자 소유·권한 0600·비심볼릭 링크 조건을 충족해야 한다. 파일 대신 `GEMINI_API_KEY` 직접 주입도 지원한다.
+패키지 설치 뒤 서버의 환경변수로 [.env.example](.env.example)의 항목을 설정한다. Python과 Spring이 `.env` 파일을 자동으로 읽는 구성은 아니다. 실제 값은 서버의 비밀설정·프로세스 환경으로 전달한다. 키를 셸 명령 인자·Git·앱 설정에 넣지 않는다. 파일로 키를 주입하면 모든 Git 저장소 밖의 일반 파일이어야 하며 서비스 사용자 소유·권한 0600·비심볼릭 링크 조건을 충족해야 한다. 파일 대신 `OPENAI_API_KEY` 직접 주입도 지원한다. 기본 생성·임베딩은 OpenAI이며 Gemini 대체 공급자는 명시적으로 설정할 때만 사용한다. 문서 인덱스도 같은 모델의 768차원 벡터로 재생성해야 한다. 검수 패키지는 `python -m doggabi_rag.reembed /absolute/package/directory`로 재생성한다. 이 명령은 외부 OpenAI 키를 사용하며 본문·근거 ID·공개 승인은 보존하고 벡터·모델·해시를 갱신한다.
 
 필수 데이터는 읽기 전용 SQLite 색인, corpus JSON, 검수 catalog JSON, API용 evidence manifest JSON이다. 경로·버전·장소·이야기 ID를 명시한다. 운영 연결에는 실제 DB의 이야기 ID를 쓰며 합성 이야기로 대체하지 않는다. 내부 연결 패키지도 도감과 같은 `JEONGNEUNG-01`을 사용한다. 명시적인 내부 개발 모드와 별도 DB에서 해당 이야기 행을 검증해 연결하며, 같은 ID를 쓴다는 이유로 콘텐츠 공개·권리 승인이 부여되지 않는다. 개인 컴퓨터 경로를 코드에 고정하지 않는다. 같은 manifest를 Python과 Spring에 지정한다. 색인의 본문·전승 분류·답변 제한·주장 연결도 corpus와 대조한다.
 

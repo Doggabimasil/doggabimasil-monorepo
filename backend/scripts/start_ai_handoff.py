@@ -174,35 +174,29 @@ def credentials(environ):
     provider = environ.get('RAG_GENERATION_PROVIDER', 'openai')
     if provider not in ('gemini', 'openai'):
         raise HandoffError('Unsupported generation provider.')
-    fallback = environ.get('RAG_GENERATION_FALLBACK', 'gemini' if provider == 'openai' else 'none')
+    fallback = environ.get('RAG_GENERATION_FALLBACK', 'none')
     if fallback not in ('none', 'gemini', 'openai') or fallback == provider:
         raise HandoffError('The generation fallback must be none or a different provider.')
-    direct, filename = environ.get("GEMINI_API_KEY"), environ.get("GEMINI_API_KEY_FILE")
+    # Query/document embeddings always use OpenAI, even with a Gemini generator.
+    _credential(environ, 'OPENAI_API_KEY', r'sk-[A-Za-z0-9_-]{30,4000}')
+    if 'gemini' in (provider, fallback):
+        _credential(environ, 'GEMINI_API_KEY', r'(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}')
+
+
+def _credential(environ, name, pattern):
+    direct, filename = environ.get(name), environ.get(name + '_FILE')
     if bool(direct) == bool(filename):
-        raise HandoffError("Set exactly one server environment variable: GEMINI_API_KEY or GEMINI_API_KEY_FILE.")
-    if direct and not re.fullmatch(r"(?:AQ\.|AIza)[A-Za-z0-9._-]{10,4000}", direct):
-        raise HandoffError("The server GEMINI_API_KEY format is invalid.")
+        raise HandoffError('Set exactly one credential source: ' + name + ' or ' + name + '_FILE.')
+    if direct and not re.fullmatch(pattern, direct):
+        raise HandoffError('Invalid ' + name + ' format.')
     if filename:
         path = Path(filename)
         if not path.is_absolute() or not path.exists():
-            raise HandoffError("GEMINI_API_KEY_FILE must identify an existing absolute file.")
+            raise HandoffError(name + '_FILE must identify an existing absolute file.')
         _private_file(path)
-        if any((parent / ".git").exists() for parent in path.resolve().parents):
-            raise HandoffError("GEMINI_API_KEY_FILE must be outside every Git checkout.")
-        # The provider alone reads key-file contents when an actual question is sent.
-    if 'openai' in (provider, fallback):
-        direct, filename = environ.get('OPENAI_API_KEY'), environ.get('OPENAI_API_KEY_FILE')
-        if bool(direct) == bool(filename):
-            raise HandoffError('Set exactly one OpenAI credential source.')
-        if direct and not re.fullmatch(r'sk-[A-Za-z0-9_-]{30,4000}', direct):
-            raise HandoffError('Invalid OpenAI credential format.')
-        if filename:
-            path = Path(filename)
-            if not path.is_absolute() or not path.exists():
-                raise HandoffError('OpenAI credential file must be an existing absolute file.')
-            _private_file(path)
-            if any((parent / '.git').exists() for parent in path.resolve().parents):
-                raise HandoffError('OpenAI credential file must be outside Git checkouts.')
+        if any((parent / '.git').exists() for parent in path.resolve().parents):
+            raise HandoffError(name + '_FILE must be outside every Git checkout.')
+        # Only the provider reads the file contents on an actual model request.
 
 
 def validate_settings(root, info, files, environ):
@@ -356,11 +350,19 @@ def wait_ready(process, port, token, timeout=45):
     raise HandoffError("Loopback server readiness timed out; inspect private server.log.")
 
 
-def prepare_story(state, info):
+def prepare_story(state, info, root=ROOT):
     """Prepare only the package's identity in its private DB; never rename/overwrite stories."""
     site, story = story_identity(info)
     canonical = story == CANONICAL_STORY
-    expected = ((story, site, 1, "도성 밖으로 옮겨진 능", "대본 준비 중 (로컬 임시)")
+    script = ""
+    if canonical:
+        try:
+            script = (root / "backend/src/main/resources/narration/jeongneung_01.txt").read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError):
+            raise HandoffError("The reviewed Jeongneung narration resource could not be read.") from None
+        if not script:
+            raise HandoffError("The reviewed Jeongneung narration resource is empty.")
+    expected = ((story, site, 1, "도성 밖으로 옮겨진 능", script)
                 if canonical else (story, site, 998, STORY_ROW[3], STORY_ROW[4]))
     database = state / "handoff.db"
     _private_file(database)
@@ -374,6 +376,9 @@ def prepare_story(state, info):
                 compatible = found[:3] == expected[:3] if canonical else found == expected
                 if not compatible:
                     raise HandoffError("The package story conflicts with an existing row; nothing was overwritten.")
+                # Only the exact old local seed is ours to migrate; preserve authored content.
+                if canonical and found[3:] == (expected[3], "대본 준비 중 (로컬 임시)"):
+                    connection.execute("UPDATE stories SET script=? WHERE story_id=?", (script, story))
                 return
             occupied = connection.execute("SELECT story_id FROM stories WHERE site_id=? AND seq=?", expected[1:3]).fetchone()
             if occupied is not None:

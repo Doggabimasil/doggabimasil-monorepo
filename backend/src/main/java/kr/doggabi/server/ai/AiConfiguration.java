@@ -82,14 +82,18 @@ class AiConfiguration {
         return new AiEvidenceCatalog(manifest,demo(env) || integration(env));
     }
     @Bean AiPresencePolicy aiPresencePolicy(Environment env,JsonMapper mapper) throws java.io.IOException {
-        if(demo(env) || integration(env)) {
-            if(demo(env)) guardDemo(env);
+        boolean internalIntegration=integration(env);
+        if(demo(env)) {
+            guardDemo(env);
             return new AiPresencePolicy(mapper.readTree("""
                 {"approved":true,"maxAgeSeconds":30,"maxAccuracyMeters":50,"maxFutureSkewSeconds":5,
                  "sites":{"JEONGNEUNG":[{"latitude":37.0,"longitude":127.0,"radiusMeters":150}]}}
                 """));
         }
-        return new AiPresencePolicy(readOptional(env,"doggabi.ai.presence.config",mapper));
+        JsonNode presence=readOptional(env,"doggabi.ai.presence.config",mapper);
+        if(internalIntegration && presence==null)
+            throw new IllegalStateException("AI integration requires an explicit presence configuration");
+        return new AiPresencePolicy(presence);
     }
     /** Server-wide limits sized below the shared provider quota; per-member limits stay in AiSettings. */
     @Bean AiProviderGuard aiProviderGuard(Environment env,Clock clock) {

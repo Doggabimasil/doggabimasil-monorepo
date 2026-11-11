@@ -81,7 +81,7 @@ class AnswerEngine:
     def embed(self, formatted):
         return post(EMBED_MODEL, "embedContent", {"model": "models/" + EMBED_MODEL,
                     "content": {"parts": [{"text": formatted}]}, "outputDimensionality": 768},
-                    self._key(), timeout_seconds=min(EMBEDDING_TIMEOUT_SECONDS, self._remaining()))
+                    None, timeout_seconds=min(EMBEDDING_TIMEOUT_SECONDS, self._remaining()))
 
     def _generate(self, payload, remaining):
         return post(ANSWER_MODEL, "generateContent", payload, self._key(), timeout_seconds=remaining)

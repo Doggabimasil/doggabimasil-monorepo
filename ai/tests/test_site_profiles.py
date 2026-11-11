@@ -14,7 +14,7 @@ from doggabi_rag import _site_profile, settings as rag_settings
 JEONGNEUNG_PROMPTS = {
     'contract': '8099089680c6b82e106c9fa9281f11c08bcfdf4cd0cde142cd22ada76536d604',
     'compact': 'f38e13d6771e1737579b99e898278e7fc569d90430de8e8e5016932ee34db573',
-    'planner': '688324847f041603f8f23d228aaff2245448f6a5726fa66f67a250c6029941f7',
+    'planner': '2793f7b8420a90c2f0da2e93d16615036c19fae1c99bce44f61a2a39275075fb',
     'plan': 'b3c9de2e8480718e0c86723597f72d804d6f269595a4b44682d3e46c9ca9a970',
 }
 JEONGNEUNG_WORDS = ('정릉', '신덕왕후', '태조', '태종', '이옵니다', '사옵니다')
