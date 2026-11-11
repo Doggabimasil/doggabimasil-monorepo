@@ -94,8 +94,8 @@ class AiConfiguration {
     /** Server-wide limits sized below the shared provider quota; per-member limits stay in AiSettings. */
     @Bean AiProviderGuard aiProviderGuard(Environment env,Clock clock) {
         return new AiProviderGuard(env.getProperty("doggabi.ai.provider.primary","gemini"),
-                new AiProviderGuard.Limits(env.getProperty("doggabi.ai.provider.questions-per-minute",Integer.class,10),
-                        env.getProperty("doggabi.ai.provider.questions-per-day",Integer.class,400),
+                new AiProviderGuard.Limits(env.getProperty("doggabi.ai.provider.questions-per-minute",Integer.class,6),
+                        env.getProperty("doggabi.ai.provider.questions-per-day",Integer.class,200),
                         env.getProperty("doggabi.ai.provider.failure-threshold",Integer.class,3),
                         java.time.Duration.ofSeconds(env.getProperty("doggabi.ai.provider.open-seconds",Integer.class,30)),
                         java.time.Duration.ofSeconds(env.getProperty("doggabi.ai.provider.rate-limited-seconds",Integer.class,60))),

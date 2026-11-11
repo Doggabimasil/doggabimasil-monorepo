@@ -84,7 +84,7 @@ UID·로그인 토큰·위치는 전달하지 않는다. recentTurns는 서버�
 - 주 공급자 대기 상한은 계획 3초·답변 8초이며 대체용으로 5초를 남긴다.
 - `RAG_GENERATION_ORDER`는 서버가 질문마다 넣는다. 주 공급자가 연속 장애(기본 3회)나 429를 내면 서버의 회로 차단기가 일정 시간(30초·429는 60초) `fallback-first`를 넘겨 대체 공급자를 먼저 쓴다. 직접 지정하지 않는다.
 - 질문 임베딩(Gemini)이 실패하면 hybrid 검색 경로는 같은 검수 색인의 BM25 순위로 이어 간다(`embeddingFallback: true`). 임베딩 대기 상한은 5초다.
-- 서버는 `AI_PROVIDER_QUESTIONS_PER_MINUTE`·`AI_PROVIDER_QUESTIONS_PER_DAY`로 전체 질문 접수를 제한한다(기본 10/분·400/일, 서버 1대 기준).
+- 서버는 `AI_PROVIDER_QUESTIONS_PER_MINUTE`·`AI_PROVIDER_QUESTIONS_PER_DAY`로 전체 질문 접수를 제한한다(기본 6/분·200/일, 서버 1대 기준). 기본값은 2026-11-11에 확인한 무료 등급 답변 모델 한도(15 RPM·500 RPD)와 질문당 생성 최대 2회를 기준으로 정했으며, 유료 전환 등으로 한도가 바뀌면 환경변수로 조정한다.
 
 ### 여러 장소 동시 제공
 
