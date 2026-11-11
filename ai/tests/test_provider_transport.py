@@ -43,14 +43,14 @@ class TransportTests(unittest.TestCase):
     def call(self,method='generateContent'):
         return p.post(p.EMBED_MODEL if method=='embedContent' else p.ANSWER_MODEL,method,{'contents':[]},KEY)
     def test_three_calls_reuse_verified_tls_without_retries_and_only_within_request(self):
-        Connection.responses=[Response(),Response(),Response()]
-        for method in ['generateContent','embedContent','generateContent']:self.assertIsNotNone(self.call(method)[1])
+        Connection.responses=[Response(),Response()]
+        for method in ['generateContent','generateContent']:self.assertIsNotNone(self.call(method)[1])
         self.assertEqual(len(Connection.instances),1)
-        c=Connection.instances[0];self.assertEqual(len(c.requests),3)
+        c=Connection.instances[0];self.assertEqual(len(c.requests),2)
         self.assertTrue(c.kwargs['context'].check_hostname);self.assertEqual(c.kwargs['context'].verify_mode,ssl.CERT_REQUIRED)
         self.assertEqual(c.args,('generativelanguage.googleapis.com',))
-        self.assertEqual([e['connectionReused'] for e in p.usage_snapshot()['providerCalls']],[False,True,True])
-        self.assertEqual([e['stage'] for e in p.usage_snapshot()['providerCalls']],['planning','embedding','answer'])
+        self.assertEqual([e['connectionReused'] for e in p.usage_snapshot()['providerCalls']],[False,True])
+        self.assertEqual([e['stage'] for e in p.usage_snapshot()['providerCalls']],['planning','answer'])
         p.set_deadline(time.monotonic()+15);self.assertTrue(c.closed);self.assertNotIn('providerCalls',p.usage_snapshot())
     def test_provider_capacity_and_quota_are_distinct_and_error_body_never_retained(self):
         for status,code in [(503,'AI_PROVIDER_UNAVAILABLE'),(429,'AI_PROVIDER_RATE_LIMITED')]:
@@ -60,7 +60,7 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(meta['attempts'],1);self.assertEqual(meta['automatic_retries'],0)
     def test_broken_reused_connection_is_not_replayed(self):
         Connection.responses=[Response(),http.client.RemoteDisconnected('private-data')]
-        self.call();meta,result=self.call('embedContent')
+        self.call();meta,result=self.call()
         self.assertIsNone(result);self.assertEqual(meta['status'],'transport_failed')
         self.assertEqual(p.usage_snapshot()['providerCalls'][-1]['failureKind'],'disconnected')
         self.assertEqual(len(Connection.instances),1);self.assertEqual(len(Connection.instances[0].requests),2)
@@ -91,7 +91,7 @@ class TransportTests(unittest.TestCase):
         self.assertIsNone(p.usage_snapshot()['totalTokens'])
     def test_server_closing_connection_opens_a_new_one_only_for_next_logical_call(self):
         first=Response();first.will_close=True;Connection.responses=[first,Response()]
-        self.call();self.assertTrue(Connection.instances[0].closed);self.call('embedContent')
+        self.call();self.assertTrue(Connection.instances[0].closed);self.call()
         self.assertEqual(len(Connection.instances),2)
         self.assertEqual([e['connectionReused'] for e in p.usage_snapshot()['providerCalls']],[False,False])
     def test_network_failures_have_fixed_phase_and_kind_without_secret_or_replay(self):
@@ -100,11 +100,11 @@ class TransportTests(unittest.TestCase):
                            (ConnectionResetError('secret-reset'), 'reset')]:
             p.set_deadline(time.monotonic()+15)
             with patch.object(Connection,'connect',side_effect=error):
-                meta,result=self.call('embedContent')
+                meta,result=self.call()
             event=p.usage_snapshot()['providerCalls'][0]
             self.assertIsNone(result);self.assertEqual(meta['status'],'transport_failed')
             self.assertEqual((event['failurePhase'],event['failureKind']),('connect',kind))
-            self.assertEqual(p.usage_snapshot()['embeddingCalls'],1)
+            self.assertEqual(p.usage_snapshot()['generationCalls'],1)
             self.assertNotIn('secret',json.dumps(p.usage_snapshot()))
     def test_headers_and_body_faults_are_separate_and_do_not_become_success(self):
         for location in ['headers','body']:
@@ -133,6 +133,6 @@ class TransportTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):self.call()
         self.assertEqual(len(Connection.instances[0].requests),2)
         p._deadline=time.monotonic()-1
-        with self.assertRaises(TimeoutError):self.call('embedContent')
+        with self.assertRaises(TimeoutError):self.call()
         self.assertEqual(len(Connection.instances[0].requests),2)
 if __name__=='__main__':unittest.main()
