@@ -33,6 +33,11 @@ public final class ConversationLog {
         if (retry && !turns.isEmpty()) turns.set(turns.size() - 1, turn);
         else turns.add(turn);
     }
+    /** A suggested chip answer is already complete when it is added. */
+    public void addCompleted(String question, QuestionResult result) {
+        lastUsed = clock.getAsLong();
+        turns.add(new Turn(question, result.clientRequestId, result));
+    }
     public void complete(QuestionResult result) {
         if (turns.isEmpty()) return;
         int last = turns.size() - 1;

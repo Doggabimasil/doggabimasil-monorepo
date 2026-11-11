@@ -116,6 +116,7 @@ public class NarrationViewModel extends AndroidViewModel
     private boolean sending;
     private boolean slow;
     private QuestionResult lastResult;
+    private kr.doggabi.masil.chat.SuggestedAnswers suggestions;
     private boolean lastCanRetry;
 
     private final Scheduler scheduler = new MainThreadScheduler();
@@ -157,6 +158,7 @@ public class NarrationViewModel extends AndroidViewModel
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         catalog = NarrationCatalog.load(application);
+        suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(application, story.siteId, story.storyId);
         collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(application, story.storyId);
         audioSettings = new AudioSettings(application);
         completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
@@ -435,6 +437,30 @@ public class NarrationViewModel extends AndroidViewModel
         return result;
     }
 
+    public kr.doggabi.masil.chat.SuggestedAnswers getSuggestions() { return suggestions; }
+
+    /** 추천 질문 칩: 검수 답변을 바로 보여 주고 미리 만든 음성을 재생한다. 서버 질문·차감 없음. */
+    public boolean askSuggested(String id) {
+        kr.doggabi.masil.chat.SuggestedAnswers.Item item = suggestions.find(id);
+        if (item == null || questions.isSending()) return false;
+        expireConversationIfIdle();
+        QuestionResult result = item.toResult(java.util.UUID.randomUUID().toString());
+        conversation.addCompleted(item.question, result);
+        scheduleSessionExpiry();
+        myQuestion = item.question;
+        lastResult = result;
+        lastCanRetry = false;
+        slow = false;
+        sentAtMs = SystemClock.elapsedRealtime();
+        voiceNote = VoiceNote.NONE;
+        pausePlayback();
+        voice.stop();
+        if (host != null) host.onResult(result, false);
+        speakIfAllowed(result, true);
+        notifyVoice();
+        return true;
+    }
+
     public void retry() {
         if (questions.retry()) {
             pausePlayback();
@@ -592,8 +618,20 @@ public class NarrationViewModel extends AndroidViewModel
                 : FIRST_VOICE_LIMIT_MS;
         voiceNote = VoiceNote.NONE;
         pausePlayback();
-        voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
+        if (result.isSuggested()) playSuggested(result);
+        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
         notifyVoice();
+    }
+
+    private void playSuggested(QuestionResult result) {
+        byte[] wav;
+        try (java.io.InputStream in = getApplication().getAssets().open(result.suggestedAudioAsset)) {
+            wav = kr.doggabi.masil.chat.SuggestedAnswers.readAll(in);
+        } catch (java.io.IOException e) {
+            voice.speak(story.siteId, result.text, result.clientRequestId, 0);
+            return;
+        }
+        voice.playRecorded(wav, result.text, result.clientRequestId);
     }
 
     @Override

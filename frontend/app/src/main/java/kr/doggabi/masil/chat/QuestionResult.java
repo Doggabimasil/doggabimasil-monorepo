@@ -22,6 +22,8 @@ public final class QuestionResult {
     public final String errorCode;
     /** 서버가 이 실패를 재시도 가능으로 표시했는지. */
     public final boolean retryable;
+    /** 추천 질문의 검수 답변이면 미리 만든 음성 자산 경로. 서버 답변이면 null. */
+    public final String suggestedAudioAsset;
 
     public QuestionResult(String clientRequestId, String requestId, AnswerStatus status, String text,
                           List<AnswerSource> sources, String deliveryId, boolean voiceEligible,
@@ -33,6 +35,14 @@ public final class QuestionResult {
     public QuestionResult(String clientRequestId, String requestId, String answerId,
                           AnswerStatus status, String text, List<AnswerSource> sources,
                           String deliveryId, boolean voiceEligible, String errorCode, boolean retryable) {
+        this(clientRequestId, requestId, answerId, status, text, sources, deliveryId, voiceEligible, errorCode,
+                retryable, null);
+    }
+
+    private QuestionResult(String clientRequestId, String requestId, String answerId,
+                           AnswerStatus status, String text, List<AnswerSource> sources, String deliveryId,
+                           boolean voiceEligible, String errorCode, boolean retryable, String suggestedAudioAsset) {
+        this.suggestedAudioAsset = suggestedAudioAsset;
         this.answerId = answerId;
         this.clientRequestId = clientRequestId;
         this.requestId = requestId;
@@ -49,6 +59,17 @@ public final class QuestionResult {
     public static QuestionResult of(String clientRequestId, AnswerStatus status, String text) {
         return new QuestionResult(clientRequestId, null, status, text, null, null,
                 false, null, status.isRetryable());
+    }
+
+    /** 추천 질문 칩의 검수 답변. 서버 작업·수신 확인·신고·질문 횟수와 무관하다. */
+    public static QuestionResult suggested(String clientRequestId, String text, List<AnswerSource> sources,
+                                           String audioAsset) {
+        return new QuestionResult(clientRequestId, null, null, AnswerStatus.ANSWERED, text, sources, null,
+                true, null, false, audioAsset);
+    }
+
+    public boolean isSuggested() {
+        return suggestedAudioAsset != null;
     }
 
     /** 수신 확인(receipt)을 보내야 하는 결과인지. */
