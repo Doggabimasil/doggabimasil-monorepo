@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from . import _site_profile
+
 
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 IDENTITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,199}\Z")
@@ -187,8 +189,9 @@ def load_settings():
                         _identity(_required("RAG_CONTENT_VERSION")),
                         _identity(_required("RAG_SITE_ID")), _identity(_required("RAG_STORY_ID")),
                         override == "true")
-    if settings.site_id != "JEONGNEUNG" or settings.story_id.lower().startswith(("demo", "fixture", "synthetic")):
-        raise ValueError("This runtime requires the Jeongneung MVP site and a real service story")
+    if settings.story_id.lower().startswith(("demo", "fixture", "synthetic")):
+        raise ValueError("This runtime requires a real service story")
+    _site_profile.profile(settings.site_id)
     if len({settings.index_path, settings.corpus_path, settings.catalog_path, settings.manifest_path}) != 4:
         raise ValueError("RAG snapshot paths must identify distinct files")
     _validate_snapshot(settings, read_document(settings.corpus_path), read_document(settings.catalog_path),

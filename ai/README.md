@@ -1,12 +1,12 @@
 # 도깨비마실 RAG 서버 런타임
 
-정릉의 검수 자료를 검색해 답변과 근거 ID를 반환하는 Python 패키지다. Spring 서버가 내부 worker로 실행하며, 앱은 Spring의 질문 HTTP API를 호출한다. 서버에 공급자 키와 자료 색인을 두고 인물 음성·기본 해설 제작은 별도 기능으로 연결한다.
+현재 장소(정릉·의릉·심우장 중 하나)의 검수 자료를 검색해 답변과 근거 ID를 반환하는 Python 패키지다. Spring 서버가 내부 worker로 실행하며, 앱은 Spring의 질문 HTTP API를 호출한다. 서버에 공급자 키와 자료 색인을 두고 인물 음성·기본 해설 제작은 별도 기능으로 연결한다.
 
 ## 유지한 처리 구성
 
 | 항목 | 값 |
 |---|---|
-| 지원 범위 | 정릉(`JEONGNEUNG`), 설정한 이야기 1개(내부 연결/운영 매핑 구분) |
+| 지원 범위 | worker 1개당 장소 1곳(`RAG_SITE_ID`: `JEONGNEUNG`·`UIREUNG`·`SIMWOOJANG`)과 이야기 1개. 장소별 인물 말투는 `src/doggabi_rag/_site_profile.py` |
 | 프롬프트 | `jeongneung-grounded-v4.13-persona-guards` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
 | 생성 | `gemini-3.5-flash-lite`, 질문 정리 1회 + 답변 최대 1회, temperature 0 |
 | 검색 | `gemini-embedding-2`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
@@ -17,7 +17,7 @@
 | 재시도 | 자동 재시도 없음 |
 | 최근 대화 | 미지원. 비어 있지 않은 문맥은 `AI_CONTEXT_UNAVAILABLE`로 거부 |
 
-최근 대화 지원은 PRD의 후속 요구사항이다. 지원 여부가 확인되기 전 `AI_RAG_SUPPORTS_CONTEXT=false`를 유지한다. 정릉 이외의 자료와 인물 말투를 이 준비본이 지원한다고 취급하지 않는다.
+최근 대화 지원은 PRD의 후속 요구사항이다. 지원 여부가 확인되기 전 `AI_RAG_SUPPORTS_CONTEXT=false`를 유지한다. 의릉 경종은 점잖은 하오체(자칭 ‘나’), 심우장 한용운은 자신의 시와 같은 ‘나’+‘~습니다’의 단정한 근대 말투다. 정릉 프롬프트 문구는 테스트의 해시로 고정되어 있어 변경 시 재평가가 필요하다.
 
 ## 구성
 

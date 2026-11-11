@@ -5,6 +5,7 @@ import json
 import time
 
 from ._retrieval import search
+from . import _site_profile
 from .provider import ANSWER_MODEL, EMBED_MODEL, load_key, post
 
 
@@ -50,7 +51,7 @@ def _empty_result(value):
 
 class AnswerEngine:
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
-                 provider=None, clock=time.monotonic, retriever=None, site_id="JEONGNEUNG"):
+                 provider=None, clock=time.monotonic, retriever=None, site_id):
         self.cache, self.provider, self.clock, self.db_path = cache, provider or self._generate, clock, db_path
         self.key, self.deadline, self.generation_calls = None, None, 0
         self.claim_binder = claim_binder
@@ -100,7 +101,7 @@ class AnswerEngine:
                 output["retrieval"]["matches"] = matches
             if not matches:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
-                    "kind": "limitation", "text": "이 물음에는 제가 확실히 말씀드리기 어렵사옵니다.", "citations": []}]}
+                    "kind": "limitation", "text": _site_profile.profile(self.site_id).no_match, "citations": []}]}
             else:
                 payload = self.payload_builder(output["retrieval"]["question"], matches)
                 output["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
