@@ -7,7 +7,7 @@
 | 항목 | 값 |
 |---|---|
 | 지원 범위 | worker 1개당 장소 1곳(`RAG_SITE_ID`: `JEONGNEUNG`·`UIREUNG`·`SIMWOOJANG`)과 이야기 1개. 장소별 인물 말투는 `src/doggabi_rag/_site_profile.py` |
-| 프롬프트 | `jeongneung-grounded-v4.13-persona-guards` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
+| 프롬프트 | `jeongneung-grounded-v4.14-sentence-grounding` (신덕왕후 화법과 현대 출처 해설 유출 검사) |
 | 생성 | 기본 OpenAI `gpt-6-luna`, 대체 공급자는 기본 비활성(명시적 설정 시 장애에 한해 1회). 질문 정리 1회 + 답변 최대 1회, temperature 0 |
 | 검색 | `text-embedding-3-small`, 768차원, 현재 장소 SQLite 코사인 Top 4 |
 | 질의 형식 | `task: question answering \| query: …` |
