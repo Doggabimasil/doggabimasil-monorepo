@@ -17,6 +17,7 @@
 - JDK 17에서 `backend`의 `./gradlew bootRun`을 실행한다. Windows는 `gradlew.bat bootRun`.
 - `FIREBASE_CREDENTIALS`에 팀 Firebase 서비스 계정 파일 경로를 지정한다. 실제 토큰을 검증하며 키는 Git·앱에 배포하지 않는다.
 - 음성은 기본 OpenAI이며 `OPENAI_API_KEY` 또는 저장소 밖 `OPENAI_API_KEY_FILE` 중 하나를 설정한다. 정릉 기본 목소리는 coral이다. 키가 없으면 음성 API만 미설정 오류를 반환한다.
+- 공개 장소 조회 `GET /api/v1/sites`는 인증 없이 세 장소와 기본 이야기 ID를 반환한다. 지도 좌표의 `PROVISIONAL`은 실제 현장 인증 좌표의 승인 완료를 뜻하지 않는다. 계약은 [서버 API](../../backend/API.md)를 따른다.
 - API 계약: [회원](../../backend/AUTH_API.md), [음성](../../backend/VOICE_API.md).
 - 검증: `./gradlew test bootJar`. 테스트 DB는 `build/test-db/`에서 분리한다.
 
@@ -41,6 +42,7 @@
 | V7 | 도감 저장 |
 | V8 | 계정 탈퇴 |
 | V9 | 신고 검토 |
+| V10 | 공개 장소 좌표 상태 (`coordinate_status`) |
 
 기존 회원 DB(V3) → V4에서 회원·동의 값 보존을 자동 테스트한다. 배포/공유 DB를 변경하기 전에는 백업한다.
 
