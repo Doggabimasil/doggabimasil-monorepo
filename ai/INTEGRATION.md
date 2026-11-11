@@ -4,7 +4,7 @@
 
 ## 1. 연결 구조와 전달물
 
-앱 → Spring 질문 API → 이 Python worker → 설정한 생성 공급자·Google 임베딩·읽기 전용 SQLite 색인 순서다. 별도 Python HTTP 서버나 외부 벡터 DB를 추가하지 않는다.
+앱 → Spring 질문 API → 이 Python worker → 설정한 생성 공급자·OpenAI 임베딩(기본)·읽기 전용 SQLite 색인 순서다. 별도 Python HTTP 서버나 외부 벡터 DB를 추가하지 않는다.
 
 | 받는 쪽 | 필요한 정보·파일 |
 |---|---|
@@ -12,21 +12,23 @@
 | 앱 | 환경별 API base URL, 공개 OpenAPI, 실제 siteId/storyId, 로그인·위치 입력, 상태별 표시·수신 확인 규칙 |
 | 음성 담당 | 공개 API의 text/status/sources/voiceEligible와 현재 장소·이야기 정보. 음성 생성·재생과 기본 해설 제작은 별도 작업 |
 
-평가 질문·기준 답변, 기록 재생용 모듈, 개인 Gemini 프로필을 실행 의존성으로 전달하지 않는다. 공급자 키는 앱과 응답에 포함하지 않는다.
+평가 질문·기준 답변, 기록 재생용 모듈, 개인 공급자 프로필을 실행 의존성으로 전달하지 않는다. 공급자 키는 앱과 응답에 포함하지 않는다.
 
 ### 선택 가능한 내부 지연 실험
 
-기본 생성 공급자는 OpenAI GPT-6 Luna(Responses API)이고 Gemini는 대체 공급자다. 서버에 `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` 하나와, 임베딩·대체용 Gemini 키가 필요하다. 개발자도 각자 발급받은 OpenAI 프로젝트 키를 쓴다. Gemini만으로 실행할 때는 `RAG_GENERATION_PROVIDER=gemini`를 명시한다. `RAG_OPENAI_MODEL=gpt-6-sol`로 Sol을 선택할 수 있고, 허용하지 않은 모델 ID는 차단한다. 기존 Google 임베딩·768차원·Top 4·근거 검증은 유지하며 OpenAI에는 UID·토큰·좌표를 보내지 않는다. 키 파일은 저장소 밖의 본인 소유 일반 파일·0600이어야 한다. Responses 저장은 `store=false`, 추론 기본값은 `none`, 서비스 등급은 `default`다. Sol만 `RAG_OPENAI_REASONING=low`로 제한 비교할 수 있으며 이때 샘플링 온도를 별도 지정하지 않는다. 작은 자체 비교만으로 low를 기본값으로 바꾸지 않는다.
+기본 생성 공급자는 OpenAI GPT-6 Luna(Responses API), 임베딩은 OpenAI `text-embedding-3-small` 768차원이다. 서버에 `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` 하나가 필요하다. Gemini 키는 해당 공급자를 명시적으로 선택했을 때만 필요하다. 개발자도 각자 발급받은 OpenAI 프로젝트 키를 쓴다. Gemini만으로 실행할 때는 `RAG_GENERATION_PROVIDER=gemini`를 명시한다. `RAG_OPENAI_MODEL=gpt-6-sol`로 Sol을 선택할 수 있고, 허용하지 않은 모델 ID는 차단한다. 기존 자료의 ID·본문·manifest와 768차원·Top 4·근거 검증은 유지하며 OpenAI에는 UID·토큰·좌표를 보내지 않는다. 키 파일은 저장소 밖의 본인 소유 일반 파일·0600이어야 한다. Responses 저장은 `store=false`, 추론 기본값은 `none`, 서비스 등급은 `default`다. Sol만 `RAG_OPENAI_REASONING=low`로 제한 비교할 수 있으며 이때 샘플링 온도를 별도 지정하지 않는다. 작은 자체 비교만으로 low를 기본값으로 바꾸지 않는다.
 
-`RAG_GENERATION_FALLBACK`(주 공급자가 OpenAI이면 기본 `gemini`, Gemini이면 기본 `none`)은 주 공급자와 다른 공급자여야 한다. 주 공급자의 429·5xx·시간 초과·연결 실패에만 해당 생성 단계를 다른 공급자로 한 번 바꾸며, 같은 공급자 재시도는 하지 않는다. 인증 오류·잘못된 응답·출처 검증 오류는 대체하지 않는다. 우선 호출은 질문 정리 최대 3초·답변 생성 최대 8초이고, 대체용으로 5초를 남긴다. `RAG_GENERATION_ORDER`는 서버 회로 차단기가 질문마다 넣는 값(`primary-first`/`fallback-first`)이다. 질문 임베딩이 실패하면 hybrid 검색은 같은 색인의 BM25 순위로 이어 간다. 두 생성 공급자가 모두 실패하면 기존 실패 안내를 반환한다.
+`RAG_GENERATION_FALLBACK`은 기본 `none`이다. 대체를 활성화하면 주 공급자와 다른 공급자여야 하고 해당 공급자의 키가 필요하다. 주 공급자의 429·5xx·시간 초과·연결 실패에만 해당 생성 단계를 다른 공급자로 한 번 바꾸며, 같은 공급자 재시도는 하지 않는다. 인증 오류·잘못된 응답·출처 검증 오류는 대체하지 않는다. 우선 호출은 질문 정리 최대 3초·답변 생성 최대 8초이고, 대체용으로 5초를 남긴다. `RAG_GENERATION_ORDER`는 서버 회로 차단기가 질문마다 넣는 값(`primary-first`/`fallback-first`)이다. 질문 임베딩이 실패하면 hybrid 검색은 같은 색인의 BM25 순위로 이어 간다. 두 생성 공급자가 모두 실패하면 기존 실패 안내를 반환한다.
 
 최대 생성 전송은 4회, 임베딩은 1회다. 모든 시도를 사용량으로 집계하며 알 수 없는 토큰은 null로 남긴다. 원래 서버·앱 15초 기한, 수신 확인 이후 한 번만 차감, 취소·늦은 응답 폐기 규칙은 유지한다. 이 설정은 PRD의 서비스 정책을 변경하거나 공개 환경 사용을 승인한 것이 아니다. 합성 인증 개발 모드에서의 성공과 실제 Firebase·앱의 성공을 구분하고, 원격 AI 장애가 전혀 발생하지 않는다고 해석하지 않는다.
+
+임베딩 모델을 바꾸면 기존 패키지를 그대로 검색하지 않는다. `python -m doggabi_rag.reembed /absolute/package/directory`로 벡터를 재생성하고 모델명·768차원·벡터 수·본문/manifest 무결성을 확인한다. 선별 37문서와 내부 확장 55/11/11문서 결과는 구분하며, 다중 장소는 서버 `AI_RAG_SITES`에 각 패키지 경로를 명시한다. 패키지 준비가 앱의 모든 장소 해설 공개나 콘텐츠 이용 승인을 뜻하지 않는다.
 
 ### 단일 생성·하이브리드 검색 선택 모드
 
 `RAG_PIPELINE=compact-hybrid-v1`은 기본 `planned-v4`와 별도로 선택하는 구조다. 장소별 인물 말투로 3곳을 지원한다. 출시 품질 통과나 콘텐츠 공개 승인을 의미하지 않는다.
 
-- 질문 정리용 AI 호출을 제거하고, 원질문을 Google 임베딩 1회와 로컬 한국어 2·3글자 BM25에 함께 사용한다. 벡터·키워드 각 상위 12개 후보를 RRF로 합쳐 최종 Top 4만 사용한다. SQLite·768차원·검수 행 필터·콘텐츠 버전/본문 해시 검증은 유지한다.
+- 질문 정리용 AI 호출을 제거하고, 원질문을 설정한 임베딩 공급자(기본 OpenAI) 1회와 로컬 한국어 2·3글자 BM25에 함께 사용한다. 벡터·키워드 각 상위 12개 후보를 RRF로 합쳐 최종 Top 4만 사용한다. SQLite·768차원·검수 행 필터·콘텐츠 버전/본문 해시 검증은 유지한다.
 - 답변 생성 1회에는 근거 문단·분류·답변 제한만 전달한다. 출력은 상태·최대 3문장·근거 anchor ID다. URL·출처 기관·제목·청크 ID는 모델이 만들지 않고 서버가 검수 매핑에서 채운다.
 - 잘못된/중복 근거 ID, 전승 표시 누락, 상태 모순, 문장 수 초과는 실패로 처리한다. 부분 답변·자료 부족·안전 거절·명확화 요청 상태를 유지한다. 구조 검증이 문장별 의미 검수를 대신하지 않는다.
 - 일반 답변·보류·거절은 기본 생성 1회·임베딩 1회다. 부분 답변 후보에는 아래의 관련성 검사 1회를 추가한다. 공급자 대체(`RAG_GENERATION_FALLBACK`)를 켜면 답변 생성·부분 답변 검사 각각 최대 1회 대체하여 일반 답변은 생성 전송 최대 2회, 부분 답변의 관련성 검사까지 수행하면 최대 4회다. 15초·수신 확인·한도·취소 규칙은 그대로다.
@@ -77,7 +79,7 @@ stdout은 최대 128KiB의 JSON 한 개다. 성공 시 `result`에는 `status`, 
 
 ## 4. 앱 호출과 수신 확인
 
-내부 통합은 `front-develop`의 `kr.doggabi.masil` debug 앱을 사용한다. 실제 RAG 서버를 실행한 뒤 `python3 backend/scripts/connect_android.py`로 설정과 포트를 함께 연결한다. Windows/WSL과 재연결 안내는 [빠른 시작](../backend/HANDOFF-QUICKSTART.md#4-android-앱에-실제-서버-설정-넣기)을 따른다. 모의 응답 표시는 서버 개발 설정이 없음을 뜻하며 실제 답변 성공으로 기록하지 않는다.
+내부 통합은 `front-develop`의 `kr.doggabi.masil` debug 앱을 사용한다. 실제 RAG 서버를 실행한 뒤 `python3 backend/scripts/connect_android.py`로 설정과 포트를 함께 연결한다. Windows/WSL과 재연결 안내는 [빠른 시작](../backend/HANDOFF-QUICKSTART.md#4-android-앱에-실제-서버-설정-넣기)을 따른다. 공통 API 주소와 질문 서버 설정이 없으면 구성 오류를 표시하며 자동 모의 응답은 사용하지 않는다.
 
 공개 API 명세는 서버 코드와 함께 제공하는 OpenAPI를 기준으로 한다. 앱은 Python protocol을 직접 사용하지 않는다.
 
@@ -91,7 +93,7 @@ stdout은 최대 128KiB의 JSON 한 개다. 성공 시 `result`에는 `status`, 
 
 고정된 테스트 토큰·UID·날짜·좌표·storyId를 앱 코드에 넣지 않는다. 실기기의 base URL은 해당 환경에서 접근 가능한 주소로 설정한다. 최근 대화 지원이 완료되기 전 `recentTurns=[]`인 단일 질문만 이 준비본으로 처리할 수 있다.
 
-`voiceEligible`은 음성 후보 여부다. 정상·부분 답변의 글자 표시와 질문 수신 확인은 음성 생성을 기다리지 않는다. 음성 시작·재개 때 현장·현재 이야기·전면 화면·단일 재생 조건을 별도로 확인한다. 음성 API·기본 해설 대본·인물 말투 지원은 별도 구현과 공동 검증이 필요하다.
+`voiceEligible`은 음성 후보 여부다. 정상·부분 답변의 글자 표시와 질문 수신 확인은 음성 생성을 기다리지 않는다. 음성 시작·재개 때 현장·현재 이야기·전면 화면·단일 재생 조건을 별도로 확인한다. 답변 음성 API는 OpenAI를 기본으로 사용하며 정릉 coral·의릉 cedar·심우장 onyx를 장소별 설정으로 선택한다. 기본 해설 대본·음원과 실제 재생은 별도 검증한다.
 
 ### 대기와 기한 초과
 

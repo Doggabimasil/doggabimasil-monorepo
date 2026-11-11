@@ -13,9 +13,9 @@ Android Java/XML · minSdk 29 · targetSdk 36 · 패키지 `kr.doggabi.masil`
    - Play로 배포한 빌드는 Play Console의 앱 서명 키 SHA도 등록해야 한다.
 4. Firebase 콘솔 → Authentication → 로그인 방법에서 Google과 이메일/비밀번호가 켜져 있어야 한다.
 5. 로그인·가입은 서버 회원 API(`/api/v1/members`)를 부른다.
-   - 디버그 빌드 기본 주소: `http://127.0.0.1:8080` → PC에서 `cd backend && ./gradlew bootRun` 후 `adb reverse tcp:8080 tcp:8080`
+   - 디버그 빌드도 서버 주소를 명시한다. 예: `-PdoggabiApiBaseUrl=http://127.0.0.1:8080/`, PC에서 서버 실행 후 `adb reverse tcp:8080 tcp:8080`
    - 다른 주소: `./gradlew assembleDebug -PdoggabiApiBaseUrl=https://...` 또는 `gradle.properties`에 `doggabiApiBaseUrl=`
-   - 릴리스 빌드는 주소를 지정해야 한다. 지정하지 않으면 로그인 시 "서버 주소가 설정되지 않아…" 안내가 나온다.
+   - 모든 빌드는 주소를 지정해야 한다. 지정하지 않으면 로그인 시 "서버 주소가 설정되지 않아…" 안내가 나온다.
 
 ## 로그인 화면 구성
 
@@ -101,8 +101,8 @@ macOS/Linux는 `frontend/`에서 실행한다. Windows는 `./gradlew` 대신 `gr
 예림의 지도 PR #24를 기존 front-develop 로그인·해설·질문 앱에 통합한다. Groovy Gradle·AGP 9.5.0과 `kr.doggabi.masil` 패키지, 로그인·기존 질문 API·해설 리소스는 유지한다.
 
 - 네이버 지도 키는 `NAVER_MAP_KEY_ID` 환경변수 또는 frontend/local.properties에 설정한다. 설정값을 커밋하지 않는다.
-- 장소 API는 선택적으로 `SITE_API_BASE_URL`을 같은 방법으로 설정한다. 현재 debug의 개발용 3곳 데이터를 실제 검수 좌표·운영 서버로 간주하지 않는다.
-- 인물 목소리(정릉 신덕왕후) 답변 음성은 선택적으로 `VOICE_API_BASE_URL`을 같은 방법으로 설정한다(backend `VOICE_API.md`, Firebase 로그인 필요). 디버그 빌드만 `http://127.0.0.1:포트/`(adb reverse)를 허용한다. 비우거나 로그인 전·서버 실패·질문 후 20초 초과면 기기 TTS로 대신 읽고 화면에 알린다.
+- 장소 API `SITE_API_BASE_URL`은 생략하면 공통 `API_BASE_URL`을 사용하며 필요한 경우 별도로 설정한다. 현재 debug의 개발용 3곳 데이터를 실제 검수 좌표·운영 서버로 간주하지 않는다.
+- 인물 목소리(정릉 신덕왕후) 답변 음성 `VOICE_API_BASE_URL`도 생략하면 공통 `API_BASE_URL`을 사용한다(backend `VOICE_API.md`, Firebase 로그인 필요). 디버그 빌드만 `http://127.0.0.1:포트/`(adb reverse)를 허용한다. 유효한 인증이 없거나 서버 실패·질문 후 20초 초과면 기기 TTS로 대신 읽고 화면에 알린다.
 - 로그인/둘러보기 후 지도 홈 → 정릉 카드 → 자세히 보기 → 장소 상세 → 해설 시작하기 → 해설·질문 화면으로 들어간다. 뒤로 가면 지도 후보 선택을 유지한다. 하단 도깨비불도 선택한 장소를 따른다.
 - 의릉·심우장은 장소 카드·상세를 제공하고 해설 시작은 준비 중으로 표시한다. 해설·질문은 아직 정릉만 연결하며 다른 장소 선택을 정릉으로 바꿔 재생하지 않는다.
 - 마커 선택·카드 표시만으로 음성을 재생하거나 현장 인증·청취율·도감 수집을 생성하지 않는다. 새 질문의 위치는 기존 기기/서버 계약을 사용하고 개발 지도 좌표를 대신 넣지 않는다.
