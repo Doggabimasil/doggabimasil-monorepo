@@ -87,7 +87,7 @@ M01~M04는 소규모 사용자 검증을 위한 초기 목표이며 현재 성�
 
 ## 6. 제약·의존성과 미결정 사항
 
-기술 제약은 Android Java/XML, Spring Boot, 서버 SQLite·Spring JDBC, Firebase Auth, 네이버 지도, 검수 자료 기반 RAG(답변 생성 OpenAI·대체 Gemini, 임베딩 Gemini), 단일 Linux VM·영구 디스크다. 구현 방식의 상세 설계는 [공통 계약](../spec/01-common-contracts.md)과 기능별 spec에서 관리한다. RAG의 기술 구성은 최종기획안을 기준으로 하며, 이후 사용자가 승인한 변경은 [AI SPEC](../spec/04-ai-rag.md)에 근거와 함께 반영한다. 그 외 제품 동작·범위는 PRD를 따른다. 충돌이 생기면 임의로 구현에 맞춰 요구사항을 줄이지 않고 질문해 결정한다. 실제 구현·연동 상태는 [AI 개발 계획](../planning/ai-development-plan.md)과 [검증 기록](../qa/ai-api-validation.md)에 구분해 기록한다.
+기술 제약은 Android Java/XML, Spring Boot, 서버 SQLite·Spring JDBC, Firebase Auth, 네이버 지도, 검수 자료 기반 RAG(답변 생성 OpenAI·대체 Gemini, 임베딩 Gemini, 답변 음성 OpenAI TTS), 단일 Linux VM·영구 디스크다. 구현 방식의 상세 설계는 [공통 계약](../spec/01-common-contracts.md)과 기능별 spec에서 관리한다. RAG의 기술 구성은 최종기획안을 기준으로 하며, 이후 사용자가 승인한 변경은 [AI SPEC](../spec/04-ai-rag.md)에 근거와 함께 반영한다. 그 외 제품 동작·범위는 PRD를 따른다. 충돌이 생기면 임의로 구현에 맞춰 요구사항을 줄이지 않고 질문해 결정한다. 실제 구현·연동 상태는 [AI 개발 계획](../planning/ai-development-plan.md)과 [검증 기록](../qa/ai-api-validation.md)에 구분해 기록한다.
 
 | ID | 확인·결정할 사항 | 책임·시점 | 미해결 시 영향 |
 |---|---|---|---|
