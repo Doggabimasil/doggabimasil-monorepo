@@ -133,3 +133,18 @@ RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG
 ## 요약 미리보기·신고
 
 `POST /api/v1/ai/summary-previews`, `GET /api/v1/ai/summary-previews/{previewId}`, `POST /api/v1/ai/reports`와 도감 저장 검증 함수는 [요약·신고 계약](AI_SUMMARY_REPORT_API.md)을 따른다. 요약은 회원 전용·검증 문장 발췌 방식이며 외부 생성 호출을 추가하지 않는다. 신고는 검증된 익명 UID도 이용한다. 최종 도감 저장은 별도 연결한다.
+
+
+## 공개 장소 목록
+
+`GET /api/v1/sites`는 인증·위치 없이 정릉·의릉·심우장 순서의 공개 메타데이터를 반환한다. MAP01·D09 연동 계약이며 현장 확인·AI·수집 권한을 부여하지 않는다.
+
+```json
+{"schemaVersion":1,"contentVersion":"sites-v1-<공개 필드 해시>","items":[{"siteId":"JEONGNEUNG","name":"정릉","lat":37.6026,"lng":127.0104,"categoryCode":"ROYAL_TOMB","persona":"신덕왕후","coordinateStatus":"PROVISIONAL","story":{"storyId":"JEONGNEUNG-01","title":"도성 밖으로 옮겨진 능"}}]}
+```
+
+- `items`는 DB에 등록된 지원 장소만 반환한다. 분류는 정릉·의릉 `ROYAL_TOMB`, 심우장 `HISTORIC_SPACE`다.
+- `story`는 DB `seq=1`의 `storyId`·`title`만 제공하며 미등록 시 `null`이다. 내부 시험 이야기·본문·음원 경로는 공개하지 않는다. 메타데이터가 있어도 음원·검수 완료를 뜻하지 않는다.
+- `coordinateStatus`는 DB에 `PROVISIONAL`/`VERIFIED`로 보관한다. 기존 임시 좌표는 V10에서 `PROVISIONAL`로 유지하며 확인 없이 검증 완료로 승격하지 않는다. 앱 debug만 임시 좌표를 허용하고 release는 검증 좌표가 필요하다. 현장 판정의 승인 관측점 설정과 별개다.
+- 목록 `contentVersion`은 공개 필드가 바뀌면 바뀌는 `sites-v1-<16자리 해시>`다. RAG 근거의 `contentVersion`과 다른 계약이다.
+- 응답에는 모든 지원 장소가 포함된다. 위 예시는 한 항목의 필드 형식만 보여준다.
