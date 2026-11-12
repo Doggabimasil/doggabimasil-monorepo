@@ -1,5 +1,7 @@
 # 민섭 개발 계획 — 정릉 해설·RAG·앱 연결
 
+현재 설치·자료·문맥·모델 구성은 [AI 런타임 0.2.0 인계](../handoffs/ai-runtime.md)를 따른다. 아래 11월 3~4일 내부 연결 계획·실행 기록은 당시 기준을 보존한 이력이며 현재 설정으로 복사하지 않는다.
+
 2026-11-04 통합 갱신: 로그인·해설·질문 앱은 [PR #21](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/21)로 `front-develop`에 병합됐다. 비회원 질문·신고 허용과 인증/한도 변경은 [비회원 AI 설계](../spec/07-guest-ai-access.md)를 따른다. 합성 서버 연결·Firebase 초기화 확인과 실제 익명 인증/API·실제 모델 앱 수신 완료는 구분한다.
 
 [제품 PRD](../prd/04-ai-rag.md) · [상세 계약 SPEC](../spec/04-ai-rag.md) · [자료 인수](../handoffs/ai-data-intake.md) · [원섭 연결 안내](../handoffs/ai-api-wonseop.md) · [검증 상태](../qa/ai-api-validation.md)
