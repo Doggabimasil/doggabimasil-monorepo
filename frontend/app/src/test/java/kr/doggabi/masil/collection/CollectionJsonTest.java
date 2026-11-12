@@ -43,6 +43,26 @@ public class CollectionJsonTest {
 
         assertNull(detail.summaryText);
         assertTrue(detail.sources.isEmpty());
+        assertTrue(detail.storySources.isEmpty()); // 이전 서버 응답도 읽는다
+    }
+
+    @Test
+    public void storySourcesDoNotCreateOrReplaceASavedSummary() throws Exception {
+        JSONObject body = new JSONObject("{\"siteId\":\"JEONGNEUNG\",\"siteName\":\"정릉\",\"persona\":\"신덕왕후\","
+                + "\"storyId\":\"JEONGNEUNG-01\",\"storyTitle\":\"도성 밖으로 옮겨진 능\","
+                + "\"acquiredAt\":\"2026-11-04T05:12:00Z\",\"summary\":null,"
+                + "\"storySources\":[{\"sourceId\":\"story-1\",\"title\":\"해설 원문\",\"url\":\"https://example.com/story\"}]}");
+        Detail storyOnly = CollectionJson.detail(body.toString());
+        assertNull(storyOnly.summaryText);
+        assertTrue(storyOnly.sources.isEmpty());
+        assertEquals("story-1", storyOnly.storySources.get(0).sourceId);
+
+        body.put("summary", new JSONObject("{\"text\":\"저장한 요약\",\"sources\":["
+                + "{\"sourceId\":\"summary-1\",\"title\":\"요약 원문\",\"url\":\"https://example.com/summary\"}]}"));
+        Detail withSummary = CollectionJson.detail(body.toString());
+        assertEquals("저장한 요약", withSummary.summaryText);
+        assertEquals("summary-1", withSummary.sources.get(0).sourceId);
+        assertEquals("story-1", withSummary.storySources.get(0).sourceId);
     }
 
     @Test
