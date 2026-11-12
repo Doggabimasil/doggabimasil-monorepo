@@ -1,0 +1,24 @@
+<resources>
+    <string name="bookmark_title">저장한 유적지</string>
+    <string name="bookmark_subtitle">다시 가고 싶은 곳을 모아봤어요</string>
+    <string name="bookmark_empty">아직 저장한 유적지가 없어요</string>
+    <string name="bookmark_empty_body">마음에 드는 장소의 북마크를 눌러 저장해 보세요.</string>
+    <string name="bookmark_browse">유적지 둘러보기</string>
+    <string name="bookmark_save">%1$s 장소 저장</string>
+    <string name="bookmark_remove">%1$s 장소 저장 해제</string>
+    <string name="bookmark_saved">장소를 저장했어요.</string>
+    <string name="bookmark_removed">장소 저장을 해제했어요.</string>
+    <string name="bookmark_loading">저장한 장소를 확인하고 있어요.</string>
+    <string name="bookmark_failed">저장 상태를 확인하지 못했어요. 다시 확인해 주세요.</string>
+    <string name="bookmark_unknown_result">처리 결과를 확인하지 못했어요. 다시 눌러 현재 상태를 확인해 주세요.</string>
+    <string name="bookmark_retry">다시 확인</string>
+    <string name="bookmark_login_title">로그인이 필요해요</string>
+    <string name="bookmark_login_body">장소 저장은 회원만 이용할 수 있어요. 로그인한 뒤 같은 장소에서 저장할 수 있어요.</string>
+    <string name="bookmark_email_required">이메일 인증을 완료한 뒤 장소를 저장할 수 있어요.</string>
+    <string name="bookmark_account_deleting">탈퇴가 접수된 계정은 저장한 장소를 이용할 수 없어요.</string>
+    <string name="bookmark_open_site">%1$s 지도에서 보기</string>
+    <string name="bookmark_remove_confirm">%1$s을(를) 저장한 유적지에서 뺄까요?</string>
+    <string name="bookmark_remove_action">저장 해제</string>
+    <string name="bookmark_check_site">%1$s 저장 상태 다시 확인</string>
+    <string name="bookmark_photo_credits">사진 출처</string>
+</resources>

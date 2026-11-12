@@ -24,7 +24,7 @@ import kr.doggabi.masil.BuildConfig;
  * 도감 · 요약 미리보기 HTTP 공통 처리 (MemberApi와 같은 방식).
  * 요청마다 Firebase ID 토큰을 Bearer로 보내고, 로그에 토큰 · 본문을 남기지 않으며, 결과는 메인 스레드에서 전달한다.
  */
-final class CollectionHttp {
+public final class CollectionHttp {
 
     private static final String TAG = "CollectionHttp";
     private static final int CONNECT_TIMEOUT_MS = 4_000;
@@ -34,39 +34,40 @@ final class CollectionHttp {
     private static final Handler main = new Handler(Looper.getMainLooper());
 
     /** HTTP 응답 그대로. status 0 = 연결 실패 · 토큰 실패(결과를 모름). */
-    static final class Raw {
-        final int status;
-        final String body;
+    public static final class Raw {
+        public final int status;
+        public final String body;
 
         Raw(int status, String body) {
             this.status = status;
             this.body = body;
         }
 
-        boolean success() {
+        public boolean success() {
             return status >= 200 && status < 300;
         }
 
-        boolean unknown() {
+        public boolean unknown() {
             return status == 0;
         }
     }
 
-    interface Callback {
+    public interface Callback {
         void onRaw(Raw raw);
     }
 
     private CollectionHttp() {
     }
 
-    static boolean configured() {
+    public static boolean configured() {
         return !BuildConfig.API_BASE_URL.isEmpty();
     }
 
-    static void send(FirebaseUser user, String method, String path, @Nullable String json, Callback callback) {
+    public static void send(FirebaseUser user, String method, String path, @Nullable String json, Callback callback) {
         user.getIdToken(false).addOnCompleteListener(task -> {
             if (!task.isSuccessful() || task.getResult() == null || task.getResult().getToken() == null) {
-                callback.onRaw(new Raw(0, ""));
+                boolean invalid = task.getException() instanceof com.google.firebase.auth.FirebaseAuthInvalidUserException;
+                callback.onRaw(new Raw(invalid ? 401 : 0, ""));
                 return;
             }
             String token = task.getResult().getToken();
