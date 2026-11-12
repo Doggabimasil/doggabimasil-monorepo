@@ -43,16 +43,22 @@ final class CollectionJson {
         if (!d.isNull("summary")) {
             JSONObject summary = d.getJSONObject("summary");
             summaryText = str(summary, "text");
-            JSONArray array = summary.optJSONArray("sources");
-            if (array != null) {
-                for (int i = 0; i < array.length(); i++) {
-                    JSONObject s = array.getJSONObject(i);
-                    sources.add(new Source(s.getString("sourceId"), str(s, "title"), str(s, "url")));
-                }
-            }
+            sources = sources(summary.optJSONArray("sources"));
         }
         return new Detail(d.getString("siteId"), d.getString("siteName"), d.getString("persona"),
-                d.getString("storyId"), d.getString("storyTitle"), d.getString("acquiredAt"), summaryText, sources);
+                d.getString("storyId"), d.getString("storyTitle"), d.getString("acquiredAt"), summaryText, sources,
+                sources(d.optJSONArray("storySources")));
+    }
+
+    private static List<Source> sources(@Nullable JSONArray array) throws JSONException {
+        List<Source> sources = new ArrayList<>();
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject s = array.getJSONObject(i);
+                sources.add(new Source(s.getString("sourceId"), str(s, "title"), str(s, "url")));
+            }
+        }
+        return sources;
     }
 
     static Saved saved(String body) throws JSONException {
