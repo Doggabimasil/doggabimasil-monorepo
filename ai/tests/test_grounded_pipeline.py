@@ -55,6 +55,9 @@ class GroundedPipelineTests(unittest.TestCase):
                                  self.matches(True), '질문')
         self.assertEqual(len(value['sentences']), 1)
         self.assertIn('전해지는 이야기', value['sentences'][0]['text'])
+        value = engine._validate(self.candidate('두 설명은 구별해야 합니다. 하나는 전해지는 이야기입니다.'),
+                                 self.matches(True), '질문')
+        self.assertEqual(len(value['sentences']), 1)
 
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
