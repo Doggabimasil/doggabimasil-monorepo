@@ -90,11 +90,7 @@ public class StartActivity extends AppCompatActivity {
 		binding.waitCancel.setOnClickListener(v -> cancelGoogle());
 		binding.emailLink.setOnClickListener(v ->
 				startActivity(new Intent(this, EmailLoginActivity.class)));
-		binding.browseLink.setOnClickListener(v -> {
-            if (SaveLoginActivity.isPending()) { finish(); return; }
-			startActivity(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_GUEST, true));
-			finish();
-		});
+		binding.browseLink.setOnClickListener(v -> openMap(true));
 
 		consentGroup = new ConsentGroup(binding.consentList,
 				() -> binding.consentStart.setEnabled(consentGroup != null && consentGroup.requiredAccepted()));
@@ -115,7 +111,14 @@ public class StartActivity extends AppCompatActivity {
 		}
 	}
 
-	/** 앱 시작 시 세션이 있을 때. 서버가 회원을 확인한 뒤 로그인 화면을 벗어난다. */
+	private void openMap(boolean guest) {
+		if (!SaveLoginActivity.isPending()) {
+			startActivity(new Intent(this, HomeActivity.class).putExtra(HomeActivity.EXTRA_GUEST, guest));
+		}
+		finish();
+	}
+
+	/** 앱 시작 시 기존 세션을 확인하고, 서버 확인이 불가능하면 공개 탐색으로 이동한다. */
 	private void onLaunchMember(FirebaseUser user, MemberApi.Result result) {
 		switch (result.outcome) {
 			case OK:
@@ -130,7 +133,8 @@ public class StartActivity extends AppCompatActivity {
 			case NETWORK:
 			case SERVER_ERROR:
 			case NOT_CONFIGURED:
-				toast.show(AuthSession.memberMessage(result.outcome));
+				// 공개 지도는 열되, 개인 기능의 권한은 서버에서 확인한다.
+				openMap(false);
 				break;
 			case ACCOUNT_DELETING:
 				AuthSession.showDeletingAccountPrompt(this, user);

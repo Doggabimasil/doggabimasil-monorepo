@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.bookmark.SavedSitesActivity;
 import kr.doggabi.masil.collection.CollectionActivity;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 
@@ -78,6 +79,8 @@ final class MyPageView {
         append(quota, primary(R.string.mypage_pass, R.color.accent_dokkaebi, () -> pending(R.string.mypage_pass)), 8);
 
         LinearLayout saved = card(R.color.mypage_card, 0);
+        row(saved, R.string.bookmark_title, R.string.bookmark_subtitle, R.color.text_primary,
+                () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));
         row(saved, R.string.mypage_collection, R.string.mypage_collection_caption, R.color.text_primary,
                 () -> activity.startActivity(CollectionActivity.intent(activity)));
 

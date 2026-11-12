@@ -22,10 +22,16 @@ public final class SiteArtwork {
         if ("SIMWOOJANG".equals(id)) return "서울 성북구 성북로29길 24";
         return "주소 확인 중";
     }
-    static int photo(String id) {
+    public static int photo(String id) {
         if ("JEONGNEUNG".equals(id)) return R.drawable.site_jeongneung;
         if ("UIREUNG".equals(id)) return R.drawable.site_uireung;
         return R.drawable.site_simwoojang;
+    }
+    public static String description(String id) {
+        if ("JEONGNEUNG".equals(id)) return "서울 성북구\n신덕왕후가 잠든 곳";
+        if ("UIREUNG".equals(id)) return "서울 성북구\n경종·선의왕후의 왕릉";
+        if ("SIMWOOJANG".equals(id)) return "서울 성북구\n만해 한용운이 살던 집";
+        return "";
     }
     static int persona(String id) {
         if ("JEONGNEUNG".equals(id)) return R.drawable.persona_sindeok;
