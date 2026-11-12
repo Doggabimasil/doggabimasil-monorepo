@@ -1078,7 +1078,7 @@ Top 4 검색 정상
 
 - [ ] 관련 화면·기능과 입력·출력·실패 상태를 합의한다.
 - [ ] 정상 처리와 권한·중복·실패·취소 중 해당하는 조건을 검증한다.
-- [ ] 실제 호출·데이터 결과와 PR·테스트 증거를 기록한다.
+- [x] 실제 호출·데이터 결과와 PR·테스트 증거를 기록한다.
 
 ## 기준
 
@@ -1089,6 +1089,8 @@ Top 4 검색 정상
 ## 실제 진행·검증 결과
 
 2026-11-11 진행 중. 검색 근거와 출처 대조·인물/출력 차단은 구현됐으며 PR #83과 검색 비교·평가 도구 PR #85가 ai-develop에 병합됐다. AI 회귀 테스트 68개 통과. 어제 보강한 18개를 포함한 55문서 내부 평가에서 실제 Gemini 20+5를 실행했다. 에이전트 내용 적합 13/20, 자료 밖 정상 보류 3/5, 공급자 503 5회·출력 검증 실패 1건이다. 현장 절선축 대신 일반 직선축 설명, 복합 질문 누락 등 사실·직접성 오류가 남아 완료 처리하지 않는다. 독립 사람 검수·유해 요청 검증·3곳 통합 평가·운영 배포는 미완료다. 기본 planned-v4는 유지한다. [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/85](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/85)
+
+2026-11-12 후속: OpenAI 전환·77문서 재색인 및 main #110/#113 통합 완료. AI 회귀 91개와 일반 서버 프로필 승인 검사를 통과했다. 세 장소의 실제 답변·출처·음성 HTTP 응답, 도감의 실제 Firebase·OpenAI·HTTP 20개 흐름을 확인했다. 과거 Gemini 진단 점수를 새 OpenAI 결과로 간주하지 않는다. 독립 내용 검수·자료 밖/유해 요청의 3곳 고정 평가·100회 지연·실제 현장/운영 검증은 남겨 진행 중을 유지한다. [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113)
 
 - 구현자·검토자:
 - API·데이터 계약:
@@ -7011,7 +7013,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "기능 영역": "도감",
   "PRD 작업 ID": "",
-  "상태": "할 일",
+  "상태": "진행 중",
   "작업명": "\\[도감·배포\\] 도감·요약·신고 흐름과 배포 경로 점검",
   "url": "https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db"
 }
@@ -7033,7 +7035,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 인수 기준
 
-- [ ] 도감 수집 기준은 등록 이야기 전체의 고유 청취율 합산 80%, 정릉 7편 기준으로 확인한다.
+- [x] 도감 수집 기준은 등록 이야기 전체의 고유 청취율 합산 80%, 정릉 7편 기준으로 확인한다.
 - [ ] 질문 없이 저장, 요약 실패 시 이야기만 저장, 중복 방지, 로그인 후 복귀·재조회, 신고 흐름을 검수한다.
 - [ ] 내부 테스트와 스토어 출시 중 목표 경로·계정 권한·비용을 검토하고 결정사항을 기록한다.
 
@@ -7043,7 +7045,9 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 검증 결과
 
-예정. 실행 후 빌드·PR·테스트 또는 산출물 링크를 기록한다.
+<p />
+
+2026-11-12 검증: 도감 서버 회귀 27개와 실제 Firebase·OpenAI·HTTP 흐름 20개 통과. 정릉 7편 합계 952,900ms 기준 79% 저장 거부·80% 명시 저장·이야기만 저장 시 요약 미생성·멱등 재전송·요약 미리보기·최종 저장·교체 확인·재조회·소유권을 확인했다. 관리자 인증 처리한 일회용 테스트 회원, 내부 서버·합성 위치·합성 청취 구간을 사용한 API 검증이며 실제 앱 전체 청취나 현장 인수 완료를 뜻하지 않는다. 영상은 사용자 제출 완료로 확인했다. 남은 항목: 앱의 실제 80% 청취 후 저장·로그인 복귀 확인, 배포 경로와 비용 결정, 실기기·현장 검수. main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/110](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/110) 및 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113)
 
 ---
 
@@ -7098,6 +7102,8 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 ## 검증 결과
 
 2026-11-11 진행 중. 11/10의 37문서 lexical 개발 평가는 내용 적합 7/20이었다. 이번에는 어제 보강한 18개를 사실 문장·제한 조건·문장별 출처로 정리하고 별도의 55문서 내부 평가 색인을 생성했다. 기존 37문서는 보존했다. 금지 출처 R08 제외, 원문 HTML 해시 대조, 상충 설명·사용 조건 미확정 표시를 유지했다. 독립 사람 검수·상용 재사용 승인은 미완료이며 55문서 전체를 운영·Git에 반영하지 않았다. 같은 원질문 20개 기준 Top4에서 필요한 근거를 모두 회수한 문항은 37문서 dense/BM25/hybrid가 18/16/17개, 55문서가 18/15/16개다. 55문서 hybrid 후보에는 20문항의 근거가 모두 있었으나 최종 순위에서 누락됐다. 다국어 BGE 리랭커는 16→18/20이지만 추가 warm p95 2.30초·새 프로세스 초기화 약 8초여서 채택하지 않았다. 55문서 compact-hybrid 실제 Gemini 20+5 전부 실행: 생성 26회·임베딩 25회, HTTP 200 46회·503 5회·429 0회, 최종 결과 19개·실패 6개. 에이전트 내용 적합 13/20, 자료 밖 보류 3/5, worker p95 8.38초로 품질·지연 미달이다. 절선축 대신 일반 직선축 설명, 복합 질문 누락, 버들잎 이유 누락이 남았다. 이전 결과와는 자료·경로·시각이 함께 달라 단일 변경 효과로 보지 않는다. PR #83은 ai-develop, #84는 back-develop에 병합했고 새 검색 비교·평가 도구 PR #85도 ai-develop 병합했다. AI 68개·서버 124개·운영 도구 10개 테스트 통과. 기본 모델·planned-v4 유지. 다음 우선순위는 현장/일반 근거 범위와 답변 직접성 보완 → 공급자 전체 RPM/TPM/RPD·503 차단 → 검수 FAQ → 단일 생성 요구 보존 실험이다. 3곳 통합 평가·100회 앱/음성 지연·현장 검증·운영 배포는 남았다. [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/85](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/85)
+
+2026-11-12 후속: 생성·임베딩·음성을 OpenAI로 전환했고 정릉 55·의릉 11·심우장 11문서를 text-embedding-3-small 768차원으로 재색인했다. 사용자가 77문서의 서비스 운영 사용을 명시 승인해 별도 비공개 운영 패키지를 만들었다. 기존 37문서 공유본과 내부 평가본은 보존했다. 운영 승인값·scope가 일치한 패키지를 개발 override 없이 읽는 경로와 AI 회귀 91개, 일반 서버 프로필 승인 검사를 통과했으며 main PR #110·#113이 병합됐다. 실제 Firebase·합성 위치에서 세 장소의 답변·출처와 음성 HTTP 응답을 확인했다. 이는 독립 사람 검수·3곳 통합 20+5 최종 합격·100회 p95·현장 검증·실제 운영 배포 완료를 뜻하지 않는다. 무료 Oracle A1 우선 및 Lightsail 2GB \$12/월 대안을 조사했고 최종 비용·배포 선택은 대기한다. 영상은 사용자 제출 완료. [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113)
 
 ---
 
