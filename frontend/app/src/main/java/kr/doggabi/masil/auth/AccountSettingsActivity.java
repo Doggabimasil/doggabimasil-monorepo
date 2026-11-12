@@ -24,6 +24,8 @@ public class AccountSettingsActivity extends AppCompatActivity {
   setContentView(binding.getRoot());
   SystemInsets.applyToContent(this, binding.content, null);
   binding.topBar.back.setOnClickListener(v -> { if (!busy) finish(); });
+  binding.savedPlacesButton.setOnClickListener(v -> startActivity(new Intent(this,
+      kr.doggabi.masil.bookmark.SavedSitesActivity.class)));
   user = AuthSession.currentUser(this);
   boolean guest = user == null || user.isAnonymous();
   binding.accountInfo.setText(guest ? getString(R.string.account_guest)
