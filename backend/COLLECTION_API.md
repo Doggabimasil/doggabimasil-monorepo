@@ -36,13 +36,16 @@
 
 ## GET /api/v1/collection/{storyId}
 
-내가 모은 이야기 하나. 모으지 않았거나, 다른 회원 것이거나, 없는 이야기면 모두 `404 COLL_NOT_FOUND`(존재 여부를 드러내지 않음). 요약이 없으면 `summary: null` → 앱은 “저장한 대화 요약이 없어요”.
+내가 모은 이야기 하나. 모으지 않았거나, 다른 회원 것이거나, 없는 이야기면 모두 `404 COLL_NOT_FOUND`(존재 여부를 드러내지 않음). 요약이 없으면 `summary: null` → 앱은 “저장한 대화 요약이 없어요”. `storySources`는 해설 검수표의 공개 이야기 출처이며 요약 유무와 관계없이 제공한다. `summary.sources`는 저장된 대화 요약의 출처로 따로 유지한다. 조회는 요약을 생성하거나 한도를 차감하지 않는다.
+
+현재 이야기 출처 등록은 재생 가능한 정릉 7편 묶음에 해당한다. 다른 이야기의 등록 출처가 없으면 빈 배열을 반환하며 정릉 출처로 대체하지 않는다. 공개 출처 목록만 `src/main/resources/collection/story-sources.json`에 포함하고 개인 평가 자료·대화는 포함하지 않는다.
 
 ```json
 {
   "siteId": "JEONGNEUNG", "siteName": "정릉", "persona": "신덕왕후",
   "storyId": "JEONGNEUNG-01", "storyTitle": "도성 밖으로 옮겨진 능",
   "acquiredAt": "2026-11-04T05:12:00Z",
+  "storySources": [ { "sourceId": "H-J1", "title": "국가유산청 국가유산 디지털 서비스 · 서울 정릉", "url": "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1331102080000&ctptUid=13898859675510300826" } ],
   "summary": {
     "text": "옛 정릉의 병풍석은 광통교 복구에 쓰였어요.",
     "updatedAt": "2026-11-04T05:12:00Z",
