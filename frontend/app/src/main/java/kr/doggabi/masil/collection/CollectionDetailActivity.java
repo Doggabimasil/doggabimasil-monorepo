@@ -147,12 +147,19 @@ public class CollectionDetailActivity extends AppCompatActivity {
         }
         card.setVisibility(View.VISIBLE);
 
+        renderSources(detail.sources, R.id.detail_sources, R.id.detail_source_list,
+                R.string.collection_detail_summary_sources_title);
+        renderSources(detail.storySources, R.id.detail_story_sources, R.id.detail_story_source_list,
+                R.string.collection_detail_story_sources_title);
+    }
+
+    private void renderSources(java.util.List<Source> sources, int titleId, int listId, @StringRes int heading) {
         // 출처: 제목과 원문 링크. 공개 웹 주소(SourceLink)만 열고, 없으면 「원문 링크 없음」.
-        TextView sourcesTitle = findViewById(R.id.detail_sources);
-        LinearLayout list = findViewById(R.id.detail_source_list);
+        TextView sourcesTitle = findViewById(titleId);
+        LinearLayout list = findViewById(listId);
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
-        for (Source s : detail.sources) {
+        for (Source s : sources) {
             if (s.title == null || s.title.isEmpty()) continue;
             View row = inflater.inflate(R.layout.item_collection_source, list, false);
             ((TextView) row.findViewById(R.id.source_title)).setText("「" + s.title + "」");
@@ -169,7 +176,7 @@ public class CollectionDetailActivity extends AppCompatActivity {
             list.addView(row);
         }
         boolean any = list.getChildCount() > 0;
-        sourcesTitle.setText(R.string.collection_detail_sources_title);
+        sourcesTitle.setText(heading);
         sourcesTitle.setVisibility(any ? View.VISIBLE : View.GONE);
         list.setVisibility(any ? View.VISIBLE : View.GONE);
     }

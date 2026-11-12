@@ -69,9 +69,11 @@ public final class CollectionModels {
         public final String acquiredAt;
         @Nullable public final String summaryText;
         public final List<Source> sources;
+        /** 해설의 공개 출처. 저장된 대화 요약의 출처와 구분한다. */
+        public final List<Source> storySources;
 
         public Detail(String siteId, String siteName, String persona, String storyId, String storyTitle,
-                      String acquiredAt, @Nullable String summaryText, List<Source> sources) {
+                      String acquiredAt, @Nullable String summaryText, List<Source> sources, List<Source> storySources) {
             this.siteId = siteId;
             this.siteName = siteName;
             this.persona = persona;
@@ -80,6 +82,7 @@ public final class CollectionModels {
             this.acquiredAt = acquiredAt;
             this.summaryText = summaryText;
             this.sources = Collections.unmodifiableList(sources);
+            this.storySources = Collections.unmodifiableList(storySources);
         }
     }
 
