@@ -104,6 +104,25 @@ class OpenAiTransportTests(unittest.TestCase):
         for change in [{'status':'incomplete'}, {'output':[]}, {'output':[{'type':'message','status':'completed','content':[{'type':'refusal','refusal':'no'}]}]}]:
             with self.assertRaises(ValueError):o.normalize({**completed(),**change})
 
+    def test_explicit_final_is_selected_without_exposing_commentary_or_extra_calls(self):
+        final = {**completed()['output'][0], 'role': 'assistant', 'phase': 'final_answer'}
+        commentary = {**final, 'phase': 'commentary',
+                      'content': [{'type': 'output_text', 'text': 'PRIVATE INTERMEDIATE TEXT'}]}
+        response = {**completed(), 'output': [commentary, final]}
+        value = o.normalize(response)
+        self.assertEqual(value['candidates'][0]['content']['parts'][0]['text'], '{"a":"ok"}')
+        self.assertNotIn('PRIVATE', json.dumps(value))
+        self.assertEqual(value['usageMetadata']['totalTokenCount'], 9)
+        self.assertEqual(Connection.instances, [])
+
+    def test_missing_duplicate_untagged_or_incomplete_finals_are_rejected(self):
+        final = {**completed()['output'][0], 'phase': 'final_answer'}
+        for messages in ([{**final, 'phase': 'commentary'}], [final, final],
+                         [completed()['output'][0], final], [{**final, 'status': 'incomplete'}],
+                         [{**final, 'phase': 'unknown'}]):
+            with self.subTest(messages=messages), self.assertRaises(ValueError):
+                o.normalize({**completed(), 'output': messages})
+
     def test_provider_failure_is_not_retried_and_cannot_leak_error_body(self):
         Connection.responses=[Response(503,('private '+KEY).encode())]
         meta,result=self.call()

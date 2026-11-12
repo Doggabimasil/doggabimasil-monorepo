@@ -62,10 +62,20 @@ def normalize(data):
     """A refusal, truncation or incomplete response never becomes historical evidence."""
     if not isinstance(data, dict) or data.get('status') != 'completed' or 'error' in data and data['error']:
         raise ValueError('Incomplete generation response')
-    messages = [item for item in data.get('output', []) if item.get('type') == 'message']
-    if len(messages) != 1 or messages[0].get('status') != 'completed':
-        raise ValueError('Expected one completed assistant message')
-    parts = messages[0].get('content')
+    output = data.get('output', [])
+    if not isinstance(output, list) or any(not isinstance(item, dict) for item in output):
+        raise ValueError('Invalid generation output')
+    messages = [item for item in output if item.get('type') == 'message']
+    if any(item.get('status') != 'completed' or item.get('role', 'assistant') != 'assistant' for item in messages):
+        raise ValueError('Incomplete assistant message')
+    finals = [item for item in messages if item.get('phase') == 'final_answer']
+    if len(finals) == 1 and all(item is finals[0] or item.get('phase') == 'commentary' for item in messages):
+        selected = finals[0]
+    elif len(messages) == 1 and messages[0].get('phase') is None:
+        selected = messages[0]  # Legacy single-message Responses output.
+    else:
+        raise ValueError('Expected one unambiguous final assistant message')
+    parts = selected.get('content')
     if not isinstance(parts, list) or not parts or any(p.get('type') != 'output_text' or not isinstance(p.get('text'), str) for p in parts):
         raise ValueError('No complete structured output')
     text = ''.join(p['text'] for p in parts)
