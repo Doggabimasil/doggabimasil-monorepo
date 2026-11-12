@@ -63,6 +63,7 @@ class AnswerEngine:
         self.validator = validator
         self.site_id = site_id
         self.prompt_version = prompt_version
+        self.embedding_timeout_seconds = EMBEDDING_TIMEOUT_SECONDS
         self.capture_rejected_candidate = False  # Enable only for frozen, non-personal development fixtures.
         self.retriever = retriever
         self.events = []
@@ -81,7 +82,7 @@ class AnswerEngine:
     def embed(self, formatted):
         return post(EMBED_MODEL, "embedContent", {"model": "models/" + EMBED_MODEL,
                     "content": {"parts": [{"text": formatted}]}, "outputDimensionality": 768},
-                    None, timeout_seconds=min(EMBEDDING_TIMEOUT_SECONDS, self._remaining()))
+                    None, timeout_seconds=min(self.embedding_timeout_seconds, self._remaining()))
 
     def _generate(self, payload, remaining):
         return post(ANSWER_MODEL, "generateContent", payload, self._key(), timeout_seconds=remaining)
