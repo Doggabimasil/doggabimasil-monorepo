@@ -100,6 +100,7 @@ stateDiagram-v2
   "siteId": "JEONGNEUNG", "siteName": "정릉", "persona": "신덕왕후",
   "storyId": "JEONGNEUNG-01", "storyTitle": "도성 밖으로 옮겨진 능",
   "acquiredAt": "2026-11-04T05:12:00Z",
+  "storySources": [ { "sourceId": "H-J1", "title": "국가유산청 국가유산 디지털 서비스 · 서울 정릉", "url": "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1331102080000&ctptUid=13898859675510300826" } ],
   "summary": {
     "text": "옛 정릉의 병풍석은 광통교 복구에 쓰였어요.",
     "updatedAt": "2026-11-04T05:12:00Z",
@@ -107,6 +108,8 @@ stateDiagram-v2
   }
 }
 ```
+
+이야기만 저장해도 상세의 `storySources`에서 해설 출처를 조회한다. `summary.sources`는 저장된 대화 요약의 출처로 별도 표시하며, 요약 없는 수집은 계속 `summary: null`이다. 현재 등록 출처는 재생 가능한 정릉 7편 묶음에 해당하고, 미등록 이야기에는 다른 장소 출처를 대입하지 않는다. 조회는 요약 생성이나 한도 차감을 하지 않는다.
 
 ### 4.3 저장 `POST /api/v1/collection/saves`
 
@@ -117,7 +120,7 @@ stateDiagram-v2
   "saveRequestId": "6f1c7f2e-…",
   "storyId": "JEONGNEUNG-01",
   "mode": "STORY_ONLY",
-  "listening": { "durationMs": 1058720, "segments": [[0, 201640], [201640, 846976]] }
+  "listening": { "durationMs": 952900, "segments": [[0, 162200], [162200, 762320]] }
 }
 ```
 
@@ -130,7 +133,7 @@ stateDiagram-v2
   "mode": "WITH_SUMMARY",
   "summaryPreviewId": "10000000-0000-4000-8000-000000000004",
   "replaceConfirmed": false,
-  "listening": { "durationMs": 1058720, "segments": [[0, 1058720]] }
+  "listening": { "durationMs": 952900, "segments": [[0, 952900]] }
 }
 ```
 
@@ -139,7 +142,7 @@ stateDiagram-v2
 - **WITH_SUMMARY**: 앱은 요약 본문 · 출처를 보내지 않는다. 서버가 `summaryPreviewId`로 미리보기를 가져와 본인 · 이야기 · 세션 · 만료 · 신고 · 콘텐츠 버전을 검사하고, 같은 트랜잭션에서 청취 자격 · 교체 확인 · 도감 · 요약 · 재전송 기록을 쓴다. 저장 직전에 검증하므로 미리보기 조회가 성공했어도 저장 시점에 거절될 수 있다. 쓰기가 실패하면 미리보기는 소비되지 않는다.
 - 이미 요약이 있으면 `replaceConfirmed: true`일 때만 교체한다. 없거나 false면 409이고 기존 요약은 그대로다(사용자가 취소한 것과 같다).
 - STORY_ONLY는 기존 요약을 바꾸지 않는다. STORY_ONLY에 `summaryPreviewId`를 넣거나 WITH_SUMMARY에 빼면 400.
-- `listening`: 장소의 전체 이야기 묶음 길이와 **실제로 재생된 구간** [시작ms, 끝ms]. 정릉은 기본 해설 + 주제별 6편(총 1,058,720ms)을 음원 순서대로 이어 붙인 고정 타임라인이다. 각 음원의 `offsetMs`에 실제 청취 위치를 더해 전송한다. 음원별 오프셋·길이는 `backend/src/main/resources/collection/jeongneung-listening-bundle.json`을 따른다. 서버는 앱이 보낸 길이를 그대로 신뢰하지 않고 이 등록된 전체 길이와 일치하는지 검사한다. 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 구간을 합집합으로 합쳐(같은 구간을 여러 번 들어도 한 번) 고유 청취율을 계산하고, **80% 이상일 때만 처음 저장**한다(79%는 거절). 이미 모은 이야기는 `listening` 없이 재저장해도 `ALREADY_COLLECTED`.
+- `listening`: 장소의 전체 이야기 묶음 길이와 **실제로 재생된 구간** [시작ms, 끝ms]. 정릉은 기본 해설 + 주제별 6편(총 952,900ms)을 음원 순서대로 이어 붙인 고정 타임라인이다. 각 음원의 `offsetMs`에 실제 청취 위치를 더해 전송한다. 음원별 오프셋·길이는 `backend/src/main/resources/collection/jeongneung-listening-bundle.json`을 따른다. 서버는 앱이 보낸 길이를 그대로 신뢰하지 않고 이 등록된 전체 길이와 일치하는지 검사한다. 건너뛰기·탐색으로 넘긴 구간은 넣지 않는다. 서버가 구간을 합집합으로 합쳐(같은 구간을 여러 번 들어도 한 번) 고유 청취율을 계산하고, **80% 이상일 때만 처음 저장**한다(79%는 거절). 이미 모은 이야기는 `listening` 없이 재저장해도 `ALREADY_COLLECTED`.
 
 응답:
 
@@ -265,9 +268,9 @@ Figma 지훈 파트(8:159, 8:457, 8:677)는 위 기준으로 수정한다: 필�
 
 ## 장소 전체 이야기 청취 계약 (2026-11-09)
 
-- 정릉 수집 대상은 `JEONGNEUNG-01` 하나다. 기본 해설과 추가 이야기 6편을 순서대로 이어 붙인 논리 타임라인의 길이는 **1,058,720ms**, 최초 수집 경계는 **846,976ms**다. 기본 해설만 완주하거나 반복해도 최초 수집할 수 없다.
+- 정릉 수집 대상은 `JEONGNEUNG-01` 하나다. 기본 해설과 추가 이야기 6편을 순서대로 이어 붙인 논리 타임라인의 길이는 **952,900ms**, 최초 수집 경계는 **762,320ms**다. 기본 해설만 완주하거나 반복해도 최초 수집할 수 없다.
 - 기존 요청 형태 `listening: {durationMs, segments}`를 유지한다. `durationMs`는 현재 음원 길이가 아닌 묶음 전체 길이이며, 각 구간에는 해당 음원의 등록 `offsetMs`를 더한다. 서로 다른 음원의 동일 재생 위치는 별도 구간으로 계산한다. 서버는 등록 전체 길이와 일치하지 않는 정릉 최초 수집 요청을 거절한다.
 - 앱 `frontend/app/src/main/assets/collection/jeongneung-listening-bundle.json`과 서버 `backend/src/main/resources/collection/jeongneung-listening-bundle.json`의 버전·길이·오프셋·음원 해시는 일치해야 한다. 음원 변경 시 `python3 frontend/narration/build_listening_bundle.py --write`로 함께 갱신하고 `--check`로 확인한다.
 - 단일 음원의 플레이어 진행률과 도감 합산 청취율은 분리한다. 같은 장소의 음원 전환은 기록을 보존하되 전환 경계·탐색·반복으로 미청취 구간을 채우지 않는다. 다른 계정·새 세션·메타데이터 버전으로 바뀌면 기존 미저장 기록을 재해석하지 않는다.
 - 기존 수집과 요약은 유지한다. DB 변경은 필요하지 않다. 앱·서버를 함께 반영해야 하며 이전 앱의 기본 해설 길이 기반 최초 저장 요청은 `COLL_NOT_ELIGIBLE`이 된다. 이 검증은 클라이언트가 보고한 구간의 정합성 검사이며 실제 청취를 위조할 수 없다는 보장은 아니다.
-- 경계 검증: 기본 해설 완주만으로 미충족, 반복·탐색 미증가, 음원 전환 누적, 846,975ms 거절·846,976ms 허용, 기존 수집 재저장 유지.
+- 경계 검증: 기본 해설 완주만으로 미충족, 반복·탐색 미증가, 음원 전환 누적, 762,319ms 거절·762,320ms 허용, 기존 수집 재저장 유지.
