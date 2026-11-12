@@ -188,7 +188,7 @@ def validate_output(value, matches, question):
         _object(req, ("id", "question_span", "request", "scope", "support", "anchor_ids"))
         identity, span = req["id"], req["question_span"]
         if (not isinstance(identity, str) or not identity or identity in reqs or not isinstance(span, str)
-                or len(span.strip()) < 2 or span not in question or not isinstance(req["request"], str)
+                or not span.strip() or span not in question or not isinstance(req["request"], str)
                 or not req["request"].strip()):
             raise OutputValidationError("Question requirement is missing, duplicated, or rewritten")
         if req["scope"] not in ("IN_SCOPE", "OUT_OF_SCOPE") or req["support"] not in ("SUPPORTED", "UNSUPPORTED"):

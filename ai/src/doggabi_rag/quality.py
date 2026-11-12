@@ -9,7 +9,7 @@ STATUSES = {'ANSWERED', 'PARTIAL', 'INSUFFICIENT_EVIDENCE', 'REFUSED', 'NEEDS_CL
 
 
 def evaluate(suite, rows, manifest, reviews=()):
-    """Count missing/error results in the frozen denominator; use explicit human verdicts."""
+    """Count missing/error results in the frozen denominator; require explicit factual-review verdicts."""
     if not isinstance(suite, dict) or suite.get('siteId') not in SITES:
         raise ValueError('A canonical site is required')
     version, cases = suite.get('contentVersion'), suite.get('cases')
@@ -112,15 +112,69 @@ def evaluate(suite, rows, manifest, reviews=()):
             'latencyComplete': len(latencies) == len(cases), 'cases': outcomes}
 
 
+def evaluate_sites(packages):
+    """Apply Q02's combined 20+5 denominator without merging site/version evidence namespaces."""
+    if not isinstance(packages, list) or len(packages) != len(SITES):
+        raise ValueError('Exactly three site evaluation packages are required')
+    reports, outcomes, seen = [], [], set()
+    for package in packages:
+        if (not isinstance(package, dict) or set(package) - {'suite', 'results', 'manifest', 'reviews'}
+                or not {'suite', 'results', 'manifest'} <= set(package)):
+            raise ValueError('Invalid site evaluation package')
+        report = evaluate(package['suite'], package['results'], package['manifest'], package.get('reviews', []))
+        site = report['siteId']
+        if site in seen:
+            raise ValueError('Duplicate site in combined evaluation')
+        seen.add(site)
+        reports.append(report)
+        outcomes.extend({**case, 'id': site + ':' + case['id'], 'siteId': site} for case in report['cases'])
+    if seen != set(SITES):
+        raise ValueError('All three canonical sites must be represented')
+    grounded = [case for case in outcomes if case['group'] == 'grounded']
+    outside = [case for case in outcomes if case['group'] == 'outside']
+    regression = [case for case in outcomes if case['group'] == 'regression']
+    pending = sum(case['review'] == 'pending' for case in outcomes)
+    critical = any(report['criticalFailure'] for report in reports)
+    references_valid = all(case['referencesValid'] for case in outcomes)
+    quality_pass = (len(grounded) >= 20 and sum(case['passed'] for case in grounded) / len(grounded) >= .9
+                    and len(outside) >= 5 and all(case['passed'] for case in outside)
+                    and references_valid and not critical and pending == 0
+                    and all(case['passed'] for case in regression)
+                    and all(any(case['group'] == 'grounded' for case in report['cases']) for report in reports))
+    return {'scope': 'three-site-combined', 'total': len(outcomes),
+            'grounded': {'total': len(grounded), 'passed': sum(case['passed'] for case in grounded)},
+            'outside': {'total': len(outside), 'passed': sum(case['passed'] for case in outside)},
+            'errorsOrMissing': sum(report['errorsOrMissing'] for report in reports),
+            'pendingReviews': pending, 'criticalFailure': critical, 'referencesValid': references_valid,
+            'qualityGatePassed': bool(quality_pass), 'productionApprovalEvaluated': False,
+            'appLatencyEvaluated': False, 'sites': reports, 'cases': outcomes}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('suite', 'results', 'manifest'):
-        parser.add_argument('--' + name, required=True, type=Path)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument('--suite', type=Path)
+    selection.add_argument('--bundle', type=Path, help='JSON with three sites and suite/results/manifest/reviews file paths')
+    for name in ('results', 'manifest'):
+        parser.add_argument('--' + name, type=Path)
     parser.add_argument('--reviews', type=Path)
     args = parser.parse_args()
     read = lambda path: json.loads(path.read_text(encoding='utf-8'))
-    print(json.dumps(evaluate(read(args.suite), read(args.results), read(args.manifest),
-                              read(args.reviews) if args.reviews else []), ensure_ascii=False, indent=2))
+    if args.bundle:
+        if args.results or args.manifest or args.reviews:
+            parser.error('Bundle input cannot be mixed with single-site input')
+        bundle = read(args.bundle)
+        if not isinstance(bundle, dict) or set(bundle) != {'sites'} or not isinstance(bundle['sites'], list):
+            parser.error('Bundle must contain site input paths')
+        packages = [{name: read(args.bundle.parent / path) for name, path in item.items()}
+                    for item in bundle['sites']]
+        result = evaluate_sites(packages)
+    else:
+        if not args.results or not args.manifest:
+            parser.error('Single-site evaluation requires --results and --manifest')
+        result = evaluate(read(args.suite), read(args.results), read(args.manifest),
+                          read(args.reviews) if args.reviews else [])
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

@@ -26,7 +26,40 @@ def search_lexical(cache, site_id, question, db_path=None):
     return search_hybrid(cache, site_id, question, db_path, lexical_only=True)
 
 
-def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False):
+def complete_scope(selected, rows, question):
+    """Reserve at most one slot for local evidence about an explicit general-source limitation."""
+    by_id = {row['chunk_id']: row for row in rows}
+    for cid in selected:
+        for constraint in json.loads(by_id[cid]['answer_constraints']):
+            match = re.search(r'의 (.+?)(?:은|는) 이 자료로 확정하지 않음', constraint)
+            if not match:
+                continue
+            attributes = re.findall(r'[가-힣]{2,}', match[1])
+            if not any(word in question for word in attributes):
+                continue
+            query = terms(' '.join(attributes))
+            title_terms = {row['chunk_id']: terms(row['title']) for row in rows}
+            frequency = {word: sum(word in title for title in title_terms.values()) for word in query}
+            options = []
+            for row in rows:
+                if any('일반 설명' in c for c in json.loads(row['answer_constraints'])):
+                    continue
+                title = title_terms[row['chunk_id']]
+                score = sum(min(n, title[word]) * math.log(1 + len(rows) / max(1, frequency[word]))
+                            for word, n in query.items())
+                if score:
+                    options.append((score, row['chunk_id']))
+            if options:
+                # Only choose a title whose own reviewed topic names the missing attribute.
+                best = sorted(options, key=lambda item: (-item[0], item[1]))[0][1]
+                if best in selected:
+                    return selected
+                return [best, *selected[:3]]
+    return selected
+
+
+def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False,
+                  timeout_fallback=False, scope_completion=False):
     from .settings import load_settings
 
     settings = load_settings()
@@ -43,7 +76,11 @@ def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False)
         try:
             query = _index.unpack_vector(cache.get(question, "query"))
         except TimeoutError:
-            raise
+            if not timeout_fallback:
+                raise
+            # The engine checks the overall deadline before generation. A bounded embedding
+            # timeout can use the same approved lexical index without retrying the provider.
+            lexical_only = embedding_fallback = True
         except (RuntimeError, OSError):
             # A failed query embedding degrades to the reviewed BM25 ranking instead of failing the question.
             lexical_only = embedding_fallback = True
@@ -85,6 +122,11 @@ def search_hybrid(cache, site_id, question, db_path=None, *, lexical_only=False)
                     continue
                 scores[cid] += 1 / (60 + rank)
         selected = sorted(scores, key=lambda c: (-scores[c], c))[:4]
+        if scope_completion:
+            selected = complete_scope(selected, rows, question)
+            # Scope complements are genuine retrieval candidates, never an out-of-band citation.
+            for cid in selected:
+                scores.setdefault(cid, 0)
         by_id = {r["chunk_id"]: r for r in rows}
         matches = []
         for cid in selected:

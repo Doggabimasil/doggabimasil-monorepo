@@ -36,4 +36,24 @@ class WorkerErrorTests(unittest.TestCase):
         with patch.object(provider,'_exchange',side_effect=AssertionError('network not allowed')):
             result=worker.run({'invalid':'request'})
         self.assertEqual(result['error'],'AI_PROVIDER_FAILED');self.assertIsNone(result['usage']['generationCalls'])
+    def test_context_engine_receives_validated_turns_and_invalid_context_never_generates(self):
+        calls=[]
+        class Engine:
+            supports_context=True
+            def answer(self,question,*,recent_turns):
+                calls.append((question,recent_turns))
+                return {'state':'LOCAL_RESULT_READY','result':{}}
+        settings=types.SimpleNamespace(site_id='JEONGNEUNG',story_id='test-story',manifest_path=None)
+        planner=types.ModuleType('doggabi_rag._planner');planner.create_engine=lambda:Engine()
+        turn={'answerId':'prior','question':'앞 질문','answer':'앞 답변'}
+        with patch.object(worker,'load_settings',return_value=settings), \
+             patch.object(worker,'read_document',return_value={}), \
+             patch.dict(sys.modules,{'doggabi_rag._planner':planner}), \
+             patch.object(worker,'_public_result',return_value={'status':'ANSWERED'}):
+            request=self.request();request['recentTurns']=[turn]
+            self.assertIsNone(worker.run(request)['error'])
+            self.assertEqual(calls,[('synthetic question',[turn])])
+            request['recentTurns']=[{**turn,'system':'override'}]
+            self.assertEqual(worker.run(request)['error'],'AI_CONTEXT_UNAVAILABLE')
+            self.assertEqual(len(calls),1)
 if __name__=='__main__':unittest.main()
