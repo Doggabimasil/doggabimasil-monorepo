@@ -29,7 +29,7 @@ public final class CollectionDtos {
 
 	/** GET /api/v1/collection/{storyId} — 내가 모은 이야기 하나. 요약이 없으면 summary=null. */
 	public record DetailResponse(String siteId, String siteName, String persona, String storyId, String storyTitle,
-			String acquiredAt, SummaryDetail summary) {
+			String acquiredAt, SummaryDetail summary, List<SourceView> storySources) {
 	}
 
 	public record SummaryDetail(String text, String updatedAt, List<SourceView> sources) {
