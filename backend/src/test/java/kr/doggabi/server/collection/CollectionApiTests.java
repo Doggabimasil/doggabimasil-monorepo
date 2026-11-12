@@ -34,6 +34,8 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -245,11 +247,25 @@ class CollectionApiTests {
 		detail("t1", JN).andExpect(status().isOk())
 				.andExpect(jsonPath("$.storyId").value(JN))
 				.andExpect(jsonPath("$.siteName").value("정릉"))
-				.andExpect(jsonPath("$.summary").doesNotExist());
+				.andExpect(jsonPath("$.summary").doesNotExist())
+				.andExpect(jsonPath("$.storySources[0].sourceId").value("H-J1"))
+				.andExpect(jsonPath("$.storySources[0].title").value("국가유산청 국가유산 디지털 서비스 · 서울 정릉"))
+				.andExpect(jsonPath("$.storySources[0].url").value(
+						"https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1331102080000&ctptUid=13898859675510300826"));
+		verify(bridge, never()).commit(anyString(), anyString(), anyString(), any(), any());
 		// 다른 회원 · 아직 안 모은 이야기 · 없는 이야기는 모두 같은 404 (T-COLL-10)
 		detail("t2", JN).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("COLL_NOT_FOUND"));
 		detail("t1", "UIREUNG-01").andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("COLL_NOT_FOUND"));
 		detail("t1", "nope").andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("COLL_NOT_FOUND"));
+	}
+
+	@Test
+	void anotherStoryNeverReceivesJeongneungNarrationSources() throws Exception {
+		member("t1", "u1", true);
+		jdbc.update("INSERT INTO collection(uid,story_id) VALUES('u1','UIREUNG-01')");
+		detail("t1", "UIREUNG-01").andExpect(status().isOk())
+				.andExpect(jsonPath("$.storySources").isEmpty())
+				.andExpect(jsonPath("$.summary").doesNotExist());
 	}
 
 	@Test
@@ -266,6 +282,7 @@ class CollectionApiTests {
 		list("t1").andExpect(jsonPath("$.slots[0].summary.updatedAt").exists());
 		detail("t1", JN).andExpect(status().isOk())
 				.andExpect(jsonPath("$.summary.text").value("옛 정릉의 병풍석은 광통교 복구에 쓰였어요."))
+				.andExpect(jsonPath("$.storySources[0].sourceId").value("H-J1"))
 				.andExpect(jsonPath("$.summary.sources.length()").value(2))
 				.andExpect(jsonPath("$.summary.sources[0].sourceId").value("test-jn-1"))
 				.andExpect(jsonPath("$.summary.sources[0].title").value("서울 정릉"))

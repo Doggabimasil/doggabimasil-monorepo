@@ -54,15 +54,18 @@ public class CollectionService {
 	private final TransactionTemplate tx;
 	private final JsonMapper mapper;
 	private final CollectionListeningPolicy listeningPolicy;
+	private final CollectionStorySources storySources;
 	private final Object saveLock = new Object();
 
 	public CollectionService(CollectionRepository repository, AiSummaryBridge bridge,
-			PlatformTransactionManager transactionManager, JsonMapper mapper, CollectionListeningPolicy listeningPolicy) {
+			PlatformTransactionManager transactionManager, JsonMapper mapper, CollectionListeningPolicy listeningPolicy,
+			CollectionStorySources storySources) {
 		this.repository = repository;
 		this.bridge = bridge;
 		this.tx = new TransactionTemplate(transactionManager);
 		this.mapper = mapper;
 		this.listeningPolicy = listeningPolicy;
+		this.storySources = storySources;
 	}
 
 	public ListResponse list(Member member) {
@@ -88,7 +91,7 @@ public class CollectionService {
 								.toList()))
 				.orElse(null);
 		return new DetailResponse(story.siteId(), story.siteName(), story.persona(), story.storyId(), story.storyTitle(),
-				acquiredAt, summary);
+				acquiredAt, summary, storySources.forStory(story.storyId()));
 	}
 
 	/** 저장 결과와 HTTP 상태를 고르기 위한 created 여부를 함께 돌려준다. */
