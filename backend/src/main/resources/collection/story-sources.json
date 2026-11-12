@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "stories": {
+    "JEONGNEUNG-01": [
+      {
+        "sourceId": "H-J1",
+        "title": "국가유산청 국가유산 디지털 서비스 · 서울 정릉",
+        "url": "https://digital.khs.go.kr/heri/heriDetail.do?ctptNo=1331102080000&ctptUid=13898859675510300826"
+      },
+      {
+        "sourceId": "S-J-ENC",
+        "title": "한국학중앙연구원 한국민족문화대백과사전 · 정릉(貞陵)",
+        "url": "https://encykorea.aks.ac.kr/Article/E0050145"
+      },
+      {
+        "sourceId": "H-J3",
+        "title": "국사편찬위원회 조선왕조실록 · 정릉을 도성 밖의 사을한산으로 천장하다",
+        "url": "https://sillok.history.go.kr/id/wca_10902023_001"
+      },
+      {
+        "sourceId": "H-J2",
+        "title": "한국학중앙연구원 한국민족문화대백과사전 · 신덕왕후",
+        "url": "https://encykorea.aks.ac.kr/Article/E0032766"
+      },
+      {
+        "sourceId": "H-J4",
+        "title": "국사편찬위원회 조선왕조실록 · 광통교의 흙으로 만든 다리를 돌 다리로 개축하다",
+        "url": "https://sillok.history.go.kr/id/kca_11008008_001"
+      },
+      {
+        "sourceId": "S-J-STONE",
+        "title": "성북문화원·성북구 성북마을아카이브 · 정릉 석물",
+        "url": "https://archive.sb.go.kr/story/1797"
+      },
+      {
+        "sourceId": "C-SIL-1396-0809",
+        "title": "국사편찬위원회 조선왕조실록 · 현비의 병환이 위독해 판내시부사 이득분의 집으로 거처를 옮기게 하다",
+        "url": "https://sillok.history.go.kr/id/kaa_10508009_001"
+      },
+      {
+        "sourceId": "C-SIL-1396-0812",
+        "title": "국사편찬위원회 조선왕조실록 · 현비의 병환이 위독해 이득분의 집에 거둥하다",
+        "url": "https://sillok.history.go.kr/id/kaa_10508012_002"
+      },
+      {
+        "sourceId": "C-SIL-1396-0813",
+        "title": "국사편찬위원회 조선왕조실록 · 밤에 현비가 이득분의 집에서 훙하다",
+        "url": "https://sillok.history.go.kr/id/kaa_10508013_001"
+      },
+      {
+        "sourceId": "C-SIL-1669-1001-1",
+        "title": "국사편찬위원회 조선왕조실록 · 신덕 왕후를 태묘에 부묘하고 대신을 보내 제사를 섭행케 하다",
+        "url": "https://sillok.history.go.kr/id/krb_11010001_001"
+      },
+      {
+        "sourceId": "C-SIL-1669-1001-2",
+        "title": "국사편찬위원회 조선왕조실록 · 신덕 왕후의 휘호를 소급해서 올린 옥책문",
+        "url": "https://sillok.history.go.kr/id/krb_11010001_002"
+      },
+      {
+        "sourceId": "ROYAL-ACAD",
+        "title": "국가유산청 궁능유적본부 · 자료마당 > 학술마당 > 학술연구(조선왕릉 공간·건축물·석물)",
+        "url": "https://royal.khs.go.kr/ROYAL/contents/R308050000.do?grpCode=acm&pageType=academic_info5"
+      },
+      {
+        "sourceId": "SB-DONGNAME",
+        "title": "서울특별시 성북구청 · 동명유래 — 정릉동",
+        "url": "https://www.sb.go.kr/www/contents.do?key=5964"
+      },
+      {
+        "sourceId": "ENC-JUNGGU",
+        "title": "한국학중앙연구원 한국민족문화대백과사전 · 서울특별시 중구",
+        "url": "https://encykorea.aks.ac.kr/Article/E0067021"
+      },
+      {
+        "sourceId": "ENC-WANGJA1",
+        "title": "한국학중앙연구원 한국민족문화대백과사전 · 제1차 왕자의 난",
+        "url": "https://encykorea.aks.ac.kr/Article/E0051385"
+      },
+      {
+        "sourceId": "ENC-NEUNGWON",
+        "title": "한국학중앙연구원 한국민족문화대백과사전 · 능원(陵園)",
+        "url": "https://encykorea.aks.ac.kr/Article/E0013364"
+      },
+      {
+        "sourceId": "ENC-WELL",
+        "title": "한국민족문화대백과사전 · 정천신앙",
+        "url": "https://encykorea.aks.ac.kr/Article/E0077909"
+      },
+      {
+        "sourceId": "ENC-HONGSAL",
+        "title": "한국민족문화대백과사전 · 홍살문",
+        "url": "https://encykorea.aks.ac.kr/Article/E0064134"
+      },
+      {
+        "sourceId": "ENC-JEONGJAGAK",
+        "title": "한국민족문화대백과사전 · 정자각",
+        "url": "https://encykorea.aks.ac.kr/Article/E0071932"
+      },
+      {
+        "sourceId": "KHS-ROYALTOMBS",
+        "title": "국가유산청 · 조선왕릉",
+        "url": "https://www.heritage.go.kr/html/heritage/heritage_play21.html"
+      },
+      {
+        "sourceId": "KHS-PRESS-2025-0110",
+        "title": "국가유산청 궁능유적본부 · 조선왕릉 제향 보도자료(2025-01-10)",
+        "url": "https://www.khs.go.kr/newsBbz/selectNewsBbzView.do?newsItemId=155705230&sectionId=b_sec_1&mn=NS_01_02_01"
+      }
+    ]
+  }
+}

@@ -39,6 +39,8 @@
     <string name="collection_detail_footer">들은 해설 「%1$s」</string>
     <string name="collection_detail_sources">출처 · %1$s</string>
     <string name="collection_detail_sources_title">출처</string>
+    <string name="collection_detail_summary_sources_title">대화 요약 출처</string>
+    <string name="collection_detail_story_sources_title">이야기 출처</string>
     <string name="collection_detail_source_open">원문 보기</string>
     <string name="collection_detail_source_missing">원문 링크 없음</string>
     <string name="collection_detail_map">지도에서 %1$s 보기</string>
