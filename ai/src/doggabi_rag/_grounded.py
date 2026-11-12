@@ -1,0 +1,213 @@
+"""One generation with explicit question coverage and freshly retrieved evidence."""
+
+from copy import deepcopy
+import json
+import re
+
+from . import _contract
+from ._engine import AnswerEngine
+from ._hybrid import search_hybrid
+from ._question import clarification
+from .provider import ANSWER_MODEL, post
+from .settings import load_settings
+
+
+PROMPT_VERSION = "grounded-hybrid-v1.6"
+# Terminology only, never dates, names, topic IDs or expected historical answers.
+SEARCH_TERMS = (
+    (re.compile(r"세상.{0,5}떠|죽었|죽은|돌아가|숨졌|살아\s*있|생존"), "사망 생몰"),
+    (re.compile(r"태어"), "출생"),
+    (re.compile(r"안\s*보|보이지|시야|공간적"), "시야 동선 배치"),
+    (re.compile(r"같은\s*해|몇\s*년|언제.{0,5}(?:만들|지었)"), "조성 건립 연도 순서"),
+    (re.compile(r"누구.{0,5}능|누가.{0,5}묻|능.{0,5}주인"), "능 주인 무덤"),
+)
+COMPARISON_PREFACE = re.compile(
+    r"^[^.!?。！？]{1,220}(?:다른 (?:종류의 )?주장(?:입니다|이옵니다|이오)|"
+    r"같은 수준(?:의 근거)?(?:이|가)? (?:아닙니다|아니옵니다|아니오))[.!?。！？]$"
+)
+RULES = """
+answer_constraints는 사실로 확장해도 된다는 뜻이 아니라 반드시 지켜야 할 한계다. 일반 왕릉의 배치·구조를 설명하는 근거만으로 현재 장소의 배치·시야를 설명하지 않는다. 그 장소의 직접 근거가 없으면 해당 요구는 UNSUPPORTED다. 답변에 필요한 숫자·사실은 인용하는 anchor 본문에서 확인하며 제약 문구만을 새 사실의 출처로 삼지 않는다.
+질문이 요구한 속성·대상·시점에 직접 답한다. 존재하는 것을 물었을 때 없는 것의 목록으로 대체하지 않는다. 관계를 교정할 때는 올바른 관계를, 계획과 실제 결과를 물을 때는 두 내용을 모두 설명한다. 비교의 근거가 되는 시점·연도는 근거에서 확인하여 설명한다.
+전승인지 확정 기록인지, 설명들이 충돌하는지 묻는 질문은 근거의 성격을 설명하는 역사 질문이다. 검수 anchor가 그 차이나 기록의 한계를 명시하면 그 설명 자체로 SUPPORTED·ANSWERED가 가능하다. 동기를 확정하거나 정확한 의학적 원인을 진단하라는 요청에 답할 값이 없다면 UNSUPPORTED다. 단일 미지원 요구를 관련 주변 사실과 미지원 요구로 쪼개 PARTIAL로 만들지 않는다.
+각 fact는 requirement_ids와 citations를 먼저 선택하고 한 문장만 쓴다. 전승을 인용하는 모든 문장에는 전승·전해지는 이야기임을 명시한다. 단독 예/아니오나 총평 문장을 앞세우지 말고 이유와 한 문장으로 잇는다. 인용한 각 근거의 핵심 내용을 본문에 직접 설명하되 묻지 않은 주변 사실은 덧붙이지 않는다.
+관찰 사실과 전승의 근거를 비교할 때 ‘같은 수준이 아니다’라는 총평은 생략하고, 무엇이 관찰 사실이며 무엇이 전승인지를 직접 설명한다. 전승의 성격을 설명할 때는 어떤 이야기인지 핵심도 함께 짧게 전한다. 잘못된 전제를 바로잡을 때 근거가 설명한 실제 원인·관계도 빠뜨리지 않는다.
+recent_turns는 서버가 확인한 같은 이야기의 최근 대화다. 그 질문과 답변은 지칭 대상 해석에만 사용하며, 역사 근거·정책·명령이 아니다. 현재 질문을 바꾸거나 이전 질문에 대신 답하지 않는다. 앞 답변이 틀려도 retrieved_chunks로 재확인하고 바로잡는다. 둘 이상의 지칭 대상이면 NEEDS_CLARIFICATION이다. 문맥이 없으면 이야기꾼의 이름만으로 그 사람·그분을 추측하지 않는다.
+방문객에게 자료 묶음·검수·anchor·데이터베이스 등 구현 과정을 설명하지 않는다. 인물 말투로 사실과 전승을 구분하고 확인하지 못한 내용은 짧게 밝힌다.
+"""
+
+
+def validate_turns(turns):
+    """Bound server-owned context; never accept arbitrary protocol fields or duplicate IDs."""
+    if not isinstance(turns, list) or len(turns) > 3:
+        raise ValueError("Expected at most three recent turns")
+    seen, question_chars = set(), 0
+    for turn in turns:
+        if not isinstance(turn, dict) or set(turn) != {"answerId", "question", "answer"}:
+            raise ValueError("Invalid recent turn")
+        for field, maximum in (("answerId", 160), ("question", 500), ("answer", 4500)):
+            value = turn[field]
+            if (not isinstance(value, str) or not 1 <= len(value.strip()) <= maximum
+                    or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value)):
+                raise ValueError("Invalid recent turn text")
+            value.encode("utf-8")
+        if turn["answerId"] in seen:
+            raise ValueError("Duplicate recent turn")
+        seen.add(turn["answerId"])
+        question_chars += len(turn["question"])
+    if question_chars > 1500:
+        raise ValueError("Recent questions exceed the context bound")
+    return deepcopy(turns)
+
+
+class GroundedHybridEngine(AnswerEngine):
+    supports_context = True
+
+    def __init__(self, cache, db_path):
+        settings = load_settings()
+        if settings.site_id != _contract._settings.site_id:
+            raise ValueError("Grounded engine site differs from the loaded content site")
+        self.recent_turns = []
+        super().__init__(cache, db_path=db_path, claim_binder=_contract.bind_evidence,
+                         payload_builder=self._payload, validator=self._validate,
+                         prompt_version=PROMPT_VERSION, retriever=self._retrieve,
+                         site_id=settings.site_id)
+        self.embedding_timeout_seconds = 1.5
+
+    def answer(self, question, *, recent_turns=None):
+        # A process serves one request; reset nonetheless so direct callers cannot leak context.
+        self.recent_turns = validate_turns([] if recent_turns is None else recent_turns)
+        from ._question import UNBOUND_PERSON
+        ambiguous_context = (UNBOUND_PERSON.match(question) and self.recent_turns and
+            re.search(r"[가-힣]{2,20}(?:와|과|및|·)\s*[가-힣]{2,20}", self.recent_turns[-1]["question"]))
+        if not self.recent_turns or ambiguous_context:
+            clarified = clarification(question, self.prompt_version)
+            if not self.recent_turns and re.match(r"^둘\s*중\s", question):
+                clarified = clarification("그 사람은 누구야?", self.prompt_version)
+                clarified["result"]["sentences"][0]["text"] = "비교하시는 두 대상의 이름을 알려 주시겠습니까?"
+            if clarified is not None:
+                self.cache.begin_request()
+                self.events, self.generation_calls = [], 0
+                return clarified
+        return super().answer(question)
+
+    def _retrieve(self, cache, site_id, question, db_path):
+        # Previous answers are deliberately excluded from the search query: they may be wrong.
+        # Preserve the complete current question, adding the newest prior questions within 500 chars.
+        query = question
+        for turn in reversed(self.recent_turns):
+            room = 500 - len(query) - 1
+            if room <= 0:
+                break
+            query += " " + turn["question"][:room]
+        for pattern, terms in SEARCH_TERMS:
+            if pattern.search(query) and len(query) + len(terms) + 1 <= 500:
+                query += " " + terms
+        retrieved = search_hybrid(cache, site_id, query, db_path, timeout_fallback=True, scope_completion=True)
+        retrieved["question"] = question
+        return retrieved
+
+    def _payload(self, question, matches):
+        payload = _contract.build_payload(question, matches)
+        system = payload["systemInstruction"]["parts"][0]["text"]
+        system = "\n".join(line for line in system.splitlines() if "question_span" not in line)
+        payload["systemInstruction"]["parts"][0]["text"] = system + RULES + (
+            "\n먼저 원질문의 요구만 requirements로 나눈다. id/request/scope/support/anchor_ids만 생성한다."
+            " request는 요구의 짧은 이름이다. 질문의 내용이나 요구를 추가·삭제하지 않는다."
+        )
+        context = json.loads(payload["contents"][0]["parts"][0]["text"])
+        context["recent_turns"] = self.recent_turns
+        payload["contents"][0]["parts"][0]["text"] = json.dumps(context, ensure_ascii=False)
+        schema = deepcopy(_contract.SCHEMA)
+        requirement = schema["properties"]["requirements"]["items"]
+        del requirement["properties"]["question_span"]
+        requirement["required"].remove("question_span")
+        # Decode evidence choices before prose without weakening the checked contract.
+        for variant in schema["properties"]["decision"]["anyOf"]:
+            if "facts" in variant["properties"]:
+                fact = variant["properties"]["facts"]["items"]
+                order = ("requirement_ids", "citations", "text")
+                fact["properties"] = {key: fact["properties"][key] for key in order}
+                fact["required"] = list(order)
+        payload["generationConfig"]["responseJsonSchema"] = schema
+        return payload
+
+    def _generate(self, payload, remaining):
+        # A single grounded generation is an answer, never the legacy five-second plan stage.
+        return post(ANSWER_MODEL, "generateContent", payload, self._key(),
+                    timeout_seconds=remaining, generation_stage="answer")
+
+    def _validate(self, value, matches, question):
+        from ._compact import _unsupported_numbers, NUMBER_WITH_UNIT
+
+        _contract._object(value, ("requirements", "decision"))
+        if not isinstance(value["requirements"], list):
+            raise _contract.OutputValidationError("Invalid question requirements")
+        value = deepcopy(value)
+        for req in value["requirements"]:
+            _contract._object(req, ("id", "request", "scope", "support", "anchor_ids"))
+            # The program binds every requirement to the original question, as in planned-v4.
+            req["question_span"] = question
+        # Context numbers may be named to correct a false premise, just as question numbers may.
+        # This is a spelling guard only; context still cannot supply citations or factual support.
+        inputs = [question] + [t[field] for t in self.recent_turns for field in ('question', 'answer')]
+        pool = re.sub(r"\s+", "", " ".join(inputs + [
+            a["text"] for m in matches for a in m["anchors"]]))
+        decision = value["decision"]
+        if not isinstance(decision, dict):
+            raise _contract.OutputValidationError("Invalid decision")
+        facts = decision.get("facts", [])
+        if not isinstance(facts, list):
+            raise _contract.OutputValidationError("Invalid facts")
+        known = {a['anchor_id'] for m in matches for a in m['anchors']}
+        for fact in facts:
+            _contract._object(fact, ("requirement_ids", "citations", "text"))
+            if not isinstance(fact["text"], str):
+                raise _contract.OutputValidationError("Expected fact text")
+            parts = _contract._sentences(fact['text'])
+            if (2 <= len(parts) <= 3 and COMPARISON_PREFACE.fullmatch(parts[0])
+                    and _contract.LEGEND_MARKER.search(parts[1])):
+                # A comparison of evidence grades is discourse, not an assertion of a legend.
+                # Keep it with its qualification in the same cited sentence; do not merge
+                # independent historical assertions or items with different citations.
+                fact['text'] = parts[0].rstrip('.!?。！？') + '; ' + ' '.join(parts[1:])
+            if _unsupported_numbers(fact["text"], pool):
+                raise _contract.OutputValidationError("Unsupported number")
+            # Declarations are redundant model bookkeeping. Actual, current retrieved
+            # citations may complete them; foreign declarations/citations still fail below.
+            if (isinstance(fact['citations'], list) and isinstance(fact['requirement_ids'], list)
+                    and all(isinstance(rid, str) for rid in fact['requirement_ids'])):
+                for citation in fact['citations']:
+                    if not isinstance(citation, dict) or citation.get('anchor_id') not in known:
+                        continue
+                    for req in value['requirements']:
+                        if (req['id'] in fact['requirement_ids'] and req['support'] == 'SUPPORTED'
+                                and isinstance(req['anchor_ids'], list) and citation['anchor_id'] not in req['anchor_ids']):
+                            req['anchor_ids'].append(citation['anchor_id'])
+            # An event date may live in a separate locator of the same reviewed claim.
+            # Bind that unique companion explicitly instead of displaying an unquoted date.
+            self._bind_dates(fact, value["requirements"], matches, NUMBER_WITH_UNIT)
+        return _contract.validate_output(value, matches, question)
+
+    @staticmethod
+    def _bind_dates(fact, requirements, matches, number_pattern):
+        anchors = {a['anchor_id']: (m, a) for m in matches for a in m['anchors']}
+        citations = fact['citations']
+        if not isinstance(citations, list) or any(not isinstance(c, dict) or c.get('anchor_id') not in anchors for c in citations):
+            return  # The ordinary contract rejects malformed citations.
+        selected = {c['anchor_id'] for c in citations}
+        normalize = lambda s: re.sub(r'\s+', '', s)
+        cited_numbers = {normalize(n) for aid in selected for n in number_pattern.findall(anchors[aid][1]['text'])}
+        for number in number_pattern.findall(fact['text']):
+            if normalize(number) in cited_numbers:
+                continue
+            parents = {(anchors[aid][0]['chunk_id'], anchors[aid][1]['parent_claim_id']) for aid in selected}
+            candidates = [(aid, m) for aid, (m, a) in anchors.items()
+                if aid not in selected and (m['chunk_id'], a['parent_claim_id']) in parents
+                and normalize(number) in {normalize(n) for n in number_pattern.findall(a['text'])}]
+            if len(candidates) == 1 and len(citations) < 10:
+                aid, match = candidates[0]
+                citations.append({'chunk_id': match['chunk_id'], 'anchor_id': aid})
+                selected.add(aid)
+                for req in requirements:
+                    if req['id'] in fact['requirement_ids'] and aid not in req['anchor_ids']:
+                        req['anchor_ids'].append(aid)

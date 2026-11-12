@@ -188,13 +188,13 @@ class CompactPipelineTests(unittest.TestCase):
             value = engine.answer('명시한 대상의 질문')
             self.assertEqual(value['error'], 'AI_TIMEOUT');self.assertIsNone(value['result'])
 
-    def test_default_planner_and_mismatched_site_do_not_silently_change(self):
+    def test_default_grounded_engine_and_mismatched_site_are_explicit(self):
         with patch.dict(os.environ):
             os.environ.pop('RAG_PIPELINE', None)
             with patch('doggabi_rag._planner.load_settings', return_value=self.settings), \
-                 patch.object(self.planner, 'PlanningAnswerEngine') as old:
+             patch('doggabi_rag._grounded.GroundedHybridEngine') as current:
                 self.planner.create_engine()
-                old.assert_called_once()
+                current.assert_called_once()
         other = types.SimpleNamespace(site_id='UIREUNG')
         with patch('doggabi_rag.settings.load_settings', return_value=other), self.assertRaises(ValueError):
             self.compact.CompactAnswerEngine(Mock(), '/synthetic/index')

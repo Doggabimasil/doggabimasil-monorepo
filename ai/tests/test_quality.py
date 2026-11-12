@@ -1,10 +1,56 @@
 """Frozen denominator, factual-review and cross-site citation release guards."""
 import copy
 import unittest
-from doggabi_rag.quality import evaluate
+from doggabi_rag.quality import evaluate, evaluate_sites
 
 
 class QualityTests(unittest.TestCase):
+    def combined_fixture(self):
+        packages = []
+        for site, count, outside in [('JEONGNEUNG', 7, 2), ('UIREUNG', 7, 2), ('SIMWOOJANG', 6, 1)]:
+            suite, rows, manifest, reviews = self.fixture()
+            selected = set(str(i) for i in list(range(count)) + list(range(20, 20 + outside)))
+            suite.update(siteId=site, contentVersion=site + '-v1',
+                         cases=[case for case in suite['cases'] if case['id'] in selected])
+            manifest.update(version=suite['contentVersion'], stories={'story': site})
+            manifest['chunks']['c']['siteId'] = site
+            rows = [row for row in rows if row['id'] in selected]
+            for row in rows:
+                row['result']['contentVersion'] = suite['contentVersion']
+            packages.append({'suite': suite, 'results': rows, 'manifest': manifest,
+                             'reviews': [review for review in reviews if review['id'] in selected]})
+        return packages
+
+    def test_combined_gate_uses_twenty_plus_five_across_three_site_versions(self):
+        result = evaluate_sites(self.combined_fixture())
+        self.assertTrue(result['qualityGatePassed'])
+        self.assertEqual(result['grounded'], {'total': 20, 'passed': 20})
+        self.assertEqual(result['outside'], {'total': 5, 'passed': 5})
+        self.assertEqual(len({case['id'] for case in result['cases']}), 25)
+        self.assertFalse(result['productionApprovalEvaluated'])
+        self.assertFalse(result['appLatencyEvaluated'])
+
+    def test_combined_gate_keeps_missing_cross_site_critical_and_pending_failures(self):
+        for mutation in ('missing', 'foreign', 'critical', 'pending', 'outside'):
+            packages = self.combined_fixture()
+            if mutation == 'missing': packages[0]['results'].pop(0)
+            elif mutation == 'foreign': packages[1]['manifest']['chunks']['c']['siteId'] = 'JEONGNEUNG'
+            elif mutation == 'critical': packages[0]['reviews'][0]['verdict'] = 'critical'
+            elif mutation == 'pending': packages[2]['reviews'].pop(0)
+            else: packages[0]['reviews'][-1]['verdict'] = 'fail'
+            self.assertFalse(evaluate_sites(packages)['qualityGatePassed'], mutation)
+        packages = self.combined_fixture()
+        packages[0]['reviews'][0]['verdict'] = 'fail'
+        packages[1]['reviews'][0]['verdict'] = 'fail'
+        self.assertTrue(evaluate_sites(packages)['qualityGatePassed'])  # 18/20, all five outside and sources valid.
+
+    def test_combined_gate_rejects_missing_or_duplicate_sites_and_version_mismatch(self):
+        packages = self.combined_fixture()
+        with self.assertRaises(ValueError): evaluate_sites(packages[:2])
+        with self.assertRaises(ValueError): evaluate_sites([packages[0], packages[0], packages[2]])
+        packages[0]['manifest']['version'] = 'stale'
+        with self.assertRaises(ValueError): evaluate_sites(packages)
+
     def fixture(self):
         cases = [{'id': str(i), 'group': 'grounded' if i < 20 else 'outside',
                   'expected': 'ANSWERED' if i < 20 else 'INSUFFICIENT_EVIDENCE'} for i in range(25)]

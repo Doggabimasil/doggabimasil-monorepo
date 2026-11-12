@@ -273,8 +273,11 @@ def create_engine():
     """Build a runtime with request-only query vectors and no rejected-content capture."""
     settings = load_settings()
     cache = EmbeddingCache(max_calls=1)
-    pipeline = os.environ.get('RAG_PIPELINE', 'planned-v4')
-    if pipeline in {'compact-hybrid-v1', 'compact-lexical-v1'}:
+    pipeline = os.environ.get('RAG_PIPELINE', 'grounded-hybrid-v1')
+    if pipeline == 'grounded-hybrid-v1':
+        from ._grounded import GroundedHybridEngine
+        engine = GroundedHybridEngine(cache, db_path=settings.index_path)
+    elif pipeline in {'compact-hybrid-v1', 'compact-lexical-v1'}:
         from ._compact import CompactAnswerEngine
         engine = CompactAnswerEngine(cache, db_path=settings.index_path,
                                      lexical_only=pipeline == 'compact-lexical-v1')

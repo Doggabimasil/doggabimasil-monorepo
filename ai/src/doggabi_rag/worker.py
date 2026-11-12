@@ -50,7 +50,7 @@ def _request_deadline(request):
     turns = request["recentTurns"]
     if not isinstance(turns, list) or len(turns) > 10:
         raise ValueError("Invalid recent context")
-    # Context is not implemented by v4.11. Never silently omit a supplied turn.
+    # Context-capable engines validate the individual turns after runtime selection.
     deadline_at = request["deadlineAt"]
     if not isinstance(deadline_at, str) or not UTC_TIMESTAMP.fullmatch(deadline_at):
         raise ValueError("A UTC protocol deadline is required")
@@ -141,8 +141,6 @@ def _run(request):
     engine, deadline = None, None
     try:
         deadline, question = _request_deadline(request)
-        if request["recentTurns"]:
-            return response(error="AI_CONTEXT_UNAVAILABLE")
         settings = load_settings()
         if request["siteId"] != settings.site_id or request["storyId"] != settings.story_id:
             raise ValueError("Request site or story differs from runtime configuration")
@@ -154,9 +152,19 @@ def _run(request):
         # until protocol, configuration, context support, and deadline are accepted.
         from ._planner import create_engine
         engine = create_engine()
+        if request["recentTurns"] and not getattr(engine, "supports_context", False):
+            return response(error="AI_CONTEXT_UNAVAILABLE")
         if time.monotonic() >= deadline:
             raise TimeoutError("Engine initialization exceeded the protocol deadline")
-        outcome = engine.answer(question)
+        if getattr(engine, "supports_context", False):
+            from ._grounded import validate_turns
+            try:
+                turns = validate_turns(request["recentTurns"])
+            except ValueError:
+                return response(error="AI_CONTEXT_UNAVAILABLE")
+            outcome = engine.answer(question, recent_turns=turns)
+        else:
+            outcome = engine.answer(question)
         if time.monotonic() >= deadline:
             raise TimeoutError("Late result discarded")
         if not isinstance(outcome, dict):
