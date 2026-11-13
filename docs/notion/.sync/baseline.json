@@ -10,8 +10,8 @@
       "path": "docs/notion/pages/home.md",
       "title": "📱 2026년2학기_모바일2분반_01",
       "properties": null,
-      "body": "<columns>\n<column ratio=\"50\">\n<callout>\n<b>Documents & Link</b>\n\n<link-preview url=\"https://app.notion.com/p/4071e85ee44d805ba5aafd6098e0b2e1#4071e85ee44d805f9be6f8e4e68b38d7\" source=\"https://www.figma.com/design/SkAHP6SvNUHzaOEmErJC7Y/%EB%8F%84%EA%B9%A8%EB%B9%84%EB%A7%88%EC%8B%A4?node-id=0-1&amp;t=0D5Ps4ihW554bxiD-1\" />\n\n[Doggabimasil](https://github.com/Doggabimasil)\n</callout>\n</column>\n<column ratio=\"50\">\n<callout>\n<b>Rules</b>\n\n정기 팀 회의: 수 18:00\\~ (무한상상실)\n\n<page url=\"https://app.notion.com/p/4071e85ee44d8054aff3c2f0763ec93a\">\nRULES\n</page>\n\n<page url=\"https://app.notion.com/p/4071e85ee44d806f9c04cb8ce38fd286\">\n매주 체크리스트\n</page>\n</callout>\n\n<p />\n</column>\n</columns>\n\n<database url=\"https://app.notion.com/p/6e47379201bd427ba268e27880076632\" data-source-url=\"collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578\" inline=\"true\">\n주간 회고록\n</database>\n\n<p />\n\n<database url=\"https://app.notion.com/p/4071e85ee44d800595d2f690b543482d\" data-source-url=\"collection://4071e85e-e44d-80f4-8c47-000b44ba960d\" inline=\"true\">\n회의록11주차\n</database>\n\n<callout>\n<database url=\"https://app.notion.com/p/4071e85ee44d80308a68fe870f6eb3ef\" data-source-url=\"collection://4071e85e-e44d-80b4-aa41-000b955a55b1\" inline=\"true\">\n팀원\n</database>\n</callout>\n\n<database url=\"https://app.notion.com/p/4071e85ee44d80efaf32e8c16f29d571\" data-source-url=\"collection://4071e85e-e44d-8065-b233-000b7d63da10\" inline=\"true\">\n개발 스프린트\n</database>\n\n<p />\n\n<database url=\"https://app.notion.com/p/78672f8153a046229d48f5ee955d5d8e\" data-source-url=\"collection://d3d92749-b784-4d33-ade2-4f0a19ed5f4e\" inline=\"true\">\n작업 보드\n</database>\n\n<page url=\"https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911\">\n공통 정책 및 완료 기준\n</page>\n\n<page url=\"https://app.notion.com/p/40b1e85ee44d81e883bec676409e2eaf\">\n새 작업 카드 작성 양식과 백로그 운영\n</page>\n\n<p />",
-      "last_edited_at": "2026-11-02T15:35:20.488Z"
+      "body": "<columns>\n<column ratio=\"50\">\n<callout>\n<b>Documents & Link</b>\n\n<link-preview url=\"https://app.notion.com/p/4071e85ee44d805ba5aafd6098e0b2e1#4071e85ee44d805f9be6f8e4e68b38d7\" source=\"https://www.figma.com/design/SkAHP6SvNUHzaOEmErJC7Y/%EB%8F%84%EA%B9%A8%EB%B9%84%EB%A7%88%EC%8B%A4?node-id=0-1&amp;t=0D5Ps4ihW554bxiD-1\" />\n\n[Doggabimasil](https://github.com/Doggabimasil)\n</callout>\n</column>\n<column ratio=\"50\">\n<callout>\n<b>Rules</b>\n\n정기 팀 회의: 수 18:00\\~ (무한상상실)\n\n<page url=\"https://app.notion.com/p/4071e85ee44d8054aff3c2f0763ec93a\">\nRULES\n</page>\n\n<page url=\"https://app.notion.com/p/4071e85ee44d806f9c04cb8ce38fd286\">\n매주 체크리스트\n</page>\n</callout>\n\n<p />\n</column>\n</columns>\n\n<database url=\"https://app.notion.com/p/6e47379201bd427ba268e27880076632\" data-source-url=\"collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578\" inline=\"true\">\n주간 회고록\n</database>\n\n<p />\n\n<database url=\"https://app.notion.com/p/4071e85ee44d800595d2f690b543482d\" data-source-url=\"collection://4071e85e-e44d-80f4-8c47-000b44ba960d\" inline=\"true\">\n회의록\n</database>\n\n<callout>\n<database url=\"https://app.notion.com/p/4071e85ee44d80308a68fe870f6eb3ef\" data-source-url=\"collection://4071e85e-e44d-80b4-aa41-000b955a55b1\" inline=\"true\">\n팀원\n</database>\n</callout>\n\n<database url=\"https://app.notion.com/p/4071e85ee44d80efaf32e8c16f29d571\" data-source-url=\"collection://4071e85e-e44d-8065-b233-000b7d63da10\" inline=\"true\">\n개발 스프린트\n</database>\n\n<p />\n\n<database url=\"https://app.notion.com/p/78672f8153a046229d48f5ee955d5d8e\" data-source-url=\"collection://d3d92749-b784-4d33-ade2-4f0a19ed5f4e\" inline=\"true\">\n작업 보드\n</database>\n\n<page url=\"https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911\">\n공통 정책 및 완료 기준\n</page>\n\n<page url=\"https://app.notion.com/p/40b1e85ee44d81e883bec676409e2eaf\">\n새 작업 카드 작성 양식과 백로그 운영\n</page>\n\n<p />",
+      "last_edited_at": "2026-11-12T11:16:55.048Z"
     },
     {
       "page_id": "4071e85ee44d8054aff3c2f0763ec93a",
@@ -2943,19 +2943,11 @@
     }
   ],
   "last_sync": {
-    "direction": "notion-to-github",
+    "direction": "notion_to_github",
     "partial": true,
     "changed_pages": [
-      "📱 2026년2학기_모바일2분반_01",
-      "🌱 9주차",
-      "유적지별 RAG 검색·답변 생성",
-      "인증 토큰 검증·회원 연결",
-      "회원가입",
-      "도깨비불 · 해설 화면",
-      "해설 플레이어",
-      "로그인",
-      "로그인 질문·출처와 사용량·요청 제어"
+      "📱 2026년2학기_모바일2분반_01"
     ],
-    "completed_at": "2026-11-03T20:16:56.546Z"
+    "completed_at": "2026-11-13T14:22:42.322Z"
   }
 }
