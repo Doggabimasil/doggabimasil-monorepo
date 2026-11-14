@@ -1,6 +1,7 @@
 package kr.doggabi.server.member;
 
 import kr.doggabi.server.auth.VerifiedToken;
+import java.time.Clock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class MemberController {
 
 	private final MemberService memberService;
+	private final Clock clock;
 
-	public MemberController(MemberService memberService) {
+	public MemberController(MemberService memberService, Clock clock) {
 		this.memberService = memberService;
+		this.clock = clock;
 	}
 
 	/** 가입 동의 후 회원 등록. 새로 만들면 201, 이미 있으면 200(기존 정보 그대로). */
@@ -30,6 +33,6 @@ public class MemberController {
 
 	@GetMapping("/me")
 	public MemberResponse me(VerifiedToken token) {
-		return MemberResponse.of(memberService.me(token), token);
+		return MemberResponse.of(memberService.me(token), token, clock.instant());
 	}
 }

@@ -18,6 +18,8 @@ PR #26 · Java 17 / Spring Boot · 회원 기능의 백엔드 계약. 앱이 Fir
 | POST /api/v1/members | 필수 동의·닉네임·약관 버전 확인 후 최초 회원 등록 | 201 최초 생성 / 200 같은 UID 기존 회원 |
 | GET /api/v1/members/me | 본인 회원 정보와 이번 토큰의 이메일 인증 상태 | 200; 미등록은 403 |
 
+`GET /api/v1/members/me`의 `meetingDays`는 한국 시간으로 가입일이 1인 일수다.
+
 POST 예시:
 
 ```json
