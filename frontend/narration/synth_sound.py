@@ -249,6 +249,34 @@ def bgm_landscape():
     return out
 
 
+def bgm_hanok():
+    """기본 해설 — 잔잔한 한옥풍. 따뜻한 낮은 지속음 위에 가야금 뜯는 소리가 드문드문, 처마 끝 풍경과 옅은 바람.
+
+    해설 전체(약 2분 40초)에 깔리므로 반복이 덜 들리도록 루프를 48초로 길게 잡고, 북·빠른 음형은 넣지 않는다.
+    """
+    loop_s = LOOP_S * 2
+    rng = random.Random(91)
+    out = buf(loop_s)
+    add_loop(out, pad([note(-2, 0), note(-1, 0), note(-1, 3)], loop_s, lfo_hz=1 / 16, amp=0.85), 0)
+    # 평조 느낌의 느린 가락: (시작 초, 음, 세기). 두 번째 절반은 한 음 낮춰 되받는다.
+    phrase = [(0.0, 4, 0.5), (2.6, 3, 0.4), (4.4, 2, 0.45), (8.0, 0, 0.5),
+              (13.0, 2, 0.4), (15.2, 3, 0.35), (17.0, 4, 0.45), (21.0, 3, 0.4)]
+    for half in (0, 1):
+        base = half * loop_s / 2
+        for t, d, a in phrase:
+            dd = d - half if d - half >= 0 else d
+            add_loop(out, [v * a for v in pluck(note(0, dd), 4.0, 0.45, rng)], int((base + t) * RATE))
+            if t in (0.0, 13.0):  # 아래 옥타브로 받쳐 주는 소리
+                add_loop(out, [v * 0.25 for v in pluck(note(-1, dd), 4.5, 0.35, rng)], int((base + t + 0.12) * RATE))
+    # 처마 끝 풍경: 높고 옅게, 긴 간격으로
+    for t, d in [(6.0, 4), (19.5, 2), (31.0, 3), (43.5, 1)]:
+        add_loop(out, bell(note(1, d), 5.0, 0.09), int(t * RATE))
+    wind = bandpass(noise(loop_s, random.Random(93)), 180, 900)
+    wind = envelope(wind, lambda t, T: 0.3 + 0.7 * (0.5 + 0.5 * math.sin(2 * math.pi * t / 16.0)))
+    add_loop(out, [v * 0.06 for v in wind], 0)
+    return out
+
+
 # ---------------------------------------------------------------- SFX
 
 def sfx_palace_tone():
@@ -316,13 +344,17 @@ def sfx_leaves():
 
 
 def main():
+    import sys
+    only = set(sys.argv[1:])  # 이름을 주면 그 소리만 다시 만든다(예: bgm_hanok)
     for name, fn in [("bgm_queen", bgm_queen), ("bgm_strife", bgm_strife), ("bgm_bridge", bgm_bridge),
                      ("bgm_timeline", bgm_timeline), ("bgm_architecture", bgm_architecture),
-                     ("bgm_landscape", bgm_landscape)]:
-        write(os.path.join(ASSETS, "bgm", name + ".wav"), normalize(fn(), -22))
+                     ("bgm_landscape", bgm_landscape), ("bgm_hanok", bgm_hanok)]:
+        if not only or name in only:
+            write(os.path.join(ASSETS, "bgm", name + ".wav"), normalize(fn(), -22))
     for name, fn in [("palace_tone", sfx_palace_tone), ("low_drum", sfx_low_drum), ("footsteps", sfx_footsteps),
                      ("wind", sfx_wind), ("birds", sfx_birds), ("leaves", sfx_leaves)]:
-        write(os.path.join(ASSETS, "sfx", name + ".wav"), normalize(fn(), -24, 0.7))
+        if not only or name in only:
+            write(os.path.join(ASSETS, "sfx", name + ".wav"), normalize(fn(), -24, 0.7))
 
 
 if __name__ == "__main__":
