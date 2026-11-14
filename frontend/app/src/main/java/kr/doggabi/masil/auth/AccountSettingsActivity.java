@@ -98,7 +98,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
    }, this::confirmDeletion);
   } else {
    delete = null;
-   page.member(member, () -> {
+   page.member(member, user, () -> {
     managing = true;
     showMember();
    });

@@ -62,7 +62,7 @@ public final class MyPageFragment extends Fragment {
                     AuthSession.currentUser(requireContext()) != user) return;
             if (result.isMember()) {
                 guestPromptShown = false;
-                page.member(result.member, () -> startActivity(
+                page.member(result.member, user, () -> startActivity(
                         new Intent(requireContext(), AccountSettingsActivity.class)
                                 .putExtra(AccountSettingsActivity.EXTRA_MANAGE, true)));
             } else if (result.outcome == MemberApi.Outcome.AUTH_REQUIRED

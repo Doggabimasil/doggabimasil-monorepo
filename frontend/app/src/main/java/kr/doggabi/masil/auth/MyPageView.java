@@ -17,11 +17,15 @@ import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseUser;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.bookmark.BookmarkApi;
 import kr.doggabi.masil.bookmark.SavedSitesActivity;
+import kr.doggabi.masil.collection.CollectionHttp;
 import androidx.fragment.app.FragmentActivity;
-import kr.doggabi.masil.narration.NarrationActivity;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 
 final class MyPageView {
@@ -65,31 +69,37 @@ final class MyPageView {
         }
     }
 
-    void member(MemberApi.Member member, Runnable manage) {
+    void member(MemberApi.Member member, FirebaseUser user, Runnable manage) {
         reset(false);
         LinearLayout profile = card(R.color.mypage_profile, 14);
         append(profile, heading(activity.getString(R.string.mypage_greeting, member.nickname), 17), 0);
-        append(profile, label(activity.getString(R.string.mypage_profile_label), 11, R.color.mypage_caption), 3);
+        if (member.meetingDays > 0) {
+            append(profile, label(activity.getString(R.string.mypage_meeting_days, member.meetingDays),
+                    11, R.color.mypage_caption), 0);
+        }
 
         LinearLayout quota = card(R.color.mypage_card, 16);
         append(quota, heading(activity.getString(R.string.mypage_quota), 15), 0);
-        TextView balance = heading(activity.getString(R.string.mypage_quota_unavailable), 22);
+        TextView balance = heading(activity.getString(R.string.mypage_quota_loading), 22);
         balance.setTextColor(activity.getColor(R.color.accent_dokkaebi));
         append(quota, balance, 8);
+        loadFreeQuestions(user, balance);
         append(quota, label(activity.getString(R.string.mypage_pass_caption), 11, R.color.mypage_caption), 8);
+        append(quota, label(activity.getString(R.string.mypage_pass_balance), 13, R.color.text_primary), 8);
         append(quota, primary(R.string.mypage_pass, R.color.accent_dokkaebi, () -> pending(R.string.mypage_pass)), 8);
 
-        LinearLayout saved = card(R.color.mypage_card, 0);
-        row(saved, R.string.bookmark_title, R.string.bookmark_subtitle, R.color.text_primary,
+        LinearLayout saved = card(R.color.mypage_card, 10);
+        TextView savedCount = label(activity.getString(R.string.mypage_saved_loading), 11, R.color.mypage_caption);
+        row(saved, R.string.bookmark_title, savedCount, R.color.text_primary, 48,
                 () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));
-        row(saved, R.string.mypage_collection, R.string.mypage_collection_caption, R.color.text_primary,
-                () -> {
-                    if (activity instanceof NarrationActivity home) home.selectHomeTab(NarrationActivity.TAB_COLLECTION);
-                    else activity.startActivity(kr.doggabi.masil.HomeActivity.openCollection(activity));
-                });
+        BookmarkApi.list(user, result -> {
+            if (AuthSession.currentUser(activity) != user) return;
+            savedCount.setText(result.ok() ? activity.getString(R.string.mypage_saved_count, result.value.size())
+                    : activity.getString(R.string.mypage_saved_unavailable));
+        });
 
         append(binding.accountBody, label(activity.getString(R.string.mypage_settings), 14, R.color.mypage_caption), 13);
-        LinearLayout settings = card(R.color.mypage_card, 8);
+        LinearLayout settings = card(R.color.mypage_card, 10);
         row(settings, R.string.mypage_location, R.string.mypage_location_caption, R.color.text_primary, this::openAppSettings);
         pendingRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
         pendingRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
@@ -98,6 +108,28 @@ final class MyPageView {
         pendingRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
         row(settings, R.string.mypage_about, R.string.mypage_about_caption, R.color.text_primary, this::openAbout);
         row(settings, R.string.mypage_manage, R.string.mypage_manage_caption, R.color.text_primary, manage);
+    }
+
+    private void loadFreeQuestions(FirebaseUser user, TextView balance) {
+        if (!CollectionHttp.configured()) {
+            balance.setText(R.string.mypage_quota_unavailable);
+            return;
+        }
+        CollectionHttp.send(user, "GET", "/api/v1/ai/questions/balance", null, result -> {
+            if (AuthSession.currentUser(activity) != user) return;
+            if (result.success()) {
+                try {
+                    int remaining = new JSONObject(result.body).getInt("remainingFreeQuestions");
+                    if (remaining >= 0) {
+                        balance.setText(activity.getString(R.string.mypage_quota_remaining, remaining));
+                        return;
+                    }
+                } catch (JSONException ignored) {
+                    // An invalid response is treated as unavailable.
+                }
+            }
+            balance.setText(R.string.mypage_quota_unavailable);
+        });
     }
 
     TextView manage(MemberApi.Member member, String email, Runnable logout, Runnable delete) {
@@ -130,9 +162,15 @@ final class MyPageView {
 
     private TextView row(LinearLayout parent, @StringRes int title, @StringRes int subtitle,
                          @ColorRes int color, Runnable action) {
+        TextView caption = subtitle == 0 ? null : label(activity.getString(subtitle), 11, R.color.mypage_caption);
+        return row(parent, title, caption, color, 60, action);
+    }
+
+    private TextView row(LinearLayout parent, @StringRes int title, TextView subtitle,
+                         @ColorRes int color, int height, Runnable action) {
         LinearLayout row = new LinearLayout(activity);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(54));
+        row.setMinimumHeight(dp(height));
         row.setPadding(0, dp(6), 0, dp(6));
         android.util.TypedValue selectable = new android.util.TypedValue();
         activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, selectable, true);
@@ -145,8 +183,8 @@ final class MyPageView {
         row.addView(column, new LinearLayout.LayoutParams(0, WRAP, 1));
         TextView name = label(activity.getString(title), 14, color);
         append(column, name, 0);
-        if (subtitle != 0) {
-            append(column, label(activity.getString(subtitle), 11, R.color.mypage_caption), 3);
+        if (subtitle != null) {
+            append(column, subtitle, 2);
         }
         TextView chevron = heading("›", 17);
         chevron.setTextColor(activity.getColor(R.color.mypage_caption));
