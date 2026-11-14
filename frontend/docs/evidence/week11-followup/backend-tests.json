@@ -1,0 +1,23 @@
+[
+  {
+    "suite": "kr.doggabi.server.ai.AiMultiSiteTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "kr.doggabi.server.ai.AiCollectionIntegrationTests",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  {
+    "suite": "kr.doggabi.server.collection.CollectionApiTests",
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+]

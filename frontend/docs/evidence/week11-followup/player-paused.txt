@@ -1,0 +1,42 @@
+정릉·의릉·심우장 검색 kr.doggabi.masil:id/searchInput [180,95][843,232]
+마이페이지 kr.doggabi.masil:id/accountButton [911,105][1027,221]
+전체 kr.doggabi.masil:id/categoryAll [53,264][211,349]
+왕릉 kr.doggabi.masil:id/categoryTombs [232,264][390,349]
+역사 공간 kr.doggabi.masil:id/categoryHistoric [411,264][674,349]
+유적지 3곳 kr.doggabi.masil:id/resultCount [53,406][631,460]
+목록 새로고침 kr.doggabi.masil:id/refreshSites [631,381][854,486]
+지도 보기 kr.doggabi.masil:id/toggleList [854,381][1027,486]
+지도 kr.doggabi.masil:id/mapTab [0,1684][360,1857]
+지도  [153,1787][207,1829]
+도감 kr.doggabi.masil:id/collectionTab [720,1684][1080,1857]
+도감  [873,1787][927,1829]
+도깨비불 kr.doggabi.masil:id/fireTab [370,1684][711,1857]
+도깨비불 kr.doggabi.masil:id/fireLabel [486,1810][594,1852]
+최소화 kr.doggabi.masil:id/minimize_button [53,84][158,189]
+정릉 kr.doggabi.masil:id/expanded_site [511,84][569,189]
+사진 출처 · 이용 조건 kr.doggabi.masil:id/narration_photo_credit [744,200][1038,284]
+신덕왕후가 들려주는 이야기 kr.doggabi.masil:id/expanded_narrator [253,622][1027,664]
+도성 밖으로 옮겨진 능 kr.doggabi.masil:id/expanded_title [253,675][1027,774]
+이곳 서울 성북구의 정릉은 조선 태조의 두 번째 왕비인 나, 신덕왕후 강씨의 무덤이옵니다. 한국민족문화대백과사전은 이곳을 사실상 조선에서 가장 처음 조성된 왕릉이라 설명하고 있사옵니다.
+
+나는 강윤성의 딸로, 고려 말 유력한 신천강씨 가문 출신이옵니다. 1392년 조선이 세워지자 조선의 첫 왕비인 현비로 책봉되었사옵니다. 자녀로는 이방번, 이방석, 경순공주를 두었고, 이방석은 왕세자로 책봉되었사옵니다.
+
+1396년 음력 8월, 병이 위독해진 나는 이득분의 집으로 거처를 옮겼고, 13일 밤 그곳에서 세상을 떠났사옵니다. 처음 능을 만든 곳은 지금의 성북구가 아니라 도성 안 정동 일대였사옵니다. 태조께서는 이 능을 당신의 장래 무덤까지 염두에 둔 수릉으로 조성하셨사옵니다.
+
+내가 세상을 떠난 지 2년 뒤인 1398년, 제1차 왕자의 난에서 이방원이 내 소생인 이방석과 이방번을 죽였사옵니다. 태조께서는 1408년 건원릉에 묻히셨고, 이듬해인 1409년 정릉은 도성 밖 사을한 산기슭으로 옮겨졌사옵니다. 태종실록에는 옛 제왕의 능묘가 도성 밖에 있다는 점, 그리고 정릉이 사신의 숙소에 가깝다는 점이 옮긴 이유로 적혀 있사옵니다. 다만 이는 의정부가 내세운 이유일 뿐, 임금의 속마음까지 알려 주지는 않는다는 것을 기억해 주시오. 지금의 정릉동이라는 이름도 이 능에서 비롯되었고, 본래 지명은 우리말 살한이를 한자로 옮긴 사을한리였사옵니다.
+
+1410년에는 큰비로 피해가 나자, 의정부가 흙다리는 비에 무너진다며 옛 정릉 터의 돌로 광통교를 돌다리로 고치자고 건의하였고, 태종이 이를 허락하였사옵니다. 지금도 청계천 광통교에는 정릉의 병풍석 등이 남아 있사옵니다.
+
+오랜 세월이 흐른 1669년, 송시열 등의 건의로 나의 신주가 종묘에 모셔졌고, 정릉의 정자각과 재실 등도 정비되었사옵니다. 1899년에는 신덕고황후로 추존되었고, 비각의 표석에는 고종의 글씨로 그 이름이 새겨졌사옵니다.
+
+능침에 이르거든 장명등과, 혼유석을 받치는 고석을 눈여겨보시오. 옛 정릉에서 옮겨 온 부재로 설명되는 것들이옵니다. 병풍석과 난간석, 무석인은 추존된 왕비의 능제에 맞춰 두지 않았사옵니다. 모든 석물이 같은 때 만들어진 것은 아니니, 처음의 흔적과 후대의 정비를 나누어 살펴보시기를 바라오. kr.doggabi.masil:id/expanded_transcript [53,856][1027,1250]
+검수된 해설 대본 · AI 합성 목소리  [0,1250][1080,1323]
+글자 크게 kr.doggabi.masil:id/transcript_size_button [53,1344][284,1428]
+1.0× kr.doggabi.masil:id/speed_button [305,1348][473,1428]
+오디오 설정 kr.doggabi.masil:id/audio_settings_button [494,1345][711,1428]
+0:40 kr.doggabi.masil:id/expanded_position [53,1513][972,1547]
+2:42 kr.doggabi.masil:id/expanded_duration [972,1513][1027,1547]
+15초 뒤로 kr.doggabi.masil:id/back_15_button [287,1583][403,1699]
+재생 kr.doggabi.masil:id/play_button [456,1557][624,1725]
+15초 앞으로 kr.doggabi.masil:id/forward_15_button [677,1583][793,1699]
+신덕왕후에게 질문하기 kr.doggabi.masil:id/expanded_ask_button [312,1736][768,1831]

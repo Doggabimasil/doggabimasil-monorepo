@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-14",
+  "baseCommit": "41a57a05dba4357e256087d44e34ed179bb95ca0",
+  "branch": "feature/front/map-yelim",
+  "apkSha256": "923ca447073d214675a9e90408cbb9b0ef1a5744c8dbfc49c2b53ebc9a2371e3",
+  "validationBuild": "debug; actual local API configured; fixtures disabled",
+  "frontend": {
+    "tests": 176,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "backendSite": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Error": 0,
+    "Warning": 134
+  }
+}
