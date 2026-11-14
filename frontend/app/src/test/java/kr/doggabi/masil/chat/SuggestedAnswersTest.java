@@ -34,6 +34,17 @@ public class SuggestedAnswersTest {
     }
 
     @Test
+    public void sentTextMatchesSuggestionOnlyWhenUnchanged() throws Exception {
+        SuggestedAnswers answers = SuggestedAnswers.parse(bundled(), "JEONGNEUNG", "JEONGNEUNG-01");
+        SuggestedAnswers.Item first = answers.items.get(0);
+        assertEquals(first.id, answers.findByQuestion(first.question).id);
+        assertEquals(first.id, answers.findByQuestion("  " + first.question.replace(" ", "  ") + " ").id);
+        assertNull(answers.findByQuestion(first.question + " 자세히"));
+        assertNull(answers.findByQuestion(""));
+        assertNull(SuggestedAnswers.empty().findByQuestion(first.question));
+    }
+
+    @Test
     public void chipResultIsLocalAndNeverReceiptedOrReported() throws Exception {
         SuggestedAnswers.Item item = SuggestedAnswers.parse(bundled(), "JEONGNEUNG", "JEONGNEUNG-01").items.get(0);
         QuestionResult result = item.toResult("chip-1");

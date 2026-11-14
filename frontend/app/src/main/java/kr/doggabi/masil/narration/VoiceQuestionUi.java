@@ -119,6 +119,14 @@ final class VoiceQuestionUi {
         }
     }
 
+    /** 해설 화면의 추천 질문: 같은 문구를 입력창에 넣기만 하고 보내지 않는다. 사용자가 확인한 뒤 전송한다. */
+    void prefill(String text) {
+        if (!opened || sending) return;
+        textMode(true);
+        input.setText(text);
+        input.setSelection(input.length());
+    }
+
     void open(boolean hasQuestion) {
         opened = true;
         textMode = false;
