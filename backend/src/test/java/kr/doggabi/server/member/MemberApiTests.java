@@ -103,33 +103,6 @@ class MemberApiTests {
 	}
 
 	@Test
-	void profilePersistsNicknameAndImageForOwnerAndCanClearImage() throws Exception {
-		token("profile", googleUser("profile-user", "마실"));
-		register("profile", body(null, true, true, true, false, false, TERMS))
-				.andExpect(status().isCreated());
-		var pixels = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB);
-		var bytes = new java.io.ByteArrayOutputStream();
-		javax.imageio.ImageIO.write(pixels, "JPEG", bytes);
-		String image = java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
-		String path = "/api/v1/members/me/profile";
-		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"nickname\":\"여행친구\",\"imageBase64\":\"" + image + "\"}"))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.imageBase64").isString());
-		me("profile").andExpect(jsonPath("$.nickname").value("여행친구"));
-		mvc.perform(get(path).header("Authorization", "Bearer profile"))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.imageBase64").isString());
-		mvc.perform(get(path)).andExpect(status().isUnauthorized());
-		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"nickname\":\"여행친구\",\"imageBase64\":\"aW52YWxpZA==\"}"))
-				.andExpect(status().isBadRequest());
-		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"nickname\":\"여행친구\",\"imageBase64\":null}"))
-				.andExpect(status().isOk());
-		assertThat(jdbc.queryForObject("SELECT profile_image IS NULL FROM users WHERE uid = ?",
-				Integer.class, "profile-user")).isEqualTo(1);
-	}
-
-	@Test
 	void previousAnonymousTokenCannotUseMemberPrivilegesAfterRegistration() throws Exception {
 		token("member", googleUser("same-user", "마실"));
 		register("member", body(null, true, true, true, false, false, TERMS)).andExpect(status().isCreated());
@@ -269,4 +242,31 @@ class MemberApiTests {
 		me("verified").andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
 	}
+	@Test
+	void profilePersistsNicknameAndImageForOwnerAndCanClearImage() throws Exception {
+		token("profile", googleUser("profile-user", "마실"));
+		register("profile", body(null, true, true, true, false, false, TERMS))
+				.andExpect(status().isCreated());
+		var pixels = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB);
+		var bytes = new java.io.ByteArrayOutputStream();
+		javax.imageio.ImageIO.write(pixels, "JPEG", bytes);
+		String image = java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
+		String path = "/api/v1/members/me/profile";
+		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"nickname\":\"여행친구\",\"imageBase64\":\"" + image + "\"}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.imageBase64").isString());
+		me("profile").andExpect(jsonPath("$.nickname").value("여행친구"));
+		mvc.perform(get(path).header("Authorization", "Bearer profile"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.imageBase64").isString());
+		mvc.perform(get(path)).andExpect(status().isUnauthorized());
+		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"nickname\":\"여행친구\",\"imageBase64\":\"aW52YWxpZA==\"}"))
+				.andExpect(status().isBadRequest());
+		mvc.perform(put(path).header("Authorization", "Bearer profile").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"nickname\":\"여행친구\",\"imageBase64\":null}"))
+				.andExpect(status().isOk());
+		assertThat(jdbc.queryForObject("SELECT profile_image IS NULL FROM users WHERE uid = ?",
+				Integer.class, "profile-user")).isEqualTo(1);
+	}
+
 }
