@@ -19,7 +19,7 @@ import java.util.Locale;
  * A chip answer is shown without a server question, quota charge, receipt or report.
  */
 public final class SuggestedAnswers {
-    public static final int MAX_ITEMS = 4;
+    public static final int MAX_ITEMS = 10;
 
     public static final class Item {
         public final String id;

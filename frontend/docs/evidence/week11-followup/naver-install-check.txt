@@ -1,0 +1,3 @@
+Options com.android.vending:id/0_resource_name_obfuscated [972,108][1056,192]
+Sign in to find the latest Android apps, games, movies, music, & more com.android.vending:id/0_resource_name_obfuscated [108,1103][972,1194]
+Sign in com.android.vending:id/0_resource_name_obfuscated [382,1294][697,1389]

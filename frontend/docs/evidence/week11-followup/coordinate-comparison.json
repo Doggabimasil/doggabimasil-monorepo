@@ -1,0 +1,32 @@
+[
+  {
+    "siteId": "UIREUNG",
+    "apiLatLng": [
+      37.6118,
+      127.0571
+    ],
+    "apiCoordinateStatus": "PROVISIONAL",
+    "officialMapMarkerLatLng": [
+      37.603579631619034,
+      127.05702513975632
+    ],
+    "differenceMeters": 914.1,
+    "source": "https://royal.khs.go.kr/ROYAL/contents/R707000000.do?ilIdx=20231030071706038310&schGroupCode=rtm",
+    "interpretation": "Different representative markers; entrance coordinate not independently verified; no automatic VERIFIED promotion"
+  },
+  {
+    "siteId": "JEONGNEUNG",
+    "apiLatLng": [
+      37.6026,
+      127.0104
+    ],
+    "apiCoordinateStatus": "PROVISIONAL",
+    "officialMapMarkerLatLng": [
+      37.602178717850805,
+      127.0056565434175
+    ],
+    "differenceMeters": 420.5,
+    "source": "https://royal.khs.go.kr/ROYAL/contents/R707000000.do?ilIdx=20231030071553868441&schGroupCode=rtm",
+    "interpretation": "Different representative markers; entrance coordinate not independently verified; no automatic VERIFIED promotion"
+  }
+]

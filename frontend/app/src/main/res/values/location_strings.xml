@@ -7,6 +7,6 @@
     <string name="location_settings">설정으로 이동</string>
     <string name="location_denied">위치 권한 없이 장소 정보와 해설 목록은 계속 볼 수 있어요.</string>
     <string name="location_precise_needed">현장 확인에는 정확한 위치가 필요해요. 해설 시작하기를 다시 눌러 권한을 변경할 수 있어요.</string>
-    <string name="location_choose_story">먼저 이야기를 선택해 주세요.</string>
+    <string name="location_story_tap_to_start">누르면 바로 해설 화면으로 가요.</string>
     <string name="location_story_selected">선택됨 · 아래 해설 시작하기를 눌러 주세요</string>
 </resources>
