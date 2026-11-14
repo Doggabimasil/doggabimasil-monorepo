@@ -29,6 +29,16 @@ public class BasicAmbienceTest {
     }
 
     @Test
+    public void parsesSceneSoundCues() throws Exception {
+        NarrationTopic t = BasicAmbience.parse(
+                "{\"bgmAsset\":\"narration/bgm/sj_bgm_basic.wav\",\"sfxCues\":[{\"atMs\":100,\"sfx\":\"birds\"},{\"atMs\":99140,\"sfx\":\"door\"}],\"speech\":[]}",
+                "SIMWOOJANG", "narration/simwoojang_01.wav");
+        assertEquals(2, t.sfxCues.size());
+        assertEquals("door", t.sfxCues.get(1).sfx);
+        assertEquals(99140, t.sfxCues.get(1).atMs);
+    }
+
+    @Test
     public void noBgmMeansNoAmbience() throws Exception {
         assertNull(BasicAmbience.parse("{\"speech\":[]}", "JEONGNEUNG", "narration/jeongneung_01.wav"));
     }

@@ -34,15 +34,32 @@ public final class StoryContent {
         this.personaAvatarRes = personaAvatarRes;
     }
 
-    /** Only the bundled Jeongneung story is playable; absent/unknown metadata has no fallback. */
+    /** Only bundled stories (정릉·심우장) are playable; absent/unknown metadata has no fallback. */
     public static StoryContent fromSite(Site site) {
         if (site == null || site.story == null || !site.story.hasBundledAudio(site.siteId)) return null;
-        StoryContent bundled = jeongneung();
+        StoryContent bundled = forSite(site.siteId);
         return new StoryContent(site.siteId, site.story.storyId, site.name, site.persona,
                 site.story.title, bundled.audioAsset, bundled.photoRes, bundled.personaAvatarRes);
     }
 
     public String transcriptAsset() { return audioAsset.replaceFirst("\\.wav$", ".txt"); }
+
+    /** 앱에 음원이 들어 있는 장소의 기본 이야기. 없으면 null. */
+    public static StoryContent forSite(String siteId) {
+        if ("JEONGNEUNG".equals(siteId)) return jeongneung();
+        if ("SIMWOOJANG".equals(siteId)) return simwoojang();
+        return null;
+    }
+
+    /**
+     * 심우장 기본 해설. story_id·제목은 back-develop CollectionLocalSeed(SIMWOOJANG-01 「북쪽을 향한 집」) 기준.
+     * 인물 초상 이미지는 실제 사진·복원 초상으로 오해되지 않도록 쓰지 않고 장소 사진을 아바타로 쓴다.
+     */
+    public static StoryContent simwoojang() {
+        return new StoryContent("SIMWOOJANG", SiteStory.SIMWOOJANG_STORY_ID, "심우장", "한용운",
+                "북쪽을 향한 집", "narration/simwoojang_01.wav",
+                R.drawable.site_simwoojang, R.drawable.site_simwoojang);
+    }
 
     /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 JEONGNEUNG-01, 제목은 Figma 정릉 해설 기준. */
     public static StoryContent jeongneung() {
