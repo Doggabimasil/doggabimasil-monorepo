@@ -327,7 +327,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             ViewGroup item = findViewById(tabIds[tab]);
             boolean selected = tab == index;
             item.setSelected(selected);
-            if (tab == TAB_MAP) continue;
+            if (tab == TAB_MAP) {
+                findViewById(R.id.fireGlow).setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+                continue;
+            }
             item.getChildAt(0).setAlpha(selected ? 1f : .65f);
             TextView label = (TextView) item.getChildAt(1);
             label.setTextColor(getColor(selected ? R.color.accent_dokkaebi : R.color.text_muted));
