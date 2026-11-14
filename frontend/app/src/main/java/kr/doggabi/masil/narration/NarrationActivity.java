@@ -321,15 +321,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         findViewById(R.id.homeTabBody).setVisibility(mapSelected ? View.GONE : View.VISIBLE);
         returnToMapOnBack.setEnabled(!mapSelected);
         transaction.commitNow();
+        if (!mapSelected) updateFireTabGeometry(false);
         int[] tabIds = {R.id.collectionTab, R.id.mapTab, R.id.accountTab};
         for (int tab = 0; tab < tabIds.length; tab++) {
             ViewGroup item = findViewById(tabIds[tab]);
             boolean selected = tab == index;
             item.setSelected(selected);
-            View icon = tab == TAB_MAP ? findViewById(R.id.fireIcon) : item.getChildAt(0);
-            icon.setAlpha(selected ? 1f : .65f);
-            if (tab == TAB_MAP) findViewById(R.id.fireGlow).setAlpha(selected ? 1f : .35f);
-            TextView label = tab == TAB_MAP ? findViewById(R.id.fireLabel) : (TextView) item.getChildAt(1);
+            if (tab == TAB_MAP) continue;
+            item.getChildAt(0).setAlpha(selected ? 1f : .65f);
+            TextView label = (TextView) item.getChildAt(1);
             label.setTextColor(getColor(selected ? R.color.accent_dokkaebi : R.color.text_muted));
             label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
@@ -439,6 +439,43 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         transcript.setTextSize(model.largeTranscript ? 21 : 17);
         ((MaterialButton) findViewById(R.id.transcript_size_button)).setText(
                 model.largeTranscript ? R.string.narration_smaller_text : R.string.narration_larger_text);
+    }
+
+    public void updateFireTabGeometry(boolean docked) {
+        if (homeTab != TAB_MAP && docked) return;
+        View fire = findViewById(R.id.mapTab);
+        ViewGroup.LayoutParams params = fire.getLayoutParams();
+        int height = fireDp(docked ? 66 : 111);
+        if (params.height != height) {
+            params.height = height;
+            fire.setLayoutParams(params);
+        }
+        setFireGeometry(R.id.fireGlow, 108, docked ? -21 : 0);
+        setFireGeometry(R.id.fireRing, docked ? 44 : 60, docked ? 0 : 24);
+        setFireGeometry(R.id.fireIcon, docked ? 24 : 30, docked ? 10 : 39);
+        TextView label = findViewById(R.id.fireLabel);
+        ViewGroup.MarginLayoutParams labelParams = (ViewGroup.MarginLayoutParams) label.getLayoutParams();
+        int top = fireDp(docked ? 48 : 94);
+        if (labelParams.topMargin != top) {
+            labelParams.topMargin = top;
+            label.setLayoutParams(labelParams);
+        }
+        label.setTextColor(getColor(docked ? R.color.text_primary : R.color.text_muted));
+    }
+
+    private void setFireGeometry(int id, int sizeDp, int topDp) {
+        View view = findViewById(id);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        int size = fireDp(sizeDp), top = fireDp(topDp);
+        if (params.width == size && params.height == size && params.topMargin == top) return;
+        params.width = size;
+        params.height = size;
+        params.topMargin = top;
+        view.setLayoutParams(params);
+    }
+
+    private int fireDp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void updateOverlayChrome() {

@@ -437,6 +437,10 @@ public class HeritageMapFragment extends Fragment {
         if (previewBack != null) previewBack.setEnabled(!isHidden() && (previewVisible || detailVisible));
         if (selected != null) bindPreview(selected);
         updatePanelInsets();
+        if (!isHidden() && getActivity() instanceof NarrationActivity host) {
+            host.updateFireTabGeometry(previewVisible || detailVisible
+                    || model.selection.listMode || narrationOverlayInset > 0);
+        }
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
