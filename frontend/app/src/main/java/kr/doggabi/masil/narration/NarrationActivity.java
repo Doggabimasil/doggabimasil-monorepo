@@ -295,7 +295,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona));
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
@@ -331,7 +331,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
         ((TextView) findViewById(R.id.mini_title)).setText(title);
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona));
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "이", "가")));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
                 getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
             StringBuilder text = new StringBuilder();
@@ -390,6 +390,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onStop() {
         super.onStop();
+        // 화면 회전 같은 구성 변경은 같은 해설을 이어 가야 하므로 멈추지 않는다(ViewModel·플레이어는 그대로 유지).
+        if (isChangingConfigurations()) return;
         model.pausePlayback(); // 불러오는 중 예약된 재생도 취소해 백그라운드에서 시작되지 않게 한다.
     }
 

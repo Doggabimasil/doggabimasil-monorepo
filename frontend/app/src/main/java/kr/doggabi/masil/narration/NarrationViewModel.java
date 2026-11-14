@@ -374,7 +374,9 @@ public class NarrationViewModel extends AndroidViewModel
         PresenceGate.Verdict verdict = presenceGate.check();
         if (verdict != PresenceGate.Verdict.ON_SITE) return verdict;
         voice.stop();
-        player.play();
+        // 방금 다른 장소로 바꿔 음원을 불러오는 중이면 준비가 끝나는 즉시 재생한다.
+        if (player.getState() == NarrationPlayer.State.LOADING) pendingPlay.request();
+        else player.play();
         return verdict;
     }
 
