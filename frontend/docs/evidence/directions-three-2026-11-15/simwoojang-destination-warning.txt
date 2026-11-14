@@ -1,0 +1,7 @@
+입구 위치 확인이 필요해요 | kr.doggabi.masil:id/alertTitle
+심우장
+서울 성북구 성북로29길 24
+
+현재 지도 좌표는 입구 위치 검수 전이에요. 주소로 검색한 뒤 목적지를 확인해 주세요. | android:id/message
+닫기 | android:id/button2
+주소로 찾기 | android:id/button1

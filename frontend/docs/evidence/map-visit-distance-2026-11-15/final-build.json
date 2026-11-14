@@ -1,0 +1,17 @@
+{
+  "tests": 188,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug"
+  ],
+  "status": "PASS",
+  "apkSha256": "6f627d9ea6abeb757baab037746a77ff22b76c3c4a5523066fd706058a0168f7",
+  "finalDistanceFormat": [
+    "약 111m",
+    "약 4.9km"
+  ],
+  "note": "Final build; earlier distance screenshots predate label simplification."
+}

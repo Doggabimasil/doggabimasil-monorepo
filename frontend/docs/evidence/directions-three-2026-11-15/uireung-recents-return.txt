@@ -1,0 +1,19 @@
+1 | kr.doggabi.masil:id/navermap_value
+km | kr.doggabi.masil:id/navermap_unit
+0 | kr.doggabi.masil:id/navermap_zero
+정릉·의릉·심우장 검색 | kr.doggabi.masil:id/searchInput
+전체 | kr.doggabi.masil:id/categoryAll
+왕릉 | kr.doggabi.masil:id/categoryTombs
+역사 공간 | kr.doggabi.masil:id/categoryHistoric
+유적지 3곳 | kr.doggabi.masil:id/resultCount
+목록 새로고침 | kr.doggabi.masil:id/refreshSites
+목록 보기 | kr.doggabi.masil:id/toggleList
+의릉 | kr.doggabi.masil:id/name
+경종 | kr.doggabi.masil:id/persona
+경종·선의왕후의 왕릉 · 서울 성북구 | kr.doggabi.masil:id/category
+위치 확인 후 거리 표시 | kr.doggabi.masil:id/distance
+길찾기 | kr.doggabi.masil:id/directions
+자세히 보기 | kr.doggabi.masil:id/details
+지도 |
+도감 |
+도깨비불 | kr.doggabi.masil:id/fireLabel

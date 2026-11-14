@@ -1,0 +1,3 @@
+내 위치 | kr.doggabi.masil:id/alertTitle
+현재 위치를 확인하지 못했어요. 위치 수신 상태를 확인하고 내 위치 버튼을 다시 눌러 주세요. 검색과 장소 선택은 계속할 수 있어요. | android:id/message
+닫기 | android:id/button2
