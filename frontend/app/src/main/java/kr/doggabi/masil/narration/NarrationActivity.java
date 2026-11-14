@@ -568,10 +568,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     /**
      * 해설 대본 아래에 현재 이야기의 추천 질문을 보여 준다. 누르면 질문 화면을 열고 입력창에 같은 문구만 넣는다.
-     * 추천 질문이 없는 이야기(의릉·심우장 등)는 영역을 숨긴다.
+     * 추천 질문이 없는 이야기(의릉 등)는 영역을 숨기고, 장소가 바뀌면 onStoryChanged에서 다시 그린다.
      */
+    private static final int NARRATION_SUGGESTION_LIMIT = 4;
+
     private void renderNarrationSuggestions() {
-        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items = model.getSuggestions().items;
+        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> all = model.getSuggestions().items;
+        // 해설 아래에는 앞의 몇 개만 둔다. 나머지는 질문 화면의 가로 추천 질문 줄에서 고를 수 있다.
+        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items =
+                all.subList(0, Math.min(all.size(), NARRATION_SUGGESTION_LIMIT));
         android.widget.LinearLayout list = findViewById(R.id.narration_suggestions);
         list.removeAllViews();
         int visibility = items.isEmpty() ? View.GONE : View.VISIBLE;
@@ -941,6 +946,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         bindStory();
         voiceQuestion.setSuggestions(model.getSuggestions().items);
+        renderNarrationSuggestions(); // 해설 아래 추천 질문도 바뀐 장소의 질문으로 다시 그린다.
         clearConversationViews();
     }
 
