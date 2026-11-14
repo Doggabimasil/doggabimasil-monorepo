@@ -677,12 +677,15 @@ public class HeritageMapFragment extends Fragment {
         requestPlaceSelection(id);
     }
 
+    /** 목록에서 장소를 고르면 선택(전환 확인 포함)이 끝난 뒤 그 장소의 상세(해설 목록)를 바로 연다. */
     private void onSitePreviewSelected(String id) {
         model.mapFocus.cancel();
-        requestPlaceSelection(id);
+        requestPlaceSelection(id, true);
     }
 
-    private void requestPlaceSelection(String id) {
+    private void requestPlaceSelection(String id) { requestPlaceSelection(id, false); }
+
+    private void requestPlaceSelection(String id, boolean thenOpenDetail) {
         cancelPlaceChange();
         if (!model.selection.stage(visibleSites, id)) return;
         long ticket = model.selection.pendingTicket();
@@ -695,6 +698,7 @@ public class HeritageMapFragment extends Fragment {
             if (discard) host.discardForPlaceChange();
             if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
             applyPlaceSelection();
+            if (thenOpenDetail) openDetail(id);
         };
         Runnable cancelled = () -> {
             if (model != null && model.selection.pendingTicket() == ticket) {
@@ -818,9 +822,10 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailAddress.setText(SiteArtwork.address(site.siteId));
         binding.detail.detailBannerTitle.setText(getString(R.string.site_detail_banner, site.name));
         binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
-        binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_choose_story) : R.string.map_narration_not_ready);
+        binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_story_tap_to_start) : R.string.map_narration_not_ready);
         binding.detail.detailChapter.setSelected(selected);
-        binding.detail.detailStoryHint.setVisibility(ready && !selected ? View.VISIBLE : View.GONE);
+        // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드나 '해설 시작하기'를 누르면 바로 해설 화면으로 간다.
+        binding.detail.detailStoryHint.setVisibility(View.GONE);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
@@ -828,7 +833,11 @@ public class HeritageMapFragment extends Fragment {
         bookmarks.bind(binding.detail.detailSave, site.siteId, site.name);
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
-        binding.detail.detailChapter.setOnClickListener(v -> { selectedStorySiteId = site.siteId; selectedStoryId = site.story.storyId; bindDetail(site); });
+        binding.detail.detailChapter.setOnClickListener(v -> {
+            selectBasicStory(site);
+            bindDetail(site);
+            openNarration(site.siteId);
+        });
         bindTopics(site.siteId, ready);
     }
 
@@ -943,6 +952,11 @@ public class HeritageMapFragment extends Fragment {
                 .setPositiveButton(R.string.map_close, null).show();
     }
 
+    private void selectBasicStory(Site site) {
+        selectedStorySiteId = site.siteId;
+        selectedStoryId = site.story.storyId;
+    }
+
     /** Candidate selection alone never starts playback or supplies AI location proof. */
     private void openNarration(String siteId) {
         if (siteId == null) {
@@ -951,8 +965,10 @@ public class HeritageMapFragment extends Fragment {
             Site site = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
             kr.doggabi.masil.site.StoryContent content = kr.doggabi.masil.site.StoryContent.fromSite(site);
             if (content == null) { notice(R.string.map_narration_not_ready); return; }
+            // 이 장소의 기본 해설을 아직 고르지 않았으면 그대로 고른 것으로 보고 바로 해설 화면을 연다.
             if (!siteId.equals(selectedStorySiteId) || !content.storyId.equals(selectedStoryId)) {
-                notice(R.string.location_choose_story); return;
+                selectBasicStory(site);
+                if (binding != null && siteId.equals(detailSiteId)) bindDetail(site);
             }
             hideKeyboard();
             // Keep detail/list/query intact while permission is pending and behind the player.
