@@ -9,6 +9,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -322,11 +323,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         transaction.commitNow();
         int[] tabIds = {R.id.collectionTab, R.id.mapTab, R.id.accountTab};
         for (int tab = 0; tab < tabIds.length; tab++) {
-            android.widget.LinearLayout item = findViewById(tabIds[tab]);
+            ViewGroup item = findViewById(tabIds[tab]);
             boolean selected = tab == index;
             item.setSelected(selected);
-            ((ImageView) item.getChildAt(0)).setAlpha(selected ? 1f : .65f);
-            TextView label = (TextView) item.getChildAt(1);
+            View icon = tab == TAB_MAP ? findViewById(R.id.fireIcon) : item.getChildAt(0);
+            icon.setAlpha(selected ? 1f : .65f);
+            if (tab == TAB_MAP) findViewById(R.id.fireGlow).setAlpha(selected ? 1f : .35f);
+            TextView label = tab == TAB_MAP ? findViewById(R.id.fireLabel) : (TextView) item.getChildAt(1);
             label.setTextColor(getColor(selected ? R.color.accent_dokkaebi : R.color.text_muted));
             label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
@@ -443,7 +446,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         boolean full = model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION;
         ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
                 full || imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
-        findViewById(R.id.homeBottomNav).setVisibility(full || imeVisible ? View.INVISIBLE : View.VISIBLE);
+        int tabVisibility = full || imeVisible ? View.INVISIBLE : View.VISIBLE;
+        findViewById(R.id.homeBottomNav).setVisibility(tabVisibility);
+        findViewById(R.id.mapTab).setVisibility(tabVisibility);
         findViewById(R.id.homeMapHost).setImportantForAccessibility(full
                 ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }

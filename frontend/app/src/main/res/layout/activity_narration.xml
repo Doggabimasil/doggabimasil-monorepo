@@ -39,11 +39,7 @@
                 <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_book" android:importantForAccessibility="no" />
                 <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_collection_tab" android:importantForAccessibility="no" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/mapTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:contentDescription="@string/map_tab" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_nav" android:importantForAccessibility="no" />
-                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_tab" android:importantForAccessibility="no" />
-            </LinearLayout>
+            <Space android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" />
             <LinearLayout android:id="@+id/accountTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
                 android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:clickable="true" android:focusable="true"
                 android:foreground="?attr/selectableItemBackground" android:contentDescription="@string/map_account_label">
@@ -52,6 +48,15 @@
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>
+    <FrameLayout android:id="@+id/mapTab" android:layout_width="130dp" android:layout_height="111dp"
+        android:foreground="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" android:contentDescription="@string/map_tab"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
+        <ImageView android:id="@+id/fireGlow" android:layout_width="108dp" android:layout_height="108dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_glow" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/fireRing" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginTop="32dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire_ring" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/fireIcon" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginTop="42dp" android:layout_gravity="top|center_horizontal" android:src="@drawable/map_fire" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/fireLabel" style="@style/MapTabLabel" android:layout_marginTop="94dp" android:layout_gravity="top|center_horizontal" android:text="@string/map_tab" android:importantForAccessibility="no" />
+    </FrameLayout>
+
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/narration_overlay_bottom"
         android:layout_width="wrap_content"
