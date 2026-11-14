@@ -17,6 +17,10 @@ PR #26 · Java 17 / Spring Boot · 회원 기능의 백엔드 계약. 앱이 Fir
 |---|---|---|
 | POST /api/v1/members | 필수 동의·닉네임·약관 버전 확인 후 최초 회원 등록 | 201 최초 생성 / 200 같은 UID 기존 회원 |
 | GET /api/v1/members/me | 본인 회원 정보와 이번 토큰의 이메일 인증 상태 | 200; 미등록은 403 |
+| GET /api/v1/members/me/profile | 본인 닉네임과 프로필 사진 조회 | 200 |
+| PUT /api/v1/members/me/profile | 본인 닉네임과 프로필 사진 저장 | 200 |
+
+프로필 저장 본문은 `nickname`과 `imageBase64`를 포함한다. 사진은 최대 512×512 픽셀, 256 KiB의 JPEG이며, `imageBase64: null`은 사진을 삭제한다. 두 API 모두 활성 회원 인증이 필요하다.
 
 POST 예시:
 
