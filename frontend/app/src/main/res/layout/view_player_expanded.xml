@@ -49,6 +49,13 @@
             <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:paddingHorizontal="20dp" android:paddingTop="10dp" android:paddingBottom="4dp"
                 android:text="@string/narration_transcript_source" />
+            <TextView android:id="@+id/narration_suggestions_label" style="@style/Doggabi.Text.Caption11"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp" android:paddingTop="18dp" android:visibility="gone"
+                android:text="@string/voice_suggestions" />
+            <LinearLayout android:id="@+id/narration_suggestions" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp"
+                android:paddingBottom="12dp" android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
     <LinearLayout android:id="@+id/expanded_controls" android:layout_width="0dp" android:layout_height="wrap_content"

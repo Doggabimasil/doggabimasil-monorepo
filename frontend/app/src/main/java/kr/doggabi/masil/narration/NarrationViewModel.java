@@ -135,6 +135,8 @@ public class NarrationViewModel extends AndroidViewModel
     private final Set<String> completedTopics = new HashSet<>();
     /** 지금 플레이어에 올린 주제. null이면 기본 해설. */
     private NarrationTopic currentTopic;
+    /** 기본 해설에 깔 배경음(없으면 null). 믹서에만 쓰고 재생 목록·완료 기록에는 넣지 않는다. */
+    private final NarrationTopic basicAmbience;
     /** 주제를 고른 뒤 파일 준비가 끝나면 바로 재생한다(사용자가 카드를 눌러 요청한 경우만). */
     private final PendingPlay pendingPlay = new PendingPlay();
 
@@ -161,6 +163,7 @@ public class NarrationViewModel extends AndroidViewModel
         audioSettings = new AudioSettings(application);
         completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
                 .getStringSet("completed", new HashSet<>()));
+        basicAmbience = BasicAmbience.load(application, story.siteId, story.audioAsset);
         player = new NarrationPlayer(application, this);
         mixer = new AmbientMixer(application, audioSettings, player::getPositionMs);
         audioSettings.addListener(this);
@@ -516,7 +519,7 @@ public class NarrationViewModel extends AndroidViewModel
         if (mixer != null) {
             switch (state) {
                 case LOADING:
-                    mixer.setTopic(currentTopic);
+                    mixer.setTopic(currentTopic != null ? currentTopic : basicAmbience);
                     break;
                 case PLAYING:
                     mixer.onNarrationPlaying();

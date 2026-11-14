@@ -97,6 +97,17 @@ public final class SuggestedAnswers {
         return null;
     }
 
+    /**
+     * 사용자가 확인하고 보낸 문장이 추천 질문과 같은지(공백 정리 후 완전 일치). 같으면 그 검수 답변을 쓰고,
+     * 한 글자라도 고쳤으면 null을 돌려 일반 AI 질문으로 보낸다.
+     */
+    public Item findByQuestion(String text) {
+        String normalized = QuestionController.normalize(text);
+        if (normalized.isEmpty()) return null;
+        for (Item item : items) if (QuestionController.normalize(item.question).equals(normalized)) return item;
+        return null;
+    }
+
     private static String nonBlank(String value) {
         if (value.trim().isEmpty()) throw new IllegalArgumentException("Blank suggested text");
         return value;
