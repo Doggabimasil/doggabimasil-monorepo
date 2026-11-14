@@ -184,10 +184,9 @@ public class HeritageMapFragment extends Fragment {
         binding.categoryAll.setOnClickListener(v -> selectCategory(0, true));
         binding.categoryTombs.setOnClickListener(v -> selectCategory(1, true));
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
-        binding.accountButton.setOnClickListener(v -> showAccount());
+        binding.accountTab.setOnClickListener(v -> showAccount());
         binding.mapTab.setSelected(true);
         binding.mapTab.setOnClickListener(v -> showMainMap());
-        binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
@@ -417,13 +416,13 @@ public class HeritageMapFragment extends Fragment {
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
-            if (child != binding.detail.getRoot() && child != binding.bottomNav && child != binding.fireTab) child.setImportantForAccessibility(detailVisible
+            if (child != binding.detail.getRoot() && child != binding.bottomNav) child.setImportantForAccessibility(detailVisible
                     ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
         if (detailVisible) bindDetail(detailSite);
         if (previewBack != null) previewBack.setEnabled(previewVisible || detailVisible);
         if (selected != null) bindPreview(selected);
-        updatePanelDock(previewVisible || detailVisible || model.selection.listMode || narrationOverlayInset > 0);
+        updatePanelInsets();
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
@@ -637,31 +636,13 @@ public class HeritageMapFragment extends Fragment {
         }
     }
 
-    /** A visible card, detail, or player docks to the bar; the fire button moves inside it. */
-    private void updatePanelDock(boolean docked) {
-        ViewGroup.LayoutParams fire = binding.fireTab.getLayoutParams();
-        int fireHeight = dp(docked ? 66 : 111);
-        if (fire.height != fireHeight) { fire.height = fireHeight; binding.fireTab.setLayoutParams(fire); }
-        setFireGeometry(binding.fireGlow, 108, 108, docked ? -21 : 0);
-        setFireGeometry(binding.fireRing, docked ? 44 : 60, docked ? 44 : 60, docked ? 0 : 24);
-        setFireGeometry(binding.fireIcon, docked ? 24 : 30, docked ? 24 : 30, docked ? 10 : 39);
-        ViewGroup.MarginLayoutParams label = (ViewGroup.MarginLayoutParams) binding.fireLabel.getLayoutParams();
-        int labelTop = dp(docked ? 48 : 94);
-        binding.fireLabel.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), docked ? R.color.text_primary : R.color.text_muted));
-        if (label.topMargin != labelTop) { label.topMargin = labelTop; binding.fireLabel.setLayoutParams(label); }
+    private void updatePanelInsets() {
         int margin = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
         if (margin > 0) margin += dp(8); // Separate a candidate card from an existing mini player.
         for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
             if (params.bottomMargin != margin) { params.bottomMargin = margin; panel.setLayoutParams(params); }
         }
-    }
-
-    private void setFireGeometry(View view, int width, int height, int top) {
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-        if (params.width == dp(width) && params.height == dp(height) && params.topMargin == dp(top)) return;
-        params.width = dp(width); params.height = dp(height); params.topMargin = dp(top);
-        view.setLayoutParams(params);
     }
 
     private String errorMessage(SiteRepository.State state) {
