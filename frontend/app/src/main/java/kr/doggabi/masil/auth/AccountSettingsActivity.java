@@ -16,32 +16,116 @@ import kr.doggabi.masil.ui.SystemInsets;
 /** Owns account UI only. Firebase reauthentication and server deletion are separate steps. */
 public class AccountSettingsActivity extends AppCompatActivity {
  private FirebaseUser user;
- private Button delete;
+ private MemberApi.Member member;
+ private MyPageView page;
+ private TextView delete;
+ private boolean managing;
+ private boolean guestPromptShown;
+ private int memberCheck;
  private boolean busy;
+
  @Override protected void onCreate(Bundle state) {
-  super.onCreate(state);SystemInsets.enableDarkEdgeToEdge(this);
+  super.onCreate(state);
+  SystemInsets.enableDarkEdgeToEdge(this);
   var binding = kr.doggabi.masil.databinding.ActivityAccountSettingsBinding.inflate(getLayoutInflater());
   setContentView(binding.getRoot());
   SystemInsets.applyToContent(this, binding.content, null);
-  binding.topBar.back.setOnClickListener(v -> { if (!busy) finish(); });
-  user = AuthSession.currentUser(this);
-  boolean guest = user == null || user.isAnonymous();
-  binding.accountInfo.setText(guest ? getString(R.string.account_guest)
-      : (user.getDisplayName() == null ? "" : user.getDisplayName() + "\n")
-          + (user.getEmail() == null ? "" : user.getEmail()));
-  binding.logoutButton.setText(guest ? R.string.go_login : R.string.logout);
-  binding.logoutButton.setOnClickListener(v -> {
-      if (!busy) { AuthSession.signOutToStart(this); finish(); }
+  page = new MyPageView(this, binding);
+  managing = state != null && state.getBoolean("managing");
+  guestPromptShown = state != null && state.getBoolean("guestPromptShown");
+  binding.accountBack.setOnClickListener(view -> goBack());
+  getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+   @Override public void handleOnBackPressed() { goBack(); }
   });
-  delete = binding.deleteButton;
-  delete.setVisibility(guest ? android.view.View.GONE : android.view.View.VISIBLE);
-  delete.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
-      .setTitle(R.string.account_delete).setMessage(R.string.account_delete_info)
-      .setNegativeButton(android.R.string.cancel, null)
-      .setPositiveButton(R.string.account_confirm, (d, which) -> submit(true)).show());
  }
 
- private void setBusy(boolean value) {busy=value;if(delete!=null){delete.setEnabled(!value);delete.setText(value?R.string.account_wait:R.string.account_delete);}}
+ @Override protected void onSaveInstanceState(@NonNull Bundle state) {
+  super.onSaveInstanceState(state);
+  state.putBoolean("managing", managing);
+  state.putBoolean("guestPromptShown", guestPromptShown);
+ }
+
+ @Override protected void onResume() {
+  super.onResume();
+  if (!busy) loadMember();
+ }
+
+ private void loadMember() {
+  int check = ++memberCheck;
+  user = AuthSession.currentUser(this);
+  member = null;
+  if (user == null || user.isAnonymous()) {
+   showGuest(false);
+   return;
+  }
+
+  page.message(R.string.account_checking_member, null);
+  FirebaseUser requestedUser = user;
+  MemberApi.me(requestedUser, result -> {
+   if (isFinishing() || isDestroyed() || check != memberCheck
+       || AuthSession.currentUser(this) != requestedUser) return;
+   if (result.isMember()) {
+    member = result.member;
+    showMember();
+   } else if (result.outcome == MemberApi.Outcome.AUTH_REQUIRED
+       || result.outcome == MemberApi.Outcome.PROVIDER_UNSUPPORTED
+       || result.outcome == MemberApi.Outcome.REGISTRATION_REQUIRED) {
+    showGuest(result.outcome != MemberApi.Outcome.REGISTRATION_REQUIRED);
+   } else {
+    page.message(AuthSession.memberMessage(result.outcome), this::loadMember);
+   }
+  });
+ }
+
+ private void showGuest(boolean reauthenticate) {
+  managing = false;
+  Runnable prompt = () -> LoginRequiredDialog.show(this, R.string.account_login_required, reauthenticate);
+  page.guest(prompt);
+  if (!guestPromptShown) {
+   guestPromptShown = true;
+   prompt.run();
+  }
+ }
+
+ private void showMember() {
+  if (managing) {
+   delete = page.manage(member, user.getEmail(), () -> {
+    if (!busy) {
+     AuthSession.signOutToStart(this);
+     finish();
+    }
+   }, this::confirmDeletion);
+  } else {
+   delete = null;
+   page.member(member, () -> {
+    managing = true;
+    showMember();
+   });
+  }
+ }
+
+ private void goBack() {
+  if (busy) return;
+  if (managing && member != null) {
+   managing = false;
+   showMember();
+  } else {
+   finish();
+  }
+ }
+
+ private void confirmDeletion() {
+  if (busy) return;
+  new MaterialAlertDialogBuilder(this)
+      .setTitle(R.string.account_delete).setMessage(R.string.account_delete_info)
+      .setNegativeButton(android.R.string.cancel, null)
+      .setPositiveButton(R.string.account_confirm, (dialog, which) -> submit(true)).show();
+ }
+
+ private void setBusy(boolean value) {
+  busy = value;
+  if (delete != null) delete.setText(value ? R.string.account_wait : R.string.account_delete);
+ }
  private void reauthenticate() {
   if(busy)return;
   if(AuthSession.isEmailUser(user)) {

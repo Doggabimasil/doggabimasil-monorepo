@@ -40,6 +40,8 @@ import java.text.DecimalFormat;
 import java.util.Locale;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.auth.AuthSession;
+import kr.doggabi.masil.auth.LoginRequiredDialog;
 import kr.doggabi.masil.narration.NarrationViewModel.Mode;
 import kr.doggabi.masil.chat.AnswerSource;
 import kr.doggabi.masil.chat.ConversationLog;
@@ -835,6 +837,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         }
         sendingIndicator.setVisibility(View.GONE);
         retryButton.setVisibility(canRetry ? View.VISIBLE : View.GONE);
+        if (requiresLoginPopup(result)) {
+            answerRow.setVisibility(View.GONE);
+            LoginRequiredDialog.show(this, R.string.narration_login_required,
+                    !"AUTH_EMAIL_NOT_VERIFIED".equals(result.errorCode));
+            return;
+        }
         answerRow.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.VISIBLE);
         ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result));
@@ -909,6 +917,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             ((TextView)row.findViewById(R.id.archive_persona)).setText(story.persona);
             ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
             QuestionResult result = turn.result;
+            if (result != null && requiresLoginPopup(result)) continue;
             if (result != null) {
                 ((TextView)row.findViewById(R.id.archive_status)).setText(statusLabel(result));
                 ((TextView)row.findViewById(R.id.archive_answer)).setText(answerMessage(result, false));
@@ -924,6 +933,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
             history.addView(row);
         }
+    }
+
+    private boolean requiresLoginPopup(QuestionResult result) {
+        return result.status == AnswerStatus.AUTH_REQUIRED
+                && !"AUTH_NOT_CONFIGURED".equals(result.errorCode)
+                && AuthSession.isConfigured(this);
     }
 
     @StringRes private int statusLabel(QuestionResult result) {

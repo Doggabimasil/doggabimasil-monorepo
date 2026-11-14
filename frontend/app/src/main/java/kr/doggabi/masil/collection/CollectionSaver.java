@@ -33,6 +33,7 @@ import kr.doggabi.masil.HomeActivity;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.auth.StartActivity;
+import kr.doggabi.masil.auth.LoginRequiredDialog;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.collection.CollectionModels.PreviewSource;
 import kr.doggabi.masil.collection.CollectionModels.Saved;
@@ -435,7 +436,7 @@ public final class CollectionSaver {
                 String uid = CollectionHooks.memberUid(activity);
                 if (uid == null) {
                     dialog.dismiss();
-                    Toast.makeText(activity, R.string.collection_save_login, Toast.LENGTH_LONG).show();
+                    LoginRequiredDialog.show(activity, R.string.collection_save_login, false);
                     return;
                 }
                 state.saving = true;
@@ -533,7 +534,7 @@ public final class CollectionSaver {
                              SummaryChoice choice, @Nullable Runnable afterSaved) {
         FirebaseUser user = AuthSession.currentUser(activity);
         if (user == null || user.isAnonymous() || !user.getUid().equals(attempt.uid)) {
-            Toast.makeText(activity, R.string.collection_save_login, Toast.LENGTH_LONG).show();
+            LoginRequiredDialog.show(activity, R.string.collection_save_login, false);
             return;
         }
         if (listen.epoch != epoch() || (listen.token != 0 && !ListeningTracker.isCurrent(listen.token))
@@ -626,7 +627,7 @@ public final class CollectionSaver {
                 cancelPendingLeave(activity);
                 break;
             case LOGIN_REQUIRED:
-                Toast.makeText(activity, R.string.collection_login_required, Toast.LENGTH_LONG).show();
+                LoginRequiredDialog.show(activity, R.string.collection_login_required, true);
                 cancelPendingLeave(activity);
                 break;
             case REGISTRATION_REQUIRED:
