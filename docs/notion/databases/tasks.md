@@ -424,7 +424,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[지도·탐색\\] 유적지 검색",
   "url": "https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -626,7 +627,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[해설·재생\\] 해설 파일·음성 설정 제공",
   "url": "https://app.notion.com/p/40c1e85ee44d814e8f5addc2dcd145a9",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -859,7 +861,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[AI 대화\\] 답변 음성 재생",
   "url": "https://app.notion.com/p/40c1e85ee44d815ab853cfb43f58dafb",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1184,7 +1187,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[공통·운영\\] Navbar · 하단 탭",
   "url": "https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c",
-  "상태": "진행 중"
+  "상태": "진행 중",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1503,7 +1507,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[AI 대화\\] 인물별 답변 음성 생성",
   "url": "https://app.notion.com/p/40c1e85ee44d81ce96d9cad77bc75cee",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1619,7 +1624,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[지도·탐색\\] 공개 유적지·이야기 조회",
   "url": "https://app.notion.com/p/40c1e85ee44d81dbbffec6e184bf2a5e",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -1958,7 +1964,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[지도·탐색\\] 유적지 상세",
   "url": "https://app.notion.com/p/40c1e85ee44d81fab64afb7b6d78b66e",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -2240,7 +2247,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "UI": null,
   "작업명": "\\[AI 대화\\] 음성 입력·인식문 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d810cb375f0533d9a5546",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -2663,7 +2671,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "UI": null,
   "작업명": "\\[지도·탐색\\] 내 위치 버튼·거리 표시",
   "url": "https://app.notion.com/p/40c1e85ee44d8170bca7d7ff2e19350e",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -2730,7 +2739,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "UI": null,
   "작업명": "\\[지도·탐색\\] 길찾기 버튼",
   "url": "https://app.notion.com/p/40c1e85ee44d81a58758c3169729079c",
-  "상태": "할 일"
+  "상태": "할 일",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -3884,7 +3894,8 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "상태": "할 일",
   "작업명": "\\[해설·재생\\] 단일 재생·화면 전환·늦은 음성 차단",
   "url": "https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75",
-  "기능 영역": "해설·음성"
+  "기능 영역": "해설·음성",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -4845,7 +4856,8 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "상태": "할 일",
   "작업명": "\\[지도·탐색\\] 정릉 콘텐츠·공개 조회·선택 전달 계약",
   "url": "https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a",
-  "기능 영역": "지도·탐색"
+  "기능 영역": "지도·탐색",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
@@ -5240,7 +5252,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "상태": "할 일",
   "작업명": "\\[해설·재생\\] 정릉 기본 해설 수동 재생과 이어 듣기",
   "url": "https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970",
-  "기능 영역": "해설·음성"
+  "기능 영역": "해설·음성",
+  "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
 
