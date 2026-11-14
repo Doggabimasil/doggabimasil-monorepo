@@ -118,7 +118,7 @@ public class SavedSitesActivity extends AppCompatActivity {
                 if(busy||!Objects.equals(owner,uid()))return;
                 confirmation=new MaterialAlertDialogBuilder(this)
                         .setMessage(getString(R.string.bookmark_remove_confirm,item.name))
-                        .setNegativeButton(android.R.string.cancel,null)
+                        .setNegativeButton(R.string.cancel,null)
                         .setPositiveButton(R.string.bookmark_remove_action,(d,w)->remove(item,owner)).show();
             });
             cards.addView(row);
