@@ -95,10 +95,32 @@ public class HeritageMapFragment extends Fragment {
     private boolean collectionPlaceChangePending;
     private long scheduledMapFocus = -1;
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
+    private kr.doggabi.masil.location.MapLocationController mapLocation;
+    private android.location.Location locationFix;
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         bookmarks = new kr.doggabi.masil.bookmark.BookmarkButtons(this);
+        mapLocation = new kr.doggabi.masil.location.MapLocationController(this, fix -> {
+            locationFix = fix;
+            if (binding == null) return;
+            if (map != null) {
+                map.getLocationOverlay().setVisible(fix != null);
+                if (fix != null) {
+                    LatLng position = new LatLng(fix.getLatitude(), fix.getLongitude());
+                    map.getLocationOverlay().setPosition(position);
+                    model.mapFocus.cancel();
+                    model.selection.cameraFitted = true;
+                    map.moveCamera(CameraUpdate.scrollTo(position));
+                }
+            }
+            renderData();
+        }, loading -> {
+            if (binding == null) return;
+            binding.myLocation.setEnabled(!loading);
+            binding.myLocation.setContentDescription(getString(loading ? R.string.map_location_loading : R.string.map_my_location));
+            binding.myLocation.setAlpha(loading ? .5f : 1f);
+        });
     }
 
     @Override public void onStart() {
@@ -190,7 +212,7 @@ public class HeritageMapFragment extends Fragment {
         binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
-        binding.myLocation.setOnClickListener(v -> notice(R.string.map_location_pending));
+        binding.myLocation.setOnClickListener(v -> mapLocation.request());
         binding.zoomIn.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
         binding.zoomOut.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
         binding.north.setOnClickListener(v -> {
@@ -687,17 +709,26 @@ public class HeritageMapFragment extends Fragment {
 
     private void requestPlaceSelection(String id, boolean thenOpenDetail) {
         cancelPlaceChange();
-        if (!model.selection.stage(visibleSites, id)) return;
+        boolean suggestion = model.selection.listMode && visibleSites.isEmpty() && !model.selection.query.isEmpty();
+        List<Site> selectable = suggestion && data != null && data.response != null ? data.response.items : visibleSites;
+        if (!model.selection.stage(selectable, id)) return;
         long ticket = model.selection.pendingTicket();
         NarrationActivity host = getActivity() instanceof NarrationActivity ? (NarrationActivity) getActivity() : null;
         boolean discard = host != null && host.hasSessionForOtherPlace(id);
         boolean changed = model.selection.candidateSiteId != null && !id.equals(model.selection.candidateSiteId);
         Runnable commit = () -> {
-            if (binding == null || !model.selection.commitStaged(visibleSites, ticket)) return;
+            List<Site> currentSites = suggestion && data != null && data.response != null ? data.response.items : visibleSites;
+            if (binding == null || !model.selection.commitStaged(currentSites, ticket)) return;
             collectionPlaceChangePending = false;
             if (discard) host.discardForPlaceChange();
             if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
+            if (suggestion) {
+                model.selection.category = 0;
+                selectCategory(0, false);
+                binding.searchInput.setText("");
+            }
             applyPlaceSelection();
+            // List and empty-result suggestions open detail only after selection commits.
             if (thenOpenDetail) openDetail(id);
         };
         Runnable cancelled = () -> {
@@ -715,7 +746,7 @@ public class HeritageMapFragment extends Fragment {
             host.confirmPlaceChange(commit, cancelled);
             return;
         }
-        Site target = MapSelection.find(visibleSites, id);
+        Site target = MapSelection.find(selectable, id);
         placeChangeDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(getString(R.string.site_change_title, target.name))
                 .setMessage(R.string.site_change_body)
@@ -744,6 +775,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void bindPreview(Site site) {
+        binding.preview.distance.setText(distanceLabel(site));
         binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
         binding.preview.persona.setText(site.persona);
         binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
@@ -814,6 +846,8 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void bindDetail(Site site) {
+        binding.detail.detailDistance.setText(distanceLabel(site));
+        binding.detail.detailDistance.setOnClickListener(v -> mapLocation.request());
         boolean ready = site.story != null && site.story.hasBundledAudio(site.siteId);
         boolean selected = ready && site.siteId.equals(selectedStorySiteId) && site.story.storyId.equals(selectedStoryId);
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
@@ -939,9 +973,45 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void openDirections(Site site) {
-        android.net.Uri uri = android.net.Uri.parse("https://map.naver.com/p/search/" + android.net.Uri.encode(SiteArtwork.address(site.siteId)));
-        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (android.content.ActivityNotFoundException e) { notice(R.string.site_directions_unavailable); }
+        if (site.provisional()) {
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_destination_unverified)
+                    .setMessage(getString(R.string.site_destination_check, site.name, SiteArtwork.address(site.siteId)))
+                    .setNegativeButton(R.string.map_close, null)
+                    .setPositiveButton(R.string.site_search_address, (d, w) -> launchDirections(site)).show();
+        } else launchDirections(site);
+    }
+
+    private void launchDirections(Site site) {
+        String uri = SiteDirections.appUri(site, SiteArtwork.address(site.siteId), requireContext().getPackageName());
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage("com.nhn.android.nmap"));
+        } catch (android.content.ActivityNotFoundException | SecurityException e) {
+            showDirectionsFallback(site);
+        }
+    }
+
+    private void showDirectionsFallback(Site site) {
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_directions_app_unavailable)
+                .setMessage(getString(R.string.site_destination_fallback, site.name, SiteArtwork.address(site.siteId)))
+                .setNegativeButton(R.string.map_close, null)
+                .setPositiveButton(R.string.site_search_web, (d, w) -> {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                            SiteDirections.webUri(SiteArtwork.address(site.siteId))))); }
+                    catch (android.content.ActivityNotFoundException | SecurityException ignored) {
+                        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_web_unavailable)
+                                .setMessage(site.name + "\n" + SiteArtwork.address(site.siteId))
+                                .setPositiveButton(R.string.map_close, null).show();
+                    }
+                }).show();
+    }
+
+    private String distanceLabel(Site site) {
+        if (locationFix == null) return getString(R.string.site_distance_unconfirmed);
+        float[] result = new float[1];
+        android.location.Location.distanceBetween(locationFix.getLatitude(), locationFix.getLongitude(), site.lat, site.lng, result);
+        String distance = result[0] < 1000 ? getString(R.string.site_distance_m, Math.round(result[0]))
+                : getString(R.string.site_distance_km, result[0] / 1000);
+        return distance + getString(site.provisional() ? R.string.site_distance_provisional : R.string.site_distance_straight);
     }
 
     private void showPhotoCredit(Site site) {
@@ -1037,6 +1107,10 @@ public class HeritageMapFragment extends Fragment {
 
     @Override
     public void onStop() {
+        mapLocation.cancel();
+        locationFix = null;
+        if (map != null) map.getLocationOverlay().setVisible(false);
+        if (binding != null) renderData();
         bookmarks.stop();
         cancelPlaceChange();
         super.onStop();

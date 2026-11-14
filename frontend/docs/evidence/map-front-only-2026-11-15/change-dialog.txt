@@ -1,0 +1,4 @@
+심우장 선택으로 바꿀까요? | kr.doggabi.masil:id/alertTitle
+변경을 확인한 뒤 선택한 장소로 이동해요. 해설은 자동으로 시작되지 않아요. | android:id/message
+취소 | android:id/button2
+변경하기 | android:id/button1
