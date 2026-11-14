@@ -24,4 +24,10 @@
     <color name="provider_google_text">#E3E3E3</color>
 
     <color name="scrim">#AD0B132B</color>
+    <color name="mypage_background">#081326</color>
+    <color name="mypage_card">#0E1C33</color>
+    <color name="mypage_profile">#13243D</color>
+    <color name="mypage_caption">#96A6B5</color>
+    <color name="mypage_login">#47D1C7</color>
+    <color name="mypage_destructive">#FF7566</color>
 </resources>

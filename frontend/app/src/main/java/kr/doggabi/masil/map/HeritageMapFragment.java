@@ -94,6 +94,17 @@ public class HeritageMapFragment extends Fragment {
     private androidx.appcompat.app.AlertDialog placeChangeDialog;
     private boolean collectionPlaceChangePending;
     private long scheduledMapFocus = -1;
+    private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
+
+    @Override public void onCreate(@Nullable Bundle state) {
+        super.onCreate(state);
+        bookmarks = new kr.doggabi.masil.bookmark.BookmarkButtons(this);
+    }
+
+    @Override public void onStart() {
+        super.onStart();
+        bookmarks.start();
+    }
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -733,7 +744,7 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.persona.setText(site.persona);
         binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
-        binding.preview.save.setOnClickListener(v -> savePending(site));
+        bookmarks.bind(binding.preview.save, site.siteId, site.name);
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
@@ -814,7 +825,7 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
         binding.detail.detailStart.setEnabled(ready);
-        binding.detail.detailSave.setOnClickListener(v -> savePending(site));
+        bookmarks.bind(binding.detail.detailSave, site.siteId, site.name);
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
         binding.detail.detailChapter.setOnClickListener(v -> { selectedStorySiteId = site.siteId; selectedStoryId = site.story.storyId; bindDetail(site); });
@@ -906,10 +917,6 @@ public class HeritageMapFragment extends Fragment {
                 progress.setProgress((int) playback.positionMs);
             }
         }
-    }
-
-    private void savePending(Site site) {
-        Snackbar.make(binding.getRoot(), getString(R.string.site_action_pending, site.name, getString(R.string.site_save)), Snackbar.LENGTH_SHORT).show();
     }
 
     private void openDirections(Site site) {
@@ -1006,12 +1013,14 @@ public class HeritageMapFragment extends Fragment {
 
     @Override
     public void onStop() {
+        bookmarks.stop();
         cancelPlaceChange();
         super.onStop();
     }
 
     @Override
     public void onDestroyView() {
+        bookmarks.clearViews();
         cancelPlaceChange();
         cancelLocationStart();
         generation++;

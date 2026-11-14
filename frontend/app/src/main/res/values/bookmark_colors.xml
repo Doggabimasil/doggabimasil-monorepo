@@ -1,0 +1,6 @@
+<resources>
+    <!-- MVP Figma 저장한 유적지 142:3061 -->
+    <color name="bookmark_background">#081326</color>
+    <color name="bookmark_card">#0E1C33</color>
+    <color name="bookmark_caption">#96A6B5</color>
+</resources>

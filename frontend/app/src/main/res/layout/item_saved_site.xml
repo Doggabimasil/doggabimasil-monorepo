@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="158dp"
+    android:layout_marginBottom="20dp" android:padding="8dp" android:gravity="center_vertical"
+    android:orientation="horizontal" android:background="@drawable/bookmark_card_bg">
+    <com.google.android.material.imageview.ShapeableImageView android:id="@+id/saved_photo"
+        android:layout_width="136dp" android:layout_height="142dp" android:scaleType="centerCrop"
+        android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/Collection.Round12" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="12dp" android:orientation="vertical">
+        <TextView android:id="@+id/saved_name" style="@style/Collection.Heading" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textSize="17sp" />
+        <TextView android:id="@+id/saved_description" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textSize="12sp" android:textColor="@color/bookmark_caption" android:lineSpacingExtra="4dp" />
+        <TextView android:id="@+id/saved_remove" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:gravity="center_vertical" android:text="@string/bookmark_remove_action"
+            android:textColor="@color/accent_dokkaebi" android:textSize="12sp" />
+    </LinearLayout>
+    <TextView android:layout_width="20dp" android:layout_height="48dp" android:text="›" android:textSize="21sp"
+        android:gravity="center" android:textColor="@color/text_muted" android:importantForAccessibility="no" />
+</LinearLayout>
