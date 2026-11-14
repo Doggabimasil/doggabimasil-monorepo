@@ -277,6 +277,210 @@ def bgm_hanok():
     return out
 
 
+# ---------------------------------------------------------------- 심우장(만해 한용운) 전용 악기·BGM
+# 정릉과 구분되도록 대금(입김 섞인 관악)·해금/아쟁풍 찰현(활로 켜는 현)·거문고풍 낮은 뜯음을 더한다.
+# 계면조 느낌의 5음(라·도·레·미·솔 계열)과 평조 5음을 곡마다 달리 쓴다.
+
+GYEMYEON = [0, 3, 5, 7, 10]  # A 기준 라 도 레 미 솔(계면조 느낌)
+
+
+def gnote(octave_shift, degree):
+    return hz(GYEMYEON[degree % 5] + 12 * (octave_shift + degree // 5))
+
+
+def daegeum(freq, seconds, amp=1.0, vib_depth=0.012, rng=None):
+    """대금 느낌: 부드러운 기음과 약한 배음, 입김 잡음, 끝으로 갈수록 깊어지는 떨림(농음)."""
+    rng = rng or random.Random(7)
+    n = int(seconds * RATE)
+    breath = bandpass(noise(seconds, rng), 900, 3200)
+    out, phase = [], 0.0
+    att, rel = int(0.35 * RATE), int(0.6 * RATE)
+    for i in range(n):
+        t = i / RATE
+        depth = vib_depth * min(1.0, t / max(0.5, seconds * 0.6))
+        f = freq * (1 + depth * math.sin(2 * math.pi * 5.2 * t))
+        phase += 2 * math.pi * f / RATE
+        env = min(1.0, i / att) * min(1.0, (n - i) / rel)
+        tone = math.sin(phase) + 0.18 * math.sin(2 * phase) + 0.06 * math.sin(3 * phase)
+        out.append((tone + 0.22 * breath[i]) * env * amp)
+    return lowpass(out, 2600)
+
+
+def bowed(freq, seconds, amp=1.0, vib_hz=4.6, rng=None):
+    """해금·아쟁풍 찰현: 톱니에 가까운 배음, 느린 활 어택, 떨림."""
+    n = int(seconds * RATE)
+    out, phase = [], 0.0
+    att, rel = int(0.5 * RATE), int(0.8 * RATE)
+    for i in range(n):
+        t = i / RATE
+        f = freq * (1 + 0.008 * math.sin(2 * math.pi * vib_hz * t))
+        phase += 2 * math.pi * f / RATE
+        env = min(1.0, i / att) * min(1.0, (n - i) / rel)
+        tone = sum(math.sin(k * phase) / k for k in range(1, 7))
+        out.append(tone * env * amp * 0.5)
+    return lowpass(out, 1500)
+
+
+def geomungo(freq, seconds, rng=None):
+    """거문고풍 낮고 두터운 뜯음(술대로 치는 느낌의 짧은 잡음 포함)."""
+    rng = rng or random.Random(13)
+    body = pluck(freq, seconds, 0.3, rng)
+    hit = envelope(bandpass(noise(0.05, rng), 200, 1200), lambda t, T: math.exp(-t * 90))
+    add_once(body, [v * 0.4 for v in hit], 0)
+    return lowpass(body, 1200)
+
+
+def janggu_tap(rng, amp=1.0):
+    """장구 채편 느낌의 짧은 소리."""
+    x = envelope(bandpass(noise(0.12, rng), 700, 2400), lambda t, T: math.exp(-t * 45))
+    return [v * amp for v in x]
+
+
+def sj_bgm_basic():
+    """심우장 기본 해설 — 잔잔한 가야금과 대금. 48초 루프."""
+    L = LOOP_S * 2
+    rng = random.Random(201)
+    out = buf(L)
+    add_loop(out, pad([gnote(-2, 0), gnote(-1, 0), gnote(-1, 2)], L, lfo_hz=1 / 16, amp=0.7), 0)
+    for t, d, s in [(1.0, 3, 5.5), (9.0, 2, 4.0), (14.0, 4, 6.0), (25.0, 3, 5.0), (33.0, 1, 4.5), (39.0, 2, 6.5)]:
+        add_loop(out, [v * 0.32 for v in daegeum(gnote(0, d), s, rng=rng)], int(t * RATE))
+    for k, (t, d) in enumerate([(0.0, 0), (4.5, 2), (7.0, 1), (12.0, 0), (20.0, 3), (24.5, 2), (31.0, 0), (36.0, 1), (44.0, 0)]):
+        add_loop(out, [v * 0.36 for v in pluck(gnote(0, d), 3.6, 0.5, rng)], int(t * RATE))
+    return out
+
+
+def sj_bgm_life():
+    """1편 생애 — 거문고풍 낮은 뜯음과 찰현, 사색적인 느린 선율."""
+    rng = random.Random(211)
+    out = buf(LOOP_S)
+    add_loop(out, pad([gnote(-2, 0), gnote(-2, 3)], LOOP_S, lfo_hz=1 / 12, amp=0.6), 0)
+    for t, d in [(0.0, 0), (3.0, 1), (6.0, 2), (9.0, 1), (12.0, 3), (15.0, 2), (18.0, 0), (21.0, 4)]:
+        add_loop(out, [v * 0.55 for v in geomungo(gnote(-1, d), 3.4, rng)], int(t * RATE))
+    for t, d, s in [(1.5, 2, 4.5), (13.5, 1, 5.0)]:
+        add_loop(out, [v * 0.22 for v in bowed(gnote(0, d), s)], int(t * RATE))
+    return out
+
+
+def sj_bgm_north():
+    """2편 북향의 집 — 절제된 대금 긴 소리와 깊은 여백, 아주 옅은 바람."""
+    rng = random.Random(221)
+    L = LOOP_S * 2
+    out = buf(L)
+    add_loop(out, pad([gnote(-2, 0), gnote(-1, 4)], L, lfo_hz=1 / 24, amp=0.35), 0)
+    for t, d, s in [(2.0, 2, 7.0), (18.0, 4, 6.0), (31.0, 1, 8.0)]:
+        add_loop(out, [v * 0.38 for v in daegeum(gnote(0, d), s, vib_depth=0.016, rng=rng)], int(t * RATE))
+    wind = bandpass(noise(L, random.Random(223)), 150, 700)
+    wind = envelope(wind, lambda t, T: 0.2 + 0.8 * (0.5 + 0.5 * math.sin(2 * math.pi * t / 24.0)))
+    add_loop(out, [v * 0.05 for v in wind], 0)
+    return out
+
+
+def sj_bgm_march():
+    """3편 3·1운동 — 낮은 북과 장구, 긴장감 있는 낮은 지속음(과하지 않게)."""
+    rng = random.Random(231)
+    out = buf(LOOP_S)
+    add_loop(out, pad([hz(-36), hz(-29), hz(-24)], LOOP_S, lfo_hz=1 / 6, amp=1.0), 0)
+    for k in range(12):
+        add_loop(out, drum(1.4, 46, 0.75 if k % 3 == 0 else 0.4, rng), int(k * 2.0 * RATE))
+    for k in range(24):
+        if k % 4 in (1, 3):
+            add_loop(out, janggu_tap(rng, 0.35 if k % 8 == 3 else 0.22), int((k * 1.0 + 0.5) * RATE))
+    for t, d in [(4.0, 0), (16.0, 1)]:
+        add_loop(out, [v * 0.2 for v in bowed(gnote(-1, d), 6.0, vib_hz=5.5)], int(t * RATE))
+    return out
+
+
+def sj_bgm_poetry():
+    """4편 시와 글 — 서정적인 가야금 가락과 은은한 찰현."""
+    rng = random.Random(241)
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 0), note(-1, 2), note(-1, 4)], LOOP_S, lfo_hz=1 / 12, amp=0.6), 0)
+    melody = [4, 3, 2, 3, 4, 6, 5, 4, 3, 2, 1, 2]
+    step = LOOP_S / len(melody)
+    for k, d in enumerate(melody):
+        add_loop(out, [v * 0.42 for v in pluck(note(0, d), 3.0, 0.6, rng)], int(k * step * RATE))
+    for t, d, s in [(0.5, 2, 7.0), (12.5, 0, 7.5)]:
+        add_loop(out, [v * 0.18 for v in bowed(note(0, d), s)], int(t * RATE))
+    return out
+
+
+def sj_bgm_last():
+    """5편 마지막 시간 — 고요하고 쓸쓸한 아쟁풍 낮은 찰현과 드문 종소리."""
+    rng = random.Random(251)
+    L = LOOP_S * 2
+    out = buf(L)
+    add_loop(out, pad([gnote(-2, 0), gnote(-2, 2)], L, lfo_hz=1 / 20, amp=0.5), 0)
+    for t, d, s in [(0.0, 2, 8.0), (10.0, 1, 7.0), (20.0, 0, 9.0), (32.0, 3, 6.0), (40.0, 2, 7.0)]:
+        add_loop(out, [v * 0.26 for v in bowed(gnote(-1, d), s, vib_hz=4.0)], int(t * RATE))
+    for t, d in [(15.0, 0), (37.0, 2)]:
+        add_loop(out, bell(gnote(0, d), 6.0, 0.1), int(t * RATE))
+    return out
+
+
+def sj_bgm_legacy():
+    """6편 오늘의 유산 — 희망적이고 따뜻한 평조 가야금과 위로 오르는 대금."""
+    rng = random.Random(261)
+    out = buf(LOOP_S)
+    add_loop(out, pad([note(-1, 0), note(-1, 2), note(0, 0), note(0, 2)], LOOP_S, lfo_hz=1 / 12, amp=0.75), 0)
+    pattern = [0, 2, 4, 5, 4, 2, 3, 4]
+    for k in range(16):
+        add_loop(out, [v * 0.32 for v in pluck(note(0, pattern[k % 8]), 2.4, 0.6, rng)], int(k * 1.5 * RATE))
+    for t, d, s in [(2.0, 2, 4.0), (7.0, 3, 4.0), (12.0, 4, 6.0), (19.0, 5, 4.5)]:
+        add_loop(out, [v * 0.26 for v in daegeum(note(1, d), s, rng=rng)], int(t * RATE))
+    return out
+
+
+def sfx_door():
+    """한옥 나무 문 여닫는 소리(연출): 삐걱임과 문틀에 닿는 둔탁한 소리."""
+    rng = random.Random(301)
+    x = buf(1.8)
+    creak, phase = [], 0.0
+    n = int(0.9 * RATE)
+    for i in range(n):
+        t = i / n
+        f = 180 + 120 * math.sin(math.pi * t) + rng.uniform(-30, 30)
+        phase += 2 * math.pi * f / RATE
+        creak.append(math.copysign(1, math.sin(phase)) * 0.25 * math.sin(math.pi * t))
+    add_once(x, bandpass(creak, 300, 2500), int(0.1 * RATE))
+    knock = envelope(bandpass(noise(0.25, rng), 90, 700), lambda t, T: math.exp(-t * 25))
+    add_once(x, [v * 1.2 for v in knock], int(1.1 * RATE))
+    return x
+
+
+def sfx_paper():
+    """종이 넘기는 소리(연출)."""
+    rng = random.Random(311)
+    x = buf(1.6)
+    for k, (start, dur) in enumerate([(0.1, 0.35), (0.9, 0.3)]):
+        s = highpass(noise(dur, rng), 1500)
+        s = envelope(s, lambda t, T: math.sin(math.pi * t / T) ** 1.5)
+        add_once(x, [v * (0.9 if k == 0 else 0.6) for v in s], int(start * RATE))
+    return x
+
+
+def sfx_brush():
+    """붓으로 종이에 글씨 쓰는 소리(연출): 부드럽게 스치는 획 몇 번."""
+    rng = random.Random(321)
+    x = buf(2.6)
+    for start, dur in [(0.1, 0.5), (0.75, 0.3), (1.2, 0.6), (2.0, 0.35)]:
+        s = bandpass(noise(dur, rng), 1200, 5000)
+        s = envelope(s, lambda t, T: math.sin(math.pi * t / T) ** 0.8)
+        add_once(x, [v * 0.5 for v in s], int(start * RATE))
+    return x
+
+
+def sfx_floor_steps():
+    """나무 마루를 걷는 발걸음(연출): 둔탁한 울림과 가끔 마루 삐걱임."""
+    rng = random.Random(331)
+    x = buf(3.0)
+    for k in range(4):
+        step = envelope(bandpass(noise(0.2, rng), 120, 900), lambda t, T: math.exp(-t * 22))
+        body = [0.35 * math.sin(2 * math.pi * 140 * i / RATE) * math.exp(-i / RATE * 18) for i in range(int(0.25 * RATE))]
+        add_once(x, [v * (0.9 - 0.1 * k) for v in step], int((0.2 + k * 0.65) * RATE))
+        add_once(x, body, int((0.2 + k * 0.65) * RATE))
+    return x
+
+
 # ---------------------------------------------------------------- SFX
 
 def sfx_palace_tone():
@@ -348,11 +552,15 @@ def main():
     only = set(sys.argv[1:])  # 이름을 주면 그 소리만 다시 만든다(예: bgm_hanok)
     for name, fn in [("bgm_queen", bgm_queen), ("bgm_strife", bgm_strife), ("bgm_bridge", bgm_bridge),
                      ("bgm_timeline", bgm_timeline), ("bgm_architecture", bgm_architecture),
-                     ("bgm_landscape", bgm_landscape), ("bgm_hanok", bgm_hanok)]:
+                     ("bgm_landscape", bgm_landscape), ("bgm_hanok", bgm_hanok),
+                     ("sj_bgm_basic", sj_bgm_basic), ("sj_bgm_life", sj_bgm_life), ("sj_bgm_north", sj_bgm_north),
+                     ("sj_bgm_march", sj_bgm_march), ("sj_bgm_poetry", sj_bgm_poetry), ("sj_bgm_last", sj_bgm_last),
+                     ("sj_bgm_legacy", sj_bgm_legacy)]:
         if not only or name in only:
             write(os.path.join(ASSETS, "bgm", name + ".wav"), normalize(fn(), -22))
     for name, fn in [("palace_tone", sfx_palace_tone), ("low_drum", sfx_low_drum), ("footsteps", sfx_footsteps),
-                     ("wind", sfx_wind), ("birds", sfx_birds), ("leaves", sfx_leaves)]:
+                     ("wind", sfx_wind), ("birds", sfx_birds), ("leaves", sfx_leaves),
+                     ("door", sfx_door), ("paper", sfx_paper), ("brush", sfx_brush), ("floor_steps", sfx_floor_steps)]:
         if not only or name in only:
             write(os.path.join(ASSETS, "sfx", name + ".wav"), normalize(fn(), -24, 0.7))
 

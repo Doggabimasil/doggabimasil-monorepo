@@ -47,7 +47,7 @@
                     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_play_small" app:tint="@color/accent_dokkaebi" android:importantForAccessibility="no" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/detailTopics" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                    <TextView style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="@string/topic_section_title" />
+                    <TextView style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:id="@+id/detailTopicsTitle" android:text="@string/topic_section_title" />
                     <TextView style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/topic_section_subtitle" />
                     <TextView android:id="@+id/detailBundleProgress" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="8dp" android:textSize="12sp" android:textColor="@color/accent_dokkaebi" android:text="@string/collection_bundle_progress_initial" />
                     <LinearLayout android:id="@+id/detailTopicList" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="vertical" />

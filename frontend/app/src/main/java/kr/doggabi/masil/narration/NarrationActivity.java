@@ -299,6 +299,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
+        boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
+        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang : R.string.voice_greeting);
+        // 심우장은 인물 초상 대신 장소 사진을 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
+        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.avatar_sindeok);
+        ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
+        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
         findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
         bindNowPlaying();
@@ -414,8 +421,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** Only the explicit start action on the place detail screen requests playback. */
     public void startNarration(StoryContent content) {
-        if (!story.siteId.equals(content.siteId) || !story.storyId.equals(content.storyId)) return;
+        if (content == null) return;
         locationPermission.run(() -> {
+            // 다른 장소의 해설을 시작하면 그 장소 이야기로 바꾼 뒤(이전 해설·배경음·대화 정리) 재생한다.
+            model.selectStory(content);
             // 주제별 해설을 듣던 중이면 기본 해설로 바꿔 재생한다.
             PresenceGate.Verdict verdict = model.playBasic();
             if (verdict != PresenceGate.Verdict.ON_SITE) {
@@ -923,6 +932,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override public void onConversationCleared() {
         clearConversationViews();
         Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
+    }
+
+    /** 다른 장소 이야기로 바뀌면 인물·사진·인사말·추천 질문을 새로 그리고 이전 장소의 대화 화면을 비운다. */
+    @Override public void onStoryChanged() {
+        story = model.story;
+        bindStory();
+        voiceQuestion.setSuggestions(model.getSuggestions().items);
+        clearConversationViews();
     }
 
     @Override public void onIdentityChanged() {

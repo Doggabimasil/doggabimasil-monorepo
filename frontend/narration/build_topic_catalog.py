@@ -31,6 +31,12 @@ SRC = {
     "KHS-2025": ("국가유산청 궁능유적본부", "조선왕릉 제향 보도자료(2025-01-10)", "https://www.khs.go.kr/newsBbz/selectNewsBbzView.do?newsItemId=155705230&sectionId=b_sec_1&mn=NS_01_02_01"),
     "SB-DONG": ("성북구청", "동명유래 정릉동", "https://www.sb.go.kr/www/contents.do?key=5964"),
     "SB-STONE": ("성북마을아카이브", "정릉 석물", "https://archive.sb.go.kr/story/1797"),
+    # 심우장(만해 한용운). 사실 대조표: frontend/docs/simwoojang-sources.md
+    "SJ-ENC": ("한국민족문화대백과사전", "만해 한용운 심우장", "https://encykorea.aks.ac.kr/Article/E0017767"),
+    "SJ-PERSON": ("한국민족문화대백과사전", "한용운", "https://encykorea.aks.ac.kr/Article/E0061853"),
+    "SJ-POEM": ("한국민족문화대백과사전", "님의 침묵", "https://encykorea.aks.ac.kr/Article/E0013398"),
+    "SJ-KHS": ("국가유산청 국가유산포털", "만해 한용운 심우장", "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=13&ccbaAsno=05500000&ccbaCtcd=11"),
+    "SJ-PRESS": ("아주경제(문화재청 사적 지정 예고 보도)", "만해 한용운 심우장 사적 지정 예고", "https://www.ajunews.com/view/20190212101242130"),
 }
 
 # (번호, 파일 이름, 분류, 제목, 한 줄 설명, 배경음, 효과음 계획, 출처)
@@ -56,12 +62,79 @@ TOPICS = [
      [("start", "birds"), (3, "leaves"), (6, "birds")], ["KHS", "KHS-TOMBS", "ROYAL", "ENC-J", "KHS-2025"]),
 ]
 
+# 심우장 해설. 목소리는 서버 doggabi.voice.personas.simujang(onyx)·instructions.simujang과 같다.
+SIMWOOJANG_TOPICS = [
+    (1, "sj_topic_01_life", "인물", "만해 한용운, 시대에 맞선 사람",
+     "홍성에서 태어나 승려·독립운동가·시인이 되기까지.", "sj_bgm_life",
+     [(1, "footsteps"), (4, "brush")], ["SJ-PERSON"]),
+    (2, "sj_topic_02_north", "건축", "심우장, 북쪽을 바라보는 집",
+     "북향에 얽힌 전해지는 이야기와 집의 짜임.", "sj_bgm_north",
+     [("start", "wind"), (3, "door"), (4, "floor_steps")], ["SJ-ENC", "SJ-PRESS", "SJ-KHS"]),
+    (3, "sj_topic_03_march", "사건", "독립을 향한 외침, 3·1운동과 만해",
+     "민족 대표 33인, 옥살이, 그리고 신간회.", "sj_bgm_march",
+     [("start", "low_drum"), (3, "door")], ["SJ-PERSON"]),
+    (4, "sj_topic_04_poetry", "문학", "시와 글에 담긴 만해의 정신",
+     "『님의 침묵』의 구조와 님의 의미, 그리고 소설.", "sj_bgm_poetry",
+     [("start", "paper"), (4, "brush")], ["SJ-POEM", "SJ-PERSON"]),
+    (5, "sj_topic_05_lastyears", "생활", "심우장에서 보낸 마지막 시간",
+     "1933년부터 1944년까지, 이 집에서의 날들.", "sj_bgm_last",
+     [("start", "floor_steps"), (1, "brush"), (5, "wind")], ["SJ-PERSON", "SJ-ENC"]),
+    (6, "sj_topic_06_legacy", "유산", "오늘날까지 이어지는 만해의 유산",
+     "훈장, 불교 개혁, 문학, 그리고 남겨진 집.", "sj_bgm_legacy",
+     [("start", "birds"), (5, "leaves")], ["SJ-PERSON", "SJ-POEM", "SJ-KHS", "SJ-ENC"]),
+]
+
+# 기본 해설 배경음·효과음(앱 BasicAmbience가 음원 옆 *.ambience.json으로 읽는다).
+# (음원, 말소리 지도, 배경음, 효과음 계획). 지도가 없는 항목(정릉)은 이미 만든 파일을 그대로 둔다.
+BASIC = [
+    ("narration/simwoojang_01.wav", "simwoojang_01", "sj_bgm_basic",
+     [("start", "birds"), (4, "door"), (5, "wind"), (6, "brush")]),
+]
+
+SITES = [
+    ("JEONGNEUNG", TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · coral(신덕왕후 연출 목소리)"),
+    ("SIMWOOJANG", SIMWOOJANG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · onyx(만해 한용운 연출 목소리, 실제 녹음 아님)"),
+]
+
 CHARS_PER_SEC = 5.0  # 생성된 1~4편 평균(공백·문장부호 제외 글자 기준)
 
 
 def main():
     out = []
-    for order, name, category, title, desc, bgm, sfx_plan, sources in TOPICS:
+    for site_id, topics, voice in SITES:
+        build_site(out, site_id, topics, voice)
+    for audio, map_name, bgm, sfx_plan in BASIC:
+        map_path = os.path.join(MAPS, map_name + ".json")
+        if not os.path.isfile(map_path) or not os.path.isfile(os.path.join(ASSETS, audio)):
+            continue
+        m = json.load(open(map_path, encoding="utf-8"))
+        ambience = {"bgmAsset": "narration/bgm/%s.wav" % bgm, "durationMs": m["durationMs"],
+                    "sfxCues": cues_for(sfx_plan, m["paragraphBreaks"]), "speech": m["speech"]}
+        with open(os.path.join(ASSETS, audio[:-4] + ".ambience.json"), "w", encoding="utf-8") as f:
+            json.dump(ambience, f, separators=(",", ":"))
+        print("basic %-22s %5.1fs cues=%s" % (audio, m["durationMs"] / 1000, ambience["sfxCues"]))
+    doc = {
+        "version": 1,
+        "note": "해설은 공개 자료 기반 OpenAI TTS 합성 음성(정릉 coral, 심우장 onyx). 실제 인물의 녹음·복원 음성이 아니다. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
+        "narrations": out,
+    }
+    with open(os.path.join(ASSETS, "narration", "topics", "catalog.json"), "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+
+
+def cues_for(sfx_plan, breaks):
+    """("start", 이름) = 시작 직후, (k, 이름) = k번째 문단 경계(문단 k와 k+1 사이의 쉼)."""
+    cues = []
+    for at, sfx in sfx_plan:
+        if at == "start":
+            cues.append({"atMs": 100, "sfx": sfx})
+        elif at - 1 < len(breaks):
+            cues.append({"atMs": breaks[at - 1][0] + 120, "sfx": sfx})
+    return cues
+
+
+def build_site(out, site_id, topics, voice):
+    for order, name, category, title, desc, bgm, sfx_plan, sources in topics:
         script = "narration/topics/%s.txt" % name
         audio = "narration/topics/%s.wav" % name
         map_path = os.path.join(MAPS, name + ".json")
@@ -72,18 +145,14 @@ def main():
             duration = m["durationMs"]
             speech = m["speech"]
             breaks = m["paragraphBreaks"]
-            for at, sfx in sfx_plan:
-                if at == "start":
-                    cues.append({"atMs": 100, "sfx": sfx})
-                elif at - 1 < len(breaks):
-                    cues.append({"atMs": breaks[at - 1][0] + 120, "sfx": sfx})
+            cues = cues_for(sfx_plan, breaks)
         else:
             text = open(os.path.join(ASSETS, script), encoding="utf-8").read()
             chars = len(re.sub(r"[^0-9A-Za-z가-힣]", "", text))
             duration = int((chars / CHARS_PER_SEC + 1.5) * 1000)
         out.append({
             "narrationId": name.rsplit("_", 1)[0],
-            "siteId": "JEONGNEUNG",
+            "siteId": site_id,
             "displayOrder": order,
             "category": category,
             "title": title,
@@ -92,7 +161,7 @@ def main():
             "audioAsset": audio if has_audio else None,
             "audioUrl": None,
             "durationMs": duration,
-            "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · coral(신덕왕후 연출 목소리)" if has_audio else None,
+            "voice": voice if has_audio else None,
             "bgmAsset": "narration/bgm/%s.wav" % bgm,
             "sfxCues": cues,
             "speech": speech,
@@ -100,13 +169,6 @@ def main():
         })
         print("%d %-28s audio=%s %5.1fs cues=%s" % (order, name, has_audio, duration / 1000,
                                                     [(c["sfx"], round(c["atMs"] / 1000, 1)) for c in cues]))
-    doc = {
-        "version": 1,
-        "note": "해설은 공개 자료 기반 OpenAI TTS coral 합성 음성. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
-        "narrations": out,
-    }
-    with open(os.path.join(ASSETS, "narration", "topics", "catalog.json"), "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
 
 
 if __name__ == "__main__":

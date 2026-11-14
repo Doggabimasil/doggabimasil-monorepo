@@ -34,6 +34,10 @@
 <string name="voice_example_four">광통교랑 무슨 사이야?</string>
 <string name="voice_record_hint">마이크를 꾹 누르고 있는 동안 말하면 돼요</string>
 <string name="voice_persona">신덕왕후</string>
+<!-- 심우장(만해 한용운) 인사말: 사극체를 쓰지 않고 차분한 구어체로 쓴다. -->
+<string name="voice_greeting_simwoojang">심우장의 이야기가 궁금하신가요?
+편하게 물어보세요.</string>
+<string name="voice_greeting_bubble_simwoojang">심우장과 내 삶에 대해 궁금한 것이 있으면 편하게 물어보세요.</string>
 <string name="voice_greeting_bubble">정릉의 이야기가 궁금한가? 궁금한 것은 편히 물어보게나.</string>
 <string name="voice_permission_point_one">버튼을 누르고 있는 동안만 들어요</string>
 <string name="voice_permission_point_two">음성은 인식을 위해 서버로 전송될 수 있어요</string>

@@ -30,7 +30,8 @@ public final class AmbientMixer implements AudioSettings.Listener {
         long currentMs();
     }
 
-    static final String[] SFX = {"palace_tone", "low_drum", "footsteps", "wind", "birds", "leaves"};
+    static final String[] SFX = {"palace_tone", "low_drum", "footsteps", "wind", "birds", "leaves",
+            "door", "paper", "brush", "floor_steps"};
     private static final long TICK_MS = 40;
 
     private final Context context;

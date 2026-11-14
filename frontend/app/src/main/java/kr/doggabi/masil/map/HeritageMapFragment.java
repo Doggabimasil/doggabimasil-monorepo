@@ -838,6 +838,11 @@ public class HeritageMapFragment extends Fragment {
         List<NarrationTopic> topics = narration == null || !ready
                 ? Collections.emptyList() : narration.catalog.forSite(siteId);
         binding.detail.detailTopics.setVisibility(topics.isEmpty() ? View.GONE : View.VISIBLE);
+        Site titleSite = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
+        binding.detail.detailTopicsTitle.setText(getString(R.string.topic_section_title_site, titleSite != null ? titleSite.name : ""));
+        // 도감 모으기 진행률은 청취 묶음이 있는 장소(현재 정릉)에서만 보여 준다.
+        binding.detail.detailBundleProgress.setVisibility(
+                kr.doggabi.masil.collection.ListeningBundle.load(requireContext(), siteStoryId(siteId)) != null ? View.VISIBLE : View.GONE);
         if (!siteId.equals(topicSiteId) || topicCards.size() != topics.size()) {
             binding.detail.detailTopicList.removeAllViews();
             topicCards.clear();
@@ -855,6 +860,11 @@ public class HeritageMapFragment extends Fragment {
             topicSiteId = siteId;
         }
         if (narration != null) renderTopics(narration.topicPlayback().getValue());
+    }
+
+    private String siteStoryId(String siteId) {
+        kr.doggabi.masil.site.StoryContent content = kr.doggabi.masil.site.StoryContent.forSite(siteId);
+        return content == null ? "" : content.storyId;
     }
 
     private void onTopicClicked(NarrationTopic topic) {
@@ -937,8 +947,6 @@ public class HeritageMapFragment extends Fragment {
     private void openNarration(String siteId) {
         if (siteId == null) {
             notice(R.string.map_select_for_narration);
-        } else if (!"JEONGNEUNG".equals(siteId)) {
-            notice(R.string.map_narration_not_ready);
         } else {
             Site site = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
             kr.doggabi.masil.site.StoryContent content = kr.doggabi.masil.site.StoryContent.fromSite(site);

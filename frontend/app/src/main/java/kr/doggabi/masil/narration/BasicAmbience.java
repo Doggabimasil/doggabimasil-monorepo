@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 /**
- * 기본 해설에 깔 배경음 설정. 음원 옆의 {@code <음원>.ambience.json}(배경음 경로·말소리 구간)을 읽어
+ * 기본 해설에 깔 배경음 설정. 음원 옆의 {@code <음원>.ambience.json}(배경음 경로·말소리 구간·효과음 시점)을 읽어
  * 배경음 믹서가 쓰는 주제 형태로 바꾼다. 파일이 없거나 잘못됐으면 null(기본 해설은 배경음 없이 재생).
  */
 final class BasicAmbience {
@@ -45,8 +45,14 @@ final class BasicAmbience {
             JSONArray seg = array.getJSONArray(i);
             speech[i] = new long[]{seg.getLong(0), seg.getLong(1)};
         }
+        java.util.List<NarrationTopic.SfxCue> cues = new java.util.ArrayList<>();
+        JSONArray cueArray = o.optJSONArray("sfxCues");
+        for (int i = 0; cueArray != null && i < cueArray.length(); i++) {
+            JSONObject c = cueArray.getJSONObject(i);
+            cues.add(new NarrationTopic.SfxCue(c.getLong("atMs"), c.getString("sfx")));
+        }
         return new NarrationTopic("basic-ambience", siteId, 0, "", "", "", "", audioAsset, null,
-                o.optLong("durationMs", 0), bgm, Collections.emptyList(), speech, Collections.emptyList());
+                o.optLong("durationMs", 0), bgm, cues, speech, Collections.emptyList());
     }
 
     private static String read(InputStream in) throws IOException {
