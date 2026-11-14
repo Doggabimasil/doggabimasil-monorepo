@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "selectedBeforeRelease": "UIREUNG",
+  "selectedAfterResponse": "UIREUNG",
+  "receivedContentVersion": "controlled-late-response",
+  "testOnlyCallTimeoutSeconds": 60
+}

@@ -1,0 +1,16 @@
+1 | kr.doggabi.masil:id/navermap_value
+km | kr.doggabi.masil:id/navermap_unit
+0 | kr.doggabi.masil:id/navermap_zero
+정릉·의릉·심우장 검색 | kr.doggabi.masil:id/searchInput
+전체 | kr.doggabi.masil:id/categoryAll
+왕릉 | kr.doggabi.masil:id/categoryTombs
+역사 공간 | kr.doggabi.masil:id/categoryHistoric
+장소 조회 실패 | kr.doggabi.masil:id/resultCount
+목록 새로고침 | kr.doggabi.masil:id/refreshSites
+목록 보기 | kr.doggabi.masil:id/toggleList
+장소를 불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.
+기기에 저장된 장소 정보가 없어요. 인터넷 연결 후 목록 새로고침을 눌러 내려받아 주세요. | kr.doggabi.masil:id/dataNotice
+장소를 불러오지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요. | kr.doggabi.masil:id/dataEmpty
+지도 |
+도감 |
+도깨비불 | kr.doggabi.masil:id/fireLabel
