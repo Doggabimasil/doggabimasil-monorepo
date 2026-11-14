@@ -51,7 +51,7 @@ public final class AudioSettingsSheet {
             sfx.setEnabled(sfxOn.isChecked());
             settings.set(new AudioSettings.Levels(bgmOn.isChecked(), sfxOn.isChecked(),
                     master.getValue() / 100f, narration.getValue() / 100f,
-                    bgm.getValue() / 100f, sfx.getValue() / 100f));
+                    bgm.getValue() / 100f, sfx.getValue() / 100f, settings.get().narrationEnabled));
         };
         bgmOn.setOnCheckedChangeListener((b, checked) -> apply.run());
         sfxOn.setOnCheckedChangeListener((b, checked) -> apply.run());
