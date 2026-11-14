@@ -121,6 +121,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 if (granted) NarrationPlaybackService.refresh(this);
             });
 
+    public static final int TAB_COLLECTION = 0;
+    public static final int TAB_MAP = 1;
+    public static final int TAB_ACCOUNT = 2;
+    private static final String TAB_STATE = "home.selectedTab";
+    private int homeTab = TAB_MAP;
+    private boolean restoreMiniPlayer;
+    private final OnBackPressedCallback returnToMapOnBack = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
+    };
+
     private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
@@ -249,6 +259,77 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(model.mode);
         if (model.mode == Mode.QUESTION) voiceQuestion.open(model.myQuestion != null);
         model.attach(this);
+        findViewById(R.id.collectionTab).setOnClickListener(v -> selectHomeTab(TAB_COLLECTION));
+        findViewById(R.id.mapTab).setOnClickListener(v -> selectHomeTab(TAB_MAP));
+        findViewById(R.id.accountTab).setOnClickListener(v -> selectHomeTab(TAB_ACCOUNT));
+        getOnBackPressedDispatcher().addCallback(this, returnToMapOnBack);
+        restoreMiniPlayer = savedInstanceState != null && savedInstanceState.getBoolean("home.restoreMini");
+        showHomeTab(savedInstanceState == null ? TAB_MAP : savedInstanceState.getInt(TAB_STATE, TAB_MAP));
+    }
+
+    public void selectHomeTab(int index) {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        if (index == homeTab) {
+            if (index == TAB_MAP && getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
+                    instanceof HeritageMapFragment map) map.showMainMap();
+            return;
+        }
+        if (homeTab == TAB_MAP) {
+            if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
+                    instanceof HeritageMapFragment map) map.clearTransientMapState();
+            cancelLocationStart();
+            restoreMiniPlayer = model.mode == Mode.MINI;
+            model.stopForMap();
+            hideKeyboard();
+            setMode(Mode.HIDDEN);
+        }
+        showHomeTab(index);
+        model.setForeground(index == TAB_MAP);
+        if (index == TAB_MAP && restoreMiniPlayer) {
+            restoreMiniPlayer = false;
+            onPlaceDetailClosed();
+        }
+    }
+
+    private void showHomeTab(int index) {
+        homeTab = index;
+        boolean mapSelected = index == TAB_MAP;
+        var fragments = getSupportFragmentManager();
+        var transaction = fragments.beginTransaction().setReorderingAllowed(true);
+        var map = fragments.findFragmentById(R.id.homeMapHost);
+        if (mapSelected) transaction.show(map);
+        else transaction.hide(map);
+        transaction.setMaxLifecycle(map, mapSelected ? androidx.lifecycle.Lifecycle.State.RESUMED
+                : androidx.lifecycle.Lifecycle.State.STARTED);
+
+        for (int tab : new int[]{TAB_COLLECTION, TAB_ACCOUNT}) {
+            String tag = "home.tab." + tab;
+            var fragment = fragments.findFragmentByTag(tag);
+            if (tab == index) {
+                if (fragment == null) {
+                    fragment = tab == TAB_COLLECTION ? new kr.doggabi.masil.collection.CollectionFragment()
+                            : new kr.doggabi.masil.auth.MyPageFragment();
+                    transaction.add(R.id.homeTabBody, fragment, tag);
+                }
+                transaction.show(fragment).setMaxLifecycle(fragment, androidx.lifecycle.Lifecycle.State.RESUMED);
+            } else if (fragment != null) {
+                transaction.hide(fragment).setMaxLifecycle(fragment, androidx.lifecycle.Lifecycle.State.STARTED);
+            }
+        }
+        findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
+        findViewById(R.id.homeTabBody).setVisibility(mapSelected ? View.GONE : View.VISIBLE);
+        returnToMapOnBack.setEnabled(!mapSelected);
+        transaction.commitNow();
+        int[] tabIds = {R.id.collectionTab, R.id.mapTab, R.id.accountTab};
+        for (int tab = 0; tab < tabIds.length; tab++) {
+            android.widget.LinearLayout item = findViewById(tabIds[tab]);
+            boolean selected = tab == index;
+            item.setSelected(selected);
+            ((ImageView) item.getChildAt(0)).setAlpha(selected ? 1f : .65f);
+            TextView label = (TextView) item.getChildAt(1);
+            label.setTextColor(getColor(selected ? R.color.accent_dokkaebi : R.color.text_muted));
+            label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
     }
 
     private void bindViews() {
@@ -362,6 +443,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         boolean full = model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION;
         ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
                 full || imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
+        findViewById(R.id.homeBottomNav).setVisibility(full || imeVisible ? View.INVISIBLE : View.VISIBLE);
         findViewById(R.id.homeMapHost).setImportantForAccessibility(full
                 ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
@@ -377,7 +459,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onResume() {
         super.onResume();
-        model.setForeground(true);
+        model.setForeground(homeTab == TAB_MAP);
     }
 
     @Override
@@ -410,6 +492,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override protected void onSaveInstanceState(Bundle outState) {
         outState.putString("narration.mode", model.mode.name());
+        outState.putInt(TAB_STATE, homeTab);
+        outState.putBoolean("home.restoreMini", restoreMiniPlayer);
         super.onSaveInstanceState(outState);
     }
 

@@ -46,8 +46,6 @@
         <activity android:name=".auth.SaveLoginActivity" android:exported="false" />
         <activity android:name=".narration.NarrationActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />
-        <activity android:name=".collection.CollectionActivity"
-            android:exported="false" android:theme="@style/Theme.Narration" />
         <activity android:name=".collection.CollectionDetailActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />
         <activity android:name=".collection.CollectionAcquiredActivity"

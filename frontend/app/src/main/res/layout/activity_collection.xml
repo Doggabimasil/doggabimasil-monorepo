@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="112dp">
+        android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -146,119 +146,4 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- 하단 3탭 (지도 화면과 같은 모양. 도감이 선택된 상태) -->
-    <FrameLayout
-        android:id="@+id/collection_nav"
-        android:layout_width="match_parent"
-        android:layout_height="66dp"
-        android:layout_gravity="bottom"
-        android:background="@color/bg_surface">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/border_default" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/collection_nav_map"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:contentDescription="@string/collection_nav_map"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="11dp">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:alpha="0.7"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/map_nav" />
-
-                <TextView
-                    style="@style/Collection.NavLabel"
-                    android:layout_marginTop="4dp"
-                    android:importantForAccessibility="no"
-                    android:text="@string/collection_nav_map" />
-            </LinearLayout>
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:contentDescription="@string/collection_nav_collection"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="11dp">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/map_book" />
-
-                <TextView
-                    style="@style/Collection.NavLabel"
-                    android:layout_marginTop="4dp"
-                    android:importantForAccessibility="no"
-                    android:text="@string/collection_nav_collection"
-                    android:textColor="@color/accent_dokkaebi"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
-
-    <FrameLayout
-        android:id="@+id/collection_nav_fire"
-        android:layout_width="130dp"
-        android:layout_height="111dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:clickable="true"
-        android:contentDescription="@string/collection_nav_fire"
-        android:focusable="true">
-
-        <ImageView
-            android:layout_width="108dp"
-            android:layout_height="108dp"
-            android:layout_gravity="top|center_horizontal"
-            android:importantForAccessibility="no"
-            android:src="@drawable/map_glow" />
-
-        <ImageView
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="24dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/map_fire_ring" />
-
-        <ImageView
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="39dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/map_fire" />
-
-        <TextView
-            style="@style/Collection.NavLabel"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="94dp"
-            android:importantForAccessibility="no"
-            android:text="@string/collection_nav_fire" />
-    </FrameLayout>
 </FrameLayout>

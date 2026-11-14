@@ -15,6 +15,7 @@ import kr.doggabi.masil.R;
 import kr.doggabi.masil.ui.SystemInsets;
 /** Owns account UI only. Firebase reauthentication and server deletion are separate steps. */
 public class AccountSettingsActivity extends AppCompatActivity {
+ public static final String EXTRA_MANAGE = "account.manage";
  private FirebaseUser user;
  private MemberApi.Member member;
  private MyPageView page;
@@ -31,7 +32,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   setContentView(binding.getRoot());
   SystemInsets.applyToContent(this, binding.content, null);
   page = new MyPageView(this, binding);
-  managing = state != null && state.getBoolean("managing");
+  managing = state == null ? getIntent().getBooleanExtra(EXTRA_MANAGE, false) : state.getBoolean("managing");
   guestPromptShown = state != null && state.getBoolean("guestPromptShown");
   binding.accountBack.setOnClickListener(view -> goBack());
   getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
@@ -106,7 +107,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
  private void goBack() {
   if (busy) return;
-  if (managing && member != null) {
+  if (managing && member != null && !getIntent().getBooleanExtra(EXTRA_MANAGE, false)) {
    managing = false;
    showMember();
   } else {

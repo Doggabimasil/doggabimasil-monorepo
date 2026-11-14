@@ -20,16 +20,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.bookmark.SavedSitesActivity;
-import kr.doggabi.masil.collection.CollectionActivity;
+import androidx.fragment.app.FragmentActivity;
+import kr.doggabi.masil.narration.NarrationActivity;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 
 final class MyPageView {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
-    private final AccountSettingsActivity activity;
+    private final FragmentActivity activity;
     private final ActivityAccountSettingsBinding binding;
 
-    MyPageView(AccountSettingsActivity activity, ActivityAccountSettingsBinding binding) {
+    MyPageView(FragmentActivity activity, ActivityAccountSettingsBinding binding) {
         this.activity = activity;
         this.binding = binding;
     }
@@ -82,7 +83,10 @@ final class MyPageView {
         row(saved, R.string.bookmark_title, R.string.bookmark_subtitle, R.color.text_primary,
                 () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));
         row(saved, R.string.mypage_collection, R.string.mypage_collection_caption, R.color.text_primary,
-                () -> activity.startActivity(CollectionActivity.intent(activity)));
+                () -> {
+                    if (activity instanceof NarrationActivity home) home.selectHomeTab(NarrationActivity.TAB_COLLECTION);
+                    else activity.startActivity(kr.doggabi.masil.HomeActivity.openCollection(activity));
+                });
 
         append(binding.accountBody, label(activity.getString(R.string.mypage_settings), 14, R.color.mypage_caption), 13);
         LinearLayout settings = card(R.color.mypage_card, 8);

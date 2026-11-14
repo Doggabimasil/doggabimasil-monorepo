@@ -85,28 +85,8 @@
     <include android:id="@+id/detail" layout="@layout/view_site_detail" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-    <FrameLayout android:id="@+id/bottomNav" android:layout_width="0dp" android:layout_height="66dp" android:background="@color/bg_surface"
-        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintBottom_toBottomOf="parent">
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border_default" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
-            <LinearLayout android:id="@+id/collectionTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:clickable="true" android:focusable="true"
-                android:foreground="?attr/selectableItemBackground" android:contentDescription="@string/map_collection_tab">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_book" android:importantForAccessibility="no" />
-                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_collection_tab" android:importantForAccessibility="no" />
-            </LinearLayout>
-            <LinearLayout android:id="@+id/mapTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:contentDescription="@string/map_tab" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_nav" android:importantForAccessibility="no" />
-                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_tab" android:textStyle="bold" android:textColor="@color/accent_dokkaebi" android:importantForAccessibility="no" />
-            </LinearLayout>
-            <LinearLayout android:id="@+id/accountTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:clickable="true" android:focusable="true"
-                android:foreground="?attr/selectableItemBackground" android:contentDescription="@string/map_account_label">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_account" android:importantForAccessibility="no" />
-                <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_account_label" android:importantForAccessibility="no" />
-            </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
+    <Space android:id="@+id/bottomNav" android:layout_width="0dp" android:layout_height="66dp"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
