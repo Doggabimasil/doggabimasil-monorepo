@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "siteId": "SIMWOOJANG",
  "storyId": "SIMWOOJANG-01",
- "contentVersion": "simwoojang-suggested-v1",
+ "contentVersion": "simwoojang-suggested-v2",
  "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · onyx(만해 한용운 연출 목소리, 실제 녹음 아님) · 서버 instructions.simujang",
  "items": [
   {
@@ -128,18 +128,24 @@
    "audio": "suggested/simwoojang-01/sj-poem.wav"
   },
   {
-   "id": "sj-plaque",
-   "question": "현판 글씨는 누가 썼어요?",
-   "text": "'심우장' 편액은 내가 서재로 쓰던 오른쪽 방에 걸려 있어요. 글씨를 쓴 사람은 이 앱이 확인한 공식 자료에 나오지 않아, 단정해서 말씀드리지 않겠습니다.",
+   "id": "sj-lastday",
+   "question": "만해는 언제 세상을 떠났어요?",
+   "text": "1879년에 태어난 나는 1944년 6월 29일, 바로 이 집 심우장에서 중풍으로 세상을 떠났습니다.",
    "sources": [
     {
-     "title": "만해 한용운 심우장",
+     "title": "한용운",
      "publisher": "한국민족문화대백과사전",
-     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
-     "excerpt": "오른쪽 서재로 쓰던 방에 '尋牛莊' 편액이 걸려 있다. 글씨를 쓴 사람은 이 항목에 적혀 있지 않다."
+     "url": "https://encykorea.aks.ac.kr/Article/E0061853",
+     "excerpt": "인물 항목은 1944년 6월 29일 성북동 심우장에서 중풍으로 별세했다고 적는다."
+    },
+    {
+     "title": "한용운",
+     "publisher": "국립중앙도서관 ISNI",
+     "url": "https://www.nl.go.kr/isni/0000000110647551",
+     "excerpt": "생몰년을 1879~1944로 적는다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-plaque.wav"
+   "audio": "suggested/simwoojang-01/sj-lastday.wav"
   }
  ]
 }

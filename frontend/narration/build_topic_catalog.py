@@ -67,7 +67,7 @@ SIMWOOJANG_TOPICS = [
     (1, "sj_topic_01_life", "인물", "만해 한용운, 시대에 맞선 사람",
      "홍성에서 태어나 승려·독립운동가·시인이 되기까지.", "sj_bgm_life",
      [(1, "footsteps"), (4, "brush")], ["SJ-PERSON"]),
-    (2, "sj_topic_02_north", "건축", "심우장, 북쪽을 바라보는 집",
+    (2, "sj_topic_02_north", "건축", "심우장, 남향을 거부한 집",
      "북향에 얽힌 전해지는 이야기와 집의 짜임.", "sj_bgm_north",
      [("start", "wind"), (3, "door"), (4, "floor_steps")], ["SJ-ENC", "SJ-PRESS", "SJ-KHS"]),
     (3, "sj_topic_03_march", "사건", "독립을 향한 외침, 3·1운동과 만해",
