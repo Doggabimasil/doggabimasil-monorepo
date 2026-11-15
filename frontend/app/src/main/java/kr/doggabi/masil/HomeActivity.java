@@ -19,6 +19,14 @@ public class HomeActivity extends NarrationActivity {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
+    private static final String EXTRA_COLLECTION_TAB = "home.open.collection";
+
+    public static Intent openCollection(Context context) {
+        return new Intent(context, HomeActivity.class)
+                .putExtra(EXTRA_COLLECTION_TAB, true)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         deliverMapDestination(getIntent());
@@ -31,9 +39,15 @@ public class HomeActivity extends NarrationActivity {
     }
 
     private void deliverMapDestination(Intent intent) {
+        if (intent.getBooleanExtra(EXTRA_COLLECTION_TAB, false)) {
+            intent.removeExtra(EXTRA_COLLECTION_TAB);
+            selectHomeTab(TAB_COLLECTION);
+            return;
+        }
         String siteId = intent.getStringExtra(EXTRA_MAP_SITE_ID);
         intent.removeExtra(EXTRA_MAP_SITE_ID);
         if (!MapFocusRequest.isKnownSite(siteId)) return;
+        selectHomeTab(TAB_MAP);
         Bundle request = new Bundle();
         request.putString(EXTRA_MAP_SITE_ID, siteId);
         getSupportFragmentManager().setFragmentResult(MAP_FOCUS_RESULT, request);

@@ -206,12 +206,7 @@ public class HeritageMapFragment extends Fragment {
         binding.categoryAll.setOnClickListener(v -> selectCategory(0, true));
         binding.categoryTombs.setOnClickListener(v -> selectCategory(1, true));
         binding.categoryHistoric.setOnClickListener(v -> selectCategory(2, true));
-        binding.accountButton.setOnClickListener(v -> showAccount());
-        binding.mapTab.setSelected(true);
-        binding.mapTab.setOnClickListener(v -> showMainMap());
-        binding.fireTab.setOnClickListener(v -> openDetail(model.selection.candidateSiteId));
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
-        binding.collectionTab.setOnClickListener(v -> startActivity(kr.doggabi.masil.collection.CollectionActivity.intent(requireContext())));
         binding.myLocation.setOnClickListener(v -> mapLocation.request());
         binding.zoomIn.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomIn()); });
         binding.zoomOut.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.cameraFitted = true; if (map != null) map.moveCamera(CameraUpdate.zoomOut()); });
@@ -239,10 +234,6 @@ public class HeritageMapFragment extends Fragment {
             chips[i].setTypeface(null, i == next ? Typeface.BOLD : Typeface.NORMAL);
         }
         if (announce) { hideKeyboard(); renderData(); }
-    }
-
-    private void showAccount() {
-        startActivity(new Intent(requireContext(), kr.doggabi.masil.auth.AccountSettingsActivity.class));
     }
 
     private void connectMap(boolean retry) {
@@ -439,13 +430,17 @@ public class HeritageMapFragment extends Fragment {
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
             View child = binding.getRoot().getChildAt(i);
-            if (child != binding.detail.getRoot() && child != binding.bottomNav && child != binding.fireTab) child.setImportantForAccessibility(detailVisible
+            if (child != binding.detail.getRoot() && child != binding.bottomNav) child.setImportantForAccessibility(detailVisible
                     ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
         if (detailVisible) bindDetail(detailSite);
-        if (previewBack != null) previewBack.setEnabled(previewVisible || detailVisible);
+        if (previewBack != null) previewBack.setEnabled(!isHidden() && (previewVisible || detailVisible));
         if (selected != null) bindPreview(selected);
-        updatePanelDock(previewVisible || detailVisible || model.selection.listMode || narrationOverlayInset > 0);
+        updatePanelInsets();
+        if (!isHidden() && getActivity() instanceof NarrationActivity host) {
+            host.updateFireTabGeometry(previewVisible || detailVisible
+                    || model.selection.listMode || narrationOverlayInset > 0);
+        }
         binding.getRoot().post(this::updateMapControls);
         if (map != null && !authFailed) {
             markers.render(map, visibleSites, model.selection.candidateSiteId, heritagePoints, this::onMapMarkerSelected);
@@ -659,31 +654,13 @@ public class HeritageMapFragment extends Fragment {
         }
     }
 
-    /** A visible card, detail, or player docks to the bar; the fire button moves inside it. */
-    private void updatePanelDock(boolean docked) {
-        ViewGroup.LayoutParams fire = binding.fireTab.getLayoutParams();
-        int fireHeight = dp(docked ? 66 : 111);
-        if (fire.height != fireHeight) { fire.height = fireHeight; binding.fireTab.setLayoutParams(fire); }
-        setFireGeometry(binding.fireGlow, 108, 108, docked ? -21 : 0);
-        setFireGeometry(binding.fireRing, docked ? 44 : 60, docked ? 44 : 60, docked ? 0 : 24);
-        setFireGeometry(binding.fireIcon, docked ? 24 : 30, docked ? 24 : 30, docked ? 10 : 39);
-        ViewGroup.MarginLayoutParams label = (ViewGroup.MarginLayoutParams) binding.fireLabel.getLayoutParams();
-        int labelTop = dp(docked ? 48 : 94);
-        binding.fireLabel.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), docked ? R.color.text_primary : R.color.text_muted));
-        if (label.topMargin != labelTop) { label.topMargin = labelTop; binding.fireLabel.setLayoutParams(label); }
+    private void updatePanelInsets() {
         int margin = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
         if (margin > 0) margin += dp(8); // Separate a candidate card from an existing mini player.
         for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
             if (params.bottomMargin != margin) { params.bottomMargin = margin; panel.setLayoutParams(params); }
         }
-    }
-
-    private void setFireGeometry(View view, int width, int height, int top) {
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
-        if (params.width == dp(width) && params.height == dp(height) && params.topMargin == dp(top)) return;
-        params.width = dp(width); params.height = dp(height); params.topMargin = dp(top);
-        view.setLayoutParams(params);
     }
 
     private String errorMessage(SiteRepository.State state) {
@@ -829,7 +806,7 @@ public class HeritageMapFragment extends Fragment {
      * 하단 '지도' 탭: 목록·상세·미리보기 카드를 닫고 메인 지도 화면으로 돌아간다. 듣던 해설은 미니 플레이어로 계속된다.
      * 선택한 장소는 지우지 않아 도깨비불 탭으로 바로 열 수 있다(카드만 닫기 버튼과 같이 숨긴다).
      */
-    private void showMainMap() {
+    public void showMainMap() {
         model.mapFocus.cancel();
         hideKeyboard();
         model.selection.listMode = false;
@@ -1107,14 +1084,23 @@ public class HeritageMapFragment extends Fragment {
         super.onSaveInstanceState(outState);
     }
 
-    @Override
-    public void onStop() {
+    @Override public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (binding != null) renderData();
+    }
+
+    public void clearTransientMapState() {
         mapLocation.cancel();
         locationFix = null;
         if (map != null) map.getLocationOverlay().setVisible(false);
         if (binding != null) renderData();
-        bookmarks.stop();
         cancelPlaceChange();
+    }
+
+    @Override
+    public void onStop() {
+        clearTransientMapState();
+        bookmarks.stop();
         super.onStop();
     }
 

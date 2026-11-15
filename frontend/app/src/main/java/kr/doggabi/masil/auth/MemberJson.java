@@ -31,7 +31,8 @@ public final class MemberJson {
 	public static MemberApi.Member parseMember(String json) throws JSONException {
 		JSONObject root = new JSONObject(json);
 		return new MemberApi.Member(root.getString("uid"), root.getString("nickname"),
-				root.getString("provider"), root.optBoolean("emailVerified", false), root.getString("status"));
+				root.getString("provider"), root.optBoolean("emailVerified", false), root.getString("status"),
+				root.optLong("meetingDays", 0));
 	}
 
 	/** 실패 응답(HTTP 상태 + {code, ...})을 앱이 처리할 결과로 바꾼다. */
