@@ -22,6 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +61,12 @@ class MemberApiTests {
 
 	@MockitoBean
 	TokenVerifier tokenVerifier;
+	@TestBean
+	Clock clock;
+
+	static Clock clock() {
+		return Clock.fixed(Instant.parse("2026-11-15T15:00:00Z"), ZoneOffset.UTC);
+	}
 
 	@Autowired
 	MockMvc mvc;
@@ -99,6 +109,17 @@ class MemberApiTests {
 
 	private ResultActions me(String raw) throws Exception {
 		return mvc.perform(get("/api/v1/members/me").header("Authorization", "Bearer " + raw));
+	}
+
+	@Test
+	void meetingDaysUsesRegistrationDateAndKoreanMidnight() throws Exception {
+		token("meeting", googleUser("meeting-user", "마실"));
+		register("meeting", body(null, true, true, true, false, false, TERMS))
+				.andExpect(status().isCreated());
+		jdbc.update("UPDATE users SET created_at = ? WHERE uid = ?", "2026-11-15T15:00:00Z", "meeting-user");
+		me("meeting").andExpect(status().isOk()).andExpect(jsonPath("$.meetingDays").value(1));
+		jdbc.update("UPDATE users SET created_at = ? WHERE uid = ?", "2026-11-15T14:59:59Z", "meeting-user");
+		me("meeting").andExpect(status().isOk()).andExpect(jsonPath("$.meetingDays").value(2));
 	}
 
 	@Test
