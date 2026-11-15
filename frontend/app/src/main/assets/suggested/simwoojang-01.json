@@ -1,0 +1,151 @@
+{
+ "schemaVersion": 1,
+ "siteId": "SIMWOOJANG",
+ "storyId": "SIMWOOJANG-01",
+ "contentVersion": "simwoojang-suggested-v2",
+ "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · onyx(만해 한용운 연출 목소리, 실제 녹음 아님) · 서버 instructions.simujang",
+ "items": [
+  {
+   "id": "sj-north",
+   "question": "왜 집이 북쪽을 보고 있어요?",
+   "text": "이 집은 북쪽, 정확히는 동북쪽을 향해 앉아 있어요. 남쪽에 있던 조선총독부를 등지려 했다는 이야기가 전해지지만, 기록으로 확인된 사실은 아니고 언덕의 생김새 때문이라는 해석도 있습니다.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "심우장은 북향(동북향)으로 지어졌으며, 조선총독부를 등지기 위해서였다고 서술한다(근거 문헌은 밝히지 않음)."
+    },
+    {
+     "title": "만해 한용운 심우장 사적 지정 예고",
+     "publisher": "아주경제(문화재청 보도 인용)",
+     "url": "https://www.ajunews.com/view/20190212101242130",
+     "excerpt": "문화재청은 사적 지정 예고에서 총독부를 등지려 북향으로 지었다는 이야기가 전해지고 있다고 소개했다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-north.wav"
+  },
+  {
+   "id": "sj-name",
+   "question": "'심우장'이라는 이름은 무슨 뜻이에요?",
+   "text": "'심우'는 소를 찾는다는 뜻이에요. 깨달음을 찾는 공부를 잃어버린 소를 찾아 나서는 길에 빗댄 불교의 심우도에서 온 이름입니다.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "'심우(尋牛)'는 수행으로 본성을 깨닫는 과정을 소를 찾는 일에 비유한 불교의 심우도에서 따온 이름으로 설명된다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-name.wav"
+  },
+  {
+   "id": "sj-writing",
+   "question": "여기서 어떤 글을 썼어요?",
+   "text": "이 집에 살던 1930년대 중반, 장편소설 『흑풍』을 『조선일보』에 연재했습니다. 『님의 침묵』은 이 집을 짓기 전인 1926년에 펴낸 시집이에요.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "심우장 항목은 이곳에서 『흑풍』을 집필해 『조선일보』에 연재했다고 적는다(연재 시작 1934년)."
+    },
+    {
+     "title": "한용운",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0061853",
+     "excerpt": "인물 항목은 1935년 『조선일보』에 장편소설 『흑풍』을 연재했다고 적는다(연도가 출처마다 다름)."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-writing.wav"
+  },
+  {
+   "id": "sj-house",
+   "question": "이 집은 어떻게 생겼어요?",
+   "text": "단층 팔작 기와지붕 한옥으로, 앞면 네 칸에 옆면 두 칸이에요. 가운데 대청을 두고 양옆에 온돌방을 놓았고, 서재로 쓰던 오른쪽 방에 '심우장' 편액이 걸려 있습니다.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "정면 4칸·측면 2칸 단층 팔작 기와집으로, 가운데 대청과 좌우 온돌방이 있고 오른쪽 서재 방에 '尋牛莊' 편액이 걸려 있다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-house.wav"
+  },
+  {
+   "id": "sj-built",
+   "question": "이 집은 언제 지어졌어요?",
+   "text": "1933년에 지었습니다. 2019년에는 국가 사적으로 지정되었고, 지금은 기념관으로 쓰이고 있어요.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "심우장은 1933년에 지어졌으며 현재 기념관으로 쓰인다."
+    },
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "국가유산청 국가유산포털",
+     "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=13&ccbaAsno=05500000&ccbaCtcd=11",
+     "excerpt": "국가유산포털은 「만해 한용운 심우장」을 사적으로 지정(2019-04-08)한 것으로 안내한다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-built.wav"
+  },
+  {
+   "id": "sj-land",
+   "question": "집 지을 땅은 어떻게 구했어요?",
+   "text": "김벽산이 초당을 지으려고 사 두었던 땅을 내주었어요. 그 위에 방응모를 비롯한 여러 사람이 힘을 보태 이 집을 지었습니다.",
+   "sources": [
+    {
+     "title": "만해 한용운 심우장",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0017767",
+     "excerpt": "김벽산이 초당을 지으려 사 둔 땅을 기증받고, 조선일보사 사장 방응모 등 여러 사람의 도움으로 지었다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-land.wav"
+  },
+  {
+   "id": "sj-poem",
+   "question": "『님의 침묵』은 언제 나왔어요?",
+   "text": "1926년에 펴낸 시집입니다. 1925년 설악산 백담사에 머물며 쓴 시들을 모았고, 모두 여든여덟 편이 실려 있어요.",
+   "sources": [
+    {
+     "title": "님의 침묵",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0013398",
+     "excerpt": "『님의 침묵』은 1925년 백담사에서 쓰여 1926년 회동서관에서 발간되었다."
+    },
+    {
+     "title": "한용운",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0061853",
+     "excerpt": "시집에는 88편의 시가 실려 있다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-poem.wav"
+  },
+  {
+   "id": "sj-lastday",
+   "question": "만해는 언제 세상을 떠났어요?",
+   "text": "1879년에 태어난 나는 1944년 6월 29일, 바로 이 집 심우장에서 중풍으로 세상을 떠났습니다.",
+   "sources": [
+    {
+     "title": "한용운",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0061853",
+     "excerpt": "인물 항목은 1944년 6월 29일 성북동 심우장에서 중풍으로 별세했다고 적는다."
+    },
+    {
+     "title": "한용운",
+     "publisher": "국립중앙도서관 ISNI",
+     "url": "https://www.nl.go.kr/isni/0000000110647551",
+     "excerpt": "생몰년을 1879~1944로 적는다."
+    }
+   ],
+   "audio": "suggested/simwoojang-01/sj-lastday.wav"
+  }
+ ]
+}

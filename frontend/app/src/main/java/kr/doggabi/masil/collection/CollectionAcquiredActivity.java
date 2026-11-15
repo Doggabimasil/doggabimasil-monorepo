@@ -65,7 +65,7 @@ public class CollectionAcquiredActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.acquired_storyteller)).setText(getString(R.string.collection_acquired_storyteller, persona));
 
         findViewById(R.id.acquired_open).setOnClickListener(v -> {
-            startActivity(CollectionActivity.intent(this));
+            startActivity(kr.doggabi.masil.HomeActivity.openCollection(this));
             finish();
         });
         findViewById(R.id.acquired_continue).setOnClickListener(v -> finish());

@@ -1,0 +1,162 @@
+package kr.doggabi.masil.location;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.function.Consumer;
+import kr.doggabi.masil.R;
+
+/** Explicit, foreground-only map lookup. Never supplies narration/AI presence proof. */
+public final class MapLocationController {
+    private final Fragment fragment;
+    private final Consumer<Location> changed;
+    private final Consumer<Boolean> loading;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final LocationManager manager;
+    private final ActivityResultLauncher<String[]> permissions;
+    private LocationListener listener;
+    private AlertDialog dialog;
+    private boolean permissionPending;
+
+    public MapLocationController(Fragment fragment, Consumer<Location> changed, Consumer<Boolean> loading) {
+        this.fragment = fragment;
+        this.changed = changed;
+        this.loading = loading;
+        manager = (LocationManager) fragment.requireContext().getSystemService(Context.LOCATION_SERVICE);
+        permissions = fragment.registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+            boolean requested = permissionPending;
+            permissionPending = false;
+            if (!requested || !active()) return;
+            if (allowed()) locate();
+            else show(R.string.map_location_denied, null);
+        });
+    }
+
+    private boolean active() {
+        return fragment.isAdded() && fragment.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)
+                && fragment.getView() != null;
+    }
+
+    private boolean allowed() {
+        Context context = fragment.requireContext();
+        return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public void request() {
+        if (!active() || permissionPending || listener != null || dialog != null) return;
+        if (allowed()) { locate(); return; }
+        boolean asked = fragment.requireContext().getSharedPreferences("map-location", Context.MODE_PRIVATE)
+                .getBoolean("asked", false);
+        boolean settings = asked && !fragment.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
+                .setTitle(R.string.map_my_location)
+                .setMessage(settings ? R.string.map_location_settings : R.string.map_location_rationale)
+                .setNegativeButton(R.string.location_later, null)
+                .setPositiveButton(settings ? R.string.location_settings : R.string.location_allow, (d, w) -> {
+                    if (settings) openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    else {
+                        permissionPending = true;
+                        fragment.requireContext().getSharedPreferences("map-location", Context.MODE_PRIVATE)
+                                .edit().putBoolean("asked", true).apply();
+                        permissions.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION});
+                    }
+                });
+        display(builder);
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void locate() {
+        cancel();
+        changed.accept(null);
+        if (manager == null || !manager.isLocationEnabled()) {
+            show(R.string.map_location_disabled, Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            return;
+        }
+        loading.accept(true);
+        listener = new LocationListener() {
+            @Override public void onLocationChanged(Location location) {
+                if (listener != this || !active() || !allowed()) return;
+                long age = (SystemClock.elapsedRealtimeNanos() - location.getElapsedRealtimeNanos()) / 1_000_000;
+                if (!MapLocationFix.usable(location.getLatitude(), location.getLongitude(),
+                        location.hasAccuracy() ? location.getAccuracy() : Float.NaN, age)) return;
+                cancel();
+                changed.accept(location);
+                // Expire the displayed fix, too; an old measurement must never look current.
+                handler.postDelayed(() -> changed.accept(null), MapLocationFix.MAX_AGE_MS - age);
+            }
+            @Override public void onProviderDisabled(String provider) { }
+            @Override public void onProviderEnabled(String provider) { }
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+        };
+        handler.postDelayed(() -> {
+            cancel();
+            changed.accept(null);
+            if (active()) show(R.string.map_location_failed, null);
+        }, 15_000);
+        int requested = 0;
+        for (String provider : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            try {
+                if (manager.isProviderEnabled(provider)) {
+                    manager.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper());
+                    requested++;
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) { /* Try the other provider. */ }
+        }
+        if (requested == 0) {
+            cancel();
+            show(R.string.map_location_failed, null);
+        }
+    }
+
+    private void show(int body, String settingsAction) {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
+                .setTitle(R.string.map_my_location).setMessage(body)
+                .setNegativeButton(R.string.map_close, null);
+        if (settingsAction != null) builder.setPositiveButton(R.string.location_settings, (d, w) -> openSettings(settingsAction));
+        display(builder);
+    }
+
+    private void openSettings(String action) {
+        Intent intent = new Intent(action);
+        if (Settings.ACTION_APPLICATION_DETAILS_SETTINGS.equals(action))
+            intent.setData(Uri.parse("package:" + fragment.requireContext().getPackageName()));
+        try { fragment.startActivity(intent); }
+        catch (android.content.ActivityNotFoundException ignored) { show(R.string.map_location_settings_unavailable, null); }
+        // Returning from Settings requires another explicit tap; no automatic lookup/playback.
+    }
+
+    private void display(MaterialAlertDialogBuilder builder) {
+        AlertDialog next = builder.create();
+        dialog = next;
+        next.setOnDismissListener(d -> { if (dialog == next) dialog = null; });
+        next.show();
+    }
+
+    public void cancel() {
+        permissionPending = false;
+        handler.removeCallbacksAndMessages(null);
+        if (listener != null && manager != null) {
+            try { manager.removeUpdates(listener); } catch (SecurityException ignored) { }
+        }
+        listener = null;
+        loading.accept(false);
+        if (dialog != null) dialog.dismiss();
+    }
+}

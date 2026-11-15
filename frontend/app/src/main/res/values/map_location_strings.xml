@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_location_rationale">내 위치와 유적지까지의 직선거리를 표시할 때만 위치를 확인해요. 허용하지 않아도 검색과 장소 선택은 계속할 수 있어요.</string>
+    <string name="map_location_settings">기기 설정에서 위치 권한을 허용한 뒤 내 위치 버튼을 다시 눌러 주세요. 공개 탐색은 권한 없이도 가능해요.</string>
+    <string name="map_location_denied">위치 권한을 허용하지 않아 내 위치와 거리를 표시하지 않았어요. 검색과 장소 선택은 계속할 수 있어요.</string>
+    <string name="map_location_disabled">기기의 위치 기능이 꺼져 있어요. 설정에서 켠 뒤 내 위치 버튼을 다시 눌러 주세요. 검색과 장소 선택은 계속할 수 있어요.</string>
+    <string name="map_location_failed">현재 위치를 확인하지 못했어요. 위치 수신 상태를 확인하고 내 위치 버튼을 다시 눌러 주세요. 검색과 장소 선택은 계속할 수 있어요.</string>
+    <string name="map_location_settings_unavailable">설정을 열 수 없어요. 기기 설정에서 도깨비마실의 위치 권한을 확인해 주세요.</string>
+    <string name="map_location_loading">내 위치 확인 중</string>
+    <string name="site_distance_m">약 %1$d m</string>
+    <string name="site_distance_km">약 %1$.1f km</string>
+    <string name="site_distance_straight">\u0020· 직선거리</string>
+    <string name="site_distance_provisional">\u0020· 직선거리, 장소 위치 확인 중</string>
+    <string name="site_directions_app_unavailable">네이버 지도 앱을 열지 못했어요</string>
+    <string name="site_destination_unverified">입구 위치 확인이 필요해요</string>
+    <string name="site_destination_check">%1$s\n%2$s\n\n현재 지도 좌표는 입구 위치 검수 전이에요. 주소로 검색한 뒤 목적지를 확인해 주세요.</string>
+    <string name="site_search_address">주소로 찾기</string>
+    <string name="site_destination_fallback">네이버 지도 앱을 열지 못했어요.\n\n목적지: %1$s\n%2$s\n\n웹 지도에서 주소를 검색할 수 있어요.</string>
+    <string name="site_search_web">웹에서 찾기</string>
+    <string name="site_web_unavailable">웹 지도를 열지 못했어요</string>
+</resources>

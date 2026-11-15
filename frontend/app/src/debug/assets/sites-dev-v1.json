@@ -36,7 +36,10 @@
       "categoryCode": "HISTORIC_SPACE",
       "persona": "한용운",
       "coordinateStatus": "PROVISIONAL",
-      "story": null
+      "story": {
+        "storyId": "SIMWOOJANG-01",
+        "title": "북쪽을 향한 집"
+      }
     }
   ]
 }

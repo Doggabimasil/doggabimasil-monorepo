@@ -1,0 +1,4 @@
+내 위치 kr.doggabi.masil:id/alertTitle [154,725][344,818]
+내 위치와 유적지까지의 직선거리를 표시할 때만 위치를 확인해요. 허용하지 않아도 검색과 장소 선택은 계속할 수 있어요. android:id/message [91,860][989,1042]
+나중에 android:id/button2 [526,1079][694,1205]
+권한 허용 android:id/button1 [715,1079][926,1205]

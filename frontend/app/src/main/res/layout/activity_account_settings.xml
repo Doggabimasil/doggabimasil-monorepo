@@ -25,6 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/gowun_batang_bold"
+            android:paddingStart="@dimen/mypage_horizontal_inset"
             android:text="@string/mypage_title"
             android:textColor="@color/text_primary"
             android:textSize="26sp" />
@@ -42,8 +43,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="@dimen/mypage_horizontal_inset"
+            android:paddingEnd="@dimen/mypage_horizontal_inset"
             android:paddingBottom="32dp" />
     </ScrollView>
 </LinearLayout>

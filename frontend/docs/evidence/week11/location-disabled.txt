@@ -1,0 +1,4 @@
+내 위치 kr.doggabi.masil:id/alertTitle [154,725][344,818]
+기기의 위치 기능이 꺼져 있어요. 설정에서 켠 뒤 내 위치 버튼을 다시 눌러 주세요. 검색과 장소 선택은 계속할 수 있어요. android:id/message [91,860][989,1042]
+닫기 android:id/button2 [458,1079][626,1205]
+설정으로 이동 android:id/button1 [647,1079][926,1205]

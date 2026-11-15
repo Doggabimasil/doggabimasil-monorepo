@@ -1,0 +1,4 @@
+내 위치 kr.doggabi.masil:id/alertTitle [154,725][344,818]
+기기 설정에서 위치 권한을 허용한 뒤 내 위치 버튼을 다시 눌러 주세요. 공개 탐색은 권한 없이도 가능해요. android:id/message [91,860][989,1042]
+나중에 android:id/button2 [458,1079][626,1205]
+설정으로 이동 android:id/button1 [647,1079][926,1205]

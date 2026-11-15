@@ -22,6 +22,8 @@ public class SiteStoryTest {
         assertFalse(unknown.hasBundledAudio("JEONGNEUNG"));
         SiteStory known = new SiteStory("JEONGNEUNG-01", "정릉 이야기");
         assertFalse(known.hasBundledAudio("SIMWOOJANG"));
+        assertTrue(new SiteStory("SIMWOOJANG-01", "북쪽을 향한 집").hasBundledAudio("SIMWOOJANG"));
+        assertFalse(new SiteStory("SIMWOOJANG-01", "북쪽을 향한 집").hasBundledAudio("UIREUNG"));
     }
     @Test public void malformedStoryIsRejectedBeforeReplacingCache() throws Exception {
         for (Object value : new Object[]{"wrong", new JSONObject().put("storyId", "").put("title", "title"),
