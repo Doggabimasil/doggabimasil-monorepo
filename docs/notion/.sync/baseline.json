@@ -144,12 +144,12 @@
       "properties": {
         "역할": "[\"팀장\",\"AI/RAG\"]",
         "github": "seopseopi",
-        "맡은 작업": "[\"https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d\",\"https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d\",\"https://app.notion.com/p/40b1e85ee44d8158a5a9f8e5961ede71\",\"https://app.notion.com/p/40b1e85ee44d815d8d41c847959f7617\",\"https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9\",\"https://app.notion.com/p/40b1e85ee44d81d38098d2285974389e\",\"https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1\",\"https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c\",\"https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691\",\"https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579\",\"https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03\",\"https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2\",\"https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae\",\"https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b\",\"https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11\",\"https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b\",\"https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d\",\"https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827\",\"https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d\",\"https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09\",\"https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5\",\"https://app.notion.com/p/4161e85ee44d81e386e5cb3412f037dd\",\"https://app.notion.com/p/4161e85ee44d81c4a844f5da31c885b9\",\"https://app.notion.com/p/4161e85ee44d81d5ac35f8f0c5bedd59\"]",
+        "맡은 작업": "[\"https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d\",\"https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d\",\"https://app.notion.com/p/40b1e85ee44d8158a5a9f8e5961ede71\",\"https://app.notion.com/p/40b1e85ee44d815d8d41c847959f7617\",\"https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9\",\"https://app.notion.com/p/40b1e85ee44d81d38098d2285974389e\",\"https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1\",\"https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c\",\"https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691\",\"https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579\",\"https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03\",\"https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2\",\"https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae\",\"https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b\",\"https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11\",\"https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b\",\"https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d\",\"https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827\",\"https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d\",\"https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09\",\"https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5\",\"https://app.notion.com/p/4161e85ee44d81e386e5cb3412f037dd\",\"https://app.notion.com/p/4161e85ee44d81c4a844f5da31c885b9\",\"https://app.notion.com/p/4161e85ee44d81d5ac35f8f0c5bedd59\",\"https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e\"]",
         "이름": "이민섭",
         "url": "https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd"
       },
       "body": "<database url=\"https://app.notion.com/p/4071e85ee44d80658e47f22a68171eec\" data-source-url=\"collection://4071e85e-e44d-80d6-9b9f-000bd2744b68\" inline=\"true\"></database>",
-      "last_edited_at": "2026-11-01T13:47:51.926Z"
+      "last_edited_at": "2026-11-04T05:28:16.235Z"
     },
     {
       "page_id": "https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4",
@@ -2143,10 +2143,11 @@
         "우선순위": "높음",
         "상태": "할 일",
         "작업명": "\\[AI 대화\\] 실제 RAG 답변 지연 및 근거 품질 검증",
-        "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e"
+        "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e",
+        "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]"
       },
-      "body": "## 사용자 결과와 선행 조건\n\n모의 응답으로 확인한 질문 흐름을 실제 Gemini 연결과 실제 로그인으로 검증한다. 기존 기록의 Gemini 응답 19\\~30초는 앱 제한 15초를 넘겼다.\n\n## 인수 기준\n\n- [ ] 실제 정릉 질문과 자료 밖 질문을 앱에서 각각 실행하고 응답 시간과 근거 표시·보류를 기록한다.\n- [ ] 15초 내 실제 답변이 표시되는지 확인하고 초과 시 검색·생성 단계별 지연과 재시도·미차감 동작을 기록한다.\n- [ ] 신덕왕후 말투 변경 후에도 답변의 사실과 출처가 맞는지 평가한다.\n\n## 9주차 근거와 관련 작업\n\n- <mention url=\"https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f\">[AI 대화] RAG 모델 조사</mention>\n- <mention url=\"https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269\">[해설·재생] 도깨비불 · 해설 화면</mention>\n- <mention url=\"https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579\">[AI 대화] 질문·답변 대화 영역</mention>\n\n## 검증 기록\n\n실기기·빌드·테스트 결과와 관련 PR을 기록한다.",
-      "last_edited_at": "2026-11-04T05:40:19.210Z"
+      "body": "## 사용자 결과와 선행 조건\n\n모의 응답으로 확인한 질문 흐름을 실제 연결과 실제 로그인으로 검증한다. 기존 기록의 Gemini 응답 19\\~30초는 앱 제한 15초를 넘겼다.\n\n## 인수 기준\n\n- [ ] 실제 정릉 질문과 자료 밖 질문을 앱에서 각각 실행하고 응답 시간과 근거 표시·보류를 기록한다.\n- [ ] 15초 내 실제 답변이 표시되는지 확인하고 초과 시 검색·생성 단계별 지연과 재시도·미차감 동작을 기록한다.\n- [ ] 신덕왕후 말투 변경 후에도 답변의 사실과 출처가 맞는지 평가한다.\n\n## 9주차 근거와 관련 작업\n\n- <mention url=\"https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f\">[AI 대화] RAG 모델 조사</mention>\n- <mention url=\"https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269\">[해설·재생] 도깨비불 · 해설 화면</mention>\n- <mention url=\"https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579\">[AI 대화] 질문·답변 대화 영역</mention>\n\n## 검증 기록\n\n실기기·빌드·테스트 결과와 관련 PR을 기록한다.",
+      "last_edited_at": "2026-11-15T01:33:51.780Z"
     },
     {
       "page_id": "https://app.notion.com/p/40e1e85ee44d818da246d89769b10680",
@@ -2799,8 +2800,8 @@
         "작업명": "\\[공통·운영\\] 하단 탭 재배치와 상단 마이페이지 버튼 제거",
         "url": "https://app.notion.com/p/4161e85ee44d81318618fc0965f9eff5"
       },
-      "body": "## 완료 기준\n\n- [ ] 도감은 왼쪽, 지도는 중앙, 마이페이지는 오른쪽에 둔다. 지도 화면의 상단 마이페이지 버튼을 제거하고 하단의 세 탭이 각각 올바른 화면을 열며 선택 상태가 표시되는지 확인한다.\n\n## 관련 작업\n\n<mention url=\"https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c\">[공통·운영] Navbar · 하단 탭</mention>\n\n## 11월 14일 진행 기록\n\n도감·지도·마이페이지 순으로 작업 중이다. 도깨비불 전용 중앙 버튼을 제거하고 유적지 카드와 상세의 해설 진입을 유지하기로 확인했다.\n\n[PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133)을 열고 디버그 APK 빌드를 통과했다. 실기기의 세 탭 이동과 선택 표시 검증은 대기 중이다.\n\n## 11월 15일 검증\n\n최신 front-develop(#130·#135 포함)을 #133에 반영했다(2b3a40a). 디버그 빌드 통과. 에뮬레이터 지도 화면에서 왼쪽 도감·가운데 지도(선택 표시)·오른쪽 마이페이지, 상단 계정·중앙 도깨비불 제거와 두 탭의 화면 진입을 확인했다. 도감의 기존 하단 탭은 공통 적용 범위 결정 후 정리한다. 실기기 ADB 연결은 확인 대기 중이다.\n\n## 공통 하단 탭 반영\n\n지도와 도감의 개별 바를 홈 하단의 공통 바 하나로 통합했다. 도감·지도·마이페이지를 순서대로 배치하고 선택 탭을 강조한다. 탭 인덱스로 같은 홈의 본문만 바꾸며 도감 상세·계정 관리는 별도 화면으로 연다. 디버그 빌드와 lint 통과. 에뮬레이터에서 세 탭의 화면·선택 표시, 마이페이지 로그인 안내 닫기, 지도 복귀를 확인했다. 전환 후 Android 화면 스택에 HomeActivity 한 개만 있는 것을 확인했다. [PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133) · 커밋 ed85fe3. PR 머지와 실기기 검증은 남아 있다.",
-      "last_edited_at": "2026-11-14T15:36:17.807Z"
+      "body": "## 완료 기준\n\n- [ ] 도감은 왼쪽, 지도는 중앙, 마이페이지는 오른쪽에 둔다. 지도 화면의 상단 마이페이지 버튼을 제거하고 하단의 세 탭이 각각 올바른 화면을 열며 선택 상태가 표시되는지 확인한다.\n\n## 관련 작업\n\n<mention url=\"https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c\">[공통·운영] Navbar · 하단 탭</mention>\n\n## 11월 14일 진행 기록\n\n도감·지도·마이페이지 순으로 작업 중이다. 도깨비불 전용 중앙 버튼을 제거하고 유적지 카드와 상세의 해설 진입을 유지하기로 확인했다.\n\n[PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133)을 열고 디버그 APK 빌드를 통과했다. 실기기의 세 탭 이동과 선택 표시 검증은 대기 중이다.\n\n## 11월 15일 검증\n\n최신 front-develop(#130·#135 포함)을 #133에 반영했다(2b3a40a). 디버그 빌드 통과. 에뮬레이터 지도 화면에서 왼쪽 도감·가운데 지도(선택 표시)·오른쪽 마이페이지, 상단 계정·중앙 도깨비불 제거와 두 탭의 화면 진입을 확인했다. 도감의 기존 하단 탭은 공통 적용 범위 결정 후 정리한다. 실기기 ADB 연결은 확인 대기 중이다.\n\n## 공통 하단 탭 반영\n\n지도와 도감의 개별 바를 홈 하단의 공통 바 하나로 통합했다. 도감·지도·마이페이지를 순서대로 배치하고 선택 탭을 강조한다. 탭 인덱스로 같은 홈의 본문만 바꾸며 도감 상세·계정 관리는 별도 화면으로 연다. 디버그 빌드와 lint 통과. 에뮬레이터에서 세 탭의 화면·선택 표시, 마이페이지 로그인 안내 닫기, 지도 복귀를 확인했다. 전환 후 Android 화면 스택에 HomeActivity 한 개만 있는 것을 확인했다. [PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133) · 커밋 ed85fe3. PR 머지와 실기기 검증은 남아 있다.\n\n---\n\n## 실제 화면\n\n<image source=\"notion-file-block://4181e85e-e44d-808f-81b9-f0c2e34eb459/50e5f31d-3663-475b-af3b-638835a50727?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png\" />",
+      "last_edited_at": "2026-11-14T20:06:00.531Z"
     },
     {
       "page_id": "https://app.notion.com/p/4161e85ee44d8139bd81fca6559410a6",
@@ -2972,49 +2973,10 @@
     "direction": "notion_to_github",
     "partial": true,
     "changed_pages": [
-      "🌱 11주차",
-      "유적지 검색",
-      "해설 파일·음성 설정 제공",
-      "답변 음성 재생",
-      "인물별 답변 음성 생성",
-      "개인 기록 접근 권한",
-      "이메일 인증 안내",
-      "비밀번호 재설정",
-      "유적지 상세",
-      "홈 · 지도",
-      "음성 입력·인식문 확인",
-      "내 위치 버튼·거리 표시",
-      "길찾기 버튼",
-      "로그인 후 저장 화면 복귀",
-      "단일 재생·화면 전환·늦은 음성 차단",
-      "정릉 지도·상세와 해설 화면 연결",
-      "선택적 위치·장소 전환·캐시 예외 검증",
-      "정릉 기본 해설 수동 재생과 이어 듣기",
-      "[지도·탐색] 지도에서 불필요한 지역명 숨기기",
-      "[계정·운영] 운영 서버·인증·개인정보 준비 점검",
-      "[지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비",
-      "[계정·마이페이지] 마이페이지·해설 로그인 필요 안내 팝업",
-      "[해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비",
-      "[계정·마이페이지] 로그인·개인 기록 권한 검증",
-      "[계정·마이페이지] 개인정보·탈퇴 정책과 구현 대조",
-      "[지도·탐색] 3곳 전환·조회 실패·캐시 표시 검수",
-      "[지도·탐색] 3곳 지도 검색·상세·길찾기 연결 점검",
-      "[콘텐츠] 의릉 공식 자료·사진 사용 조건 확인",
-      "[지도·탐색] 위치 권한 상태별 안내 팝업 점검",
-      "[지도·탐색] Android 한글 입력·유적지 검색 검증",
-      "[해설·재생] 추천 질문을 눌러 질문 입력창 채우기",
-      "[해설·재생] 중단·이어 듣기·늦은 음성 검수 시나리오 작성",
-      "[콘텐츠] 심우장 공식 자료·출처 정리",
-      "[해설·재생] 3곳 이야기·음원 구성 및 식별자 대조",
-      "[AI 대화] 의릉 예상 질문 10개 작성·교차 검토 (예림)",
-      "[AI 대화] 심우장 예상 질문 10개 작성·교차 검토 (원섭)",
-      "[AI 대화] 심우장 예상 질문 10개 작성·교차 검토 (연주)",
-      "[공통·운영] 하단 탭 재배치와 상단 마이페이지 버튼 제거",
-      "[공통·운영] 배포용 앱의 운영 API·인증 설정 점검",
-      "[공통·운영] 운영 서버·DB·백업 준비 점검",
-      "공개 유적지·이야기 조회",
-      "정릉 콘텐츠·공개 조회·선택 전달 계약"
+      "🦊 이민섭",
+      "[AI 대화] 실제 RAG 답변 지연 및 근거 품질 검증",
+      "[공통·운영] 하단 탭 재배치와 상단 마이페이지 버튼 제거"
     ],
-    "completed_at": "2026-11-14T19:52:33.501Z"
+    "completed_at": "2026-11-15T01:57:40.303Z"
   }
 }
