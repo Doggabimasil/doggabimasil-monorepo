@@ -398,6 +398,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         bindNowPlaying();
         findViewById(R.id.transcript_size_button).setOnClickListener(v -> {
             model.largeTranscript = !model.largeTranscript;
+            AudioSettings.setLargeTranscript(this, model.largeTranscript);
             showTranscriptSize();
         });
         showTranscriptSize();
@@ -504,6 +505,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onResume() {
         super.onResume();
+        model.audioSettings.reload();
+        model.largeTranscript = AudioSettings.largeTranscript(this);
+        showTranscriptSize();
+        boolean showCaptions = AudioSettings.captionsEnabled(this) || !model.audioSettings.get().narrationEnabled;
+        findViewById(R.id.transcript_scroll).setVisibility(showCaptions ? View.VISIBLE : View.GONE);
+        findViewById(R.id.transcript_size_button).setVisibility(showCaptions ? View.VISIBLE : View.GONE);
         model.setForeground(homeTab == TAB_MAP);
     }
 

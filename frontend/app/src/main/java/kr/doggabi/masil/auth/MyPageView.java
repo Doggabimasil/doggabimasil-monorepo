@@ -3,8 +3,6 @@ package kr.doggabi.masil.auth;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -100,13 +98,13 @@ final class MyPageView {
 
         append(binding.accountBody, label(activity.getString(R.string.mypage_settings), 14, R.color.mypage_caption), 13);
         LinearLayout settings = card(R.color.mypage_card, 10);
-        row(settings, R.string.mypage_location, R.string.mypage_location_caption, R.color.text_primary, this::openAppSettings);
-        pendingRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
-        pendingRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
-        pendingRow(settings, R.string.mypage_storage, R.string.mypage_storage_caption);
-        row(settings, R.string.mypage_privacy, R.string.mypage_privacy_caption, R.color.text_primary, this::openAppSettings);
-        pendingRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
-        row(settings, R.string.mypage_about, R.string.mypage_about_caption, R.color.text_primary, this::openAbout);
+        settingsRow(settings, R.string.mypage_location, R.string.mypage_location_caption);
+        settingsRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
+        settingsRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
+        settingsRow(settings, R.string.mypage_storage, R.string.mypage_storage_caption);
+        settingsRow(settings, R.string.mypage_privacy, R.string.mypage_privacy_caption);
+        settingsRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
+        settingsRow(settings, R.string.mypage_about, R.string.mypage_about_caption);
         row(settings, R.string.mypage_manage, R.string.mypage_manage_caption, R.color.text_primary, manage);
     }
 
@@ -134,18 +132,20 @@ final class MyPageView {
 
     TextView manage(MemberApi.Member member, String email, Runnable logout, Runnable delete) {
         reset(true);
+        binding.accountHeader.setPaddingRelative(0, 0, 0, 0);
         LinearLayout account = card(R.color.mypage_card, 8);
-        pendingRow(account, R.string.mypage_edit_profile, R.string.mypage_edit_profile_caption);
-        row(account, R.string.mypage_linked, R.string.mypage_linked_caption, R.color.text_primary, () ->
-                new MaterialAlertDialogBuilder(activity)
-                        .setTitle(R.string.mypage_linked)
-                        .setMessage(activity.getString(R.string.account_member_info,
+        row(account, R.string.mypage_edit_profile, label(activity.getString(R.string.mypage_edit_profile_caption),
+                11, R.color.mypage_caption), R.color.text_primary, 54, () ->
+                activity.startActivity(new Intent(activity, MemberProfileActivity.class)));
+        row(account, R.string.mypage_linked, label(activity.getString(R.string.mypage_linked_caption),
+                11, R.color.mypage_caption), R.color.text_primary, 54, () ->
+                MyPageSettingsActivity.openLinkedAccount(activity, activity.getString(R.string.account_member_info,
                                 activity.getString(AuthSession.PROVIDER_GOOGLE.equals(member.provider)
                                         ? R.string.mypage_google : R.string.mypage_email),
-                                email == null ? "" : email))
-                        .setPositiveButton(android.R.string.ok, null).show());
-        row(account, R.string.logout, 0, R.color.text_primary, logout);
-        return row(account, R.string.account_delete, R.string.mypage_delete_caption, R.color.mypage_destructive, delete);
+                                email == null ? "" : email)));
+        row(account, R.string.logout, null, R.color.text_primary, 54, logout);
+        return row(account, R.string.account_delete, label(activity.getString(R.string.mypage_delete_caption),
+                11, R.color.mypage_caption), R.color.mypage_destructive, 54, delete);
     }
 
     private void reset(boolean management) {
@@ -154,10 +154,12 @@ final class MyPageView {
         ((View) binding.accountBody.getParent()).scrollTo(0, 0);
         binding.accountHeader.setText(management ? R.string.mypage_manage : R.string.mypage_title);
         binding.accountHeader.setTextSize(management ? 21 : 26);
+        binding.accountHeader.setPaddingRelative(dp(16), 0, 0, 0);
     }
 
-    private void pendingRow(LinearLayout parent, @StringRes int title, @StringRes int subtitle) {
-        row(parent, title, subtitle, R.color.text_primary, () -> pending(title));
+    private void settingsRow(LinearLayout parent, @StringRes int title, @StringRes int subtitle) {
+        row(parent, title, subtitle, R.color.text_primary,
+                () -> MyPageSettingsActivity.open(activity, title));
     }
 
     private TextView row(LinearLayout parent, @StringRes int title, @StringRes int subtitle,
@@ -238,23 +240,6 @@ final class MyPageView {
 
     private void pending(@StringRes int title) {
         new MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(R.string.mypage_pending)
-                .setPositiveButton(android.R.string.ok, null).show();
-    }
-
-    private void openAppSettings() {
-        activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", activity.getPackageName(), null)));
-    }
-
-    private void openAbout() {
-        String version;
-        try {
-            version = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
-            version = "";
-        }
-        new MaterialAlertDialogBuilder(activity).setTitle(R.string.mypage_about)
-                .setMessage(activity.getString(R.string.mypage_version, version))
                 .setPositiveButton(android.R.string.ok, null).show();
     }
 

@@ -60,6 +60,6 @@ public final class MixerMath {
     }
 
     public static float narrationVolume(AudioSettings.Levels levels) {
-        return levels.master * levels.narration;
+        return levels.narrationEnabled ? levels.master * levels.narration : 0f;
     }
 }
