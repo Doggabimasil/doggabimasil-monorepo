@@ -32,11 +32,11 @@ public final class ConsentGroup {
 				binding.itemAge, binding.itemService, binding.itemPrivacy,
 				binding.itemLocation, binding.itemNotification};
 
-		setUp(binding.itemAge, true, R.string.consent_age, false);
-		setUp(binding.itemService, true, R.string.consent_service, true);
-		setUp(binding.itemPrivacy, true, R.string.consent_privacy, true);
-		setUp(binding.itemLocation, false, R.string.consent_location, true);
-		setUp(binding.itemNotification, false, R.string.consent_notification, false);
+		setUp(binding.itemAge, true, R.string.consent_age, 0);
+		setUp(binding.itemService, true, R.string.consent_service, R.string.consent_service_draft);
+		setUp(binding.itemPrivacy, true, R.string.consent_privacy, R.string.consent_privacy_draft);
+		setUp(binding.itemLocation, false, R.string.consent_location, R.string.consent_location_draft);
+		setUp(binding.itemNotification, false, R.string.consent_notification, 0);
 
 		binding.rowAll.setOnClickListener(v -> {
 			boolean target = !binding.checkAll.isChecked();
@@ -85,7 +85,7 @@ public final class ConsentGroup {
 		return new Consents(binding.itemLocation.check.isChecked(), binding.itemNotification.check.isChecked());
 	}
 
-	private void setUp(ItemConsentBinding item, boolean isRequired, int labelRes, boolean viewable) {
+	private void setUp(ItemConsentBinding item, boolean isRequired, int labelRes, int detailsRes) {
 		item.tag.setText(isRequired ? R.string.consent_required : R.string.consent_optional);
 		item.tag.setTextColor(ContextCompat.getColor(item.tag.getContext(),
 				isRequired ? R.color.accent_dokkaebi : R.color.text_muted));
@@ -95,13 +95,13 @@ public final class ConsentGroup {
 			sync();
 		});
 		describeAsCheckbox(item.getRoot(), item.check);
-		if (viewable) {
+		if (detailsRes != 0) {
 			item.view.setVisibility(View.VISIBLE);
 			item.view.setContentDescription(item.label.getText() + " " + item.view.getText());
 			// 약관을 보고 돌아와도 체크 상태는 그대로 둔다.
 			item.view.setOnClickListener(v -> new MaterialAlertDialogBuilder(v.getContext())
 					.setTitle(labelRes)
-					.setMessage(R.string.terms_placeholder)
+					.setMessage(detailsRes)
 					.setPositiveButton(R.string.ok, null)
 					.show());
 		}
