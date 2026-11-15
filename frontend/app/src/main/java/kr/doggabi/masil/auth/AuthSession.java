@@ -91,7 +91,7 @@ public final class AuthSession {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.member_deleting)
                 .setMessage(R.string.member_deleting_retry)
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> signOut(activity))
+                .setNegativeButton(R.string.cancel, (dialog, which) -> signOut(activity))
                 .setOnCancelListener(dialog -> signOut(activity))
                 .setPositiveButton(android.R.string.ok, (dialog, which) ->
                         MemberApi.cancelDeletion(user, result -> {

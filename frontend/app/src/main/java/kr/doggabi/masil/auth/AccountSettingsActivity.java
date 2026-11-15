@@ -118,7 +118,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   if (busy) return;
   new MaterialAlertDialogBuilder(this)
       .setTitle(R.string.account_delete).setMessage(R.string.account_delete_info)
-      .setNegativeButton(android.R.string.cancel, null)
+      .setNegativeButton(R.string.cancel, null)
       .setPositiveButton(R.string.account_confirm, (dialog, which) -> submit(true)).show();
  }
 
@@ -131,7 +131,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   if(AuthSession.isEmailUser(user)) {
    EditText password=new EditText(this);password.setHint(R.string.account_password);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
    var dialog=new MaterialAlertDialogBuilder(this).setTitle(R.string.account_password).setView(password)
-    .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.account_confirm,null).create();
+    .setNegativeButton(R.string.cancel,null).setPositiveButton(R.string.account_confirm,null).create();
    dialog.setOnShowListener(d->dialog.getButton(-1).setOnClickListener(v->{
     String value=password.getText().toString();if(value.isEmpty())return;
     password.setText("");dialog.dismiss();setBusy(true);
