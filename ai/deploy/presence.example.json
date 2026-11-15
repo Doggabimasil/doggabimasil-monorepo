@@ -1,0 +1,18 @@
+{
+  "_comment": "AI 질문 현장 재검사 설정 예시. approved를 true로 바꾸기 전에 지도 담당(예림)이 좌표를 검수해야 한다. 정릉·의릉 좌표는 궁능유적본부 공식 오시는 길 지도점(frontend/docs/map-visit-distance-2026-11-15.md)이고, 심우장은 sites 시드의 임시 좌표다. 반경 150m·정확도 50m·신선도 30초는 docs/prd/01-common.md D10의 초기 검증 설정안이다.",
+  "approved": false,
+  "maxAgeSeconds": 30,
+  "maxAccuracyMeters": 50,
+  "maxFutureSkewSeconds": 5,
+  "sites": {
+    "JEONGNEUNG": [
+      {"latitude": 37.602178717850805, "longitude": 127.0056565434175, "radiusMeters": 150}
+    ],
+    "UIREUNG": [
+      {"latitude": 37.603579631619034, "longitude": 127.05702513975632, "radiusMeters": 150}
+    ],
+    "SIMWOOJANG": [
+      {"latitude": 37.5935, "longitude": 127.0035, "radiusMeters": 150}
+    ]
+  }
+}

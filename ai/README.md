@@ -32,7 +32,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install ./ai
 ```
 
-wheel로 인수했다면 `pip install --force-reinstall --no-deps`로 같은 가상환경에 `doggabi_rag-0.2.0-py3-none-any.whl`을 설치한다. Python과 Spring이 `.env` 파일을 자동으로 읽지는 않는다. [.env.example](.env.example)의 값을 서비스 환경으로 주입하며 실제 키·경로는 Git과 앱에 넣지 않는다. `OPENAI_API_KEY` 또는 저장소 밖 서비스 사용자 소유·0600·비심볼릭 일반 파일의 `OPENAI_API_KEY_FILE` 하나를 쓴다. 기본 생성·임베딩에 Gemini 키는 필요하지 않다.
+wheel로 인수했다면 `pip install --force-reinstall --no-deps`로 같은 가상환경에 `doggabi_rag-0.2.0-py3-none-any.whl`을 설치한다. 운영 서버에서는 [deploy/](deploy/README.md)의 `install_runtime.sh`·`check_runtime.py`·`seed_stories.py`가 설치·사전 점검·이야기 행 등록을 순서대로 처리한다. `AI_RAG_PYTHON`은 가상환경의 `bin/python` 경로를 그대로 쓰고 realpath로 풀지 않는다. Python과 Spring이 `.env` 파일을 자동으로 읽지는 않는다. [.env.example](.env.example)의 값을 서비스 환경으로 주입하며 실제 키·경로는 Git과 앱에 넣지 않는다. `OPENAI_API_KEY` 또는 저장소 밖 서비스 사용자 소유·0600·비심볼릭 일반 파일의 `OPENAI_API_KEY_FILE` 하나를 쓴다. 기본 생성·임베딩에 Gemini 키는 필요하지 않다.
 
 읽기 전용 index·corpus·catalog·manifest와 `content-info.json`이 같은 장소·이야기·버전이어야 한다. 별도 승인된 운영 묶음은 정릉 55·의릉 11·심우장 11문서다. 저장소의 선별 37문서와 구분하고 실제 자료·전체 평가 풀을 일괄 커밋하지 않는다. `RAG_ALLOW_UNAPPROVED_CONTENT=false`를 유지한다. 새 자료의 운영 승인과 기존 자료의 재색인은 다르다.
 
