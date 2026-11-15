@@ -65,6 +65,72 @@ class GroundedPipelineTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 engine._validate(self.candidate(text), self.matches(), 'q')
 
+    def open_candidate(self, general_text, facts=True, support='UNSUPPORTED'):
+        value = self.candidate() if facts else {'requirements': [], 'decision': {'status': 'ANSWERED', 'facts': []}}
+        value['requirements'].append({'id': 'R2', 'request': '자료 밖', 'scope': 'OUT_OF_SCOPE',
+            'support': support, 'anchor_ids': []})
+        value['decision']['general'] = [{'requirement_ids': ['R2'], 'text': general_text}]
+        return value
+
+    def test_unsupported_parts_are_answered_as_uncited_persona_general_sentences(self):
+        engine = self.engine()
+        value = engine._validate(self.open_candidate('제가 떠난 뒤의 일이라 전해 들은 바로만 말씀드리옵니다.', facts=False),
+                                 self.matches(), 'q')
+        self.assertEqual(value['status'], 'ANSWERED')
+        self.assertEqual([s['kind'] for s in value['sentences']], ['general'])
+        self.assertEqual(value['sources'], [])
+        self.assertEqual(value['summary_fact_candidates'], [])
+        mixed = engine._validate(self.open_candidate('나머지는 전해 들은 이야기이옵니다.'), self.matches(), 'q')
+        self.assertEqual([s['kind'] for s in mixed['sentences']], ['fact', 'general'])
+        self.assertEqual(len(mixed['sources']), 1)
+
+    def test_general_sentences_cannot_fake_quotes_or_state_inner_feelings_as_fact(self):
+        engine = self.engine()
+        for text in ('태종은 “다시는 오지 말라”라고 말하였사옵니다.', '저는 속으로 태종을 용서하였사옵니다.',
+                     '국가유산청 자료에 따르면 그러하옵니다.'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                engine._validate(self.open_candidate(text, facts=False), self.matches(), 'q')
+        honest = engine._validate(self.open_candidate('제가 태종을 용서했는지는 기록에 남은 바가 없어 알 수 없사옵니다.', facts=False),
+                                  self.matches(), 'q')
+        self.assertEqual(honest['status'], 'ANSWERED')
+        for text in ('내가 그를 원망했는지는 기록으로 확인하지 못하였소.', '원망했는지는 기록만으로 단정할 수 없소.',
+                     '태조의 속마음을 제가 단정할 수는 없사오나 제사에 참여하셨다 하옵니다.'):
+            with self.subTest(text=text):
+                self.assertEqual(engine._validate(self.open_candidate(text, facts=False), self.matches(), 'q')['status'], 'ANSWERED')
+        value = engine._validate(self.open_candidate('기록에 남은 말은 없으나 짐작하건대 속으로 쉽게 용서하지는 못하였을 것이옵니다.',
+                                                     facts=False), self.matches(), 'q')
+        self.assertEqual(value['sentences'][0]['kind'], 'general')
+
+    def test_general_cannot_replace_supported_evidence_or_carry_citations(self):
+        engine = self.engine()
+        supported = self.open_candidate('근거 대신 일반 설명이옵니다.', facts=False)
+        supported['requirements'][0]['support'] = 'SUPPORTED'
+        supported['requirements'][0]['anchor_ids'] = ['anchor-one']
+        with self.assertRaises(ValueError): engine._validate(supported, self.matches(), 'q')
+        partial = self.candidate(); partial['decision']['status'] = 'PARTIAL'
+        partial['decision']['limitations'] = [{'requirement_ids': ['R1'], 'text': 'x'}]
+        with self.assertRaises(ValueError): engine._validate(partial, self.matches(), 'q')
+
+    def test_open_schema_has_general_answers_and_keeps_refusal(self):
+        engine = self.engine()
+        with patch.object(self.module._contract, 'build_payload', return_value={
+                'systemInstruction': {'parts': [{'text': 'base'}]},
+                'contents': [{'parts': [{'text': '{}'}]}], 'generationConfig': {}}):
+            payload = engine._payload('q', self.matches())
+        variants = payload['generationConfig']['responseJsonSchema']['properties']['decision']['anyOf']
+        self.assertEqual(variants[0]['properties']['status']['enum'], ['ANSWERED'])
+        self.assertIn('general', variants[0]['properties'])
+        self.assertIn('REFUSED', variants[1]['properties']['status']['enum'])
+        self.assertNotIn('PARTIAL', json.dumps(variants))
+        system = payload['systemInstruction']['parts'][0]['text']
+        self.assertIn('신덕왕후', system); self.assertIn('짐작', system); self.assertIn('REFUSED', system)
+
+    def test_repeated_identical_citation_is_collapsed_not_rejected(self):
+        value = self.candidate(); citation = value['decision']['facts'][0]['citations'][0]
+        value['decision']['facts'][0]['citations'].append(dict(citation))
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(len(result['sentences'][0]['citations']), 1)
+
     def test_unavailable_question_cannot_be_labelled_answered(self):
         value = self.candidate(); value['requirements'].append({'id': 'R2', 'request': '미확인',
             'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []})

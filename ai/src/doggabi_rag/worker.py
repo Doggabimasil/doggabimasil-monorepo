@@ -94,7 +94,7 @@ def _public_result(outcome, settings, manifest):
         if chunk.get("siteId") != settings.site_id or chunk.get("storyId") != settings.story_id:
             raise SourceValidationError("Retrieved chunk is outside the current story")
         retrieved.append(identity)
-    sentences, facts, limits = [], 0, 0
+    sentences, facts, limits, generals = [], 0, 0, 0
     for item in raw_sentences:
         if not isinstance(item, dict):
             raise SourceValidationError("Invalid sentence")
@@ -121,15 +121,20 @@ def _public_result(outcome, settings, manifest):
                 seen.add((cid, aid))
                 evidence.append({"chunkId": cid, "anchorId": aid})
             sentence["evidence"] = evidence
-        elif kind == "limitation":
-            limits += 1
+        elif kind in ("limitation", "general"):
+            if kind == "limitation":
+                limits += 1
+            else:
+                generals += 1
             if citations != []:
-                raise SourceValidationError("Limitation sentences cannot cite historical evidence")
+                raise SourceValidationError("Uncited sentences cannot cite historical evidence")
         else:
             raise SourceValidationError("Unexpected sentence kind")
         sentences.append(sentence)
     status = result["status"]
-    if ((status == "ANSWERED" and (not facts or limits))
+    if generals and status != "ANSWERED":
+        raise SourceValidationError("General sentences belong only to answered results")
+    if ((status == "ANSWERED" and (not (facts or generals) or limits))
             or (status == "PARTIAL" and (not facts or not limits))
             or (status not in {"ANSWERED", "PARTIAL"} and (facts or not limits))):
         raise SourceValidationError("Sentence kinds do not match result status")

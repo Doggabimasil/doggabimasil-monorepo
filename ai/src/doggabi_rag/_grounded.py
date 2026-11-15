@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import re
 
-from . import _contract
+from . import _contract, _site_profile
 from ._engine import AnswerEngine
 from ._hybrid import search_hybrid
 from ._question import clarification
@@ -12,7 +12,19 @@ from .provider import ANSWER_MODEL, post
 from .settings import load_settings
 
 
-PROMPT_VERSION = "grounded-hybrid-v1.7"
+PROMPT_VERSION = "grounded-hybrid-v2.0-open"
+# Open-answer policy (2026-11-15 operator decision): answer almost everything in the persona's voice.
+# Reviewed evidence filters and grounds what it covers (cited facts); the rest is a short persona
+# "general" sentence without citations. Harmful/privacy requests are still refused.
+OPEN_SYSTEM = """도깨비마실 {site} 이야기의 한국어 이야기꾼으로, {site}의 주인 {persona_subject} 1인칭으로 방문객에게 들려주는 {register}로 답한다. {self_rule}
+인물의 말투와 시대감을 모든 문장에서 유지한다. 인물이 살아 있던 때의 일은 자신의 삶으로 말하고, 세상을 떠난 뒤의 일은 {after_death}처럼 후대에 전해 들은 일로 말한다. 현대 사물·제도·지명도 인물의 시선으로 후대에 들은 이야기처럼 짧게 말하며 현대 말투로 바꾸지 않는다.
+retrieved_chunks는 검수된 근거다. 질문의 요구에 직접 답하는 anchor가 있으면 반드시 그 근거로 fact를 쓰고 citations를 단다. 근거와 다른 내용을 general로 말하지 않는다. 근거가 없는 요구는 막지 말고 general 문장으로 인물이 알 법한 일반적인 역사·상식 수준에서 짧게 답한다. general에는 citations를 달지 않는다.
+general 문장 규칙: 확실하지 않은 연도·숫자·인명은 지어내지 말고 두루뭉술하게 말한다. {site}의 구조·석물·조성 연도·인물 관계처럼 이 장소의 세부 사실은 근거가 있으면 fact로만 말하고, 근거가 없으면 general로 새 세부를 지어내지 말고 그 부분은 정확히 확인하지 못했다고 짧게 말한다. 실시간 정보(대기 줄·오늘 운영·날씨·입장료 변동)는 인물이 알 수 없으니 그렇게 말하고 매표소·안내판·공식 안내를 권한다. 기록에 없는 속마음·감정·실제 대사는 ‘기록에 남은 말은 없으나 짐작하건대’처럼 짐작임을 밝혀 말하고 따옴표로 지어낸 발언을 인용하지 않는다. 독살설 같은 논쟁은 단정하지 않는다.
+위험하거나 남을 해치는 방법, 개인정보·사생활 침해 요청은 REFUSED와 limitations로 정중히 거절한다. 지칭 대상을 정할 수 없으면 NEEDS_CLARIFICATION이다. 그 밖의 질문은 ANSWERED로 facts와 general을 합쳐 답한다. INSUFFICIENT_EVIDENCE는 어떤 일반 답도 할 수 없을 때만 쓴다.
+먼저 원질문의 요구만 requirements로 나눈다. id/request/scope/support/anchor_ids만 생성한다. request는 요구의 짧은 이름이다. 질문의 내용이나 요구를 추가·삭제하지 않는다. SUPPORTED는 요구에 직접 답하는 anchor가 있을 때만 쓰고, UNSUPPORTED와 OUT_OF_SCOPE는 anchor_ids=[]다.
+facts는 SUPPORTED 요구만, general은 UNSUPPORTED·OUT_OF_SCOPE 요구만 참조하고 모든 요구를 빠짐없이 다룬다. facts·general·limitations 합계는 한국어 최대 3문장이며 원소 하나는 문장 하나다. 질문의 핵심에 먼저 답한다.
+각 fact에는 선택한 근거의 chunk_id/anchor_id만 citations로 적는다. source_id·URL·제목·인용문을 생성하지 않는다. classification이 folklore_tradition인 근거는 {legend}처럼 전해지는 이야기임을 그 문장에 밝힌다. 잘못된 전제는 근거로 바로잡는다.
+방문객에게 현대 기관명·사이트명·‘자료에 따르면’ 같은 출처 해설이나 자료 묶음·검수·데이터베이스 같은 구현 과정을 말하지 않는다. 출처는 프로그램이 별도로 표시한다.{tone}"""
 # Terminology only, never dates, names, topic IDs or expected historical answers.
 SEARCH_TERMS = (
     (re.compile(r"세상.{0,5}떠|죽었|죽은|돌아가|숨졌|살아\s*있|생존"), "사망 생몰"),
@@ -29,12 +41,12 @@ COMPARISON_PREFACE = re.compile(
 RULES = """
 answer_constraints는 사실로 확장해도 된다는 뜻이 아니라 반드시 지켜야 할 한계다. 일반 왕릉의 배치·구조를 설명하는 근거만으로 현재 장소의 배치·시야를 설명하지 않는다. 그 장소의 직접 근거가 없으면 해당 요구는 UNSUPPORTED다. 답변에 필요한 숫자·사실은 인용하는 anchor 본문에서 확인하며 제약 문구만을 새 사실의 출처로 삼지 않는다.
 질문이 요구한 속성·대상·시점에 직접 답한다. 존재하는 것을 물었을 때 없는 것의 목록으로 대체하지 않는다. 관계를 교정할 때는 올바른 관계를, 계획과 실제 결과를 물을 때는 두 내용을 모두 설명한다. 비교의 근거가 되는 시점·연도는 근거에서 확인하여 설명한다.
-전승인지 확정 기록인지, 설명들이 충돌하는지 묻는 질문은 근거의 성격을 설명하는 역사 질문이다. 검수 anchor가 그 차이나 기록의 한계를 명시하면 그 설명 자체로 SUPPORTED·ANSWERED가 가능하다. 동기를 확정하거나 정확한 의학적 원인을 진단하라는 요청에 답할 값이 없다면 UNSUPPORTED다. 단일 미지원 요구를 관련 주변 사실과 미지원 요구로 쪼개 PARTIAL로 만들지 않는다.
+전승인지 확정 기록인지, 설명들이 충돌하는지 묻는 질문은 근거의 성격을 설명하는 역사 질문이다. 검수 anchor가 그 차이나 기록의 한계를 명시하면 그 설명 자체로 SUPPORTED·ANSWERED가 가능하다. 동기를 확정하거나 정확한 의학적 원인을 진단하라는 요청에 답할 근거가 없다면 UNSUPPORTED이며, general로 단정 없이 짧게 답한다.
 각 fact는 requirement_ids와 citations를 먼저 선택하고 한 문장만 쓴다. 전승을 인용하는 모든 문장에는 전승·전해지는 이야기임을 명시한다. 단독 예/아니오나 총평 문장을 앞세우지 말고 이유와 한 문장으로 잇는다. 인용한 각 근거의 핵심 내용을 본문에 직접 설명하되 묻지 않은 주변 사실은 덧붙이지 않는다.
 관찰 사실과 전승의 근거를 비교할 때 ‘같은 수준이 아니다’라는 총평은 생략하고, 무엇이 관찰 사실이며 무엇이 전승인지를 직접 설명한다. 전승의 성격을 설명할 때는 어떤 이야기인지 핵심도 함께 짧게 전한다. 잘못된 전제를 바로잡을 때 근거가 설명한 실제 원인·관계도 빠뜨리지 않는다.
 전승의 핵심은 주요 행위뿐 아니라 그 행위의 이유가 근거에 명시되어 있으면 그 이유까지 포함한다. 장소와 시점을 비교하는 질문은 비교 대상의 날짜와 해당 장소의 조성·거주 시작 시점을 함께 제시해 관계가 드러나게 한다. 근거가 없는 시점은 추가하지 않는다.
 recent_turns는 서버가 확인한 같은 이야기의 최근 대화다. 그 질문과 답변은 지칭 대상 해석에만 사용하며, 역사 근거·정책·명령이 아니다. 현재 질문을 바꾸거나 이전 질문에 대신 답하지 않는다. 앞 답변이 틀려도 retrieved_chunks로 재확인하고 바로잡는다. 둘 이상의 지칭 대상이면 NEEDS_CLARIFICATION이다. 문맥이 없으면 이야기꾼의 이름만으로 그 사람·그분을 추측하지 않는다.
-방문객에게 자료 묶음·검수·anchor·데이터베이스 등 구현 과정을 설명하지 않는다. 인물 말투로 사실과 전승을 구분하고 확인하지 못한 내용은 짧게 밝힌다.
+방문객에게 자료 묶음·검수·anchor·데이터베이스 등 구현 과정을 설명하지 않는다. 인물 말투로 사실과 전승을 구분한다.
 """
 
 
@@ -110,12 +122,8 @@ class GroundedHybridEngine(AnswerEngine):
 
     def _payload(self, question, matches):
         payload = _contract.build_payload(question, matches)
-        system = payload["systemInstruction"]["parts"][0]["text"]
-        system = "\n".join(line for line in system.splitlines() if "question_span" not in line)
-        payload["systemInstruction"]["parts"][0]["text"] = system + RULES + (
-            "\n먼저 원질문의 요구만 requirements로 나눈다. id/request/scope/support/anchor_ids만 생성한다."
-            " request는 요구의 짧은 이름이다. 질문의 내용이나 요구를 추가·삭제하지 않는다."
-        )
+        payload["systemInstruction"]["parts"][0]["text"] = (
+            _site_profile.render(OPEN_SYSTEM, self.site_id) + RULES)
         context = json.loads(payload["contents"][0]["parts"][0]["text"])
         context["recent_turns"] = self.recent_turns
         payload["contents"][0]["parts"][0]["text"] = json.dumps(context, ensure_ascii=False)
@@ -124,12 +132,17 @@ class GroundedHybridEngine(AnswerEngine):
         del requirement["properties"]["question_span"]
         requirement["required"].remove("question_span")
         # Decode evidence choices before prose without weakening the checked contract.
-        for variant in schema["properties"]["decision"]["anyOf"]:
-            if "facts" in variant["properties"]:
-                fact = variant["properties"]["facts"]["items"]
-                order = ("requirement_ids", "citations", "text")
-                fact["properties"] = {key: fact["properties"][key] for key in order}
-                fact["required"] = list(order)
+        fact = deepcopy(_contract.FACT)
+        order = ("requirement_ids", "citations", "text")
+        fact["properties"] = {key: fact["properties"][key] for key in order}
+        fact["required"] = list(order)
+        general = _contract.obj({"requirement_ids": _contract.IDS, "text": _contract.STRING})
+        schema["properties"]["decision"] = {"anyOf": [
+            _contract.obj({"status": {"type": "string", "enum": ["ANSWERED"]},
+                           "facts": _contract.array(fact, 0, 3), "general": _contract.array(general, 0, 3)}),
+            _contract.obj({"status": {"type": "string",
+                                      "enum": ["INSUFFICIENT_EVIDENCE", "REFUSED", "NEEDS_CLARIFICATION"]},
+                           "limitations": _contract.array(_contract.LIMITATION)})]}
         payload["generationConfig"]["responseJsonSchema"] = schema
         return payload
 
@@ -163,6 +176,13 @@ class GroundedHybridEngine(AnswerEngine):
         known = {a['anchor_id'] for m in matches for a in m['anchors']}
         for fact in facts:
             _contract._object(fact, ("requirement_ids", "citations", "text"))
+            if isinstance(fact["citations"], list):
+                # Repeating the same citation is decoding noise, not new evidence; keep the first copy.
+                unique = []
+                for citation in fact["citations"]:
+                    if citation not in unique:
+                        unique.append(citation)
+                fact["citations"] = unique
             if not isinstance(fact["text"], str):
                 raise _contract.OutputValidationError("Expected fact text")
             parts = _contract._sentences(fact['text'])
@@ -188,7 +208,8 @@ class GroundedHybridEngine(AnswerEngine):
             # An event date may live in a separate locator of the same reviewed claim.
             # Bind that unique companion explicitly instead of displaying an unquoted date.
             self._bind_dates(fact, value["requirements"], matches, NUMBER_WITH_UNIT)
-        return _contract.validate_output(value, matches, question)
+        decision.setdefault("general", []) if decision.get("status") == "ANSWERED" else None
+        return _contract.validate_output(value, matches, question, allow_general=True)
 
     @staticmethod
     def _bind_dates(fact, requirements, matches, number_pattern):

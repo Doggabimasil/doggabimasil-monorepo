@@ -69,7 +69,7 @@ final class AiEvidenceCatalog {
             List<String> texts = new ArrayList<>();
             Map<String, Set<String>> chunksBySource = new LinkedHashMap<>();
             Map<String, Set<String>> quotesBySource = new LinkedHashMap<>();
-            int facts = 0, limits = 0;
+            int facts = 0, limits = 0, generals = 0;
             for (JsonNode sentence : sentences) {
                 String kind = AiJson.text(sentence, "kind", 20);
                 String text = AiJson.text(sentence, "text", 1500);
@@ -100,6 +100,11 @@ final class AiEvidenceCatalog {
                         }
                     }
                     texts.add(text);
+                } else if ("general".equals(kind)) {
+                    // Open-answer policy: persona sentence without reviewed evidence; shown as is, never as a source.
+                    AiJson.fields(sentence, Set.of("kind","text"));
+                    generals++;
+                    texts.add(text);
                 } else if ("limitation".equals(kind)) {
                     AiJson.fields(sentence, Set.of("kind","text"));
                     limits++;
@@ -110,9 +115,9 @@ final class AiEvidenceCatalog {
                     });
                 } else throw new IllegalArgumentException();
             }
-            if (status == Status.ANSWERED && (facts < 1 || limits != 0)
-                    || status == Status.PARTIAL && (facts < 1 || limits < 1)
-                    || !Set.of(Status.ANSWERED,Status.PARTIAL).contains(status) && (facts != 0 || limits < 1))
+            if (status == Status.ANSWERED && (facts + generals < 1 || limits != 0)
+                    || status == Status.PARTIAL && (facts < 1 || limits < 1 || generals != 0)
+                    || !Set.of(Status.ANSWERED,Status.PARTIAL).contains(status) && (facts != 0 || generals != 0 || limits < 1))
                 throw new IllegalArgumentException();
             List<Source> sources = new ArrayList<>();
             for (var e : chunksBySource.entrySet()) {
@@ -122,7 +127,8 @@ final class AiEvidenceCatalog {
                         String.join("\n", quotesBySource.get(e.getKey()))));
             }
             boolean eligible = status == Status.ANSWERED || status == Status.PARTIAL;
-            return new Result(UUID.randomUUID().toString(), status, String.join(" ",texts), sources, eligible, eligible, version);
+            // Collection summaries quote only reviewed facts, so an all-general answer offers none.
+            return new Result(UUID.randomUUID().toString(), status, String.join(" ",texts), sources, eligible, eligible && facts > 0, version);
         } catch (RuntimeException invalid) {
             throw new AiException(502,"AI_SOURCE_VALIDATION_FAILED");
         }
