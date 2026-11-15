@@ -32,6 +32,15 @@ SEARCH_TERMS = (
     (re.compile(r"안\s*보|보이지|시야|공간적"), "시야 동선 배치"),
     (re.compile(r"같은\s*해|몇\s*년|언제.{0,5}(?:만들|지었)"), "조성 건립 연도 순서"),
     (re.compile(r"누구.{0,5}능|누가.{0,5}묻|능.{0,5}주인"), "능 주인 무덤"),
+    # Children's wording for things the reviewed documents name with formal terms.
+    (re.compile(r"누가.{0,6}(?:자고|누워|있어)|누구.{0,4}(?:무덤|집|거)"), "능 주인 무덤 거주"),
+    (re.compile(r"(?:북|남|동|서)쪽.{0,6}(?:봐|보|향)|어느\s*쪽.{0,6}(?:봐|보|향)"), "북향 방향 배치 이유"),
+    (re.compile(r"(?:빨간|붉은).{0,4}(?:문|대문|기둥)"), "홍살문"),
+    (re.compile(r"동그|둥글|볼록|언덕.{0,4}같"), "봉분 능침 형태"),
+    (re.compile(r"돌.{0,8}(?:양|호랑이|말|사람|동물|인형)"), "석물 석양 석호 문석인"),
+    (re.compile(r"스님|머리.{0,4}(?:깎|밀)"), "승려 출가"),
+    (re.compile(r"학교|공부|선생님"), "교육 학문 수학"),
+    (re.compile(r"옛날에.{0,12}(?:있었|살았|썼|쓰던)|(?:아저씨|사람)들.{0,8}(?:있었|살았|썼)"), "사용 기관 공개 복원"),
 )
 COMPARISON_PREFACE = re.compile(
     r"^[^.!?。！？]{1,220}(?:다른 (?:종류의 )?주장(?:입니다|이옵니다|이오)|"
@@ -209,7 +218,70 @@ class GroundedHybridEngine(AnswerEngine):
             # Bind that unique companion explicitly instead of displaying an unquoted date.
             self._bind_dates(fact, value["requirements"], matches, NUMBER_WITH_UNIT)
         decision.setdefault("general", []) if decision.get("status") == "ANSWERED" else None
+        self._repair_general(value, facts, question)
         return _contract.validate_output(value, matches, question, allow_general=True)
+
+    @staticmethod
+    def _repair_general(value, facts, question):
+        """Normalise uncited persona sentences without granting them evidence.
+
+        A general sentence that elaborates a requirement already answered by a cited fact is
+        rebound to an unsupported companion requirement, so it stays visibly uncited instead of
+        failing the whole answer. A general sentence joined with a semicolon becomes separate
+        sentences while the three-sentence bound allows it.
+        """
+        decision, requirements = value["decision"], value["requirements"]
+        general = decision.get("general")
+        if decision.get("status") != "ANSWERED" or not isinstance(general, list) or not isinstance(facts, list):
+            return
+        by_id = {r["id"]: r for r in requirements if isinstance(r.get("id"), str)}
+        if len(by_id) != len(requirements):
+            return  # Duplicate IDs are rejected by the ordinary contract.
+        fact_ids = {rid for f in facts if isinstance(f, dict) and isinstance(f.get("requirement_ids"), list)
+                    for rid in f["requirement_ids"] if isinstance(rid, str)}
+        for item in general:
+            if not isinstance(item, dict) or not isinstance(item.get("requirement_ids"), list):
+                return
+            rebound = []
+            for rid in item["requirement_ids"]:
+                req = by_id.get(rid) if isinstance(rid, str) else None
+                if req is not None and req.get("support") == "SUPPORTED" and rid in fact_ids:
+                    companion = rid + "-general"
+                    if companion not in by_id:
+                        by_id[companion] = {"id": companion, "request": req["request"], "scope": req["scope"],
+                                            "support": "UNSUPPORTED", "anchor_ids": [], "question_span": question}
+                        requirements.append(by_id[companion])
+                    rid = companion
+                if rid not in rebound:
+                    rebound.append(rid)
+            item["requirement_ids"] = rebound
+        # An optional elaboration must not sink a fully cited answer: drop it when it breaks the
+        # uncited-sentence rules (fabricated quotation, unframed inner state, glued sentences).
+        kept = []
+        for item in general:
+            only_companions = all(rid.endswith("-general") and rid[:-8] in fact_ids for rid in item["requirement_ids"])
+            if only_companions:
+                try:
+                    for part in _contract._sentences(item.get("text")):
+                        _contract._general_sentence(part)
+                except _contract.OutputValidationError:
+                    continue
+            kept.append(item)
+        used = {rid for item in kept for rid in item["requirement_ids"]}
+        requirements[:] = [r for r in requirements
+                           if not (r["id"].endswith("-general") and r["id"][:-8] in fact_ids and r["id"] not in used)]
+        general = kept
+        output, room = [], 3 - len(facts) - len(general)
+        for item in general:
+            text = item.get("text")
+            parts = [p.strip() for p in text.split(";")] if isinstance(text, str) else []
+            if len(parts) == 2 and all(parts) and room >= 1 and not re.search(r"[.!?。！？]", parts[0]):
+                room -= 1
+                output.append({**item, "text": parts[0] + "."})
+                output.append({**item, "requirement_ids": list(item["requirement_ids"]), "text": parts[1]})
+            else:
+                output.append(item)
+        decision["general"] = output
 
     @staticmethod
     def _bind_dates(fact, requirements, matches, number_pattern):
