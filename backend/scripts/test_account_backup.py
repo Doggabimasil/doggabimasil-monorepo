@@ -14,7 +14,9 @@ class BackupTest(unittest.TestCase):
             root = pathlib.Path(temp)
             source = root / "live.db"
             with closing(sqlite3.connect(source)) as db, db:
-                for migration in sorted((pathlib.Path(__file__).parents[1] / "src/main/resources/db/migration").glob("V*.sql")):
+                migrations = pathlib.Path(__file__).parents[1] / "src/main/resources/db/migration"
+                # Apply the fixtures in Flyway version order (V2 before V10).
+                for migration in sorted(migrations.glob("V*.sql"), key=lambda path: int(path.name.split("__", 1)[0][1:])):
                     db.executescript(migration.read_text(encoding="utf-8"))
                 db.execute("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at) VALUES ('a','A','email','v1','now'),('b','B','email','v1','now')")
             now = dt.datetime(2026,11,6,tzinfo=dt.timezone.utc)
