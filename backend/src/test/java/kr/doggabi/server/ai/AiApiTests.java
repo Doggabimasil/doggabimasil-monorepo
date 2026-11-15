@@ -134,6 +134,27 @@ class AiApiTests {
         while(gateway.calls.get()<number && System.nanoTime()<end)Thread.sleep(5);
         assertThat(gateway.calls.get()).isEqualTo(number);
     }
+    @Test void memberBalanceUsesOnlyTheirCurrentKoreanDay() throws Exception {
+        repo.member("alice");
+        repo.reserve("alice", "2026-11-03");
+
+        mvc.perform(get("/api/v1/ai/questions/balance")
+                .header("Authorization", "Bearer test-alice-auth"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit() - 1));
+        mvc.perform(get("/api/v1/ai/questions/balance")
+                .header("Authorization", "Bearer test-bob-auth"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit()));
+        mvc.perform(get("/api/v1/ai/questions/balance")).andExpect(status().isUnauthorized());
+
+        clock.advance(Duration.ofHours(15));
+        mvc.perform(get("/api/v1/ai/questions/balance")
+                .header("Authorization", "Bearer test-alice-auth"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit()));
+    }
+
     @Test void syntheticAiCredentialCannotAuthorizeMemberOrVoiceEndpoints() throws Exception {
         mvc.perform(get("/api/v1/members/me")
                 .header("Authorization", "Bearer synthetic-demo-token-not-a-real-secret"))
