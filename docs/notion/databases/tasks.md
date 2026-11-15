@@ -6616,7 +6616,8 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "우선순위": "높음",
   "상태": "할 일",
   "작업명": "\\[AI 대화\\] 실제 RAG 답변 지연 및 근거 품질 검증",
-  "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e"
+  "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]"
 }
 ```
 
@@ -6624,7 +6625,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 사용자 결과와 선행 조건
 
-모의 응답으로 확인한 질문 흐름을 실제 Gemini 연결과 실제 로그인으로 검증한다. 기존 기록의 Gemini 응답 19\~30초는 앱 제한 15초를 넘겼다.
+모의 응답으로 확인한 질문 흐름을 실제 연결과 실제 로그인으로 검증한다. 기존 기록의 Gemini 응답 19\~30초는 앱 제한 15초를 넘겼다.
 
 ## 인수 기준
 
@@ -8410,6 +8411,12 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ## 공통 하단 탭 반영
 
 지도와 도감의 개별 바를 홈 하단의 공통 바 하나로 통합했다. 도감·지도·마이페이지를 순서대로 배치하고 선택 탭을 강조한다. 탭 인덱스로 같은 홈의 본문만 바꾸며 도감 상세·계정 관리는 별도 화면으로 연다. 디버그 빌드와 lint 통과. 에뮬레이터에서 세 탭의 화면·선택 표시, 마이페이지 로그인 안내 닫기, 지도 복귀를 확인했다. 전환 후 Android 화면 스택에 HomeActivity 한 개만 있는 것을 확인했다. [PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133) · 커밋 ed85fe3. PR 머지와 실기기 검증은 남아 있다.
+
+---
+
+## 실제 화면
+
+<image source="notion-file-block://4181e85e-e44d-808f-81b9-f0c2e34eb459/50e5f31d-3663-475b-af3b-638835a50727?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
 
 ---
 
