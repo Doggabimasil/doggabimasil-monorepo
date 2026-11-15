@@ -1,6 +1,7 @@
 """Question coverage, evidence isolation and bounded context using synthetic content."""
 import importlib
 import json
+import re
 from pathlib import Path
 import types
 import unittest
@@ -131,6 +132,41 @@ class GroundedPipelineTests(unittest.TestCase):
         result = self.engine()._validate(value, self.matches(), 'q')
         self.assertEqual(len(result['sentences'][0]['citations']), 1)
 
+    def test_general_elaboration_of_a_cited_requirement_stays_uncited(self):
+        value = self.candidate()
+        value['decision']['general'] = [{'requirement_ids': ['R1'], 'text': '나머지는 짐작하건대 그러하였을 것입니다.'}]
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['kind'] for s in result['sentences']], ['fact', 'general'])
+        self.assertEqual(result['sentences'][1]['citations'], [])
+        self.assertEqual(result['sentences'][1]['requirement_ids'], ['R1-general'])
+        self.assertEqual(len(result['sentences'][0]['citations']), 1)
+
+    def test_invalid_elaboration_is_dropped_but_required_general_still_fails(self):
+        value = self.candidate()
+        value['decision']['general'] = [{'requirement_ids': ['R1'], 'text': '그는 님을 그리워하였습니다.'}]
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['kind'] for s in result['sentences']], ['fact'])
+        self.assertEqual([r['id'] for r in result['requirements']], ['R1'])
+        required = {'requirements': [{'id': 'R1', 'request': '합성 질문', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}], 'decision': {'status': 'ANSWERED', 'facts': [],
+            'general': [{'requirement_ids': ['R1'], 'text': '그는 님을 그리워하였습니다.'}]}}
+        with self.assertRaises(ValueError):
+            self.engine()._validate(required, self.matches(), 'q')
+
+    def test_general_semicolon_becomes_two_sentences_within_the_bound(self):
+        value = {'requirements': [{'id': 'R1', 'request': '합성 질문', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '정확히 알지 못하오; 다만 예부터 그러하였다 하오.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']],
+                         ['정확히 알지 못하오.', '다만 예부터 그러하였다 하오.'])
+        full = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+            {'requirement_ids': ['R1'], 'text': '하나이오.'}, {'requirement_ids': ['R1'], 'text': '둘이오.'},
+            {'requirement_ids': ['R1'], 'text': '셋이오; 넷이오.'}]}}
+        kept = self.engine()._validate(full, self.matches(), 'q')  # no room: never a fourth sentence
+        self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오; 넷이오.'])
+
     def test_unavailable_question_cannot_be_labelled_answered(self):
         value = self.candidate(); value['requirements'].append({'id': 'R2', 'request': '미확인',
             'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []})
@@ -148,6 +184,23 @@ class GroundedPipelineTests(unittest.TestCase):
             result = engine._retrieve(None, 'JEONGNEUNG', '현재 질문', self.settings.index_path)
         self.assertEqual(search.call_args.args[2], '현재 질문 앞 질문')
         self.assertEqual(result['question'], '현재 질문')
+
+    def test_child_wording_adds_formal_search_terms_only(self):
+        engine = self.engine()
+        cases = (('집이 왜 북쪽을 봐요?', '북향'), ('저 빨간 문은 뭐예요?', '홍살문'),
+                 ('무덤은 왜 동그래요?', '봉분'), ('할아버지는 왜 스님이에요?', '출가'),
+                 ('여기 옛날에 무서운 아저씨들 있었다던데 진짜예요?', '기관'))
+        for question, term in cases:
+            with self.subTest(question=question), patch.object(
+                    self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
+                result = engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
+            query = search.call_args.args[2]
+            self.assertTrue(query.startswith(question))
+            self.assertIn(term, query)
+            self.assertEqual(result['question'], question)
+        for pattern, terms in self.module.SEARCH_TERMS:
+            # Terminology only: no years, no personal names.
+            self.assertIsNone(re.search(r'\d|신덕왕후|경종|한용운|태조|태종', terms), terms)
 
     def test_answer_stage_does_not_inherit_the_planning_deadline(self):
         engine = self.engine()
