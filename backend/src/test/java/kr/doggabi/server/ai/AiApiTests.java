@@ -575,6 +575,28 @@ class AiApiTests {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM report_review_events",Integer.class)).isZero();
     }
 
+    @Test void generalPersonaSentencesAreAnsweredWithoutSourcesOrSummaryButMixedWithCitedFacts() throws Exception {
+        var input=new RagGateway.Input(UUID.randomUUID().toString(),"JEONGNEUNG","demo-jeongneung-story","질문",List.of(),clock.instant().plusSeconds(15));
+        var cited=(tools.jackson.databind.node.ObjectNode)new FixtureRagGateway(mapper).execute(input).answer().deepCopy();
+        var only=cited.deepCopy();var sentences=only.putArray("sentences");
+        sentences.addObject().put("kind","general").put("text","제가 떠난 뒤의 일이라 전해 들은 바로만 말씀드리옵니다.");
+        gateway.answerOverride=only;var general=delivered("강남 정릉은 누구 무덤이야?");
+        assertThat(general.path("result").path("status").asString()).isEqualTo("ANSWERED");
+        assertThat(general.path("result").path("sources")).isEmpty();
+        assertThat(general.path("result").path("voiceEligible").asBoolean()).isTrue();
+        assertThat(general.path("result").path("summaryEligible").asBoolean()).isFalse();
+        clock.advance(Duration.ofSeconds(61));
+        var mixed=cited.deepCopy();((tools.jackson.databind.node.ArrayNode)mixed.path("sentences"))
+                .addObject().put("kind","general").put("text","그 밖의 일은 짐작하건대 그러하였을 것이옵니다.");
+        gateway.answerOverride=mixed;var both=delivered("둘 다 알려줘");
+        assertThat(both.path("result").path("sources")).hasSize(1);
+        assertThat(both.path("result").path("summaryEligible").asBoolean()).isTrue();
+        clock.advance(Duration.ofSeconds(61));
+        var wrong=only.deepCopy();((tools.jackson.databind.node.ObjectNode)wrong.path("sentences").get(0)).putArray("evidence");
+        gateway.answerOverride=wrong;
+        assertThat(await(create(question("질문")).path("requestId").asString()).path("error").path("code").asString())
+                .isEqualTo("AI_SOURCE_VALIDATION_FAILED");
+    }
     @Test void extractsNewestThreeDistinctFactsAndNeverAddsUnselectedFacts() throws Exception {
         for(int i=1;i<=4;i++) {
             if(i==3)clock.advance(Duration.ofSeconds(61));

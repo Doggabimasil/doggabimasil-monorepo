@@ -170,7 +170,24 @@ def _split_items(items, keys):
     return output, extra
 
 
-def validate_output(value, matches, question):
+GENERAL_QUOTE = re.compile(r"[“”\"「」『』][^“”\"「」『』]{2,}[“”\"「」『』]\s*(?:라고|하고|라며|라 하)")
+INNER_TOPIC = re.compile(r"속마음|속으로|심정|마음속|용서|원망|원한|그리워|슬퍼|기뻐|느꼈|생각했")
+CONJECTURE = re.compile(r"짐작|헤아려|헤아리|헤아릴|아마|생각하건대|생각건대|일 것|였을 것|했을 것|않았을까|싶사옵|싶소|싶습니다|모르겠"
+                        r"|(?:알|단정할|확인할|말할|헤아릴)\s*수\s*(?:는|가|도)?\s*없|알지 못|확인하지 못|단정하기 어렵|단정하지 않"
+                        r"|기록에 남은 (?:말|바)|기록이 없|남아 있지 않|어렵사옵|어렵소|어렵습니다")
+
+
+def _general_sentence(text):
+    """A persona sentence without reviewed evidence: no fabricated quotes, inner states only as conjecture."""
+    text = _sentence(text)
+    if GENERAL_QUOTE.search(text):
+        raise OutputValidationError("General sentence must not quote fabricated speech")
+    if INNER_TOPIC.search(text) and not CONJECTURE.search(text):
+        raise OutputValidationError("Inner states without evidence must be framed as conjecture")
+    return text
+
+
+def validate_output(value, matches, question, *, allow_general=False):
     if not isinstance(question, str) or not question.strip():
         raise OutputValidationError("Expected a nonempty original question")
     _object(value, ("requirements", "decision"))
@@ -215,10 +232,15 @@ def validate_output(value, matches, question):
     status = decision.get("status")
     if not isinstance(status, str):
         raise OutputValidationError("Invalid result state")
-    if status == "ANSWERED":
+    if status == "ANSWERED" and allow_general:
+        # Open-answer mode: supported parts are cited facts, the rest are persona general sentences.
+        _object(decision, ("status", "facts", "general"))
+    elif status == "ANSWERED":
         _object(decision, ("status", "facts"))
         if not supported or unavailable:
             raise OutputValidationError("ANSWERED must directly cover every requirement")
+    elif status == "PARTIAL" and allow_general:
+        raise OutputValidationError("Open-answer mode answers unsupported parts as general sentences")
     elif status == "PARTIAL":
         _object(decision, ("status", "facts", "limitations"))
         if not supported or not unavailable:
@@ -233,14 +255,16 @@ def validate_output(value, matches, question):
     if reason is None:
         reason = "OUT_OF_SCOPE" if any(reqs[rid]["scope"] == "OUT_OF_SCOPE" for rid in unavailable) else "MISSING_FACTS"
     facts, split_facts = _split_items(decision.get("facts", []), ("text", "requirement_ids", "citations"))
+    general, split_general = _split_items(decision.get("general", []), ("text", "requirement_ids"))
     limitations = decision.get("limitations", [])
     split_limits = 0
     if status not in RENDERED_LIMITATION_STATUSES:
         limitations, split_limits = _split_items(limitations, ("text", "requirement_ids"))
     if (not isinstance(limitations, list)
-            or not 1 <= len(facts) + len(limitations) <= 3
-            or (status in ("ANSWERED", "PARTIAL") and not facts)
-            or (status != "ANSWERED" and not limitations)):
+            or not 1 <= len(facts) + len(general) + len(limitations) <= 3
+            or (status == "ANSWERED" and not (facts or general))
+            or (status == "PARTIAL" and not facts)
+            or (status != "ANSWERED" and (general or not limitations))):
         raise OutputValidationError("Expected at most three appropriately typed sentences")
     result_sentences, refs, covered_facts, covered_limits, cited_anchors = [], {}, set(), set(), {}
     corrected_chunks = []
@@ -286,6 +310,13 @@ def validate_output(value, matches, question):
         if any(not (seen & set(reqs[rid]["anchor_ids"])) for rid in ids):
             raise OutputValidationError("Fact has no direct evidence for a referenced requirement")
         result_sentences.append({"kind": "fact", "text": text, "requirement_ids": sorted(ids), "citations": citations})
+    covered_general = set()
+    for item in general:
+        ids = _ids(item["requirement_ids"], unavailable)
+        covered_general |= ids
+        result_sentences.append({"kind": "general", "text": _general_sentence(item["text"]),
+                                 "requirement_ids": sorted(ids), "citations": []})
+    covered_limits |= covered_general
     for limitation in limitations:
         _object(limitation, ("text", "requirement_ids"))
         ids = _ids(limitation["requirement_ids"], unavailable)
@@ -315,7 +346,8 @@ def validate_output(value, matches, question):
                            "plain_style_fact_sentences": sum(
                                bool(re.search(r"(?<!니)다[.!?]?$", s["text"])) for s in result_sentences
                                if s["kind"] == "fact"),
-                           "generated_items_split_into_sentences": split_facts + split_limits,
+                           "generated_items_split_into_sentences": split_facts + split_general + split_limits,
+                           "general_sentences": len(general),
                            "limitation_render_version": "reviewed-scope-v3-persona",
                            "question_span_coverage_valid": True, "semantic_entailment": "pending_independent_review",
                            "question_requirement_semantics": "pending_independent_review"}}
