@@ -4,7 +4,7 @@
 
 ## 설치와 실제 연결
 
-현재 `main`의 `ai/`를 Python 3.11 이상 가상환경에 설치하거나 전달된 0.2.0 wheel을 설치한다. 설치 방법은 [런타임 README](../../ai/README.md)와 [연결 계약](../../ai/INTEGRATION.md)을 따른다. 서버의 `AI_RAG_PYTHON`은 그 가상환경을, `AI_RAG_WORKER`는 고정 `worker_entry.py`를 가리킨다. 앱은 Python이 아니라 기존 Spring HTTP API를 호출한다.
+현재 `main`의 `ai/`를 Python 3.11 이상 가상환경에 설치하거나 전달된 0.2.0 wheel을 설치한다. 설치 방법은 [런타임 README](../../ai/README.md)와 [연결 계약](../../ai/INTEGRATION.md)을 따른다. 운영 서버 절차는 [운영 설치 킷](../../ai/deploy/README.md)의 `install_runtime.sh`(설치·콘텐츠 해시 검증·사이트 맵) → `check_runtime.py`(서버 시작 전 사전 점검) → `seed_stories.py`(이야기 행 1회 등록) 순서다. 서버의 `AI_RAG_PYTHON`은 그 가상환경의 `bin/python` 경로 그대로, `AI_RAG_WORKER`는 고정 `worker_entry.py`를 가리킨다. 앱은 Python이 아니라 기존 Spring HTTP API를 호출한다.
 
 | 설정 | 인수 기준 |
 |---|---|
@@ -19,7 +19,23 @@
 
 `AI_RAG_SITES` 파일은 `{"JEONGNEUNG":"/srv/content/jeongneung","UIREUNG":"/srv/content/uireung","SIMWOOJANG":"/srv/content/simwoojang"}` 형태다. 예시 경로는 서버의 실제 추출 위치로 바꾼다. 단일 장소 설정을 쓸 때는 `RAG_*_PATH` 4개·장소/이야기/버전과 같은 `AI_CONTENT_MANIFEST`를 명시한다. 기존 실행 도구가 문맥 플래그를 false로 두는 경우 단일 질문은 호환되며 후속 대화는 별도 활성화가 필요하다. 앱 payload의 `recentTurns`는 서버가 소유권을 확인할 앞 답변 ID이며 클라이언트 질문/답변 원문을 보내는 필드로 바꾸지 않는다.
 
-실제 DB에는 아래 이야기와 장소의 관계가 있어야 한다. 운영 행이나 인증·현장 설정을 합성 테스트 값으로 대체하지 않는다. 공급자 키·Firebase 토큰·HMAC 비밀값을 문서·앱·로그에 넣지 않는다.
+실제 DB에는 아래 이야기와 장소의 관계가 있어야 한다. 운영 DB의 Flyway 시드에는 `stories` 행이 없으므로 서버 시작 전에 `seed_stories.py`로 첫 출시 3행을 등록한다. 운영 행이나 인증·현장 설정을 합성 테스트 값으로 대체하지 않는다. 공급자 키·Firebase 토큰·HMAC 비밀값을 문서·앱·로그에 넣지 않는다.
+
+### 운영 동일 구성 격리 검증 (2026-11-15)
+
+기본 Spring 프로필(ai-demo·ai-integration 없음)·승인 77문서·설치 wheel 0.2.0·실제 Firebase 검증기·OpenAI 생성/임베딩/음성·명시적 presence 설정으로 loopback 서버를 띄워 확인했다. 공개 서버·실기기 GPS·스토어 배포는 아니다.
+
+| 항목 | 결과 |
+|---|---|
+| 사전 점검 | `check_runtime.py` PASS. venv Python을 realpath로 지정한 경우 import 실패를 잡아냄(그 설정에서는 모든 질문이 1초 내 `AI_PROVIDER_FAILED`) |
+| HTTP 질문 9건(3곳 × 근거 2·자료 밖 1, 실제 Firebase 회원·익명 각각) | 근거 6/6 `ANSWERED`·출처 1~2건, 자료 밖 3/3 `INSUFFICIENT_EVIDENCE`. 글자 준비 2.5~8.3초. 첫 질문 1건은 15초 초과(`TIMED_OUT`, 미차감) |
+| 현장·인증 거절 | 허용 지점 밖 `AI_NOT_ON_SITE`(403), 측정 120초 전·정확도 120m `AI_PRESENCE_UNVERIFIED`(403), 없는 이야기 400, 잘못된 토큰 401 |
+| 후속 문맥 | 1인칭 답변 뒤 “그분은 언제…”는 `NEEDS_CLARIFICATION`(설계대로 모호 지칭 명확화, 미차감) |
+| 인물 음성 | `/voice/speech` 200·WAV 389KB·2.9초, 같은 문장 재요청 0.3초(캐시) |
+| 설치본 100회·동시 3 | 상태 일치 99/100, 시간 초과 1건(OpenAI 답변 단계 15초), 성공 p95 4.22초, 6초 내 99건. 고정 핵심 25문항은 24/25 상태 일치 |
+| 앱(Android 15 에뮬레이터, 디버그 빌드, 이메일 로그인 회원, 합성 현장값) | 질문 전송 후 근거 답변·출처 표시 약 4.4~5.6초, 자료 밖 질문 보류 표시 5.2초 |
+
+설치본 100회의 사실 적합성은 2026-11-12 에이전트 원문 대조(18/20·5/5) 이후 재검수하지 않았고, 이번 실행은 상태·출처 ID·지연만 본 것이다. 앱 답변 음성 버튼 재생과 실기기 GPS는 이번에 확인하지 않았다.
 
 ## 콘텐츠와 버전
 
