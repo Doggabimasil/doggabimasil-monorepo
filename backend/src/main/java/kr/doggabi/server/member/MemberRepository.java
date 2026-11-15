@@ -26,6 +26,22 @@ public class MemberRepository {
 		this.jdbc = jdbc;
 	}
 
+	Optional<MemberProfileController.Profile> profile(String uid) {
+		return jdbc.query("SELECT nickname, profile_image FROM users WHERE uid = ? AND status = 'active'", (rs, row) -> {
+			byte[] bytes = rs.getBytes("profile_image");
+			return new MemberProfileController.Profile(rs.getString("nickname"),
+					bytes == null ? null : java.util.Base64.getEncoder().encodeToString(bytes));
+		}, uid).stream().findFirst();
+	}
+
+	boolean updateProfile(String uid, String nickname, byte[] image) {
+		return jdbc.update("""
+				UPDATE users SET nickname = ?, profile_image = ?
+				WHERE uid = ? AND status = 'active'
+				AND NOT EXISTS (SELECT 1 FROM account_deletions WHERE uid = ?)
+				""", nickname, image, uid, uid) == 1;
+	}
+
 	public boolean hasDeletionRequest(String uid) {
  return jdbc.queryForObject("SELECT COUNT(*) FROM account_deletions WHERE uid = ?",Integer.class,uid)>0;
  }
