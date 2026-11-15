@@ -14,6 +14,33 @@ import kr.doggabi.masil.map.MapSelection;
 import static org.junit.Assert.*;
 
 public class SiteDataTest {
+    @Test public void decomposedKoreanInputFindsTheSameSiteWithoutChangingInput() throws Exception {
+        List<Site> sites = SiteResponse.parse(fixture(), true).items;
+        MapSelection selection = new MapSelection();
+        for (Site site : sites) {
+            String typed = java.text.Normalizer.normalize(site.name, java.text.Normalizer.Form.NFD);
+            selection.query = typed;
+            assertEquals(site.siteId, selection.filter(sites).get(0).siteId);
+            assertEquals(typed, selection.query); // Do not rewrite the IME's composing buffer.
+        }
+        selection.query = "없는유적지";
+        assertTrue(selection.filter(sites).isEmpty());
+    }
+    @Test public void directionsUseSelectedDestinationAndDoNotRouteToProvisionalCoordinates() throws Exception {
+        for (Site site : SiteResponse.parse(fixture(), true).items) {
+            String address = "서울 " + site.name + " & 입구";
+            String uri = kr.doggabi.masil.map.SiteDirections.appUri(site, address, "kr.doggabi.masil");
+            assertTrue(uri.startsWith("nmap://search?query="));
+            assertFalse(uri.contains("dlat="));
+            assertTrue(uri.contains("%26"));
+            assertTrue(uri.endsWith("&appname=kr.doggabi.masil"));
+            assertFalse(kr.doggabi.masil.map.SiteDirections.webUri(address).contains(" "));
+        }
+        Site verified = SiteResponse.parse(fixture().replace("PROVISIONAL", "VERIFIED"), false).items.get(0);
+        String route = kr.doggabi.masil.map.SiteDirections.appUri(verified, "", "kr.doggabi.masil");
+        assertTrue(route.startsWith("nmap://route/public?dlat=" + verified.lat + "&dlng=" + verified.lng));
+        assertFalse(route.contains("slat=")); // Never invent a departure location.
+    }
     @Test public void changeCancelKeepsOriginalSelectionAndConfirmChangesOnce() throws Exception {
         List<Site> sites = SiteResponse.parse(fixture(), true).items;
         MapSelection selection = new MapSelection();

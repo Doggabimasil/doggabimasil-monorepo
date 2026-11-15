@@ -9,6 +9,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -120,6 +121,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) NarrationPlaybackService.refresh(this);
             });
+
+    public static final int TAB_COLLECTION = 0;
+    public static final int TAB_MAP = 1;
+    public static final int TAB_ACCOUNT = 2;
+    private static final String TAB_STATE = "home.selectedTab";
+    private int homeTab = TAB_MAP;
+    private boolean restoreMiniPlayer;
+    private final OnBackPressedCallback returnToMapOnBack = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
+    };
 
     private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
         @Override
@@ -249,6 +260,82 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(model.mode);
         if (model.mode == Mode.QUESTION) voiceQuestion.open(model.myQuestion != null);
         model.attach(this);
+        findViewById(R.id.collectionTab).setOnClickListener(v -> selectHomeTab(TAB_COLLECTION));
+        findViewById(R.id.mapTab).setOnClickListener(v -> selectHomeTab(TAB_MAP));
+        findViewById(R.id.accountTab).setOnClickListener(v -> selectHomeTab(TAB_ACCOUNT));
+        getOnBackPressedDispatcher().addCallback(this, returnToMapOnBack);
+        restoreMiniPlayer = savedInstanceState != null && savedInstanceState.getBoolean("home.restoreMini");
+        showHomeTab(savedInstanceState == null ? TAB_MAP : savedInstanceState.getInt(TAB_STATE, TAB_MAP));
+    }
+
+    public void selectHomeTab(int index) {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        if (index == homeTab) {
+            if (index == TAB_MAP && getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
+                    instanceof HeritageMapFragment map) map.showMainMap();
+            return;
+        }
+        if (homeTab == TAB_MAP) {
+            if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
+                    instanceof HeritageMapFragment map) map.clearTransientMapState();
+            cancelLocationStart();
+            restoreMiniPlayer = model.mode == Mode.MINI;
+            model.stopForMap();
+            hideKeyboard();
+            setMode(Mode.HIDDEN);
+        }
+        showHomeTab(index);
+        model.setForeground(index == TAB_MAP);
+        if (index == TAB_MAP && restoreMiniPlayer) {
+            restoreMiniPlayer = false;
+            onPlaceDetailClosed();
+        }
+    }
+
+    private void showHomeTab(int index) {
+        homeTab = index;
+        boolean mapSelected = index == TAB_MAP;
+        var fragments = getSupportFragmentManager();
+        var transaction = fragments.beginTransaction().setReorderingAllowed(true);
+        var map = fragments.findFragmentById(R.id.homeMapHost);
+        if (mapSelected) transaction.show(map);
+        else transaction.hide(map);
+        transaction.setMaxLifecycle(map, mapSelected ? androidx.lifecycle.Lifecycle.State.RESUMED
+                : androidx.lifecycle.Lifecycle.State.STARTED);
+
+        for (int tab : new int[]{TAB_COLLECTION, TAB_ACCOUNT}) {
+            String tag = "home.tab." + tab;
+            var fragment = fragments.findFragmentByTag(tag);
+            if (tab == index) {
+                if (fragment == null) {
+                    fragment = tab == TAB_COLLECTION ? new kr.doggabi.masil.collection.CollectionFragment()
+                            : new kr.doggabi.masil.auth.MyPageFragment();
+                    transaction.add(R.id.homeTabBody, fragment, tag);
+                }
+                transaction.show(fragment).setMaxLifecycle(fragment, androidx.lifecycle.Lifecycle.State.RESUMED);
+            } else if (fragment != null) {
+                transaction.hide(fragment).setMaxLifecycle(fragment, androidx.lifecycle.Lifecycle.State.STARTED);
+            }
+        }
+        findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
+        findViewById(R.id.homeTabBody).setVisibility(mapSelected ? View.GONE : View.VISIBLE);
+        returnToMapOnBack.setEnabled(!mapSelected);
+        transaction.commitNow();
+        if (!mapSelected) updateFireTabGeometry(false);
+        int[] tabIds = {R.id.collectionTab, R.id.mapTab, R.id.accountTab};
+        for (int tab = 0; tab < tabIds.length; tab++) {
+            ViewGroup item = findViewById(tabIds[tab]);
+            boolean selected = tab == index;
+            item.setSelected(selected);
+            if (tab == TAB_MAP) {
+                findViewById(R.id.fireGlow).setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+                continue;
+            }
+            item.getChildAt(0).setAlpha(selected ? 1f : .65f);
+            TextView label = (TextView) item.getChildAt(1);
+            label.setTextColor(getColor(selected ? R.color.accent_dokkaebi : R.color.text_muted));
+            label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
     }
 
     private void bindViews() {
@@ -295,15 +382,23 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona));
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
+        boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
+        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang : R.string.voice_greeting);
+        // 심우장은 인물 초상 대신 장소 사진을 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
+        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.avatar_sindeok);
+        ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
+        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
         findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
         bindNowPlaying();
         findViewById(R.id.transcript_size_button).setOnClickListener(v -> {
             model.largeTranscript = !model.largeTranscript;
+            AudioSettings.setLargeTranscript(this, model.largeTranscript);
             showTranscriptSize();
         });
         showTranscriptSize();
@@ -324,7 +419,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
         ((TextView) findViewById(R.id.mini_title)).setText(title);
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona));
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "이", "가")));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
                 getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
             StringBuilder text = new StringBuilder();
@@ -350,11 +445,51 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 model.largeTranscript ? R.string.narration_smaller_text : R.string.narration_larger_text);
     }
 
+    public void updateFireTabGeometry(boolean docked) {
+        if (homeTab != TAB_MAP && docked) return;
+        View fire = findViewById(R.id.mapTab);
+        ViewGroup.LayoutParams params = fire.getLayoutParams();
+        int height = fireDp(docked ? 66 : 111);
+        if (params.height != height) {
+            params.height = height;
+            fire.setLayoutParams(params);
+        }
+        setFireGeometry(R.id.fireGlow, 108, docked ? -21 : 0);
+        setFireGeometry(R.id.fireRing, docked ? 44 : 60, docked ? 0 : 24);
+        setFireGeometry(R.id.fireIcon, docked ? 24 : 30, docked ? 10 : 39);
+        TextView label = findViewById(R.id.fireLabel);
+        ViewGroup.MarginLayoutParams labelParams = (ViewGroup.MarginLayoutParams) label.getLayoutParams();
+        int top = fireDp(docked ? 48 : 94);
+        if (labelParams.topMargin != top) {
+            labelParams.topMargin = top;
+            label.setLayoutParams(labelParams);
+        }
+        label.setTextColor(getColor(docked ? R.color.text_primary : R.color.text_muted));
+    }
+
+    private void setFireGeometry(int id, int sizeDp, int topDp) {
+        View view = findViewById(id);
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        int size = fireDp(sizeDp), top = fireDp(topDp);
+        if (params.width == size && params.height == size && params.topMargin == top) return;
+        params.width = size;
+        params.height = size;
+        params.topMargin = top;
+        view.setLayoutParams(params);
+    }
+
+    private int fireDp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void updateOverlayChrome() {
         if (model == null) return;
         boolean full = model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION;
         ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
                 full || imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
+        int tabVisibility = full || imeVisible ? View.INVISIBLE : View.VISIBLE;
+        findViewById(R.id.homeBottomNav).setVisibility(tabVisibility);
+        findViewById(R.id.mapTab).setVisibility(tabVisibility);
         findViewById(R.id.homeMapHost).setImportantForAccessibility(full
                 ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
@@ -370,7 +505,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onResume() {
         super.onResume();
-        model.setForeground(true);
+        model.audioSettings.reload();
+        model.largeTranscript = AudioSettings.largeTranscript(this);
+        showTranscriptSize();
+        boolean showCaptions = AudioSettings.captionsEnabled(this) || !model.audioSettings.get().narrationEnabled;
+        findViewById(R.id.transcript_scroll).setVisibility(showCaptions ? View.VISIBLE : View.GONE);
+        findViewById(R.id.transcript_size_button).setVisibility(showCaptions ? View.VISIBLE : View.GONE);
+        model.setForeground(homeTab == TAB_MAP);
     }
 
     @Override
@@ -383,6 +524,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onStop() {
         super.onStop();
+        // 화면 회전 같은 구성 변경은 같은 해설을 이어 가야 하므로 멈추지 않는다(ViewModel·플레이어는 그대로 유지).
+        if (isChangingConfigurations()) return;
         model.pausePlayback(); // 불러오는 중 예약된 재생도 취소해 백그라운드에서 시작되지 않게 한다.
     }
 
@@ -401,6 +544,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override protected void onSaveInstanceState(Bundle outState) {
         outState.putString("narration.mode", model.mode.name());
+        outState.putInt(TAB_STATE, homeTab);
+        outState.putBoolean("home.restoreMini", restoreMiniPlayer);
         super.onSaveInstanceState(outState);
     }
 
@@ -414,8 +559,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** Only the explicit start action on the place detail screen requests playback. */
     public void startNarration(StoryContent content) {
-        if (!story.siteId.equals(content.siteId) || !story.storyId.equals(content.storyId)) return;
+        if (content == null) return;
         locationPermission.run(() -> {
+            // 다른 장소의 해설을 시작하면 그 장소 이야기로 바꾼 뒤(이전 해설·배경음·대화 정리) 재생한다.
+            model.selectStory(content);
             // 주제별 해설을 듣던 중이면 기본 해설로 바꿔 재생한다.
             PresenceGate.Verdict verdict = model.playBasic();
             if (verdict != PresenceGate.Verdict.ON_SITE) {
@@ -557,10 +704,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
     /**
      * 해설 대본 아래에 현재 이야기의 추천 질문을 보여 준다. 누르면 질문 화면을 열고 입력창에 같은 문구만 넣는다.
-     * 추천 질문이 없는 이야기(의릉·심우장 등)는 영역을 숨긴다.
+     * 추천 질문이 없는 이야기(의릉 등)는 영역을 숨기고, 장소가 바뀌면 onStoryChanged에서 다시 그린다.
      */
+    private static final int NARRATION_SUGGESTION_LIMIT = 4;
+
     private void renderNarrationSuggestions() {
-        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items = model.getSuggestions().items;
+        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> all = model.getSuggestions().items;
+        // 해설 아래에는 앞의 몇 개만 둔다. 나머지는 질문 화면의 가로 추천 질문 줄에서 고를 수 있다.
+        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items =
+                all.subList(0, Math.min(all.size(), NARRATION_SUGGESTION_LIMIT));
         android.widget.LinearLayout list = findViewById(R.id.narration_suggestions);
         list.removeAllViews();
         int visibility = items.isEmpty() ? View.GONE : View.VISIBLE;
@@ -923,6 +1075,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override public void onConversationCleared() {
         clearConversationViews();
         Toast.makeText(this, R.string.chat_session_expired, Toast.LENGTH_LONG).show();
+    }
+
+    /** 다른 장소 이야기로 바뀌면 인물·사진·인사말·추천 질문을 새로 그리고 이전 장소의 대화 화면을 비운다. */
+    @Override public void onStoryChanged() {
+        story = model.story;
+        bindStory();
+        voiceQuestion.setSuggestions(model.getSuggestions().items);
+        renderNarrationSuggestions(); // 해설 아래 추천 질문도 바뀐 장소의 질문으로 다시 그린다.
+        clearConversationViews();
     }
 
     @Override public void onIdentityChanged() {

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-15",
+  "device": "Pixel_2 / Android API 35 emulator",
+  "tasks": [
+    ":app:testDebugUnitTest",
+    ":app:assembleDebug"
+  ],
+  "tests": 188,
+  "failures": 0,
+  "apkSha256": "7762d80815d1eb9b1f955f7911e91f8bcaf40d87c6ad6e787b60c0ec26e02c30",
+  "mockFixes": [
+    {
+      "site": "JEONGNEUNG",
+      "lat": 37.6031787178508,
+      "lng": 127.0056565434175,
+      "display": "약 111 m · 직선거리, 공식 안내 지도 기준"
+    },
+    {
+      "site": "UIREUNG",
+      "lat": 37.60457963161903,
+      "lng": 127.05702513975632,
+      "display": "약 111 m · 직선거리, 공식 안내 지도 기준"
+    }
+  ]
+}

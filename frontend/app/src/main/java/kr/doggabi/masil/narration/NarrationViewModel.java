@@ -54,6 +54,8 @@ public class NarrationViewModel extends AndroidViewModel
     public interface Host extends NarrationPlayer.Listener, QuestionController.Listener {
         default void onConversationCleared() { }
         default void onIdentityChanged() { }
+        /** 다른 장소 이야기로 바뀌었을 때(인물·사진·추천 질문·인사말을 다시 그린다). */
+        default void onStoryChanged() { }
         void onVoiceChanged(boolean available, boolean speaking, VoiceNote note);
 
         /** 재생 대상이 기본 해설과 주제별 해설 사이에서 바뀌었을 때(제목·대본을 다시 그림). */
@@ -92,11 +94,13 @@ public class NarrationViewModel extends AndroidViewModel
     private FirebaseAuth firebaseAuth;
     private FirebaseAuth.AuthStateListener authListener;
     private String observedUid;
-    private final String questionSiteId, questionStoryId;
+    private String questionSiteId, questionStoryId;
+    /** 개발용 질문 서버 설정(있으면 장소를 바꿔도 질문 장소는 설정을 따른다). */
+    private final AiDevConfig devConfig;
     public final PresenceGate presenceGate;
     /** 주제별 해설 목록과 오디오 설정. */
     public final NarrationCatalog catalog;
-    public final kr.doggabi.masil.collection.ListeningBundle collectionBundle;
+    public kr.doggabi.masil.collection.ListeningBundle collectionBundle;
     public final AudioSettings audioSettings;
     /** 인증 방식과 질문 서버 주소가 구성되어 있는지. 실제 호출 성공과는 구분한다. */
     public final boolean usingServer;
@@ -136,13 +140,14 @@ public class NarrationViewModel extends AndroidViewModel
     /** 지금 플레이어에 올린 주제. null이면 기본 해설. */
     private NarrationTopic currentTopic;
     /** 기본 해설에 깔 배경음(없으면 null). 믹서에만 쓰고 재생 목록·완료 기록에는 넣지 않는다. */
-    private final NarrationTopic basicAmbience;
+    private NarrationTopic basicAmbience;
     /** 주제를 고른 뒤 파일 준비가 끝나면 바로 재생한다(사용자가 카드를 눌러 요청한 경우만). */
     private final PendingPlay pendingPlay = new PendingPlay();
 
     public NarrationViewModel(@NonNull Application application) {
         super(application);
         AiDevConfig config = AiDevConfig.load(application);
+        devConfig = config;
         presenceGate = PresenceGate.forBuild(application, config);
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
@@ -207,6 +212,48 @@ public class NarrationViewModel extends AndroidViewModel
         notifyVoice();
     }
 
+    // --- 장소(이야기) 전환 ---
+
+    /**
+     * 다른 장소의 기본 이야기로 바꾼다(정릉 ↔ 심우장). 같은 이야기면 아무것도 하지 않는다.
+     * 재생 중인 해설·답변 음성·배경음을 멈추고, 대화·추천 질문·도감 묶음·질문 장소를 새 장소 것으로 바꾼다.
+     * 새 음원은 불러오기만 하고 재생은 호출한 쪽(기본 해설 시작·주제 카드)이 요청한다.
+     * @return 장소가 바뀌었으면 true
+     */
+    public boolean selectStory(StoryContent next) {
+        if (next == null || (next.siteId.equals(story.siteId) && next.storyId.equals(story.storyId))) return false;
+        voice.stop();
+        player.pause();
+        pendingPlay.cancel();
+        questions.close();
+        if (sessionExpiry != null) sessionExpiry.cancel();
+        conversation.clear();
+        myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
+        reports.reset();
+        story = next;
+        currentTopic = null;
+        returnSiteId = next.siteId;
+        suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(getApplication(), next.siteId, next.storyId);
+        collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(getApplication(), next.storyId);
+        basicAmbience = BasicAmbience.load(getApplication(), next.siteId, next.audioAsset);
+        if (devConfig == null) {
+            questionSiteId = next.siteId;
+            questionStoryId = next.storyId;
+        }
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        positionMs = 0;
+        durationMs = 0;
+        player.load(next.audioAsset, next.siteName + " · " + next.title);
+        if (host != null) {
+            host.onSendingChanged(false);
+            host.onStoryChanged();
+            host.onNarrationChanged();
+        }
+        notifyVoice();
+        publishTopic();
+        return true;
+    }
+
     // --- 주제별 해설 ---
 
     public NarrationTopic currentTopic() {
@@ -236,6 +283,8 @@ public class NarrationViewModel extends AndroidViewModel
         if (topic == null || !topic.hasAudio()) return null;
         PresenceGate.Verdict verdict = presenceGate.check();
         if (verdict != PresenceGate.Verdict.ON_SITE) return verdict;
+        // 다른 장소의 주제를 고르면 그 장소 이야기로 먼저 바꾼다(이전 장소 해설·배경음·대화 정리).
+        if (!topic.siteId.equals(story.siteId)) selectStory(StoryContent.forSite(topic.siteId));
         voice.stop();
         if (topic == currentTopic && player.getState() != NarrationPlayer.State.ERROR) {
             if (player.getState() == NarrationPlayer.State.LOADING) pendingPlay.request();
@@ -325,7 +374,9 @@ public class NarrationViewModel extends AndroidViewModel
         PresenceGate.Verdict verdict = presenceGate.check();
         if (verdict != PresenceGate.Verdict.ON_SITE) return verdict;
         voice.stop();
-        player.play();
+        // 방금 다른 장소로 바꿔 음원을 불러오는 중이면 준비가 끝나는 즉시 재생한다.
+        if (player.getState() == NarrationPlayer.State.LOADING) pendingPlay.request();
+        else player.play();
         return verdict;
     }
 

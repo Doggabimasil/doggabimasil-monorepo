@@ -117,6 +117,22 @@ final class VoiceQuestionUi {
             chip.setText(item.question);
             chip.setOnClickListener(v -> { if (!sending) host.askSuggested(item.id); });
         }
+        // 대화 중에도 다시 고를 수 있는 가로 칩 줄(전체 목록).
+        android.widget.LinearLayout bar = activity.findViewById(R.id.voice_suggestion_bar_items);
+        bar.removeAllViews();
+        int gap = Math.round(6 * activity.getResources().getDisplayMetrics().density);
+        for (kr.doggabi.masil.chat.SuggestedAnswers.Item item : items) {
+            TextView chip = new TextView(activity, null, 0, R.style.Yeon_Suggestion);
+            chip.setText(item.question);
+            chip.setSingleLine(true);
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(gap);
+            chip.setOnClickListener(v -> { if (!sending) host.askSuggested(item.id); });
+            bar.addView(chip, lp);
+        }
+        hasSuggestions = !items.isEmpty();
+        render();
     }
 
     /** 해설 화면의 추천 질문: 같은 문구를 입력창에 넣기만 하고 보내지 않는다. 사용자가 확인한 뒤 전송한다. */
@@ -236,8 +252,12 @@ final class VoiceQuestionUi {
         partial.setVisibility(View.GONE); render();
     }
     private void fail(int reason) { cancel(); if (opened) message(reason); }
+    private boolean hasSuggestions;
+
     private void render() {
-        welcome.setVisibility(!hasConversation && !listening && !awaiting && !textMode ? View.VISIBLE : View.GONE);
+        boolean welcomeShown = !hasConversation && !listening && !awaiting && !textMode;
+        welcome.setVisibility(welcomeShown ? View.VISIBLE : View.GONE);
+        activity.findViewById(R.id.voice_suggestion_bar).setVisibility(hasSuggestions && !welcomeShown && !listening ? View.VISIBLE : View.GONE);
         activity.findViewById(R.id.voice_intro_row).setVisibility(hasConversation || listening || awaiting || textMode ? View.VISIBLE : View.GONE);
         controls.setVisibility(textMode ? View.GONE : View.VISIBLE);
         inputBar.setVisibility(textMode ? View.VISIBLE : View.GONE);

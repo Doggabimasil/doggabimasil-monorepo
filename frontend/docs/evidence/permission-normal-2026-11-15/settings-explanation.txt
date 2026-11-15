@@ -1,0 +1,4 @@
+해설을 들으려면 위치 권한이 필요해요 | kr.doggabi.masil:id/dialogTitle
+기기 설정에서 정확한 위치 권한을 허용해 주세요. 돌아온 뒤 해설 시작하기를 다시 눌러 주세요. | kr.doggabi.masil:id/dialogBody
+설정으로 이동 | kr.doggabi.masil:id/dialogPositive
+나중에 | kr.doggabi.masil:id/dialogNegative

@@ -1,0 +1,14 @@
+[
+  {
+    "resource-id": "kr.doggabi.masil:id/detailChapter",
+    "text": "",
+    "enabled": "false",
+    "clickable": "true"
+  },
+  {
+    "resource-id": "kr.doggabi.masil:id/detailStart",
+    "text": "해설 시작하기",
+    "enabled": "false",
+    "clickable": "true"
+  }
+]

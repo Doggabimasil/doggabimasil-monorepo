@@ -3,8 +3,6 @@ package kr.doggabi.masil.auth;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,19 +15,24 @@ import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.firebase.auth.FirebaseUser;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.bookmark.BookmarkApi;
 import kr.doggabi.masil.bookmark.SavedSitesActivity;
-import kr.doggabi.masil.collection.CollectionActivity;
+import kr.doggabi.masil.collection.CollectionHttp;
+import androidx.fragment.app.FragmentActivity;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 
 final class MyPageView {
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
-    private final AccountSettingsActivity activity;
+    private final FragmentActivity activity;
     private final ActivityAccountSettingsBinding binding;
 
-    MyPageView(AccountSettingsActivity activity, ActivityAccountSettingsBinding binding) {
+    MyPageView(FragmentActivity activity, ActivityAccountSettingsBinding binding) {
         this.activity = activity;
         this.binding = binding;
     }
@@ -64,52 +67,85 @@ final class MyPageView {
         }
     }
 
-    void member(MemberApi.Member member, Runnable manage) {
+    void member(MemberApi.Member member, FirebaseUser user, Runnable manage) {
         reset(false);
         LinearLayout profile = card(R.color.mypage_profile, 14);
         append(profile, heading(activity.getString(R.string.mypage_greeting, member.nickname), 17), 0);
-        append(profile, label(activity.getString(R.string.mypage_profile_label), 11, R.color.mypage_caption), 3);
+        if (member.meetingDays > 0) {
+            append(profile, label(activity.getString(R.string.mypage_meeting_days, member.meetingDays),
+                    11, R.color.mypage_caption), 0);
+        }
 
         LinearLayout quota = card(R.color.mypage_card, 16);
         append(quota, heading(activity.getString(R.string.mypage_quota), 15), 0);
-        TextView balance = heading(activity.getString(R.string.mypage_quota_unavailable), 22);
+        TextView balance = heading(activity.getString(R.string.mypage_quota_loading), 22);
         balance.setTextColor(activity.getColor(R.color.accent_dokkaebi));
         append(quota, balance, 8);
+        loadFreeQuestions(user, balance);
         append(quota, label(activity.getString(R.string.mypage_pass_caption), 11, R.color.mypage_caption), 8);
+        append(quota, label(activity.getString(R.string.mypage_pass_balance), 13, R.color.text_primary), 8);
         append(quota, primary(R.string.mypage_pass, R.color.accent_dokkaebi, () -> pending(R.string.mypage_pass)), 8);
 
-        LinearLayout saved = card(R.color.mypage_card, 0);
-        row(saved, R.string.bookmark_title, R.string.bookmark_subtitle, R.color.text_primary,
+        LinearLayout saved = card(R.color.mypage_card, 10);
+        TextView savedCount = label(activity.getString(R.string.mypage_saved_loading), 11, R.color.mypage_caption);
+        row(saved, R.string.bookmark_title, savedCount, R.color.text_primary, 48,
                 () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));
-        row(saved, R.string.mypage_collection, R.string.mypage_collection_caption, R.color.text_primary,
-                () -> activity.startActivity(CollectionActivity.intent(activity)));
+        BookmarkApi.list(user, result -> {
+            if (AuthSession.currentUser(activity) != user) return;
+            savedCount.setText(result.ok() ? activity.getString(R.string.mypage_saved_count, result.value.size())
+                    : activity.getString(R.string.mypage_saved_unavailable));
+        });
 
         append(binding.accountBody, label(activity.getString(R.string.mypage_settings), 14, R.color.mypage_caption), 13);
-        LinearLayout settings = card(R.color.mypage_card, 8);
-        row(settings, R.string.mypage_location, R.string.mypage_location_caption, R.color.text_primary, this::openAppSettings);
-        pendingRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
-        pendingRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
-        pendingRow(settings, R.string.mypage_storage, R.string.mypage_storage_caption);
-        row(settings, R.string.mypage_privacy, R.string.mypage_privacy_caption, R.color.text_primary, this::openAppSettings);
-        pendingRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
-        row(settings, R.string.mypage_about, R.string.mypage_about_caption, R.color.text_primary, this::openAbout);
+        LinearLayout settings = card(R.color.mypage_card, 10);
+        settingsRow(settings, R.string.mypage_location, R.string.mypage_location_caption);
+        settingsRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
+        settingsRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
+        settingsRow(settings, R.string.mypage_storage, R.string.mypage_storage_caption);
+        settingsRow(settings, R.string.mypage_privacy, R.string.mypage_privacy_caption);
+        settingsRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
+        settingsRow(settings, R.string.mypage_about, R.string.mypage_about_caption);
         row(settings, R.string.mypage_manage, R.string.mypage_manage_caption, R.color.text_primary, manage);
+    }
+
+    private void loadFreeQuestions(FirebaseUser user, TextView balance) {
+        if (!CollectionHttp.configured()) {
+            balance.setText(R.string.mypage_quota_unavailable);
+            return;
+        }
+        CollectionHttp.send(user, "GET", "/api/v1/ai/questions/balance", null, result -> {
+            if (AuthSession.currentUser(activity) != user) return;
+            if (result.success()) {
+                try {
+                    int remaining = new JSONObject(result.body).getInt("remainingFreeQuestions");
+                    if (remaining >= 0) {
+                        balance.setText(activity.getString(R.string.mypage_quota_remaining, remaining));
+                        return;
+                    }
+                } catch (JSONException ignored) {
+                    // An invalid response is treated as unavailable.
+                }
+            }
+            balance.setText(R.string.mypage_quota_unavailable);
+        });
     }
 
     TextView manage(MemberApi.Member member, String email, Runnable logout, Runnable delete) {
         reset(true);
+        binding.accountHeader.setPaddingRelative(0, 0, 0, 0);
         LinearLayout account = card(R.color.mypage_card, 8);
-        pendingRow(account, R.string.mypage_edit_profile, R.string.mypage_edit_profile_caption);
-        row(account, R.string.mypage_linked, R.string.mypage_linked_caption, R.color.text_primary, () ->
-                new MaterialAlertDialogBuilder(activity)
-                        .setTitle(R.string.mypage_linked)
-                        .setMessage(activity.getString(R.string.account_member_info,
+        row(account, R.string.mypage_edit_profile, label(activity.getString(R.string.mypage_edit_profile_caption),
+                11, R.color.mypage_caption), R.color.text_primary, 54, () ->
+                activity.startActivity(new Intent(activity, MemberProfileActivity.class)));
+        row(account, R.string.mypage_linked, label(activity.getString(R.string.mypage_linked_caption),
+                11, R.color.mypage_caption), R.color.text_primary, 54, () ->
+                MyPageSettingsActivity.openLinkedAccount(activity, activity.getString(R.string.account_member_info,
                                 activity.getString(AuthSession.PROVIDER_GOOGLE.equals(member.provider)
                                         ? R.string.mypage_google : R.string.mypage_email),
-                                email == null ? "" : email))
-                        .setPositiveButton(android.R.string.ok, null).show());
-        row(account, R.string.logout, 0, R.color.text_primary, logout);
-        return row(account, R.string.account_delete, R.string.mypage_delete_caption, R.color.mypage_destructive, delete);
+                                email == null ? "" : email)));
+        row(account, R.string.logout, null, R.color.text_primary, 54, logout);
+        return row(account, R.string.account_delete, label(activity.getString(R.string.mypage_delete_caption),
+                11, R.color.mypage_caption), R.color.mypage_destructive, 54, delete);
     }
 
     private void reset(boolean management) {
@@ -118,17 +154,25 @@ final class MyPageView {
         ((View) binding.accountBody.getParent()).scrollTo(0, 0);
         binding.accountHeader.setText(management ? R.string.mypage_manage : R.string.mypage_title);
         binding.accountHeader.setTextSize(management ? 21 : 26);
+        binding.accountHeader.setPaddingRelative(dp(16), 0, 0, 0);
     }
 
-    private void pendingRow(LinearLayout parent, @StringRes int title, @StringRes int subtitle) {
-        row(parent, title, subtitle, R.color.text_primary, () -> pending(title));
+    private void settingsRow(LinearLayout parent, @StringRes int title, @StringRes int subtitle) {
+        row(parent, title, subtitle, R.color.text_primary,
+                () -> MyPageSettingsActivity.open(activity, title));
     }
 
     private TextView row(LinearLayout parent, @StringRes int title, @StringRes int subtitle,
                          @ColorRes int color, Runnable action) {
+        TextView caption = subtitle == 0 ? null : label(activity.getString(subtitle), 11, R.color.mypage_caption);
+        return row(parent, title, caption, color, 60, action);
+    }
+
+    private TextView row(LinearLayout parent, @StringRes int title, TextView subtitle,
+                         @ColorRes int color, int height, Runnable action) {
         LinearLayout row = new LinearLayout(activity);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(54));
+        row.setMinimumHeight(dp(height));
         row.setPadding(0, dp(6), 0, dp(6));
         android.util.TypedValue selectable = new android.util.TypedValue();
         activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, selectable, true);
@@ -141,8 +185,8 @@ final class MyPageView {
         row.addView(column, new LinearLayout.LayoutParams(0, WRAP, 1));
         TextView name = label(activity.getString(title), 14, color);
         append(column, name, 0);
-        if (subtitle != 0) {
-            append(column, label(activity.getString(subtitle), 11, R.color.mypage_caption), 3);
+        if (subtitle != null) {
+            append(column, subtitle, 2);
         }
         TextView chevron = heading("›", 17);
         chevron.setTextColor(activity.getColor(R.color.mypage_caption));
@@ -196,23 +240,6 @@ final class MyPageView {
 
     private void pending(@StringRes int title) {
         new MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(R.string.mypage_pending)
-                .setPositiveButton(android.R.string.ok, null).show();
-    }
-
-    private void openAppSettings() {
-        activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", activity.getPackageName(), null)));
-    }
-
-    private void openAbout() {
-        String version;
-        try {
-            version = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
-            version = "";
-        }
-        new MaterialAlertDialogBuilder(activity).setTitle(R.string.mypage_about)
-                .setMessage(activity.getString(R.string.mypage_version, version))
                 .setPositiveButton(android.R.string.ok, null).show();
     }
 

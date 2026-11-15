@@ -102,7 +102,7 @@ public final class BookmarkButtons {
     }
     private void askLogin(String siteId) {
         new MaterialAlertDialogBuilder(host.requireContext()).setTitle(R.string.bookmark_login_title)
-                .setMessage(R.string.bookmark_login_body).setNegativeButton(android.R.string.cancel,null)
+                .setMessage(R.string.bookmark_login_body).setNegativeButton(R.string.cancel,null)
                 .setPositiveButton(R.string.go_login,(d,w)->{
                     if(lastError==BookmarkApi.Outcome.LOGIN_REQUIRED)AuthSession.signOut(host.requireContext());
                     try {

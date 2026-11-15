@@ -15,6 +15,7 @@ import kr.doggabi.masil.R;
 import kr.doggabi.masil.ui.SystemInsets;
 /** Owns account UI only. Firebase reauthentication and server deletion are separate steps. */
 public class AccountSettingsActivity extends AppCompatActivity {
+ public static final String EXTRA_MANAGE = "account.manage";
  private FirebaseUser user;
  private MemberApi.Member member;
  private MyPageView page;
@@ -31,7 +32,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   setContentView(binding.getRoot());
   SystemInsets.applyToContent(this, binding.content, null);
   page = new MyPageView(this, binding);
-  managing = state != null && state.getBoolean("managing");
+  managing = state == null ? getIntent().getBooleanExtra(EXTRA_MANAGE, false) : state.getBoolean("managing");
   guestPromptShown = state != null && state.getBoolean("guestPromptShown");
   binding.accountBack.setOnClickListener(view -> goBack());
   getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
@@ -97,7 +98,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
    }, this::confirmDeletion);
   } else {
    delete = null;
-   page.member(member, () -> {
+   page.member(member, user, () -> {
     managing = true;
     showMember();
    });
@@ -106,7 +107,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
  private void goBack() {
   if (busy) return;
-  if (managing && member != null) {
+  if (managing && member != null && !getIntent().getBooleanExtra(EXTRA_MANAGE, false)) {
    managing = false;
    showMember();
   } else {
@@ -118,7 +119,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   if (busy) return;
   new MaterialAlertDialogBuilder(this)
       .setTitle(R.string.account_delete).setMessage(R.string.account_delete_info)
-      .setNegativeButton(android.R.string.cancel, null)
+      .setNegativeButton(R.string.cancel, null)
       .setPositiveButton(R.string.account_confirm, (dialog, which) -> submit(true)).show();
  }
 
@@ -131,7 +132,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
   if(AuthSession.isEmailUser(user)) {
    EditText password=new EditText(this);password.setHint(R.string.account_password);password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
    var dialog=new MaterialAlertDialogBuilder(this).setTitle(R.string.account_password).setView(password)
-    .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.account_confirm,null).create();
+    .setNegativeButton(R.string.cancel,null).setPositiveButton(R.string.account_confirm,null).create();
    dialog.setOnShowListener(d->dialog.getButton(-1).setOnClickListener(v->{
     String value=password.getText().toString();if(value.isEmpty())return;
     password.setText("");dialog.dismiss();setBusy(true);

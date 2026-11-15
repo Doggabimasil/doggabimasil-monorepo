@@ -1,0 +1,9 @@
+{
+  "base": "dab1a5f55ce2c0be4cd34c23354c1f595a08fc96",
+  "tests": 186,
+  "failures": 0,
+  "errors": 0,
+  "lintErrors": 0,
+  "lintWarnings": 134,
+  "apkSha256": "2c778fe5773a88e4cd70e59fbfd1e744219c83e7a9c41eb82b9023e87e008d11"
+}

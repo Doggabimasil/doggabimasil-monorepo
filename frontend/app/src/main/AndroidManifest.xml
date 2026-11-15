@@ -42,11 +42,11 @@
         <activity android:name=".HomeActivity" android:theme="@style/Theme.Narration"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".auth.AccountSettingsActivity" android:exported="false" />
+        <activity android:name=".auth.MyPageSettingsActivity" android:exported="false" />
+        <activity android:name=".auth.MemberProfileActivity" android:exported="false" />
         <activity android:name=".bookmark.SavedSitesActivity" android:exported="false" />
         <activity android:name=".auth.SaveLoginActivity" android:exported="false" />
         <activity android:name=".narration.NarrationActivity"
-            android:exported="false" android:theme="@style/Theme.Narration" />
-        <activity android:name=".collection.CollectionActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />
         <activity android:name=".collection.CollectionDetailActivity"
             android:exported="false" android:theme="@style/Theme.Narration" />

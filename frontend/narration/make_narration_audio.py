@@ -65,12 +65,23 @@ def main():
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--voice", default=DEFAULT_VOICE)
     parser.add_argument("--instructions-file", help="낭독문과 분리해 보낼 말투 지시 파일")
+    parser.add_argument("--per-paragraph", action="store_true",
+                        help="문단마다 따로 합성해 이어 붙인다(긴 대본이 약 2분에서 잘리는 문제 방지, 같은 목소리·지시 사용)")
+    parser.add_argument("--gap-ms", type=int, default=700, help="--per-paragraph일 때 문단 사이 쉼")
     args = parser.parse_args()
 
-    # 문단은 줄바꿈으로 이어 붙여 한 번에 읽힌다(문단 사이 쉼은 모델이 정한다).
     paragraphs = [p.strip() for p in open(args.script, encoding="utf-8").read().split("\n\n") if p.strip()]
-    audio, mime = synthesize("\n\n".join(paragraphs), args.model, args.voice, load_key(),
-        open(args.instructions_file, encoding="utf-8").read().strip() if args.instructions_file else DEFAULT_INSTRUCTIONS)
+    instructions = open(args.instructions_file, encoding="utf-8").read().strip() if args.instructions_file else DEFAULT_INSTRUCTIONS
+    if args.per_paragraph:
+        key, parts = load_key(), []
+        gap = b"\0\0" * int(24000 * args.gap_ms / 1000)
+        for i, p in enumerate(paragraphs):
+            pcm, mime = synthesize(p, args.model, args.voice, key, instructions)
+            parts.append(pcm if i == 0 else gap + pcm)
+        audio = b"".join(parts)
+    else:
+        # 문단은 줄바꿈으로 이어 붙여 한 번에 읽힌다(문단 사이 쉼은 모델이 정한다).
+        audio, mime = synthesize("\n\n".join(paragraphs), args.model, args.voice, load_key(), instructions)
 
     if audio[:4] == b"RIFF":
         with open(args.output, "wb") as f:

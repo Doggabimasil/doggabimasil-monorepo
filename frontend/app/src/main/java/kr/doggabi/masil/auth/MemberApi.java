@@ -70,13 +70,16 @@ public final class MemberApi {
 		public final String provider;
 		public final boolean emailVerified;
 		public final String status;
+		public final long meetingDays;
 
-		public Member(String uid, String nickname, String provider, boolean emailVerified, String status) {
+		public Member(String uid, String nickname, String provider, boolean emailVerified, String status,
+					  long meetingDays) {
 			this.uid = uid;
 			this.nickname = nickname;
 			this.provider = provider;
 			this.emailVerified = emailVerified;
 			this.status = status;
+			this.meetingDays = meetingDays;
 		}
 	}
 

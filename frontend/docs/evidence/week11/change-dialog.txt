@@ -1,0 +1,4 @@
+의릉 선택으로 바꿀까요? kr.doggabi.masil:id/alertTitle [154,765][630,834]
+변경을 확인한 뒤 선택한 장소로 이동해요. 해설은 자동으로 시작되지 않아요. android:id/message [91,876][989,994]
+취소 android:id/button2 [536,1039][704,1165]
+변경하기 android:id/button1 [725,1039][926,1165]
