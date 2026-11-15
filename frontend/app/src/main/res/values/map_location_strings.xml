@@ -7,8 +7,8 @@
     <string name="map_location_failed">현재 위치를 확인하지 못했어요. 위치 수신 상태를 확인하고 내 위치 버튼을 다시 눌러 주세요. 검색과 장소 선택은 계속할 수 있어요.</string>
     <string name="map_location_settings_unavailable">설정을 열 수 없어요. 기기 설정에서 도깨비마실의 위치 권한을 확인해 주세요.</string>
     <string name="map_location_loading">내 위치 확인 중</string>
-    <string name="site_distance_m">약 %1$d m</string>
-    <string name="site_distance_km">약 %1$.1f km</string>
+    <string name="site_distance_m">약 %1$dm</string>
+    <string name="site_distance_km">약 %1$.1fkm</string>
     <string name="site_distance_straight">\u0020· 직선거리</string>
     <string name="site_distance_provisional">\u0020· 직선거리, 장소 위치 확인 중</string>
     <string name="site_directions_app_unavailable">네이버 지도 앱을 열지 못했어요</string>

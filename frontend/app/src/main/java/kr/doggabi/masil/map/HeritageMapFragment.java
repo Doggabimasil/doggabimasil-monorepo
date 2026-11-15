@@ -753,6 +753,7 @@ public class HeritageMapFragment extends Fragment {
 
     private void bindPreview(Site site) {
         binding.preview.distance.setText(distanceLabel(site));
+        binding.preview.distance.setOnClickListener(v -> mapLocation.request());
         binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
         binding.preview.persona.setText(site.persona);
         binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
@@ -985,10 +986,11 @@ public class HeritageMapFragment extends Fragment {
     private String distanceLabel(Site site) {
         if (locationFix == null) return getString(R.string.site_distance_unconfirmed);
         float[] result = new float[1];
-        android.location.Location.distanceBetween(locationFix.getLatitude(), locationFix.getLongitude(), site.lat, site.lng, result);
+        SiteVisitLocation target = SiteVisitLocation.resolve(site);
+        android.location.Location.distanceBetween(locationFix.getLatitude(), locationFix.getLongitude(), target.lat, target.lng, result);
         String distance = result[0] < 1000 ? getString(R.string.site_distance_m, Math.round(result[0]))
                 : getString(R.string.site_distance_km, result[0] / 1000);
-        return distance + getString(site.provisional() ? R.string.site_distance_provisional : R.string.site_distance_straight);
+        return distance;
     }
 
     private void showPhotoCredit(Site site) {

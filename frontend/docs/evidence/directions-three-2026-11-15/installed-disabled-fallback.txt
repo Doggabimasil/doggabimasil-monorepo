@@ -1,0 +1,9 @@
+네이버 지도 앱을 열지 못했어요 | kr.doggabi.masil:id/alertTitle
+네이버 지도 앱을 열지 못했어요.
+
+목적지: 심우장
+서울 성북구 성북로29길 24
+
+웹 지도에서 주소를 검색할 수 있어요. | android:id/message
+닫기 | android:id/button2
+웹에서 찾기 | android:id/button1

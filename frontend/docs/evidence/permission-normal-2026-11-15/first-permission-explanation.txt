@@ -1,0 +1,4 @@
+해설을 들으려면 위치 권한이 필요해요 | kr.doggabi.masil:id/dialogTitle
+현재 장소에 있는지 확인하기 위해 정확한 위치 권한을 요청해요. 허용하지 않아도 지도, 장소 정보와 해설 목록은 계속 볼 수 있어요. | kr.doggabi.masil:id/dialogBody
+권한 허용 | kr.doggabi.masil:id/dialogPositive
+나중에 | kr.doggabi.masil:id/dialogNegative

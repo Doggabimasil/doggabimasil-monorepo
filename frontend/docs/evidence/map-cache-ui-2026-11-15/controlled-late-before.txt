@@ -1,0 +1,31 @@
+사진 출처 · 이용 조건 | kr.doggabi.masil:id/detailPhotoCredit
+의릉 | kr.doggabi.masil:id/detailName
+경종·선의왕후의 왕릉 · 서울 성북구 | kr.doggabi.masil:id/detailSubtitle
+위치 확인 후 거리 표시 | kr.doggabi.masil:id/detailDistance
+서울 성북구 화랑로32길 146-20 | kr.doggabi.masil:id/detailAddress
+의릉의 이야기를 들어보세요 | kr.doggabi.masil:id/detailBannerTitle
+버튼을 누르면 현장 확인 후 해설을 시작해요. |
+수동 시작 |
+기본 해설 |
+이 장소의 해설은 준비 중이에요. | kr.doggabi.masil:id/detailChapterTitle
+이 장소의 해설·질문은 준비 중이에요. 현재는 정릉·심우장을 이용할 수 있어요. | kr.doggabi.masil:id/detailChapterMeta
+해설 시작하기 | kr.doggabi.masil:id/detailStart
+정릉·의릉·심우장 검색 | kr.doggabi.masil:id/searchInput
+전체 | kr.doggabi.masil:id/categoryAll
+왕릉 | kr.doggabi.masil:id/categoryTombs
+역사 공간 | kr.doggabi.masil:id/categoryHistoric
+유적지 3곳 | kr.doggabi.masil:id/resultCount
+목록 새로고침 | kr.doggabi.masil:id/refreshSites
+지도 보기 | kr.doggabi.masil:id/toggleList
+심우장 | kr.doggabi.masil:id/name
+만해 한용운이 살던 집 · 서울 성북구 | kr.doggabi.masil:id/persona
+서울 성북구 성북로29길 24 | kr.doggabi.masil:id/category
+의릉 | kr.doggabi.masil:id/name
+경종·선의왕후의 왕릉 · 서울 성북구 | kr.doggabi.masil:id/persona
+서울 성북구 화랑로32길 146-20 | kr.doggabi.masil:id/category
+정릉 | kr.doggabi.masil:id/name
+신덕왕후가 잠든 곳 · 서울 성북구 | kr.doggabi.masil:id/persona
+서울 성북구 아리랑로19길 116 | kr.doggabi.masil:id/category
+지도 |
+도감 |
+도깨비불 | kr.doggabi.masil:id/fireLabel
