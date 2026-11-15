@@ -279,8 +279,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
                     instanceof HeritageMapFragment map) map.clearTransientMapState();
             cancelLocationStart();
-            restoreMiniPlayer = model.mode == Mode.MINI;
-            model.stopForMap();
+            // 해설은 다른 탭에서도 계속 재생한다(PRD AUDIO02·D04). 돌아오면 미니 플레이어로 다시 보여 준다.
+            // 답변 음성은 아래 setForeground(false)에서 멈추고, 불러오는 중 예약된 재생만 취소한다.
+            restoreMiniPlayer = model.mode != Mode.HIDDEN;
+            model.cancelPendingPlay();
             hideKeyboard();
             setMode(Mode.HIDDEN);
         }
