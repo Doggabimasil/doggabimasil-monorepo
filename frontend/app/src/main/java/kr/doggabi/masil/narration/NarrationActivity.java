@@ -393,12 +393,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
         boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
-        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang : R.string.voice_greeting);
-        // 심우장은 인물 초상 대신 장소 사진을 쓴다(실제 초상·복원 이미지로 오해되지 않게).
-        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
-        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.avatar_sindeok);
+        boolean uireung = "UIREUNG".equals(story.siteId);
+        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang
+                : uireung ? R.string.voice_greeting_uireung : R.string.voice_greeting);
+        // 심우장은 인물 초상 대신 장소 사진, 의릉은 경종 일러스트를 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        boolean ownAvatar = simwoojang || uireung;
+        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
+        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.avatar_sindeok);
         ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
-        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang : R.string.voice_greeting_bubble);
+        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang
+                : uireung ? R.string.voice_greeting_bubble_uireung : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
         findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
         bindNowPlaying();

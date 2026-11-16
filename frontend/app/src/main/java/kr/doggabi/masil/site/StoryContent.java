@@ -34,7 +34,7 @@ public final class StoryContent {
         this.personaAvatarRes = personaAvatarRes;
     }
 
-    /** Only bundled stories (정릉·심우장) are playable; absent/unknown metadata has no fallback. */
+    /** Only bundled stories (정릉·심우장·의릉) are playable; absent/unknown metadata has no fallback. */
     public static StoryContent fromSite(Site site) {
         if (site == null || site.story == null || !site.story.hasBundledAudio(site.siteId)) return null;
         StoryContent bundled = forSite(site.siteId);
@@ -48,6 +48,7 @@ public final class StoryContent {
     public static StoryContent forSite(String siteId) {
         if ("JEONGNEUNG".equals(siteId)) return jeongneung();
         if ("SIMWOOJANG".equals(siteId)) return simwoojang();
+        if ("UIREUNG".equals(siteId)) return uireung();
         return null;
     }
 
@@ -59,6 +60,16 @@ public final class StoryContent {
         return new StoryContent("SIMWOOJANG", SiteStory.SIMWOOJANG_STORY_ID, "심우장", "한용운",
                 "북쪽을 향한 집", "narration/simwoojang_01.wav",
                 R.drawable.site_simwoojang, R.drawable.site_simwoojang);
+    }
+
+    /**
+     * 의릉 기본 해설. story_id·제목은 서버 장소 목록(UIREUNG-01 「위아래로 놓인 두 봉분」) 기준.
+     * 아바타는 도감(CollectionArt)과 같은 경종 일러스트를 쓴다(실제 초상이 아닌 캐릭터 그림).
+     */
+    public static StoryContent uireung() {
+        return new StoryContent("UIREUNG", SiteStory.UIREUNG_STORY_ID, "의릉", "경종",
+                "위아래로 놓인 두 봉분", "narration/uireung_01.wav",
+                R.drawable.site_uireung, R.drawable.persona_gyeongjong);
     }
 
     /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 JEONGNEUNG-01, 제목은 Figma 정릉 해설 기준. */
