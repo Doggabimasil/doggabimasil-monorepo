@@ -640,6 +640,8 @@ Top 4 검색 정상
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-8084-8b35-c2b8b20f7506/2339a141-b1b4-4f7e-b59e-273706fbaa6e?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 처리할 기능
 
 검수한 기본 해설 파일과 인물별 음성 설정을 제공한다. 장소·이야기·파일이 일치하도록 관리한다.
@@ -873,6 +875,8 @@ Top 4 검색 정상
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8044-9ba5-f3daa666c1fc/ebb02d2d-d942-408f-8fa9-2ab7246dfb89?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 화면·컴포넌트 동작
 
@@ -1528,6 +1532,8 @@ Top 4 검색 정상
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-80ce-a385-e4f9f2c1edee/9b39cc11-3544-4c55-bb22-e97565c205c6?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 처리할 기능
 
@@ -3972,6 +3978,8 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-804f-a111-ef105c0e6c37/f62af606-eb91-4f0a-99d2-d2e94bc4bdbf?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 기준과 작업 범위
 
 저장소 PRD v0.9의 작업 후보를 옮겼습니다. 기준 경로: <code>docs/prd/narration-voice.md</code> · 작업 ID: <code>AUDIO-S1-03</code>.
@@ -5328,6 +5336,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8089-8c6f-e2b93c2bd23e/bbf00cab-c0ec-4e98-9594-d158fb006dd3?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 기준과 작업 범위
 
@@ -7346,6 +7356,8 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-8073-bbba-eb1e4938f081/cf350273-df2e-4a74-96ec-f079fbca6c10?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 분리한 11주차 작업
 
 심우장 자료·질문과 세 장소의 음원·재생 검수는 아래 카드에서 각각 관리합니다.
@@ -7699,6 +7711,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-80f7-b3b4-f84ba92babbe/252c4796-6135-4cfd-a40c-31a5d1dd52b4?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 완료 기준
 
 - [x] 해설 아래에 현재 유적지의 추천 질문을 표시한다. 추천 질문을 탭하면 같은 문구가 질문 입력창에 들어가고, 사용자가 확인한 후 전송할 수 있다.
@@ -7737,6 +7751,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-807e-abb9-cce58aee4661/aa3605a0-08a4-44f0-8fa0-0fe1d073def2?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 완료 기준
 
@@ -7779,6 +7795,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-80b3-8a51-c638ecfcb6fc/9cff150a-b9b3-4773-904c-195d492dd876?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 완료 기준
 
 - [x] 심우장 공식 역사·장소 자료와 출처를 정리해 질문 작성과 검수에 제공한다.
@@ -7819,6 +7837,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8041-aaaa-c976f1962816/bc3398b9-d95d-4494-9e8a-c83a9cdbf790?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 완료 기준
 
