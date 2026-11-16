@@ -109,4 +109,5 @@
     <string name="go_login">로그인하러 가기</string>
     <string name="question_location_unverified">현재 위치를 정확히 확인하지 못했어요. 정밀 위치 권한과 기기의 위치 설정을 확인한 뒤 다시 질문해 주세요.</string>
     <string name="question_location_not_configured">장소의 위치 확인 서비스가 아직 준비되지 않았어요. 잠시 후 다시 이용해 주세요.</string>
+    <string name="narration_locating">해설을 시작할 수 있는 위치인지 확인하고 있어요.</string>
 </resources>
