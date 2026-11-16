@@ -235,10 +235,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 updateComposer();
             }
         });
-        retryButton.setOnClickListener(v -> {
+        retryButton.setOnClickListener(v -> locationPermission.run(() -> {
             retryButton.setVisibility(View.GONE);
             model.retry();
-        });
+        }));
         cancelButton.setOnClickListener(v -> model.cancelQuestion());
         voiceButton.setOnClickListener(v -> {
             if (model.answerVoiceActive()) model.toggleAnswerVoice();
@@ -944,6 +944,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void onSend() {
         String text = questionInput.getText() == null ? "" : questionInput.getText().toString();
+        if (QuestionController.normalize(text).isEmpty()) { showQuestionError(getString(R.string.question_empty)); return; }
+        // 권한 승인 후 API worker가 실제 위치를 한 번 수집한다.
+        locationPermission.run(() -> sendLocatedQuestion(text));
+    }
+
+    private void sendLocatedQuestion(String text) {
         showQuestionError(null);
         // 해설 아래 추천 질문을 그대로 보낸 경우: 질문 화면 칩과 같은 검수 답변·음성으로 답한다(차감 없음).
         kr.doggabi.masil.chat.SuggestedAnswers.Item suggested = model.getSuggestions().findByQuestion(text);
