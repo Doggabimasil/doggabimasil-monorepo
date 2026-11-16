@@ -76,6 +76,14 @@ public class StartActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		SplashScreen splash = SplashScreen.installSplashScreen(this);
 		super.onCreate(savedInstanceState);
+		// 앱이 이미 실행 중일 때 앱 아이콘으로 다시 들어오면, 시작 화면을 새로 띄우지 않고
+		// 백그라운드로 가기 전 화면(해설·지도 등)으로 돌아간다.
+		Intent launch = getIntent();
+		if (!isTaskRoot() && launch != null && Intent.ACTION_MAIN.equals(launch.getAction())
+				&& launch.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+			finish();
+			return;
+		}
 		FirebaseUser user = AuthSession.currentUser(this);
 
 		SystemInsets.enableDarkEdgeToEdge(this);

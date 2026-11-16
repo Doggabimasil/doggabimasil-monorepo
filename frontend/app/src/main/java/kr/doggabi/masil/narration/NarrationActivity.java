@@ -279,8 +279,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
                     instanceof HeritageMapFragment map) map.clearTransientMapState();
             cancelLocationStart();
-            restoreMiniPlayer = model.mode == Mode.MINI;
-            model.stopForMap();
+            // 해설은 다른 탭에서도 계속 재생한다(PRD AUDIO02·D04). 돌아오면 미니 플레이어로 다시 보여 준다.
+            // 답변 음성은 아래 setForeground(false)에서 멈추고, 불러오는 중 예약된 재생만 취소한다.
+            restoreMiniPlayer = model.mode != Mode.HIDDEN;
+            model.cancelPendingPlay();
             hideKeyboard();
             setMode(Mode.HIDDEN);
         }
@@ -526,7 +528,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         super.onStop();
         // 화면 회전 같은 구성 변경은 같은 해설을 이어 가야 하므로 멈추지 않는다(ViewModel·플레이어는 그대로 유지).
         if (isChangingConfigurations()) return;
-        model.pausePlayback(); // 불러오는 중 예약된 재생도 취소해 백그라운드에서 시작되지 않게 한다.
+        // 해설(배경음 포함)은 탭 전환·백그라운드에서도 계속 재생한다(2026-11-15 팀 결정, PRD AUDIO02·D04).
+        // 재생 중에는 NarrationPlaybackService가 알림(일시정지 버튼)과 함께 전면 서비스로 유지한다.
+        // 다만 불러오는 중 예약된 재생은 취소해, 화면이 없을 때 새로 시작되지는 않게 한다.
+        // 답변 음성·녹음은 onPause에서 멈춘다(D04).
+        model.cancelPendingPlay();
     }
 
     @Override
