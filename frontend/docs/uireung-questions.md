@@ -24,7 +24,7 @@
 ## 추천 질문 칩과 답변 음성
 
 - 파일: `frontend/app/src/main/assets/suggested/uireung-01.json`(v1, 8개). 답변은 위 Q1–Q8의 기대 답변을 경종 1인칭으로 다듬은 검수 문장이며, 각 답변에 출처를 붙였다.
-- 음성: 해설과 같은 OpenAI TTS `gpt-4o-mini-tts-2025-12-15` · `ash` · `frontend/narration/voice/uireung.instructions.txt`. 실제 인물의 녹음·복원 음성이 아니다.
+- 음성: 해설과 같은 OpenAI TTS `gpt-4o-mini-tts-2025-12-15` · `cedar` · 말투 지시 `frontend/narration/voice/uireung.instructions.txt`(서버 `doggabi.voice.instructions.uireung`과 같은 문장). 실제 인물의 녹음·복원 음성이 아니다.
 - Q9·Q10은 추천 칩에 넣지 않는다(근거로 답할 수 없는 질문).
 
 ## 교차 검수

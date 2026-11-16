@@ -91,7 +91,7 @@ SIMWOOJANG_TOPICS = [
      [("start", "birds"), (5, "leaves")], ["SJ-PERSON", "SJ-POEM", "SJ-KHS", "SJ-ENC"]),
 ]
 
-# 의릉 해설. 목소리는 OpenAI TTS ash + frontend/narration/voice/uireung.instructions.txt(경종 연출 목소리).
+# 의릉 해설. 목소리는 서버 doggabi.voice.personas.uireung(cedar)·instructions.uireung과 같다.
 # 배경음은 같은 조선 왕릉인 정릉 주제 배경음을 다시 쓴다(새 음원 파일을 늘리지 않음).
 UIREUNG_TOPICS = [
     (1, "ur_topic_01_king", "인물", "경종, 서른 해를 기다린 임금",
@@ -126,7 +126,7 @@ BASIC = [
 SITES = [
     ("JEONGNEUNG", TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · coral(신덕왕후 연출 목소리)"),
     ("SIMWOOJANG", SIMWOOJANG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · onyx(만해 한용운 연출 목소리, 실제 녹음 아님)"),
-    ("UIREUNG", UIREUNG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · ash(경종 연출 목소리, 실제 녹음 아님)"),
+    ("UIREUNG", UIREUNG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · cedar(경종 연출 목소리, 실제 녹음 아님)"),
 ]
 
 CHARS_PER_SEC = 5.0  # 생성된 1~4편 평균(공백·문장부호 제외 글자 기준)
@@ -148,7 +148,7 @@ def main():
         print("basic %-22s %5.1fs cues=%s" % (audio, m["durationMs"] / 1000, ambience["sfxCues"]))
     doc = {
         "version": 1,
-        "note": "해설은 공개 자료 기반 OpenAI TTS 합성 음성(정릉 coral, 심우장 onyx, 의릉 ash). 실제 인물의 녹음·복원 음성이 아니다. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
+        "note": "해설은 공개 자료 기반 OpenAI TTS 합성 음성(정릉 coral, 심우장 onyx, 의릉 cedar). 실제 인물의 녹음·복원 음성이 아니다. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
         "narrations": out,
     }
     with open(os.path.join(ASSETS, "narration", "topics", "catalog.json"), "w", encoding="utf-8") as f:

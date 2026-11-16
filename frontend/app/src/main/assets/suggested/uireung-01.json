@@ -3,7 +3,7 @@
  "siteId": "UIREUNG",
  "storyId": "UIREUNG-01",
  "contentVersion": "uireung-suggested-v1",
- "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · ash(경종 연출 목소리, 실제 녹음 아님) · frontend/narration/voice/uireung.instructions.txt",
+ "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · cedar(경종 연출 목소리, 실제 녹음 아님) · 서버 instructions.uireung",
  "items": [
   {
    "id": "ur-who",
