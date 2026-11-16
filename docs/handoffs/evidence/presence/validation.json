@@ -1,0 +1,40 @@
+{
+  "checkedOn": "2026-11-16",
+  "kind": "Offline configuration / sampled reference-line coverage only; not a live-server or physical GPS test",
+  "approved": false,
+  "schemaCheck": "PASS",
+  "method": "Haversine earth radius 6371000m (same constant as AiPresencePolicy); reference segments linearly sampled at <=5m intervals. Plot circles use local degree approximation only.",
+  "sites": {
+    "JEONGNEUNG": {
+      "circleCount": 3,
+      "referenceLineSamples": 937,
+      "uncoveredSamples": 0,
+      "circleCentersIncluded": true,
+      "fourDistantPointsExcluded": true,
+      "actualVisitorBoundaryVerified": false
+    },
+    "UIREUNG": {
+      "circleCount": 4,
+      "referenceLineSamples": 736,
+      "uncoveredSamples": 0,
+      "circleCentersIncluded": true,
+      "fourDistantPointsExcluded": true,
+      "actualVisitorBoundaryVerified": false
+    },
+    "SIMWOOJANG": {
+      "circleCount": 1,
+      "referenceLineSamples": 0,
+      "uncoveredSamples": 0,
+      "circleCentersIncluded": true,
+      "fourDistantPointsExcluded": true,
+      "actualVisitorBoundaryVerified": false
+    }
+  },
+  "simwoojangSeedOffsetMeters": 1042.2,
+  "unverified": [
+    "Actual full visitor boundaries and Uireung trail route",
+    "Simwoojang property boundary",
+    "False acceptance in roads, houses, school and restricted forest",
+    "Real device GPS and live ordinary-profile API integration"
+  ]
+}

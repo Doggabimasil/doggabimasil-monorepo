@@ -142,7 +142,7 @@ def runtime_environment(environ, root, info, files, state, token, hmac, port, py
     site, story = story_identity(info)
     env = _base_environment(environ)
     for key in ("GEMINI_API_KEY", "GEMINI_API_KEY_FILE", "OPENAI_API_KEY", "OPENAI_API_KEY_FILE",
-                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING"):
+                "RAG_GENERATION_PROVIDER", "RAG_EXPERIMENTAL_FAILOVER", "RAG_PIPELINE", "RAG_OPENAI_MODEL", "RAG_OPENAI_REASONING", "AI_PRESENCE_CONFIG"):
         if environ.get(key):
             env[key] = environ[key]
     env.update({"AI_DEMO_ENABLED": "true", "AI_DEMO_TOKEN": token, "AI_REQUEST_HMAC_KEY": hmac,
@@ -400,6 +400,7 @@ def check_migration_history(state):
 def client_configuration(info, port, token):
     site, story = story_identity(info)
     return {"scope": SCOPE, "baseUrl": f"http://127.0.0.1:{port}", "port": port, "siteId": site,
+            "presenceMode": "device" if os.environ.get("AI_PRESENCE_CONFIG", "").strip() else "synthetic",
             "storyId": story, "auth": {"mode": "developmentToken", "developmentToken": token},
             "presence": {"synthetic": True, "latitude": 37.0, "longitude": 127.0, "accuracyMeters": 10,
                          "measuredAtMode": "current_utc_at_send"}}
