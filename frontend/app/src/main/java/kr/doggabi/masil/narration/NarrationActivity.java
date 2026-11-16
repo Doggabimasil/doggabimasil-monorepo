@@ -65,6 +65,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private final DecimalFormat speedFormat = new DecimalFormat("0.0#");
 
     private kr.doggabi.masil.location.LocationPermissionController locationPermission;
+    private volatile int playbackLocationTicket;
     private NarrationViewModel model;
     private StoryContent story;
     private NarrationPlayer player;
@@ -234,12 +235,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 updateComposer();
             }
         });
-        retryButton.setOnClickListener(v -> {
+        retryButton.setOnClickListener(v -> locationPermission.run(() -> {
             retryButton.setVisibility(View.GONE);
             model.retry();
-        });
+        }));
         cancelButton.setOnClickListener(v -> model.cancelQuestion());
-        voiceButton.setOnClickListener(v -> model.toggleAnswerVoice());
+        voiceButton.setOnClickListener(v -> {
+            if (model.answerVoiceActive()) model.toggleAnswerVoice();
+            else withPlaybackLocation(story.siteId, () -> model.toggleAnswerVoice());
+        });
         getOnBackPressedDispatcher().addCallback(this, closeQuestionOnBack);
 
         showSpeed();
@@ -519,6 +523,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     @Override
     protected void onPause() {
         super.onPause();
+        playbackLocationTicket++;
         if (voiceQuestion != null) voiceQuestion.cancel();
         model.setForeground(false);
     }
@@ -566,7 +571,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** Only the explicit start action on the place detail screen requests playback. */
     public void startNarration(StoryContent content) {
         if (content == null) return;
-        locationPermission.run(() -> {
+        withPlaybackLocation(content.siteId, () -> {
             // 다른 장소의 해설을 시작하면 그 장소 이야기로 바꾼 뒤(이전 해설·배경음·대화 정리) 재생한다.
             model.selectStory(content);
             // 주제별 해설을 듣던 중이면 기본 해설로 바꿔 재생한다.
@@ -591,7 +596,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public boolean startTopic(String narrationId) {
         NarrationTopic topic = model.catalog.find(narrationId);
         if (topic == null || !topic.hasAudio()) return false;
-        locationPermission.run(() -> {
+        withPlaybackLocation(topic.siteId, () -> {
             PresenceGate.Verdict verdict = model.playTopic(narrationId);
             if (verdict != PresenceGate.Verdict.ON_SITE) {
                 Toast.makeText(this, R.string.narration_presence_unverified, Toast.LENGTH_LONG).show();
@@ -618,7 +623,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     /** Opening a different full screen pauses audio and never resumes it automatically. */
-    public void cancelLocationStart() { if (locationPermission != null) locationPermission.cancel(); }
+    public void cancelLocationStart() { playbackLocationTicket++; if (locationPermission != null) locationPermission.cancel(); }
 
     public boolean hasSessionForOtherPlace(String siteId) {
         return !story.siteId.equals(siteId) && (model.hasSessionData()
@@ -793,7 +798,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case PAUSED:
             case COMPLETED:
                 // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
-                locationPermission.run(() -> {
+                withPlaybackLocation(story.siteId, () -> {
                     PresenceGate.Verdict verdict = model.playNarration();
                     showNarrationBlocked(verdict);
                     if (verdict == PresenceGate.Verdict.ON_SITE) askNotificationPermissionOnce();
@@ -802,6 +807,28 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             default:
                 break;
         }
+    }
+
+    private void withPlaybackLocation(String siteId, Runnable action) {
+        locationPermission.run(() -> {
+            final int ticket = ++playbackLocationTicket;
+            Toast.makeText(this, R.string.narration_locating, Toast.LENGTH_SHORT).show();
+            java.util.concurrent.CompletableFuture.runAsync(() -> {
+                model.presenceGate.currentPresence(siteId, () -> ticket != playbackLocationTicket);
+                runOnUiThread(() -> {
+                    if (ticket != playbackLocationTicket || isFinishing() || isDestroyed()
+                            || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
+                    PresenceGate.Verdict verdict = model.presenceGate.check(siteId);
+                    if (verdict != PresenceGate.Verdict.ON_SITE) {
+                        Toast.makeText(this, verdict == PresenceGate.Verdict.OFF_SITE
+                                ? R.string.narration_not_on_site : R.string.narration_presence_unverified,
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    action.run();
+                });
+            });
+        });
     }
 
     /** 화면 밖 재생 알림을 보여주기 위해 Android 13 이상에서 처음 한 번 묻는다. */
@@ -917,6 +944,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void onSend() {
         String text = questionInput.getText() == null ? "" : questionInput.getText().toString();
+        if (QuestionController.normalize(text).isEmpty()) { showQuestionError(getString(R.string.question_empty)); return; }
+        // 권한 승인 후 API worker가 실제 위치를 한 번 수집한다.
+        locationPermission.run(() -> sendLocatedQuestion(text));
+    }
+
+    private void sendLocatedQuestion(String text) {
         showQuestionError(null);
         // 해설 아래 추천 질문을 그대로 보낸 경우: 질문 화면 칩과 같은 검수 답변·음성으로 답한다(차감 없음).
         kr.doggabi.masil.chat.SuggestedAnswers.Item suggested = model.getSuggestions().findByQuestion(text);
@@ -1161,6 +1194,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case INSUFFICIENT_EVIDENCE: return R.string.chat_status_insufficient;
             case REFUSED: return R.string.chat_status_refused;
             case NEEDS_CLARIFICATION: return R.string.chat_status_clarify;
+            case LOCATION_UNVERIFIED:
+            case LOCATION_NOT_CONFIGURED:
             case NOT_ON_SITE: return R.string.chat_status_location;
             case TIMED_OUT: return R.string.chat_status_timeout;
             case RATE_LIMITED: return R.string.chat_status_limit;
@@ -1178,6 +1213,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);
             case REFUSED: return result.text != null ? result.text : getString(R.string.answer_refused);
             case NEEDS_CLARIFICATION: return result.text != null ? result.text : getString(R.string.answer_clarify);
+            case LOCATION_UNVERIFIED: return getString(R.string.question_location_unverified);
+            case LOCATION_NOT_CONFIGURED: return getString(R.string.question_location_not_configured);
             case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
             case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
             case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited

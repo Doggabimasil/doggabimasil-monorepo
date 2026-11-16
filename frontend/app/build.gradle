@@ -115,3 +115,12 @@ def syncNarrationTranscript = tasks.register('syncNarrationTranscript', Copy) {
     into(transcriptAssets.map { it.dir('narration') })
 }
 tasks.named('preBuild').configure { dependsOn(syncNarrationTranscript) }
+
+// Public playback policy: one source with the server handoff, no duplicated coordinates.
+def presenceAssets = layout.buildDirectory.dir('generated/presenceAssets')
+android.sourceSets.main.assets.srcDir(presenceAssets.get().asFile)
+def syncPresencePolicy = tasks.register('syncPresencePolicy', Copy) {
+    from(rootProject.file('../docs/handoffs/fixtures/presence.json'))
+    into(presenceAssets)
+}
+tasks.named('preBuild').configure { dependsOn(syncPresencePolicy) }

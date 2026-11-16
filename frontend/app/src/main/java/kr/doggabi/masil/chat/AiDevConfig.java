@@ -30,6 +30,7 @@ public final class AiDevConfig {
     public final String baseUrl;
     public final String token;
     public final boolean firebaseAuth;
+    public final boolean syntheticPresence;
     public final String siteId;
     public final String storyId;
     public final double latitude;
@@ -60,10 +61,11 @@ public final class AiDevConfig {
 
     private AiDevConfig(String baseUrl, String token, String siteId, String storyId,
                         double latitude, double longitude, double accuracyMeters, boolean firebaseAuth,
-                        Map<String, TestLocation> presenceBySite) {
+                        Map<String, TestLocation> presenceBySite, boolean syntheticPresence) {
         this.baseUrl = baseUrl;
         this.token = token;
         this.firebaseAuth = firebaseAuth;
+        this.syntheticPresence = syntheticPresence;
         this.siteId = siteId;
         this.storyId = storyId;
         this.latitude = latitude;
@@ -110,12 +112,14 @@ public final class AiDevConfig {
                 points.put(id, new TestLocation(locations.getJSONObject(id)));
             }
         }
+        String presenceMode = root.optString("presenceMode", "device");
+        if (!presenceMode.equals("device") && !presenceMode.equals("synthetic")) throw new IllegalArgumentException("Unknown presence mode");
         String mode = auth.optString("mode", "developmentToken");
         if (!mode.equals("firebase") && !mode.equals("developmentToken")) throw new IllegalArgumentException("Unknown auth mode");
         return new AiDevConfig(baseUrl.replaceAll("/+$", ""), mode.equals("firebase") ? null : auth.getString("developmentToken"),
                 siteId, storyId, legacy == null ? Double.NaN : legacy.latitude,
                 legacy == null ? Double.NaN : legacy.longitude,
-                legacy == null ? Double.NaN : legacy.accuracyMeters, mode.equals("firebase"), points);
+                legacy == null ? Double.NaN : legacy.accuracyMeters, mode.equals("firebase"), points, presenceMode.equals("synthetic"));
     }
 
     private static String read(InputStream in) throws IOException {

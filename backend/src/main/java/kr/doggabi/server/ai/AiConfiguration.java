@@ -85,6 +85,8 @@ class AiConfiguration {
         boolean internalIntegration=integration(env);
         if(demo(env)) {
             guardDemo(env);
+            JsonNode configured = readOptional(env,"doggabi.ai.presence.config",mapper);
+            if (configured != null) return new AiPresencePolicy(configured);
             return new AiPresencePolicy(mapper.readTree("""
                 {"approved":true,"maxAgeSeconds":30,"maxAccuracyMeters":50,"maxFutureSkewSeconds":5,
                  "sites":{"JEONGNEUNG":[{"latitude":37.0,"longitude":127.0,"radiusMeters":150}]}}

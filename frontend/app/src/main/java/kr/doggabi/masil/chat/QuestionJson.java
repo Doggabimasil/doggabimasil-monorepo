@@ -111,8 +111,12 @@ public final class QuestionJson {
         AnswerStatus status;
         if (httpStatus == 401 || "AUTH_EMAIL_NOT_VERIFIED".equals(code)) {
             status = AnswerStatus.AUTH_REQUIRED;
-        } else if ("AI_NOT_ON_SITE".equals(code) || "AI_PRESENCE_UNVERIFIED".equals(code)) {
+        } else if ("AI_NOT_ON_SITE".equals(code)) {
             status = AnswerStatus.NOT_ON_SITE;
+        } else if ("AI_PRESENCE_UNVERIFIED".equals(code)) {
+            status = AnswerStatus.LOCATION_UNVERIFIED;
+        } else if ("AI_PRESENCE_NOT_CONFIGURED".equals(code)) {
+            status = AnswerStatus.LOCATION_NOT_CONFIGURED;
         } else if (httpStatus == 429) {
             status = AnswerStatus.RATE_LIMITED;
         } else {

@@ -124,7 +124,14 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
-                String body = QuestionJson.questionBody(request, presenceGate.currentPresence(request.siteId));
+                kr.doggabi.masil.site.Presence presence = presenceGate.currentPresence(request.siteId, () -> stopped);
+                if (stopped) return;
+                if (presence == null) {
+                    deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_UNVERIFIED,
+                            null, null, null, false, "AI_PRESENCE_UNVERIFIED", false));
+                    return;
+                }
+                String body = QuestionJson.questionBody(request, presence);
                 Response response;
                 try {
                     response = request("POST", PREFIX + "/questions", body, () -> !stopped);

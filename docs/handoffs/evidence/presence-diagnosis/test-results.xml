@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="kr.doggabi.server.ai.PresenceConfigurationDiagnosisTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-16T10:02:42.261Z" hostname="sin-yelim-ui-MacBookAir.local" time="0.161">
+  <properties/>
+  <testcase name="approvedPolicyAcceptsRealJeongneungAndRejectsSyntheticLocation()" classname="kr.doggabi.server.ai.PresenceConfigurationDiagnosisTest" time="0.102"/>
+  <testcase name="demoIgnoresApprovedFileAndRejectsRealJeongneung()" classname="kr.doggabi.server.ai.PresenceConfigurationDiagnosisTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
