@@ -84,6 +84,8 @@ public class HeritageMapFragment extends Fragment {
     private OnBackPressedCallback previewBack;
     private final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("MM.dd HH:mm").withZone(ZoneId.systemDefault());
     private boolean authFailed;
+    /** 지도를 넓게 보려고 상단 검색·분류·결과 막대를 위로 밀어 숨긴 상태. 화면을 다시 만들면 보이는 상태로 돌아간다. */
+    private boolean topChromeHidden;
     private boolean previewSuppressed, overlayAllowsPreview = true;
     private int narrationOverlayInset;
     private String detailSiteId;
@@ -303,7 +305,13 @@ public class HeritageMapFragment extends Fragment {
             if (restoredCamera != null) {
                 ready.moveCamera(CameraUpdate.toCameraPosition(restoredCamera)); restoredCamera = null;
             }
-            ready.setOnMapClickListener((point, position) -> { model.mapFocus.cancel(); model.selection.candidateSiteId = null; hideKeyboard(); renderData(); });
+            ready.setOnMapClickListener((point, position) -> {
+                // 미리보기를 닫거나 검색 입력을 끝내는 탭은 그 일만 한다. 지도 빈 곳을 그냥 탭하면 상단 UI를 숨기거나 다시 보인다.
+                boolean dismissing = binding != null && (binding.previewScroll.getVisibility() == View.VISIBLE
+                        || binding.searchInput.hasFocus());
+                model.mapFocus.cancel(); model.selection.candidateSiteId = null; hideKeyboard(); renderData();
+                if (!dismissing && !model.selection.listMode) setTopChromeHidden(!topChromeHidden);
+            });
             renderData();
             controlsEnabled(true);
             loadListener = () -> {
@@ -389,6 +397,7 @@ public class HeritageMapFragment extends Fragment {
         if (data != null && data.cacheWriteFailed) notices.add(getString(R.string.site_cache_failed));
         binding.dataNotice.setText(android.text.TextUtils.join("\n", notices));
         binding.dataNotice.setVisibility(notices.isEmpty() ? View.GONE : View.VISIBLE);
+        if (model.selection.listMode) setTopChromeHidden(false); // 목록 보기에서는 상단 막대가 늘 보여야 한다
         binding.siteListScroll.setVisibility(model.selection.listMode ? View.VISIBLE : View.GONE);
         binding.naverMapHost.setVisibility(model.selection.listMode ? View.INVISIBLE : View.VISIBLE);
         binding.mapControls.setVisibility(model.selection.listMode ? View.GONE : View.VISIBLE);
@@ -536,6 +545,19 @@ public class HeritageMapFragment extends Fragment {
         if (top != paddingTop || right != paddingRight || bottom != paddingBottom) {
             paddingTop = top; paddingRight = right; paddingBottom = bottom;
             map.setContentPadding(0, top, right, bottom);
+        }
+    }
+
+    /** 상단 검색·분류·결과 막대를 위로 밀어 숨기거나 다시 내린다. 지도 조작 버튼도 같은 거리만큼 함께 움직인다. */
+    private void setTopChromeHidden(boolean hidden) {
+        if (binding == null || topChromeHidden == hidden) return;
+        topChromeHidden = hidden;
+        if (hidden) hideKeyboard();
+        float dy = hidden ? -mapHeaderBottom() : 0f;
+        for (View v : new View[]{binding.mapHeader, binding.resultBar, binding.mapControls}) {
+            v.animate().cancel();
+            v.animate().translationY(dy).setDuration(260)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         }
     }
 
@@ -1121,6 +1143,7 @@ public class HeritageMapFragment extends Fragment {
         releaseListeners();
         map = null;
         sdk = null;
+        topChromeHidden = false; // 새 화면은 상단 UI가 보이는 상태로 시작한다
         binding = null;
         super.onDestroyView();
     }
