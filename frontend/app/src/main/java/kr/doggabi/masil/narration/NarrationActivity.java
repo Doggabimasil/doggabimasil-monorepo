@@ -58,7 +58,7 @@ import kr.doggabi.masil.site.StoryContent;
  */
 public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
 
-    private static final long SEEK_STEP_MS = 15_000;
+    private static final long SEEK_STEP_MS = 5_000;
     /** 배속 버튼을 누를 때마다 이 순서로 바뀐다(최대 2배). */
     private static final float[] SPEEDS = {1f, 1.25f, 1.5f, 1.75f, 2f, 0.75f};
 
@@ -81,7 +81,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private boolean imeVisible;
     private TextView transcript;
     private TextView speedButton;
-    private LinearProgressIndicator expandedProgress;
+    private android.widget.SeekBar expandedProgress;
+    /** 사용자가 진행 막대를 끄는 중이면 재생 위치 갱신으로 막대가 튀지 않게 한다. */
+    private boolean draggingProgress;
     private TextView expandedPosition;
     private TextView expandedDuration;
     private TextView narrationStatus;
@@ -190,6 +192,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         miniPlayButton.setOnClickListener(v -> onPlayButton());
         findViewById(R.id.back_15_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
         findViewById(R.id.forward_15_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
+        expandedProgress.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) expandedPosition.setText(formatTime(progress)); // 끄는 동안 이동할 시각을 미리 보여 준다
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { draggingProgress = true; }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                draggingProgress = false;
+                player.seekTo(bar.getProgress()); // 손을 뗀 위치로 한 번만 이동(재생·일시정지 상태는 그대로)
+            }
+        });
         speedButton.setOnClickListener(v -> {
             model.speedIndex = (model.speedIndex + 1) % SPEEDS.length;
             player.setSpeed(SPEEDS[model.speedIndex]);
@@ -906,8 +918,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showProgress() {
         int max = (int) Math.max(1, durationMs);
-        expandedProgress.setMax(max);
-        expandedProgress.setProgress((int) positionMs);
+        if (!draggingProgress) {
+            expandedProgress.setMax(max);
+            expandedProgress.setProgress((int) positionMs);
+        }
         miniProgress.setMax(max);
         miniProgress.setProgress((int) positionMs);
 
@@ -919,7 +933,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         // 확장형은 "해설 재생중"처럼 앞에 '해설'을 붙인다. "해설 종료"는 이미 붙어 있다.
         String expandedState = state == NarrationPlayer.State.COMPLETED
                 ? stateLabel : getString(R.string.narration_state, stateLabel);
-        expandedPosition.setText(position);
+        if (!draggingProgress) expandedPosition.setText(position);
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
         miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
