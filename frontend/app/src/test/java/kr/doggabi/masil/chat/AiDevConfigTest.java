@@ -6,6 +6,11 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class AiDevConfigTest {
+    @org.junit.Test public void legacyCoordinatesDoNotOverrideDeviceGps() throws Exception {
+        org.junit.Assert.assertFalse(AiDevConfig.parse(root().toString()).syntheticPresence);
+        org.junit.Assert.assertTrue(AiDevConfig.parse(root().put("presenceMode", "synthetic").toString()).syntheticPresence);
+    }
+
     private String config(String auth, String url) {
         return "{\"baseUrl\":\""+url+"\",\"auth\":"+auth+",\"siteId\":\"JEONGNEUNG\",\"storyId\":\"story\",\"presence\":{\"latitude\":37,\"longitude\":127,\"accuracyMeters\":10}}";
     }

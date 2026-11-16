@@ -1,0 +1,54 @@
+{
+  "approved": true,
+  "maxAccuracyMeters": 50,
+  "maxAgeSeconds": 30,
+  "maxFutureSkewSeconds": 5,
+  "sites": {
+    "JEONGNEUNG": [
+      {
+        "latitude": 37.603,
+        "longitude": 127.0037,
+        "radiusMeters": 1200
+      },
+      {
+        "latitude": 37.6017,
+        "longitude": 127.006,
+        "radiusMeters": 1200
+      },
+      {
+        "latitude": 37.6008,
+        "longitude": 127.0026,
+        "radiusMeters": 1200
+      }
+    ],
+    "UIREUNG": [
+      {
+        "latitude": 37.6038,
+        "longitude": 127.0573,
+        "radiusMeters": 1220
+      },
+      {
+        "latitude": 37.6049,
+        "longitude": 127.0593,
+        "radiusMeters": 1110
+      },
+      {
+        "latitude": 37.6048,
+        "longitude": 127.0544,
+        "radiusMeters": 1230
+      },
+      {
+        "latitude": 37.6022,
+        "longitude": 127.0536,
+        "radiusMeters": 1280
+      }
+    ],
+    "SIMWOOJANG": [
+      {
+        "latitude": 37.593615,
+        "longitude": 126.991672,
+        "radiusMeters": 1060
+      }
+    ]
+  }
+}

@@ -1161,6 +1161,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case INSUFFICIENT_EVIDENCE: return R.string.chat_status_insufficient;
             case REFUSED: return R.string.chat_status_refused;
             case NEEDS_CLARIFICATION: return R.string.chat_status_clarify;
+            case LOCATION_UNVERIFIED:
+            case LOCATION_NOT_CONFIGURED:
             case NOT_ON_SITE: return R.string.chat_status_location;
             case TIMED_OUT: return R.string.chat_status_timeout;
             case RATE_LIMITED: return R.string.chat_status_limit;
@@ -1178,6 +1180,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case INSUFFICIENT_EVIDENCE: return result.text != null ? result.text : getString(R.string.answer_insufficient);
             case REFUSED: return result.text != null ? result.text : getString(R.string.answer_refused);
             case NEEDS_CLARIFICATION: return result.text != null ? result.text : getString(R.string.answer_clarify);
+            case LOCATION_UNVERIFIED: return getString(R.string.question_location_unverified);
+            case LOCATION_NOT_CONFIGURED: return getString(R.string.question_location_not_configured);
             case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
             case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
             case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
