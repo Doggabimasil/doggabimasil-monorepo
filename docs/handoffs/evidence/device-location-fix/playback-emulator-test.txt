@@ -1,0 +1,1 @@
+PASS: playback ON_SITE for Jeongneung and OFF_SITE for Uireung; cancellation; emulator GPS used despite legacy synthetic config; fresh measured timestamp

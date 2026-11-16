@@ -274,6 +274,17 @@ class HandoffLauncherTests(unittest.TestCase):
         with self.assertRaises(launcher.HandoffError):
             with launcher.private_state(self.root, self.info):pass
 
+    def test_real_presence_policy_reaches_runtime_and_selects_device_location(self):
+        policy = str(self.root / "presence.json")
+        env = {"AI_PRESENCE_CONFIG": policy}
+        runtime = launcher.runtime_environment(env, self.root, self.info, self.files,
+                    self.root / "state", "t" * 64, "h" * 64, 8080, self.root / "python")
+        self.assertEqual(runtime["AI_PRESENCE_CONFIG"], policy)
+        with patch.dict(os.environ, env, clear=True):
+            self.assertEqual(launcher.client_configuration(self.info,8080,"t"*64)["presenceMode"], "device")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(launcher.client_configuration(self.info,8080,"t"*64)["presenceMode"], "synthetic")
+
     def test_runtime_environment_is_guarded_and_builds_get_no_secrets(self):
         env = {"PATH": "/fixture", "GEMINI_API_KEY": self.fake_key, "AI_DEMO_TOKEN": "old",
                "AI_REQUEST_HMAC_KEY": "old", "SPRING_APPLICATION_JSON": "unsafe", "JAVA_TOOL_OPTIONS": "unsafe",

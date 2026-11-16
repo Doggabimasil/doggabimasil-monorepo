@@ -11,6 +11,15 @@ import org.junit.Test;
 import kr.doggabi.masil.site.Presence;
 
 public class QuestionJsonTest {
+    @Test public void separatesOutsideMissingAndUnconfiguredLocation() {
+        assertEquals(AnswerStatus.NOT_ON_SITE, QuestionJson.fromFailure(REQUEST,403,
+                "{\"error\":{\"code\":\"AI_NOT_ON_SITE\"}}").status);
+        assertEquals(AnswerStatus.LOCATION_UNVERIFIED, QuestionJson.fromFailure(REQUEST,403,
+                "{\"error\":{\"code\":\"AI_PRESENCE_UNVERIFIED\"}}").status);
+        assertEquals(AnswerStatus.LOCATION_NOT_CONFIGURED, QuestionJson.fromFailure(REQUEST,503,
+                "{\"error\":{\"code\":\"AI_PRESENCE_NOT_CONFIGURED\"}}").status);
+    }
+
 
     private static final QuestionRequest REQUEST = new QuestionRequest("JEONGNEUNG",
             "integration-jeongneung-01", "33333333-3333-4333-8333-333333333333",

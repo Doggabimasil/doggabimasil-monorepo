@@ -280,7 +280,7 @@ public class NarrationViewModel extends AndroidViewModel
     public PresenceGate.Verdict playTopic(String narrationId) {
         NarrationTopic topic = catalog.find(narrationId);
         if (topic == null || !topic.hasAudio()) return null;
-        PresenceGate.Verdict verdict = presenceGate.check();
+        PresenceGate.Verdict verdict = presenceGate.check(topic.siteId);
         if (verdict != PresenceGate.Verdict.ON_SITE) return verdict;
         // 다른 장소의 주제를 고르면 그 장소 이야기로 먼저 바꾼다(이전 장소 해설·배경음·대화 정리).
         if (!topic.siteId.equals(story.siteId)) selectStory(StoryContent.forSite(topic.siteId));
@@ -525,6 +525,8 @@ public class NarrationViewModel extends AndroidViewModel
 
     /** 답변 듣기/멈추기 버튼. */
     public void setAnswerSpeed(float value) { voice.setSpeed(value); }
+
+    public boolean answerVoiceActive() { return voice.isActive(); }
 
     public void toggleAnswerVoice() {
         if (voice.isActive()) {

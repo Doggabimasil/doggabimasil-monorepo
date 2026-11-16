@@ -1,0 +1,36 @@
+{
+  "approvalBasis": "User approved candidate service area; All three site approximations expanded by 1000m",
+  "approved": true,
+  "schema": "PASS",
+  "jeongneungExpansion": "PASS: each radius 200m -> 1200m",
+  "allSitesExpansionMeters": 1000,
+  "radiiMeters": {
+    "JEONGNEUNG": [
+      1200,
+      1200,
+      1200
+    ],
+    "UIREUNG": [
+      1220,
+      1110,
+      1230,
+      1280
+    ],
+    "SIMWOOJANG": [
+      1060
+    ]
+  },
+  "qualityLimitsUnchanged": true,
+  "method": "Offline Haversine 6371000m; reference segments sampled at <=5m intervals. No physical or live API test.",
+  "referenceLineSamples": {
+    "JEONGNEUNG": 937,
+    "UIREUNG": 736,
+    "SIMWOOJANG": 0
+  },
+  "circleCentersIncluded": true,
+  "distantPointsExcluded": true,
+  "simwoojangCenterWithinJeongneung": false,
+  "nearestJeongneungCenterToSimwoojangMeters": 1251.1,
+  "operationalDeploymentPerformed": false,
+  "physicalBoundaryOrGpsVerified": false
+}

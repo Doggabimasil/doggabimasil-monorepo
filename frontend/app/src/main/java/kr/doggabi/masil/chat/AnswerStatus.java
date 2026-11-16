@@ -16,6 +16,8 @@ public enum AnswerStatus {
     RATE_LIMITED,
     AUTH_REQUIRED,
     NOT_ON_SITE,
+    LOCATION_UNVERIFIED,
+    LOCATION_NOT_CONFIGURED,
     CANCELLED;
 
     /** 서버 result.status 문자열을 바꾼다. 모르는 값은 정상 답처럼 보이지 않게 실패로 둔다. */
