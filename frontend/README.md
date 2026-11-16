@@ -74,6 +74,15 @@ powershell -ExecutionPolicy Bypass -File frontend/scripts/push-ai-dev-config.ps1
 설정·토큰은 앱 내부 저장소에만 두고 Git·APK에 넣지 않는다. 이 설정은 기존
 `kr.doggabi.app` 앱에서 자동 이전되지 않으므로 통합 앱에 다시 주입한다.
 
+개발 설정의 서버 주소·인증과 현재 화면의 장소 선택은 별개다. 질문의 `siteId`·`storyId`는
+항상 선택한 이야기에서 가져오며 장소 변경 시 이전 질문·문맥·음성을 종료한다.
+여러 장소를 내부 시험할 때 `app-development.json`의 `presenceBySite` 객체에
+장소 ID별 `{ "latitude": 숫자, "longitude": 숫자, "accuracyMeters": 숫자 }`를 등록한다.
+이 형식에서는 최상위 `siteId`·`storyId`·`presence`를 생략할 수 있다. 새 장소도 같은 객체에
+추가하며 앱에서 장소별 조건문을 추가하지 않는다. 기존 단일 `presence` 형식은 해당
+`siteId`에만 적용한다. 위치 설정이 없는 장소는 확인 불가로 차단하고 다른 장소의 좌표를
+재사용하지 않는다. 이 설정은 디버그 합성 위치용이며 운영 현장 GPS를 대신하지 않는다.
+
 ### 점검 결과를 구분하는 방법
 
 | 실행 상태 | 확인할 수 있는 범위 |

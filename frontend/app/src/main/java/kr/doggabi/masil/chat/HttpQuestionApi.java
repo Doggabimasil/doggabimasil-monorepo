@@ -124,7 +124,7 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
-                String body = QuestionJson.questionBody(request, presenceGate.currentPresence());
+                String body = QuestionJson.questionBody(request, presenceGate.currentPresence(request.siteId));
                 Response response;
                 try {
                     response = request("POST", PREFIX + "/questions", body, () -> !stopped);

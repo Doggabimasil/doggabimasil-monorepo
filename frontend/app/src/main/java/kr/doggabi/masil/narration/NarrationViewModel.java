@@ -95,8 +95,7 @@ public class NarrationViewModel extends AndroidViewModel
     private FirebaseAuth.AuthStateListener authListener;
     private String observedUid;
     private String questionSiteId, questionStoryId;
-    /** 개발용 질문 서버 설정(있으면 장소를 바꿔도 질문 장소는 설정을 따른다). */
-    private final AiDevConfig devConfig;
+    /** 현재 선택한 장소의 해설·질문·답변 음성에 적용하는 현장 판정. */
     public final PresenceGate presenceGate;
     /** 주제별 해설 목록과 오디오 설정. */
     public final NarrationCatalog catalog;
@@ -147,8 +146,8 @@ public class NarrationViewModel extends AndroidViewModel
     public NarrationViewModel(@NonNull Application application) {
         super(application);
         AiDevConfig config = AiDevConfig.load(application);
-        devConfig = config;
         presenceGate = PresenceGate.forBuild(application, config);
+        presenceGate.selectSite(story.siteId);
         endpoint = config != null ? config.baseUrl : BuildConfig.API_BASE_URL;
         usingFirebaseAuth = (config == null || config.firebaseAuth)
                 && QuestionEndpoint.allowed(endpoint, BuildConfig.DEBUG)
@@ -157,8 +156,8 @@ public class NarrationViewModel extends AndroidViewModel
         questionApi = usingFirebaseAuth ? firebaseApi()
                 : config != null && !config.firebaseAuth ? new HttpQuestionApi(config, presenceGate)
                 : new UnavailableQuestionApi(scheduler);
-        questionSiteId = config != null ? config.siteId : story.siteId;
-        questionStoryId = config != null ? config.storyId : story.storyId;
+        questionSiteId = story.siteId;
+        questionStoryId = story.storyId;
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
@@ -236,10 +235,10 @@ public class NarrationViewModel extends AndroidViewModel
         suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(getApplication(), next.siteId, next.storyId);
         collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(getApplication(), next.storyId);
         basicAmbience = BasicAmbience.load(getApplication(), next.siteId, next.audioAsset);
-        if (devConfig == null) {
-            questionSiteId = next.siteId;
-            questionStoryId = next.storyId;
-        }
+        // 서버 연결 설정은 선택한 장소/이야기를 덮어쓰지 않는다.
+        questionSiteId = next.siteId;
+        questionStoryId = next.storyId;
+        presenceGate.selectSite(next.siteId);
         questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
         positionMs = 0;
         durationMs = 0;
