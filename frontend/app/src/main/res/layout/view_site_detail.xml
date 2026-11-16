@@ -23,16 +23,6 @@
                             android:drawableStart="@drawable/ic_moon" android:drawablePadding="4dp" android:drawableTint="@color/text_muted" />
                     </LinearLayout>
                 </HorizontalScrollView>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="62dp" android:layout_marginTop="16dp" android:padding="14dp" android:background="@drawable/site_story_background" android:orientation="horizontal" android:gravity="center_vertical">
-                    <ImageView android:layout_width="28dp" android:layout_height="28dp" android:padding="4dp" android:background="@drawable/bg_icon_soft" android:src="@drawable/map_nav" android:importantForAccessibility="no" />
-                    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
-                        <TextView android:id="@+id/detailBannerTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                        <TextView style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/site_start_explanation" />
-                    </LinearLayout>
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
-                        style="@style/Doggabi.Text.Caption12" android:text="@string/site_manual_start"
-                        android:textColor="@color/accent_dokkaebi" />
-                </LinearLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="horizontal" android:gravity="center_vertical">
                     <TextView style="@style/Doggabi.Text.Title14Bold" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/site_basic_story" />
                     <TextView android:id="@+id/detailStoryHint" style="@style/Doggabi.Text.Caption12" android:layout_width="wrap_content" android:layout_height="wrap_content"

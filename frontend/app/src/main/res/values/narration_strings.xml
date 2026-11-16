@@ -18,8 +18,9 @@
 
     <string name="narration_minimize">최소화</string>
     <string name="narration_expand">펼치기</string>
-    <string name="narration_back_15">15초 뒤로</string>
-    <string name="narration_forward_15">15초 앞으로</string>
+    <string name="narration_back_15">5초 뒤로</string>
+    <string name="narration_forward_15">5초 앞으로</string>
+    <string name="narration_seek">해설 진행 위치. 끌어서 이동</string>
     <string name="narration_play">재생</string>
     <string name="narration_pause">일시정지</string>
     <string name="narration_retry">다시 시도</string>

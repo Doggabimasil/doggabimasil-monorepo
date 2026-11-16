@@ -832,7 +832,6 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailName.setText(site.name);
         binding.detail.detailSubtitle.setText(SiteArtwork.subtitle(site));
         binding.detail.detailAddress.setText(SiteArtwork.address(site.siteId));
-        binding.detail.detailBannerTitle.setText(getString(R.string.site_detail_banner, site.name));
         binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
         binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_story_tap_to_start) : R.string.map_narration_not_ready);
         binding.detail.detailChapter.setSelected(selected);
