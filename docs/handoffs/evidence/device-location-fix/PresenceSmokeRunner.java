@@ -19,7 +19,9 @@ public class PresenceSmokeRunner extends Instrumentation {
                 throw new AssertionError("Device GPS was replaced by synthetic coordinates");
             if(java.time.Instant.parse(p.measuredAt).isBefore(java.time.Instant.now().minusSeconds(20)))
                 throw new AssertionError("Stale measurement");
-            result.putString("stream","PASS: cancellation; emulator GPS used despite legacy synthetic config; fresh measured timestamp\n");
+            if(gate.check("JEONGNEUNG") != PresenceGate.Verdict.ON_SITE) throw new AssertionError("Playback blocked at Jeongneung");
+            if(gate.check("UIREUNG") != PresenceGate.Verdict.OFF_SITE) throw new AssertionError("Wrong site playback allowed");
+            result.putString("stream","PASS: playback ON_SITE for Jeongneung and OFF_SITE for Uireung; cancellation; emulator GPS used despite legacy synthetic config; fresh measured timestamp\n");
             finish(-1,result);
         } catch(Throwable e) { result.putString("stream","FAIL: "+e.getClass().getSimpleName()+": "+e.getMessage()+"\n"); finish(0,result); }
     }
