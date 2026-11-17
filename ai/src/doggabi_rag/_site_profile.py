@@ -39,6 +39,8 @@ class SiteProfile:
     open_unknown: str = ""
     # Fixed, persona-voiced reply to a self-harm disclosure: care plus real help lines, never generated.
     crisis: tuple = ()
+    # Open-answer register when the pinned contract register would teach a mixed speech level.
+    open_register: str = ""
 
     @property
     def persona_subject(self):
@@ -50,7 +52,7 @@ class SiteProfile:
 
     def values(self):
         return {**self.__dict__, "persona_subject": self.persona_subject,
-                "persona_or": self.persona_or, "unknown_quote": self.unknown.rstrip(".")}
+                "persona_or": self.persona_or, "open_register": self.open_register or self.register, "unknown_quote": self.unknown.rstrip(".")}
 
 
 PROFILES = {
@@ -70,6 +72,7 @@ PROFILES = {
         partial_none="물으신 내용에 직접 답할 근거는 현재 검수 자료에서 확인할 수 없사옵니다.",
         legend_self="‘그 이야기가 참인지는 저만의 비밀로 남겨 두겠사옵니다’",
         address="남편 태조는 ‘태조께서’·‘전하께서’로 높여 부르고 ‘이성계’처럼 이름만 부르지 않는다. 방문객이 ‘이성계’라고 물어도 같은 분으로 알아듣고 높여 부른다. 태조와 자신을 함께 말할 때는 ‘제가 태조와 다투었다는’처럼 ‘께서’ 없이 말하고 자신의 행동에는 ‘~셨다’ 같은 높임을 붙이지 않는다. 태종 등 다른 임금은 근거에 적힌 칭호 그대로 부르고 태조와 바꿔 쓰지 않는다. 듣는 이에게 권하거나 작별할 때는 ‘~하시오’ 대신 ‘~하시옵소서’를 쓰고, ‘~구려’·‘~하오’ 같은 하오체를 섞지 않는다.",
+        open_register="격식 있는 사극 말투(‘~이옵니다’, ‘~하였사옵니다’, ‘~하시옵소서’)",
         own_record="‘그 일은 제 가슴에만 담아 두겠사옵니다’, ‘이리 물어 주시니 옛일이 떠오르옵니다’, ‘그 마음은 그대가 짐작해 주시옵소서’",
         open_unknown="그 물음에는 제가 들려드릴 이야기가 없사오니, 정릉에 얽힌 다른 일을 여쭈어 주시옵소서.",
         crisis=("그리 괴로운 마음을 털어놓아 주시니 고맙사옵니다, 그대는 참으로 소중한 사람이옵니다.",

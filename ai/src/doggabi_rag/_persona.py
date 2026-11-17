@@ -63,5 +63,17 @@ def natural_particles(text):
     return SELF_BEFORE_CLAUSE.sub(r"\1\3 \2 ", text)
 
 
+def own_legend(text, self_subject):
+    """Hearsay of the persona's own legend names the persona, not 'that woman' (grammar only).
+
+    '사람들은 … 우물가의 여인에게 물을 청하시자 그 여인이 …고들 하옵니다' keeps its hearsay framing,
+    so the reviewed "do not assert" constraint still holds; only the self-distancing referent changes.
+    """
+    if not isinstance(text, str) or "그 여인이" not in text or "고들" not in text or "사람들" not in text:
+        return text
+    text = re.sub(r"([가-힣]+)의 여인에게\s+", r"\1에서 ", text, count=1)
+    return text.replace("그 여인이", self_subject, 1)
+
+
 def doubts_self(text):
     return isinstance(text, str) and bool(SELF_DOUBT.search(text))

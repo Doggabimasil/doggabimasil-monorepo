@@ -239,6 +239,29 @@ class GroundedPipelineTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertIsNone(self.module.crisis_reply(question, 'JEONGNEUNG', 'v'))
 
+    def test_semicolon_half_breaking_uncited_rules_is_dropped_not_fatal(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '그 일로 속마음이 무너졌사옵니다; 어찌 마음 아프지 않았겠사옵니까.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['어찌 마음 아프지 않았겠사옵니까.'])
+
+    def test_overlong_uncited_reply_is_trimmed_to_three_sentences(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '그렇사옵니다. 그 일을 겪었사옵니다. 어찌 두렵지 않았겠사옵니까. 그래도 뜻을 굽히지 않았사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']],
+                         ['그렇사옵니다, 그 일을 겪었사옵니다.', '어찌 두렵지 않았겠사옵니까.', '그래도 뜻을 굽히지 않았사옵니다.'])
+
+    def test_legend_hearsay_names_the_persona_instead_of_that_woman(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '사람들은 태조께서 우물가의 여인에게 물을 청하시자 그 여인이 버들잎을 띄워 건넸다고들 하옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['text'],
+                         '사람들은 태조께서 우물가에서 물을 청하시자 제가 버들잎을 띄워 건넸다고들 하옵니다.')
+
     def test_self_distancing_phrases_are_detected(self):
         persona = importlib.import_module('doggabi_rag._persona')
         for text in ('그 여인이 저였는지는 알 수 없사옵니다.', '그 여인이 버들잎을 띄운 물을 건넸다고들 하옵니다.',
