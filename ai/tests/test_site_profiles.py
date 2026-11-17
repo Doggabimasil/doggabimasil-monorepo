@@ -101,6 +101,7 @@ class PersonaExamplePhraseTests(unittest.TestCase):
                 self.assertEqual(len(profile.crisis), 3)
                 for line in profile.crisis:
                     _contract._sentence(line)
+                _contract._general_sentence(profile.idle)
             for name in ('legend_self', 'own_record'):
                 options = [o.strip(' ‘’') for o in getattr(profile, name).split('’, ‘')]
                 for part in [p for o in options for p in o.replace('. ', '.|').split('|') if p]:

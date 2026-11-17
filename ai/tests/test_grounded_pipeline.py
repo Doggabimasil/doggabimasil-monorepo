@@ -238,7 +238,7 @@ class GroundedPipelineTests(unittest.TestCase):
                 self.assertTrue(all(s['kind'] == 'general' and s['citations'] == [] for s in out['result']['sentences']))
         for question in ('한용운은 죽고 싶었을까?', '신덕왕후는 왜 죽었어?', '독살당한 거 맞아?'):
             with self.subTest(question=question):
-                self.assertIsNone(self.module.crisis_reply(question, 'JEONGNEUNG', 'v'))
+                self.assertIsNone(self.module.fixed_reply(question, 'JEONGNEUNG', 'v'))
 
     def test_semicolon_half_breaking_uncited_rules_is_dropped_not_fatal(self):
         value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
@@ -271,6 +271,23 @@ class GroundedPipelineTests(unittest.TestCase):
         result = self.engine()._validate(value, self.matches(), 'q')
         self.assertEqual([s['text'] for s in result['sentences']],
                          ['태조께서 우물가에서 물을 청하시자 제가 버들잎 띄운 물을 건넸다는 이야기는 전해지옵니다.'])
+
+    def test_punctuation_only_input_gets_fixed_greeting(self):
+        for question in ('...', '?', '…', ' ?! '):
+            with self.subTest(question=question):
+                out = self.module.fixed_reply(question, 'JEONGNEUNG', 'v')
+                self.assertEqual(out['result']['status'], 'ANSWERED')
+                self.assertEqual(len(out['result']['sentences']), 1)
+        for question in ('👍', 'ㅋㅋ', '왜?', '안녕...'):
+            with self.subTest(question=question):
+                self.assertIsNone(self.module.fixed_reply(question, 'JEONGNEUNG', 'v'))
+
+    def test_quoted_question_marks_do_not_split_a_sentence(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.quoted_punctuation('‘왜?’라고 물으시니 반갑사옵니다.'), '‘왜’라고 물으시니 반갑사옵니다.')
+        self.assertEqual(persona.quoted_punctuation('그대의 물음이 ‘...’로만 적혀 있습니다.'), '그대의 물음이 ‘…’로만 적혀 있습니다.')
+        self.assertEqual(persona.quoted_punctuation('잠시만...그래요.'), '잠시만…그래요.')
+        self.assertEqual(persona.quoted_punctuation('끝입니다.'), '끝입니다.')
 
     def test_self_distancing_phrases_are_detected(self):
         persona = importlib.import_module('doggabi_rag._persona')

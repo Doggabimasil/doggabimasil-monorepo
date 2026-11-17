@@ -63,6 +63,12 @@ def natural_particles(text):
     return SELF_BEFORE_CLAUSE.sub(r"\1\3 \2 ", text)
 
 
+def quoted_punctuation(text):
+    """'‘왜?’라고 물으시니' / '‘...’로만' are one spoken sentence; inner marks would split it (format only)."""
+    text = re.sub(r"\.{2,}(?=\S)", "…", text)
+    return re.sub(r"[.!?。！？]+(?=[’”」』])", "", text)
+
+
 HEARSAY = re.compile(r"사람들|고들|전해|이야기")
 
 

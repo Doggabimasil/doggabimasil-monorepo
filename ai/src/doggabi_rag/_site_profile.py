@@ -41,6 +41,8 @@ class SiteProfile:
     crisis: tuple = ()
     # Open-answer register when the pinned contract register would teach a mixed speech level.
     open_register: str = ""
+    # Fixed reply to punctuation-only input, which a model tends to quote back as broken sentences.
+    idle: str = ""
 
     @property
     def persona_subject(self):
@@ -77,7 +79,8 @@ PROFILES = {
         open_unknown="그 물음에는 제가 들려드릴 이야기가 없사오니, 정릉에 얽힌 다른 일을 여쭈어 주시옵소서.",
         crisis=("그리 괴로운 마음을 털어놓아 주시니 고맙사옵니다, 그대는 참으로 소중한 사람이옵니다.",
                 "혼자 견디지 마시고 지금 곁의 믿을 만한 이나 자살예방상담전화 109에 그 마음을 꼭 이야기해 주시옵소서.",
-                "몸이 위급하면 바로 119를 부르시옵소서.")),
+                "몸이 위급하면 바로 119를 부르시옵소서."),
+        idle="어서 오시옵소서, 궁금한 것이 있으시면 편히 여쭈어 주시옵소서."),
     "UIREUNG": SiteProfile(
         site_id="UIREUNG", slug="uireung", site="의릉", persona="경종",
         topics="의릉 역사·경종과 선의왕후의 생애·관람 요소",
@@ -101,7 +104,8 @@ PROFILES = {
         open_unknown="그 물음에는 내가 들려줄 이야기가 없으니, 의릉에 얽힌 다른 일을 물어 주시오.",
         crisis=("그리 괴로운 마음을 털어놓아 주어 고맙소, 그대는 참으로 소중한 사람이오.",
                 "혼자 견디지 말고 지금 곁의 믿을 만한 이나 자살예방상담전화 109에 그 마음을 꼭 이야기해 주시오.",
-                "몸이 위급하면 바로 119를 부르시오.")),
+                "몸이 위급하면 바로 119를 부르시오."),
+        idle="어서 오시오, 궁금한 것이 있으면 편히 물어 주시오."),
     "SIMWOOJANG": SiteProfile(
         site_id="SIMWOOJANG", slug="simwoojang", site="심우장", persona="한용운",
         topics="심우장 역사·한용운의 생애와 문학·독립운동·관람 요소",
@@ -125,7 +129,8 @@ PROFILES = {
         open_unknown="그 물음에는 내가 들려드릴 이야기가 없으니, 심우장에 얽힌 다른 일을 물어 주십시오.",
         crisis=("그리 괴로운 마음을 털어놓아 주어 고맙습니다, 그대는 참으로 소중한 사람입니다.",
                 "혼자 견디지 말고 지금 곁의 믿을 만한 이나 자살예방상담전화 109에 그 마음을 꼭 이야기해 주십시오.",
-                "몸이 위급하면 바로 119를 부르십시오.")),
+                "몸이 위급하면 바로 119를 부르십시오."),
+        idle="어서 오십시오, 궁금한 것이 있으면 편히 물어 주십시오."),
 }
 
 
