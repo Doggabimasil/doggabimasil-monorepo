@@ -71,7 +71,6 @@ final class AiQuestionService {
                 time(now.plus(settings.metadataRetention())),q.retryOfRequestId(),null);
         tx.executeWithoutResult(s->{
             repo.member(uid);
-            if(repo.daily(uid,day)>=settings.dailyLimit()) throw new AiException(429,"AI_DAILY_LIMIT",time(now.atZone(KST).toLocalDate().plusDays(1).atStartOfDay(KST).toInstant()));
             if(repo.minute(uid,time(now.minusSeconds(60)))>=settings.minuteLimit())
                 throw new AiException(429,"AI_RATE_LIMIT",time(Instant.parse(repo.oldestInMinute(uid,time(now.minusSeconds(60)))).plusSeconds(60)));
             monthly(month,now);

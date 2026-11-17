@@ -20,7 +20,7 @@ final class AiException extends RuntimeException {
             case "AI_CONTEXT_MISMATCH", "AI_CONTEXT_UNAVAILABLE" -> "대화 문맥을 확인할 수 없어요. 필요한 내용을 다시 질문해 주세요.";
             case "AI_REQUEST_ID_REUSED" -> "같은 요청 ID로 다른 질문을 보낼 수 없어요.";
             case "AI_REQUEST_IN_PROGRESS" -> "이전 질문의 처리가 끝난 뒤 다시 시도해 주세요.";
-            case "AI_RATE_LIMIT", "AI_DAILY_LIMIT", "AI_MONTHLY_LIMIT" -> "이용 한도에 도달했어요.";
+            case "AI_RATE_LIMIT", "AI_MONTHLY_LIMIT" -> "이용 한도에 도달했어요.";
             case "AI_REQUEST_NOT_FOUND" -> "요청을 찾을 수 없어요.";
             case "AI_RETRY_EXHAUSTED" -> "이 작업의 재시도는 종료됐어요.";
             case "AI_SOURCE_VALIDATION_FAILED" -> "답변의 출처를 검증하지 못했어요.";
