@@ -87,3 +87,19 @@ class SiteProfileTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PersonaExamplePhraseTests(unittest.TestCase):
+    def test_example_phrases_pass_the_uncited_sentence_rules(self):
+        # A prompt example the validator rejects teaches the model to fail whole answers.
+        from doggabi_rag import _contract
+        for site, profile in _site_profile.PROFILES.items():
+            with self.subTest(site=site, name='open_unknown'):
+                _contract._sentence(profile.open_unknown)
+                _contract._general_sentence(profile.open_unknown)
+            for name in ('legend_self', 'own_record'):
+                options = [o.strip(' ‘’') for o in getattr(profile, name).split('’, ‘')]
+                for part in [p for o in options for p in o.replace('. ', '.|').split('|') if p]:
+                    sentence = part if part[-1] in '.!?' else part + '.'
+                    with self.subTest(site=site, name=name, sentence=sentence):
+                        _contract._general_sentence(sentence)

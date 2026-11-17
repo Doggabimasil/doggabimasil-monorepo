@@ -54,6 +54,12 @@ EMBEDDING_TIMEOUT_SECONDS = 5
 
 
 class AnswerEngine:
+    open_answers = False
+
+    def _no_match_text(self):
+        profile = _site_profile.profile(self.site_id)
+        return profile.open_unknown if self.open_answers and profile.open_unknown else profile.no_match
+
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
                  provider=None, clock=time.monotonic, retriever=None, site_id):
         self.cache, self.provider, self.clock, self.db_path = cache, provider or self._generate, clock, db_path
@@ -106,7 +112,7 @@ class AnswerEngine:
                 output["retrieval"]["matches"] = matches
             if not matches:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
-                    "kind": "limitation", "text": _site_profile.profile(self.site_id).no_match, "citations": []}]}
+                    "kind": "limitation", "text": self._no_match_text(), "citations": []}]}
             else:
                 payload = self.payload_builder(output["retrieval"]["question"], matches)
                 output["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()

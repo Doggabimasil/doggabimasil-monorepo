@@ -184,6 +184,18 @@ class GroundedPipelineTests(unittest.TestCase):
         # The only sentence for a requirement is kept: an odd phrase must not become an error.
         self.assertEqual(len(self.engine()._validate(alone, self.matches(), 'q')['sentences']), 1)
 
+    def test_one_bad_sentence_in_a_general_item_does_not_sink_the_answer(self):
+        value = {'requirements': [{'id': 'R1', 'request': '사랑', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다. 그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'])
+        alone = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [],
+            'general': [{'requirement_ids': ['R1'], 'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다.'}]}}
+        with self.assertRaises(ValueError):  # Nothing valid left: the rule still holds.
+            self.engine()._validate(alone, self.matches(), 'q')
+
     def test_honorific_subject_marker_never_stacks_a_particle(self):
         value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
             'support': 'UNSUPPORTED', 'anchor_ids': []}],
@@ -203,6 +215,13 @@ class GroundedPipelineTests(unittest.TestCase):
     def test_hearsay_framing_marks_a_legend_sentence(self):
         value = self.engine()._validate(self.candidate('사람들은 제가 그리하였다고들 하옵니다.'), self.matches(True), 'q')
         self.assertEqual(value['status'], 'ANSWERED')
+        for text in ('사람들은 제가 그리하였다고들 전하옵니다.', '사람들이 그리 전하옵니다.'):
+            with self.subTest(text=text):
+                self.assertEqual(self.engine()._validate(self.candidate(text), self.matches(True), 'q')['status'], 'ANSWERED')
+        with self.assertRaises(ValueError):  # Addressing the king is not a hearsay marker.
+            self.engine()._validate(self.candidate('전하께서 그리하셨사옵니다.'), self.matches(True), 'q')
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.natural_particles('제가 태조께서의 마음을 얻었사옵니다.'), '제가 태조의 마음을 얻었사옵니다.')
 
     def test_unavailable_question_cannot_be_labelled_answered(self):
         value = self.candidate(); value['requirements'].append({'id': 'R2', 'request': '미확인',

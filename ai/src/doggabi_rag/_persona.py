@@ -38,7 +38,7 @@ def violation(text):
 
 
 # "태조께서와 제가" stacks a particle on the honorific subject marker; spoken Korean says "태조와 제가".
-HONORIFIC_PARTICLE = re.compile(r"([가-힣]+)께서(와|과|이랑|랑|하고)(?=\s)")
+HONORIFIC_PARTICLE = re.compile(r"([가-힣]+)께서(와|과|이랑|랑|하고|의)(?=\s)")
 DOUBLE_SELF = re.compile(r"(사람들은\s*)(?:제가|내가)\s+(?=[^.!?]*?(?:제가|내가))")
 SELF_BEFORE_CLAUSE = re.compile(r"(사람들은\s+)(제가|내가)\s+([^,.!?]*?[가-힣]+(?:께서|이|가)\s[^,.!?]*?(?:시자|하자),)\s*")
 # The persona doubting it is the person a story is about ("그 여인을 저라 단정할 수는 없사옵니다").
