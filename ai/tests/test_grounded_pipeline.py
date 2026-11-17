@@ -200,6 +200,9 @@ class GroundedPipelineTests(unittest.TestCase):
                 'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다. 그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'}]}}
         result = self.engine()._validate(value, self.matches(), 'q')
         self.assertEqual([s['text'] for s in result['sentences']], ['그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'])
+        dangling = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+            {'requirement_ids': ['R1'], 'text': '저는 속으로 슬퍼하였사옵니다. 다만 태조께서 곁에 계셨사옵니다.'}]}}
+        self.assertEqual(self.engine()._validate(dangling, self.matches(), 'q')['sentences'][0]['text'], '태조께서 곁에 계셨사옵니다.')
         alone = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [],
             'general': [{'requirement_ids': ['R1'], 'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다.'}]}}
         with self.assertRaises(ValueError):  # Nothing valid left: the rule still holds.
