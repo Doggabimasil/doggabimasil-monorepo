@@ -184,6 +184,15 @@ class GroundedPipelineTests(unittest.TestCase):
         # The only sentence for a requirement is kept: an odd phrase must not become an error.
         self.assertEqual(len(self.engine()._validate(alone, self.matches(), 'q')['sentences']), 1)
 
+    def test_chunk_prefixed_anchor_id_is_normalised_only_for_its_own_chunk(self):
+        value = self.candidate()
+        value['requirements'][0]['anchor_ids'] = ['chunk-one:anchor-one']
+        self.assertEqual(self.engine()._validate(value, self.matches(), 'q')['status'], 'ANSWERED')
+        foreign = self.candidate()
+        foreign['requirements'][0]['anchor_ids'] = ['other-chunk:anchor-one']
+        with self.assertRaises(ValueError):
+            self.engine()._validate(foreign, self.matches(), 'q')
+
     def test_one_bad_sentence_in_a_general_item_does_not_sink_the_answer(self):
         value = {'requirements': [{'id': 'R1', 'request': '사랑', 'scope': 'IN_SCOPE',
             'support': 'UNSUPPORTED', 'anchor_ids': []}],
