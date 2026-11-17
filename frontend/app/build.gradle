@@ -30,6 +30,14 @@ def naverMapStyleId = (providers.environmentVariable('NAVER_MAP_STYLE_ID').orNul
         ?: mapLocalProperties.getProperty('NAVER_MAP_STYLE_ID')
         ?: mapStyleProperties.getProperty('NAVER_MAP_STYLE_ID', '')).trim()
 
+// 출시 서명: 키 파일·비밀번호는 저장소 밖에 두고 local.properties 또는 환경 변수로만 넘긴다(커밋·출력 금지).
+// RELEASE_STORE_FILE이 없거나 파일이 없으면 지금처럼 서명 없는 release 빌드가 만들어진다.
+def releaseSigningValue = { name ->
+    (providers.environmentVariable(name).orNull ?: mapLocalProperties.getProperty(name, '')).toString().trim()
+}
+def releaseStoreFile = releaseSigningValue('RELEASE_STORE_FILE')
+def releaseSigningReady = !releaseStoreFile.isEmpty() && file(releaseStoreFile).exists()
+
 // 서버 주소는 Gradle 속성 → 환경 변수 → local.properties 순서로 읽는다.
 // 장소·목소리 전용 주소가 없으면 공통 API 서버를 사용한다.
 def configuredUrl = { property, environment ->
@@ -63,6 +71,17 @@ android {
 		manifestPlaceholders = [naverMapKeyId: naverMapKey]
 	}
 
+	signingConfigs {
+		release {
+			if (releaseSigningReady) {
+				storeFile file(releaseStoreFile)
+				storePassword releaseSigningValue('RELEASE_STORE_PASSWORD')
+				keyAlias releaseSigningValue('RELEASE_KEY_ALIAS')
+				keyPassword releaseSigningValue('RELEASE_KEY_PASSWORD')
+			}
+		}
+	}
+
 	buildTypes {
 		debug {
             // 오프라인 화면 검토는 명시적으로 켠 빌드에서만 허용한다.
@@ -70,6 +89,9 @@ android {
 		}
 		release {
 			minifyEnabled false
+			if (releaseSigningReady) {
+				signingConfig signingConfigs.release
+			}
 		}
 	}
 
