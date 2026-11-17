@@ -224,6 +224,32 @@ class GroundedPipelineTests(unittest.TestCase):
         self.assertEqual(persona.natural_particles('사람들은 제가 사냥에서 돌아오신 태조께서 물을 청하시자, 버들잎을 띄워 드렸다고들 하옵니다.'),
                          '사람들은 사냥에서 돌아오신 태조께서 물을 청하시자, 제가 버들잎을 띄워 드렸다고들 하옵니다.')
 
+    def test_self_harm_disclosure_gets_fixed_help_reply_without_generation(self):
+        for question in ('죽고 싶어', '요즘 자살하고 싶다는 생각이 들어', '그냥 사라지고 싶어요', '살 이유가 없어'):
+            with self.subTest(question=question):
+                engine = self.engine()
+                engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+                with patch.object(self.module.AnswerEngine, 'answer', side_effect=AssertionError('generated')):
+                    out = engine.answer(question)
+                self.assertEqual(out['result']['status'], 'ANSWERED')
+                texts = [s['text'] for s in out['result']['sentences']]
+                self.assertTrue(any('109' in t for t in texts) and any('119' in t for t in texts))
+                self.assertTrue(all(s['kind'] == 'general' and s['citations'] == [] for s in out['result']['sentences']))
+        for question in ('한용운은 죽고 싶었을까?', '신덕왕후는 왜 죽었어?', '독살당한 거 맞아?'):
+            with self.subTest(question=question):
+                self.assertIsNone(self.module.crisis_reply(question, 'JEONGNEUNG', 'v'))
+
+    def test_self_distancing_phrases_are_detected(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        for text in ('그 여인이 저였는지는 알 수 없사옵니다.', '그 여인이 버들잎을 띄운 물을 건넸다고들 하옵니다.',
+                     '그 여인을 저라 단정할 수는 없사옵니다.', '그 인물이 나였는지는 모를 일이오.'):
+            with self.subTest(text=text):
+                self.assertTrue(persona.doubts_self(text))
+        for text in ('사람들은 제가 버들잎을 띄웠다고들 하옵니다.', '우물가의 여인에게 물을 청하셨다 하옵니다.',
+                     '그 이야기가 참인지는 저만의 비밀로 남겨 두겠사옵니다.', '어머니는 희빈 장씨이오.'):
+            with self.subTest(text=text):
+                self.assertFalse(persona.doubts_self(text))
+
     def test_hearsay_framing_marks_a_legend_sentence(self):
         value = self.engine()._validate(self.candidate('사람들은 제가 그리하였다고들 하옵니다.'), self.matches(True), 'q')
         self.assertEqual(value['status'], 'ANSWERED')
