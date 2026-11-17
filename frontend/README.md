@@ -17,6 +17,21 @@ Android Java/XML · minSdk 29 · targetSdk 36 · 패키지 `kr.doggabi.masil`
    - 다른 주소: `./gradlew assembleDebug -PdoggabiApiBaseUrl=https://...` 또는 `gradle.properties`에 `doggabiApiBaseUrl=`
    - 모든 빌드는 주소를 지정해야 한다. 지정하지 않으면 로그인 시 "서버 주소가 설정되지 않아…" 안내가 나온다.
 
+## 출시 빌드 서명
+
+스토어에 올리는 release 빌드는 출시 서명 키로 서명해야 한다. 키 파일과 비밀번호는 저장소 밖에 두고 `frontend/local.properties`(커밋 안 됨) 또는 환경 변수로만 넘긴다. 값을 화면·단톡·PR에 쓰지 않는다.
+
+```properties
+RELEASE_STORE_FILE=/저장소/밖/경로/doggabimasil-release.jks
+RELEASE_STORE_PASSWORD=...
+RELEASE_KEY_ALIAS=...
+RELEASE_KEY_PASSWORD=...
+```
+
+- 값이 없거나 키 파일이 없으면 release 빌드는 서명 없이 만들어진다(스토어 업로드 불가). debug 빌드는 영향이 없다.
+- 서명된 빌드: `./gradlew :app:bundleRelease`(Google Play) 또는 `./gradlew :app:assembleRelease`(원스토어 APK).
+- 출시 키를 잃어버리면 업데이트를 올릴 수 없으므로 키 파일은 따로 백업한다. 출시 키의 SHA-1·SHA-256은 Firebase Android 앱에도 등록해야 Google 로그인이 된다.
+
 ## 로그인 화면 구성
 
 Figma "민섭 파트 — 스플래시 & 로그인" 기준.
