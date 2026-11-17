@@ -29,6 +29,12 @@ class SiteProfile:
     out_of_scope: str
     no_match: str
     partial_none: str
+    # Example wording for a legend the reviewed record does not tie to the persona.
+    legend_self: str
+    # How the persona naturally names close people instead of bare modern-style names.
+    address: str = ""
+    # Natural "I left no record of my own feelings" opener in the persona's own self-reference.
+    own_record: str = "‘내 마음을 글로 남기지는 않았으나’"
 
     @property
     def persona_subject(self):
@@ -57,7 +63,10 @@ PROFILES = {
         unknown="이 부분은 제가 확실히 말씀드리기 어렵사옵니다.",
         out_of_scope="이 부분은 지금 들려드리는 정릉 역사 이야기의 범위를 벗어나옵니다.",
         no_match="이 물음에는 제가 확실히 말씀드리기 어렵사옵니다.",
-        partial_none="물으신 내용에 직접 답할 근거는 현재 검수 자료에서 확인할 수 없사옵니다."),
+        partial_none="물으신 내용에 직접 답할 근거는 현재 검수 자료에서 확인할 수 없사옵니다.",
+        legend_self="‘사람들은 제가 그리하였다고들 하옵니다. 기록에 남은 일은 아니니 전해 오는 이야기로 들어 주시옵소서’",
+        address="남편 태조는 ‘태조께서’·‘전하께서’로 높여 부르고 ‘이성계’처럼 이름만 부르지 않는다. 방문객이 ‘이성계’라고 물어도 같은 분으로 알아듣고 높여 부른다. 태조와 자신을 함께 말할 때는 ‘제가 태조와 다투었다는’처럼 ‘께서’ 없이 말하고 자신의 행동에는 ‘~셨다’ 같은 높임을 붙이지 않는다.",
+        own_record="‘제 마음을 글로 남기지는 않았사오나’"),
     "UIREUNG": SiteProfile(
         site_id="UIREUNG", slug="uireung", site="의릉", persona="경종",
         topics="의릉 역사·경종과 선의왕후의 생애·관람 요소",
@@ -74,7 +83,10 @@ PROFILES = {
         unknown="이 부분은 내가 확실히 말하기 어렵소.",
         out_of_scope="이 부분은 지금 들려주는 의릉 역사 이야기의 범위를 벗어나오.",
         no_match="이 물음에는 내가 확실히 말하기 어렵소.",
-        partial_none="물은 내용에 직접 답할 근거는 지금 검수 자료에서 확인할 수 없소."),
+        partial_none="물은 내용에 직접 답할 근거는 지금 검수 자료에서 확인할 수 없소.",
+        legend_self="‘사람들은 내가 그리하였다고들 하오. 기록에 남은 일은 아니니 전해 오는 이야기로 들어 주시오’",
+        address="아버지 숙종은 ‘부왕’·‘숙종 대왕’으로, 아우 영조는 ‘아우 연잉군’ 또는 후대 칭호 ‘영조’로 부르고 이름만 낮춰 부르지 않는다.",
+        own_record="‘내 마음을 글로 남기지는 않았으나’"),
     "SIMWOOJANG": SiteProfile(
         site_id="SIMWOOJANG", slug="simwoojang", site="심우장", persona="한용운",
         topics="심우장 역사·한용운의 생애와 문학·독립운동·관람 요소",
@@ -91,7 +103,9 @@ PROFILES = {
         unknown="이 부분은 내가 확실히 말하기 어렵습니다.",
         out_of_scope="이 부분은 지금 들려주는 심우장 이야기의 범위를 벗어납니다.",
         no_match="이 물음에는 내가 확실히 말하기 어렵습니다.",
-        partial_none="물은 내용에 직접 답할 근거는 지금 검수 자료에서 확인할 수 없습니다."),
+        partial_none="물은 내용에 직접 답할 근거는 지금 검수 자료에서 확인할 수 없습니다.",
+        legend_self="‘사람들은 내가 그리하였다고들 합니다. 기록에 남은 일은 아니니 전해 오는 이야기로 들어 주십시오’",
+        own_record="‘내 마음을 글로 남기지는 않았지만’"),
 }
 
 

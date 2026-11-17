@@ -167,6 +167,43 @@ class GroundedPipelineTests(unittest.TestCase):
         kept = self.engine()._validate(full, self.matches(), 'q')  # no room: never a fourth sentence
         self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오; 넷이오.'])
 
+    def test_persona_never_doubts_its_own_identity_when_another_sentence_answers(self):
+        value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'},
+                {'requirement_ids': ['R1'], 'text': '우물가 이야기가 전해지오나, 그 여인을 저라 단정할 수는 없사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'])
+        alone = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [],
+            'general': [value['decision']['general'][1]]}}
+        joined = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+            {'requirement_ids': ['R1'], 'text': ' '.join(g['text'] for g in value['decision']['general'])}]}}
+        self.assertEqual([s['text'] for s in self.engine()._validate(joined, self.matches(), 'q')['sentences']],
+                         ['제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'])
+        # The only sentence for a requirement is kept: an odd phrase must not become an error.
+        self.assertEqual(len(self.engine()._validate(alone, self.matches(), 'q')['sentences']), 1)
+
+    def test_honorific_subject_marker_never_stacks_a_particle(self):
+        value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '태조께서와 제가 다투었다는 이야기는 전해지지 않사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['text'], '태조와 제가 다투었다는 이야기는 전해지지 않사옵니다.')
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.natural_particles('연잉군께서와 내가 만났소.'), '연잉군과 내가 만났소.')
+        self.assertEqual(persona.natural_particles('태조께서 오셨사옵니다.'), '태조께서 오셨사옵니다.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.'),
+                         '사람들은 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 그리하였다고들 하옵니다.'), '사람들은 제가 그리하였다고들 하옵니다.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 사냥에서 돌아오신 태조께서 물을 청하시자, 버들잎을 띄워 드렸다고들 하옵니다.'),
+                         '사람들은 사냥에서 돌아오신 태조께서 물을 청하시자, 제가 버들잎을 띄워 드렸다고들 하옵니다.')
+
+    def test_hearsay_framing_marks_a_legend_sentence(self):
+        value = self.engine()._validate(self.candidate('사람들은 제가 그리하였다고들 하옵니다.'), self.matches(True), 'q')
+        self.assertEqual(value['status'], 'ANSWERED')
+
     def test_unavailable_question_cannot_be_labelled_answered(self):
         value = self.candidate(); value['requirements'].append({'id': 'R2', 'request': '미확인',
             'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []})

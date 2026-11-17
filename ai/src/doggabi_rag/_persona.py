@@ -35,3 +35,32 @@ def violation(text):
     if GLOBAL_ABSENCE.search(text):
         return "Unbounded claim of historical record absence"
     return None
+
+
+# "태조께서와 제가" stacks a particle on the honorific subject marker; spoken Korean says "태조와 제가".
+HONORIFIC_PARTICLE = re.compile(r"([가-힣]+)께서(와|과|이랑|랑|하고)(?=\s)")
+DOUBLE_SELF = re.compile(r"(사람들은\s*)(?:제가|내가)\s+(?=[^.!?]*?(?:제가|내가))")
+SELF_BEFORE_CLAUSE = re.compile(r"(사람들은\s+)(제가|내가)\s+([^,.!?]*?[가-힣]+(?:께서|이|가)\s[^,.!?]*?(?:시자|하자),)\s*")
+# The persona doubting it is the person a story is about ("그 여인을 저라 단정할 수는 없사옵니다").
+SELF_DOUBT = re.compile(r"(?:저|나)(?:라고|라|이라고|인지|였다고|이었다고)\s*(?:단정|확신|확정|단언)")
+
+
+def natural_particles(text):
+    """Grammar-only repair; never changes facts, names or citations."""
+    def fix(match):
+        noun, particle = match.groups()
+        if particle in ("와", "과"):
+            particle = "과" if _site_profile._batchim(noun) else "와"
+        elif particle in ("이랑", "랑"):
+            particle = "이랑" if _site_profile._batchim(noun) else "랑"
+        return noun + particle
+    if not isinstance(text, str):
+        return text
+    # "사람들은 제가 ... 태조께서 ...하시자, 제가 ..." names the speaker twice; keep the one next to the act.
+    text = DOUBLE_SELF.sub(r"\1", HONORIFIC_PARTICLE.sub(fix, text))
+    # "사람들은 제가 [태조께서 ...하시자,] ..." -> "사람들은 [태조께서 ...하시자,] 제가 ...": the speaker follows the other's act.
+    return SELF_BEFORE_CLAUSE.sub(r"\1\3 \2 ", text)
+
+
+def doubts_self(text):
+    return isinstance(text, str) and bool(SELF_DOUBT.search(text))
