@@ -188,6 +188,21 @@ public final class NarrationPlayer {
         player.seekTo((int) target);
     }
 
+    /** 진행 막대를 끌어 놓은 위치로 이동한다. 끝난 해설을 앞쪽으로 옮기면 일시정지 상태가 된다. */
+    public void seekTo(long positionMs) {
+        if (player == null) return;
+        if (state != State.READY && state != State.PLAYING
+                && state != State.PAUSED && state != State.COMPLETED) return;
+        long duration = player.getDuration();
+        long target = Math.max(0, Math.min(duration, positionMs));
+        if (state == State.COMPLETED) {
+            if (target >= duration) return;
+            setState(State.PAUSED);
+        }
+        player.seekTo((int) target);
+        publishProgress();
+    }
+
     public void pause() {
         if (state != State.PLAYING || player == null) return;
         player.pause();

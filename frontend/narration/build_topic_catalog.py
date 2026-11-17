@@ -36,6 +36,13 @@ SRC = {
     "SJ-PERSON": ("한국민족문화대백과사전", "한용운", "https://encykorea.aks.ac.kr/Article/E0061853"),
     "SJ-POEM": ("한국민족문화대백과사전", "님의 침묵", "https://encykorea.aks.ac.kr/Article/E0013398"),
     "SJ-KHS": ("국가유산청 국가유산포털", "만해 한용운 심우장", "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=13&ccbaAsno=05500000&ccbaCtcd=11"),
+    # 의릉(경종·선의왕후). 사실 대조표: frontend/docs/uireung-sources.md
+    "UR-ENC": ("한국민족문화대백과사전", "의릉(懿陵)", "https://encykorea.aks.ac.kr/Article/E0043200"),
+    "UR-NRICH": ("국립문화유산연구원 국가유산 지식이음", "의릉", "https://portal.nrich.go.kr/kor/royalTombView.do?menuIdx=&royal_idx=30"),
+    "UR-KING": ("한국민족문화대백과사전", "경종", "https://encykorea.aks.ac.kr/Article/E0002808"),
+    "UR-QUEEN": ("한국민족문화대백과사전", "선의왕후", "https://encykorea.aks.ac.kr/Article/E0028886"),
+    "UR-SINIM": ("한국민족문화대백과사전", "신임사화", "https://encykorea.aks.ac.kr/Article/E0033313"),
+    "UR-MEDIA": ("서울시 미디어허브(시민기자 기고)", "의릉, 비밀의 숲 거닐며 현대사를 만나다", "https://mediahub.seoul.go.kr/archives/2002023"),
     "SJ-PRESS": ("아주경제(문화재청 사적 지정 예고 보도)", "만해 한용운 심우장 사적 지정 예고", "https://www.ajunews.com/view/20190212101242130"),
 }
 
@@ -84,16 +91,42 @@ SIMWOOJANG_TOPICS = [
      [("start", "birds"), (5, "leaves")], ["SJ-PERSON", "SJ-POEM", "SJ-KHS", "SJ-ENC"]),
 ]
 
+# 의릉 해설. 목소리는 서버 doggabi.voice.personas.uireung(cedar)·instructions.uireung과 같다.
+# 배경음은 같은 조선 왕릉인 정릉 주제 배경음을 다시 쓴다(새 음원 파일을 늘리지 않음).
+UIREUNG_TOPICS = [
+    (1, "ur_topic_01_king", "인물", "경종, 서른 해를 기다린 임금",
+     "세 살에 세자가 되어 서른 해 만에 왕위에 오르기까지.", "bgm_queen",
+     [("start", "palace_tone"), (5, "wind")], ["UR-KING"]),
+    (2, "ur_topic_02_succession", "사건", "세제 책봉과 신임사화",
+     "후사가 없던 임금, 아우 연잉군, 그리고 두 해의 옥사.", "bgm_strife",
+     [("start", "low_drum"), (3, "low_drum")], ["UR-KING", "UR-SINIM"]),
+    (3, "ur_topic_03_tombs", "건축", "한 언덕, 위아래 두 봉분",
+     "동원상하릉은 어떻게, 왜 이런 모습이 되었을까.", "bgm_architecture",
+     [("start", "footsteps"), (4, "wind")], ["UR-ENC", "UR-NRICH"]),
+    (4, "ur_topic_04_stones", "석물", "의릉의 돌들이 들려주는 것",
+     "병풍석 없는 난간석, 한쪽에만 있는 곡장, 표범가죽 무석인.", "bgm_timeline",
+     [("start", "footsteps"), (5, "palace_tone")], ["UR-NRICH", "UR-ENC"]),
+    (5, "ur_topic_05_modern", "역사", "닫혀 있던 숲, 다시 열린 왕릉",
+     "중앙정보부가 있던 시절과 능역을 되살리기까지.", "bgm_bridge",
+     [("start", "wind"), (3, "footsteps")], ["UR-ENC", "UR-MEDIA"]),
+    (6, "ur_topic_06_queen", "인물", "선의왕후, 곁에 묻히기를 바란 왕비",
+     "언덕 아래쪽 봉분에 잠든 왕비의 이야기.", "bgm_landscape",
+     [("start", "birds"), (4, "leaves")], ["UR-QUEEN", "UR-ENC"]),
+]
+
 # 기본 해설 배경음·효과음(앱 BasicAmbience가 음원 옆 *.ambience.json으로 읽는다).
 # (음원, 말소리 지도, 배경음, 효과음 계획). 지도가 없는 항목(정릉)은 이미 만든 파일을 그대로 둔다.
 BASIC = [
     ("narration/simwoojang_01.wav", "simwoojang_01", "sj_bgm_basic",
      [("start", "birds"), (4, "door"), (5, "wind"), (6, "brush")]),
+    ("narration/uireung_01.wav", "uireung_01", "bgm_landscape",
+     [("start", "birds"), (3, "palace_tone"), (6, "wind")]),
 ]
 
 SITES = [
     ("JEONGNEUNG", TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · coral(신덕왕후 연출 목소리)"),
     ("SIMWOOJANG", SIMWOOJANG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · onyx(만해 한용운 연출 목소리, 실제 녹음 아님)"),
+    ("UIREUNG", UIREUNG_TOPICS, "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · cedar(경종 연출 목소리, 실제 녹음 아님)"),
 ]
 
 CHARS_PER_SEC = 5.0  # 생성된 1~4편 평균(공백·문장부호 제외 글자 기준)
@@ -115,7 +148,7 @@ def main():
         print("basic %-22s %5.1fs cues=%s" % (audio, m["durationMs"] / 1000, ambience["sfxCues"]))
     doc = {
         "version": 1,
-        "note": "해설은 공개 자료 기반 OpenAI TTS 합성 음성(정릉 coral, 심우장 onyx). 실제 인물의 녹음·복원 음성이 아니다. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
+        "note": "해설은 공개 자료 기반 OpenAI TTS 합성 음성(정릉 coral, 심우장 onyx, 의릉 cedar). 실제 인물의 녹음·복원 음성이 아니다. 배경음악·효과음은 synth_sound.py로 직접 합성한 연출 음향(당시 실제 소리 아님).",
         "narrations": out,
     }
     with open(os.path.join(ASSETS, "narration", "topics", "catalog.json"), "w", encoding="utf-8") as f:

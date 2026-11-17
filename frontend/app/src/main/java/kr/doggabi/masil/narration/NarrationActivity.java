@@ -58,7 +58,7 @@ import kr.doggabi.masil.site.StoryContent;
  */
 public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
 
-    private static final long SEEK_STEP_MS = 15_000;
+    private static final long SEEK_STEP_MS = 5_000;
     /** 배속 버튼을 누를 때마다 이 순서로 바뀐다(최대 2배). */
     private static final float[] SPEEDS = {1f, 1.25f, 1.5f, 1.75f, 2f, 0.75f};
 
@@ -81,7 +81,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private boolean imeVisible;
     private TextView transcript;
     private TextView speedButton;
-    private LinearProgressIndicator expandedProgress;
+    private android.widget.SeekBar expandedProgress;
+    /** 사용자가 진행 막대를 끄는 중이면 재생 위치 갱신으로 막대가 튀지 않게 한다. */
+    private boolean draggingProgress;
     private TextView expandedPosition;
     private TextView expandedDuration;
     private TextView narrationStatus;
@@ -190,6 +192,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         miniPlayButton.setOnClickListener(v -> onPlayButton());
         findViewById(R.id.back_15_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
         findViewById(R.id.forward_15_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
+        expandedProgress.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) expandedPosition.setText(formatTime(progress)); // 끄는 동안 이동할 시각을 미리 보여 준다
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar bar) { draggingProgress = true; }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                draggingProgress = false;
+                player.seekTo(bar.getProgress()); // 손을 뗀 위치로 한 번만 이동(재생·일시정지 상태는 그대로)
+            }
+        });
         speedButton.setOnClickListener(v -> {
             model.speedIndex = (model.speedIndex + 1) % SPEEDS.length;
             player.setSpeed(SPEEDS[model.speedIndex]);
@@ -393,12 +405,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
         boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
-        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang : R.string.voice_greeting);
-        // 심우장은 인물 초상 대신 장소 사진을 쓴다(실제 초상·복원 이미지로 오해되지 않게).
-        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
-        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(simwoojang ? story.personaAvatarRes : R.drawable.avatar_sindeok);
+        boolean uireung = "UIREUNG".equals(story.siteId);
+        ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang
+                : uireung ? R.string.voice_greeting_uireung : R.string.voice_greeting);
+        // 심우장은 인물 초상 대신 장소 사진, 의릉은 경종 일러스트를 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        boolean ownAvatar = simwoojang || uireung;
+        ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
+        ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.avatar_sindeok);
         ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
-        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang : R.string.voice_greeting_bubble);
+        ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang
+                : uireung ? R.string.voice_greeting_bubble_uireung : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
         findViewById(R.id.question_empty_hint).setVisibility(model.myQuestion == null ? View.VISIBLE : View.GONE);
         bindNowPlaying();
@@ -902,8 +918,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showProgress() {
         int max = (int) Math.max(1, durationMs);
-        expandedProgress.setMax(max);
-        expandedProgress.setProgress((int) positionMs);
+        if (!draggingProgress) {
+            expandedProgress.setMax(max);
+            expandedProgress.setProgress((int) positionMs);
+        }
         miniProgress.setMax(max);
         miniProgress.setProgress((int) positionMs);
 
@@ -915,7 +933,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         // 확장형은 "해설 재생중"처럼 앞에 '해설'을 붙인다. "해설 종료"는 이미 붙어 있다.
         String expandedState = state == NarrationPlayer.State.COMPLETED
                 ? stateLabel : getString(R.string.narration_state, stateLabel);
-        expandedPosition.setText(position);
+        if (!draggingProgress) expandedPosition.setText(position);
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
         miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
