@@ -10,7 +10,7 @@
 
     <LinearLayout android:id="@+id/mapHeader" android:layout_width="0dp" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp"
-        android:paddingTop="12dp" android:paddingBottom="12dp"
+        android:paddingTop="12dp" android:paddingBottom="12dp" android:background="@color/bg_base"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
         <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical" android:orientation="horizontal">
             <LinearLayout android:id="@+id/searchButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"

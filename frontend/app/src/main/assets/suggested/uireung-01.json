@@ -1,0 +1,139 @@
+{
+ "schemaVersion": 1,
+ "siteId": "UIREUNG",
+ "storyId": "UIREUNG-01",
+ "contentVersion": "uireung-suggested-v1",
+ "voice": "OpenAI TTS gpt-4o-mini-tts-2025-12-15 · cedar(경종 연출 목소리, 실제 녹음 아님) · 서버 instructions.uireung",
+ "items": [
+  {
+   "id": "ur-who",
+   "question": "의릉에는 누가 잠들어 있어?",
+   "text": "이곳에는 조선의 스무 번째 임금인 나 경종과, 왕비 선의왕후가 잠들어 있습니다. 한 언덕 위쪽이 내 능이고, 아래쪽이 왕비의 능이에요.",
+   "sources": [
+    {
+     "title": "의릉(懿陵)",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0043200",
+     "excerpt": "의릉은 조선 제20대 경종과 선의왕후 어씨의 동원상하릉이라고 정의한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-who.wav"
+  },
+  {
+   "id": "ur-updown",
+   "question": "왜 봉분이 나란히 있지 않고 위아래로 있어?",
+   "text": "왕비의 능을 내 능에서 약 80자 아래에 두어, 한 언덕에 위아래로 놓였습니다. 기록에 따르면 왕비는 내 곁에 묻히려는 뜻을 나타냈고, 이 방식은 효종 임금의 영릉에서 전례를 따른 것이에요.",
+   "sources": [
+    {
+     "title": "의릉(懿陵)",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0043200",
+     "excerpt": "경종 능침에서 약 80자 아래에 선의왕후 능침을 두었고, 왕비가 경종 곁에 묻히려는 뜻을 나타냈으며 영릉의 전례를 따랐다고 서술한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-updown.wav"
+  },
+  {
+   "id": "ur-built",
+   "question": "의릉은 언제 만들어졌어?",
+   "text": "내 능은 내가 세상을 떠난 1724년에 만들어졌고, 왕비의 능은 1730년에 만들어졌습니다. 그 사이 여섯 해가 흘렀지요.",
+   "sources": [
+    {
+     "title": "의릉",
+     "publisher": "국립문화유산연구원 국가유산 지식이음",
+     "url": "https://portal.nrich.go.kr/kor/royalTombView.do?menuIdx=&royal_idx=30",
+     "excerpt": "조성연대를 1724년 왕릉, 1730년 왕후릉으로 적는다."
+    },
+    {
+     "title": "의릉(懿陵)",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0043200",
+     "excerpt": "1724년 12월 경종 능 완공, 1730년 선의왕후 국장을 서술한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-built.wav"
+  },
+  {
+   "id": "ur-screen",
+   "question": "봉분에 왜 병풍석이 없어?",
+   "text": "두 능 모두 봉분 아래를 두르는 병풍석 없이, 열두 칸의 난간석만 둘렀습니다. 난간석 기둥에는 십이간지를 새겨 두었어요. 왜 병풍석을 두지 않았는지는 확인한 자료에 적혀 있지 않습니다.",
+   "sources": [
+    {
+     "title": "의릉",
+     "publisher": "국립문화유산연구원 국가유산 지식이음",
+     "url": "https://portal.nrich.go.kr/kor/royalTombView.do?menuIdx=&royal_idx=30",
+     "excerpt": "왕릉과 왕후릉 모두 병풍석 없이 12칸 난간석만 둘렀고 난간석주에 12간지를 새겼다고 한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-screen.wav"
+  },
+  {
+   "id": "ur-wall",
+   "question": "두 능의 담장은 왜 달라?",
+   "text": "위쪽 내 능에만 봉분의 세 면을 감싸는 낮은 담, 곡장이 있습니다. 그 밖의 석물 짜임은 두 능이 같아요.",
+   "sources": [
+    {
+     "title": "의릉",
+     "publisher": "국립문화유산연구원 국가유산 지식이음",
+     "url": "https://portal.nrich.go.kr/kor/royalTombView.do?menuIdx=&royal_idx=30",
+     "excerpt": "왕릉에만 3면의 곡장을 설치한 것을 빼면 두 능의 상설 제도가 같다고 한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-wall.wav"
+  },
+  {
+   "id": "ur-mother",
+   "question": "경종의 어머니는 누구야?",
+   "text": "나는 숙종 임금과 희빈 장씨 사이의 맏아들로 1688년에 태어났습니다. 세 살이던 1690년에 왕세자가 되었지요.",
+   "sources": [
+    {
+     "title": "경종",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0002808",
+     "excerpt": "1688년 숙종과 희빈장씨의 장남으로 태어나 1690년 3세에 왕세자로 책봉되었다고 한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-mother.wav"
+  },
+  {
+   "id": "ur-heir",
+   "question": "왜 아들이 아니라 동생이 왕이 됐어?",
+   "text": "나에게는 자녀가 없었습니다. 그래서 1721년 아우 연잉군이 왕세제로 책봉되었고, 내가 세상을 떠난 뒤 그가 왕위에 올라 영조 임금이 되었어요.",
+   "sources": [
+    {
+     "title": "경종",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0002808",
+     "excerpt": "슬하에 자녀가 없었고, 1721년 노론 측이 후사가 없다며 연잉군을 세제로 책봉하게 했다고 서술한다."
+    },
+    {
+     "title": "선의왕후",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0028886",
+     "excerpt": "선의왕후의 소생은 없다고 한다."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-heir.wav"
+  },
+  {
+   "id": "ur-kcia",
+   "question": "의릉에 중앙정보부가 있었다는 게 사실이야?",
+   "text": "내가 떠나고 오랜 뒤의 일로 전해 들었습니다. 1962년 중앙정보부가 능역 안에 청사를 세웠고, 1995년 옮겨 간 뒤 능역을 차례로 되살렸어요. 2005년에 다시 시민에게 열렸다고 알려져 있습니다.",
+   "sources": [
+    {
+     "title": "의릉(懿陵)",
+     "publisher": "한국민족문화대백과사전",
+     "url": "https://encykorea.aks.ac.kr/Article/E0043200",
+     "excerpt": "1962년 중앙정보부가 경내에 청사를 세웠고 1995년 이전 뒤 능역을 복원했다고 서술한다."
+    },
+    {
+     "title": "의릉, 비밀의 숲 거닐며 현대사를 만나다",
+     "publisher": "서울시 미디어허브(시민기자 기고)",
+     "url": "https://mediahub.seoul.go.kr/archives/2002023",
+     "excerpt": "의릉이 시민에게 개방된 것은 2005년이라고 소개한다(시민기자 기고)."
+    }
+   ],
+   "audio": "suggested/uireung-01/ur-kcia.wav"
+  }
+ ]
+}
