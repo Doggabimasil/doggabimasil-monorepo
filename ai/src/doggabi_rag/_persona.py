@@ -38,7 +38,7 @@ def violation(text):
 
 
 # "태조께서와 제가" stacks a particle on the honorific subject marker; spoken Korean says "태조와 제가".
-HONORIFIC_PARTICLE = re.compile(r"([가-힣]+)께서(와|과|이랑|랑|하고|의)(?=\s)")
+HONORIFIC_PARTICLE = re.compile(r"([가-힣]+)께서(와|과|이랑|랑|하고|의|께)(?=\s)")
 DOUBLE_SELF = re.compile(r"(사람들은\s*)(?:제가|내가)\s+(?=[^.!?]*?(?:제가|내가))")
 SELF_BEFORE_CLAUSE = re.compile(r"(사람들은\s+)(제가|내가)\s+([^,.!?]*?[가-힣]+(?:께서|이|가)\s[^,.!?]*?(?:시자|하자),)\s*")
 # The persona doubting it is the person a story is about ("그 여인을 저라 단정할 수는 없사옵니다").
@@ -63,13 +63,20 @@ def natural_particles(text):
     return SELF_BEFORE_CLAUSE.sub(r"\1\3 \2 ", text)
 
 
+HEARSAY = re.compile(r"사람들|고들|전해|이야기")
+
+
 def own_legend(text, self_subject):
     """Hearsay of the persona's own legend names the persona, not 'that woman' (grammar only).
 
     '사람들은 … 우물가의 여인에게 물을 청하시자 그 여인이 …고들 하옵니다' keeps its hearsay framing,
     so the reviewed "do not assert" constraint still holds; only the self-distancing referent changes.
     """
-    if not isinstance(text, str) or "그 여인이" not in text or "고들" not in text or "사람들" not in text:
+    if not isinstance(text, str) or "그 여인이" not in text:
+        return text
+    head, tail = text.split("그 여인이", 1)
+    sentence = re.split(r"[.!?]\s", head)[-1] + re.split(r"[.!?]", tail)[0]
+    if not HEARSAY.search(sentence):
         return text
     text = re.sub(r"([가-힣]+)의 여인에게\s+", r"\1에서 ", text, count=1)
     return text.replace("그 여인이", self_subject, 1)

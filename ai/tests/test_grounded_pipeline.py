@@ -218,6 +218,7 @@ class GroundedPipelineTests(unittest.TestCase):
         persona = importlib.import_module('doggabi_rag._persona')
         self.assertEqual(persona.natural_particles('연잉군께서와 내가 만났소.'), '연잉군과 내가 만났소.')
         self.assertEqual(persona.natural_particles('태조께서 오셨사옵니다.'), '태조께서 오셨사옵니다.')
+        self.assertEqual(persona.natural_particles('제가 태조께서께 물을 올렸사옵니다.'), '제가 태조께 물을 올렸사옵니다.')
         self.assertEqual(persona.natural_particles('사람들은 제가 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.'),
                          '사람들은 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.')
         self.assertEqual(persona.natural_particles('사람들은 제가 그리하였다고들 하옵니다.'), '사람들은 제가 그리하였다고들 하옵니다.')
@@ -261,6 +262,15 @@ class GroundedPipelineTests(unittest.TestCase):
         result = self.engine()._validate(value, self.matches(), 'q')
         self.assertEqual(result['sentences'][0]['text'],
                          '사람들은 태조께서 우물가에서 물을 청하시자 제가 버들잎을 띄워 건넸다고들 하옵니다.')
+
+    def test_legend_told_then_doubted_keeps_only_the_first_person_telling(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '태조께서 우물가의 여인에게 물을 청하시자 그 여인이 버들잎 띄운 물을 건넸다는 이야기는 전해지옵니다. '
+                        '그 여인이 저였는지는 사람들 이야기로만 남아 있사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']],
+                         ['태조께서 우물가에서 물을 청하시자 제가 버들잎 띄운 물을 건넸다는 이야기는 전해지옵니다.'])
 
     def test_self_distancing_phrases_are_detected(self):
         persona = importlib.import_module('doggabi_rag._persona')
