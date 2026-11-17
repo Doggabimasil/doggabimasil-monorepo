@@ -12,3 +12,7 @@ captures/
 
 ### Firebase 앱 설정 - 팀원 각자 Firebase 콘솔에서 내려받아 app/에 둔다 ###
 google-services.json
+
+### 출시 서명 키 - 저장소 밖에 보관하고 절대 커밋하지 않는다 ###
+*.jks
+*.keystore
