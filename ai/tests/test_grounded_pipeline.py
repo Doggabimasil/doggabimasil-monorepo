@@ -1,3 +1,4 @@
+from copy import deepcopy
 """Question coverage, evidence isolation and bounded context using synthetic content."""
 import importlib
 import json
@@ -288,6 +289,20 @@ class GroundedPipelineTests(unittest.TestCase):
         self.assertEqual(persona.quoted_punctuation('그대의 물음이 ‘...’로만 적혀 있습니다.'), '그대의 물음이 ‘…’로만 적혀 있습니다.')
         self.assertEqual(persona.quoted_punctuation('잠시만...그래요.'), '잠시만…그래요.')
         self.assertEqual(persona.quoted_punctuation('끝입니다.'), '끝입니다.')
+
+    def test_cited_related_fact_under_unsupported_requirement_keeps_its_citation(self):
+        value = {'requirements': [{'id': 'R1', 'request': '그날 한 말 재현', 'scope': 'IN_SCOPE',
+                                   'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED',
+                'facts': [{'requirement_ids': ['R1'], 'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-one'}],
+                           'text': '1930년의 합성 사실입니다.'}],
+                'general': [{'requirement_ids': ['R1'], 'text': '그날 한 말은 제 가슴에 담아 두겠사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['status'], 'ANSWERED')
+        self.assertEqual([s['kind'] for s in result['sentences']], ['fact', 'general'])
+        alone = deepcopy(value); alone['decision']['general'] = []
+        with self.assertRaises(ValueError):  # The unanswered request itself still needs a persona sentence.
+            self.engine()._validate(alone, self.matches(), 'q')
 
     def test_self_distancing_phrases_are_detected(self):
         persona = importlib.import_module('doggabi_rag._persona')

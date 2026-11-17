@@ -277,8 +277,48 @@ class GroundedHybridEngine(AnswerEngine):
             # Bind that unique companion explicitly instead of displaying an unquoted date.
             self._bind_dates(fact, value["requirements"], matches, NUMBER_WITH_UNIT)
         decision.setdefault("general", []) if decision.get("status") == "ANSWERED" else None
+        self._repair_fact_support(value, facts, matches, question)
         self._repair_general(value, facts, question)
         return _contract.validate_output(value, matches, question, allow_general=True)
+
+    @staticmethod
+    def _repair_fact_support(value, facts, matches, question):
+        """A cited related fact under an UNSUPPORTED requirement gets its own SUPPORTED companion.
+
+        The model often answers "reproduce his words" with the cited related event plus an uncited
+        persona sentence, but labels the one requirement UNSUPPORTED. The companion's anchors are the
+        fact's own citations, so the ordinary contract still checks that sentence against them; the
+        original requirement stays UNSUPPORTED and must still be covered by general text.
+        """
+        if value["decision"].get("status") != "ANSWERED" or not isinstance(facts, list):
+            return
+        requirements = value["requirements"]
+        by_id = {r["id"]: r for r in requirements if isinstance(r, dict) and isinstance(r.get("id"), str)}
+        if len(by_id) != len(requirements):
+            return
+        anchors = {a["anchor_id"] for m in matches for a in m.get("anchors", [])}
+        for fact in facts:
+            if not isinstance(fact, dict) or not isinstance(fact.get("requirement_ids"), list):
+                return
+            cited = [c.get("anchor_id") for c in fact.get("citations") or [] if isinstance(c, dict)]
+            if not cited or any(a not in anchors for a in cited):
+                continue
+            rebound = []
+            for rid in fact["requirement_ids"]:
+                req = by_id.get(rid) if isinstance(rid, str) else None
+                if req is not None and req.get("support") == "UNSUPPORTED" and req.get("scope") == "IN_SCOPE":
+                    companion = rid + "-fact"
+                    if companion not in by_id:
+                        by_id[companion] = {"id": companion, "request": req["request"], "scope": req["scope"],
+                                            "support": "SUPPORTED", "anchor_ids": [], "question_span": question}
+                        requirements.append(by_id[companion])
+                    for anchor in cited:
+                        if anchor not in by_id[companion]["anchor_ids"]:
+                            by_id[companion]["anchor_ids"].append(anchor)
+                    rid = companion
+                if rid not in rebound:
+                    rebound.append(rid)
+            fact["requirement_ids"] = rebound
 
     @staticmethod
     def _self_subject():

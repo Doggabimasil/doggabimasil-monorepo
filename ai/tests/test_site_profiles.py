@@ -90,6 +90,16 @@ if __name__ == '__main__':
 
 
 class PersonaExamplePhraseTests(unittest.TestCase):
+    def test_declining_or_rhetorical_inner_state_is_not_an_assertion(self):
+        from doggabi_rag import _contract
+        for text in ('마지막 속마음은 제 가슴에만 담아 두겠사옵니다.',
+                     '아들을 둔 어미의 마음이 어찌 가볍기만 하였겠사옵니까.',
+                     '그 속마음은 저만의 비밀로 남겨 두겠사옵니다.'):
+            with self.subTest(text=text):
+                _contract._general_sentence(text)
+        with self.assertRaises(_contract.OutputValidationError):
+            _contract._general_sentence('저는 태종을 원망하였사옵니다.')
+
     def test_example_phrases_pass_the_uncited_sentence_rules(self):
         # A prompt example the validator rejects teaches the model to fail whole answers.
         from doggabi_rag import _contract
