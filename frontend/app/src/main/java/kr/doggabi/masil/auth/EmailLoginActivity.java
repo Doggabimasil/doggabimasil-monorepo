@@ -80,7 +80,7 @@ public class EmailLoginActivity extends AppCompatActivity {
 		binding.topBar.back.setOnClickListener(v -> finish());
 		binding.backToSimple.setOnClickListener(v -> finish());
 		binding.loginButton.setOnClickListener(v -> submit());
-		binding.findPasswordLink.setOnClickListener(v -> toast.show(R.string.find_password_soon));
+		binding.findPasswordLink.setOnClickListener(v -> requestPasswordReset());
 		binding.signUpLink.setOnClickListener(v -> startActivity(new Intent(this, SignUpActivity.class)));
 		updateButton();
 	}
@@ -131,6 +131,40 @@ public class EmailLoginActivity extends AppCompatActivity {
 						toast.show(R.string.login_failed);
 					}
 				});
+	}
+
+	private void requestPasswordReset() {
+		if (loading) return;
+		hideKeyboard();
+		clearError();
+		String email = binding.emailInput.getText().toString().trim();
+		if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+			emailState.setError(true);
+			showErrorText(email.isEmpty() ? R.string.error_email_required : R.string.error_email_format);
+			binding.emailInput.requestFocus();
+			return;
+		}
+		if (!AuthSession.isConfigured(this)) {
+			toast.show(R.string.firebase_missing);
+			return;
+		}
+
+		setLoading(true);
+		FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(this, task -> {
+			if (isFinishing() || isDestroyed()) return;
+			setLoading(false);
+			if (task.isSuccessful() || task.getException() instanceof FirebaseAuthInvalidUserException
+					|| task.getException() instanceof FirebaseAuthInvalidCredentialsException) {
+				// 등록 여부가 드러나지 않도록 주소가 미등록이어도 같은 안내를 표시한다.
+				toast.show(R.string.find_password_sent);
+			} else if (task.getException() instanceof FirebaseNetworkException) {
+				toast.show(R.string.network_error);
+			} else if (task.getException() instanceof FirebaseTooManyRequestsException) {
+				toast.show(R.string.login_too_many);
+			} else {
+				toast.show(R.string.find_password_failed);
+			}
+		});
 	}
 
 	/**
@@ -193,6 +227,8 @@ public class EmailLoginActivity extends AppCompatActivity {
 			v.setEnabled(!loading);
 			v.setAlpha(alpha);
 		}
+		binding.findPasswordLink.setEnabled(!loading);
+		binding.findPasswordLink.setAlpha(alpha);
 	}
 
 	private void hideKeyboard() {

@@ -70,14 +70,6 @@ final class MyPageView {
         append(profile, heading(activity.getString(R.string.mypage_greeting, member.nickname), 17), 0);
         append(profile, label(activity.getString(R.string.mypage_profile_label), 11, R.color.mypage_caption), 3);
 
-        LinearLayout quota = card(R.color.mypage_card, 16);
-        append(quota, heading(activity.getString(R.string.mypage_quota), 15), 0);
-        TextView balance = heading(activity.getString(R.string.mypage_quota_unavailable), 22);
-        balance.setTextColor(activity.getColor(R.color.accent_dokkaebi));
-        append(quota, balance, 8);
-        append(quota, label(activity.getString(R.string.mypage_pass_caption), 11, R.color.mypage_caption), 8);
-        append(quota, primary(R.string.mypage_pass, R.color.accent_dokkaebi, () -> pending(R.string.mypage_pass)), 8);
-
         LinearLayout saved = card(R.color.mypage_card, 0);
         row(saved, R.string.bookmark_title, R.string.bookmark_subtitle, R.color.text_primary,
                 () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));

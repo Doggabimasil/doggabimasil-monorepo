@@ -139,6 +139,8 @@ public class NarrationViewModel extends AndroidViewModel
     private final Set<String> completedTopics = new HashSet<>();
     /** 지금 플레이어에 올린 주제. null이면 기본 해설. */
     private NarrationTopic currentTopic;
+    /** One record per story playback session; pause/resume does not create another start. */
+    private boolean narrationStartRecorded;
     /** 기본 해설에 깔 배경음(없으면 null). 믹서에만 쓰고 재생 목록·완료 기록에는 넣지 않는다. */
     private NarrationTopic basicAmbience;
     /** 주제를 고른 뒤 파일 준비가 끝나면 바로 재생한다(사용자가 카드를 눌러 요청한 경우만). */
@@ -231,6 +233,7 @@ public class NarrationViewModel extends AndroidViewModel
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
         reports.reset();
         story = next;
+        narrationStartRecorded = false;
         currentTopic = null;
         returnSiteId = next.siteId;
         suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(getApplication(), next.siteId, next.storyId);
@@ -561,6 +564,15 @@ public class NarrationViewModel extends AndroidViewModel
 
     @Override
     public void onStateChanged(NarrationPlayer.State state) {
+        if (state == NarrationPlayer.State.PLAYING && !narrationStartRecorded
+                && NarrationStartApi.isConfigured()) {
+            FirebaseUser user = AuthSession.currentUser(getApplication());
+            if (user != null && !user.isAnonymous()) {
+                narrationStartRecorded = true;
+                NarrationStartApi.record(getApplication(), user, story.siteId, story.storyId,
+                        java.util.UUID.randomUUID().toString());
+            }
+        }
         if (state == NarrationPlayer.State.ERROR) {
             positionMs = 0;
             durationMs = 0;

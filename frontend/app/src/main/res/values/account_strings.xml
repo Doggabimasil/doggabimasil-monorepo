@@ -19,10 +19,6 @@
     <string name="mypage_manage">계정 관리</string>
     <string name="mypage_greeting">%1$s님, 마실 갈까요?</string>
     <string name="mypage_profile_label">프로필</string>
-    <string name="mypage_quota">질문 잔여 현황</string>
-    <string name="mypage_quota_unavailable">잔여 횟수 확인 준비 중</string>
-    <string name="mypage_pass">이용권 관리</string>
-    <string name="mypage_pass_caption">질문 이용권을 관리해요.</string>
     <string name="mypage_collection">모은 이야기</string>
     <string name="mypage_collection_caption">도감에서 모은 이야기를 확인해요.</string>
     <string name="mypage_settings">설정</string>

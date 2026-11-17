@@ -54,7 +54,7 @@ V1·V2는 수정하지 않고 V3에 원문 없는 요청·일 사용량·월 비
 
 ## 4. 질문 처리·문맥·출력 검증
 
-- 토큰·회원 상태와 장소/이야기 관계를 확인한다. 동일 UID·clientRequestId의 기존 작업은 fingerprint를 대조해 반환하고, 새 작업만 현장·문맥·동시성·분당/일/월 한도를 검사한다.
+- 토큰·회원 상태와 장소/이야기 관계를 확인한다. 동일 UID·clientRequestId의 기존 작업은 fingerprint를 대조해 반환하고, 새 작업만 현장·문맥·동시성·분당·월 한도를 검사한다.
 - 질문은 Unicode 공백을 한 칸으로 정리하고 앞뒤를 제거한 뒤 **1~500 코드 포인트**다. 제어문자를 거부하고 HTTP 본문은 16KiB로 제한한다. 앱도 같은 의미로 검증한다.
 - recentTurns는 서버 발행 answerId 참조 최대 3개다. 서버에는 본인·동일 site/story/context/session·수신 완료·신고 제외·최근 질문 합계 1,500자 검사가 있다. **현재 설치형 RAG는 문맥 미지원**이므로 `AI_RAG_SUPPORTS_CONTEXT=false`, `recentTurns=[]`를 유지하고 비어 있지 않으면 생성 전 AI_CONTEXT_UNAVAILABLE로 거부한다. PRD 후속 질문 요구를 완료 처리하거나 삭제하지 않는다.
 - 결과는 ANSWERED / PARTIAL / INSUFFICIENT_EVIDENCE / REFUSED / NEEDS_CLARIFICATION이다. 형식·근거 연결 실패를 자료 부족으로 감추지 않고 FAILED로 처리한다.
@@ -142,7 +142,7 @@ PROCESSING/FAILED/CANCELLED/TIMED_OUT/RESULT_UNAVAILABLE은 result=null이다. �
 | 404 작업 | AI_REQUEST_NOT_FOUND | 타인/없는 작업 구분 없이 거절 |
 | 409 중복/재시도 | AI_REQUEST_ID_REUSED / AI_REQUEST_IN_PROGRESS / AI_RETRY_EXHAUSTED / AI_INVALID_RECEIPT | 기존 작업 확인, 자동 새 생성 금지 |
 | 413 입력 | AI_BODY_TOO_LARGE | 본문 크기 확인 |
-| 429 한도 | AI_RATE_LIMIT / AI_DAILY_LIMIT / AI_MONTHLY_LIMIT | retryAt 안내, 해설·도감 유지 |
+| 429 한도 | AI_RATE_LIMIT / AI_MONTHLY_LIMIT | retryAt 안내, 해설·도감 유지 |
 | 503 준비 미완료 | AUTH_VERIFIER_NOT_CONFIGURED / AUTH_VERIFIER_UNAVAILABLE / AI_NOT_CONFIGURED / AI_CONTENT_NOT_READY / AI_PRESENCE_NOT_CONFIGURED | 실제 인증·설정 준비 후 연결 |
 | 생성 후 실패/종료 | AI_SOURCE_VALIDATION_FAILED / AI_PROVIDER_FAILED / AI_SERVER_BUSY / AI_TIMEOUT / AI_RESULT_UNAVAILABLE | result=null·미차감, 자격 확인 후 수동 1회 |
 | 완료 원문 만료 | AI_COMPLETED_RESULT_EXPIRED | 완료·기존 차감 유지, 재생성 불가 |
@@ -150,7 +150,7 @@ PROCESSING/FAILED/CANCELLED/TIMED_OUT/RESULT_UNAVAILABLE은 result=null이다. �
 ## 6. 기한·차감·데이터 수명
 
 - 서버는 접수 후 15초, worker는 받은 deadlineAt과 자체 15초 중 빠른 시각을 적용한다. 앱도 최초 전송부터 15초를 지키며 서버 수신·프로세스 시작으로 늘리지 않는다. 첫 음성 20초 대체 정책과 구분한다.
-- 계정별 질문 20회/일, 생성 요청 3회/분, 실제 외부 생성 동시 1개다. KST 접수일에 예약하고 receipt 뒤 정상·부분·근거 부족만 차감한다. 실패·미수신·취소는 예약을 해제한다.
+- 질문에는 일일 횟수 한도를 두지 않는다. 생성 요청은 3회/분, 실제 외부 생성은 동시 1개로 제한한다. 월 비용 발생 작업은 1,000회 한도로 예약하고 receipt 뒤 정상·부분·근거 부족만 질문 사용 기록에 반영한다. 실패·미수신·취소는 예약을 해제한다.
 - 월 비용 발생 작업 시도 1,000회에 재시도를 포함하며 생성/임베딩 호출·토큰은 별도 저장한다. 외부 호출 0회가 확인되면 월 예약을 돌려주고 미확인 비용을 0으로 추정하지 않는다. 공급자 무료 할당량과 앱 사용자 한도는 별개다.
 - 요청 ID·상태·fingerprint·차감·시도 metadata는 접수 후 24시간 보관한다. 원문·좌표·토큰·질의 임베딩은 이 테이블에 넣지 않는다. 입력 비교는 서버 비밀키 기반 HMAC이다. 24시간 뒤 예전 ID의 중복 보장은 없으므로 앱이 오래된 작업을 자동 재전송하지 않는다.
 - 질문/답변·문맥은 메모리만 사용하고 30분 미사용·세션 close·프로세스 종료 시 폐기한다. 계정/이야기 전환 때 앱도 기존 세션을 종료한다. 탭/백그라운드만으로 종료하지 않고 복귀 자동 음성을 금지한다.
