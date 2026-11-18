@@ -1,6 +1,6 @@
 # AI 런타임 운영 설치 킷
 
-서버 담당(연주)이 운영 서버에서 AI 질문 기능을 켤 때 따르는 절차다. 민섭이 전달한 비공개 묶음(`doggabi_rag-0.3.0-py3-none-any.whl`, `approved-content-78.tar.gz`, `SHA256SUMS`)과 이 폴더의 스크립트만 사용한다. Spring 서버 자체의 실행(systemd)·HTTPS·DB·백업은 서버 담당 절차를 따르고, 이 문서는 그 서버 프로세스에 **무엇을 주입해야 AI 질문이 운영 조건으로 동작하는지**만 다룬다. 전체 계약은 [AI 런타임 인계](../../docs/handoffs/ai-runtime.md)를 따른다.
+서버 담당(연주)이 운영 서버에서 AI 질문 기능을 켤 때 따르는 절차다. 민섭이 전달한 비공개 묶음(`doggabi_rag-0.3.1-py3-none-any.whl`, `approved-content-78.tar.gz`, `SHA256SUMS`)과 이 폴더의 스크립트만 사용한다. Spring 서버 자체의 실행(systemd)·HTTPS·DB·백업은 서버 담당 절차를 따르고, 이 문서는 그 서버 프로세스에 **무엇을 주입해야 AI 질문이 운영 조건으로 동작하는지**만 다룬다. 전체 계약은 [AI 런타임 인계](../../docs/handoffs/ai-runtime.md)를 따른다.
 
 ## 1. 전달물 확인
 
@@ -14,7 +14,7 @@ wheel 해시는 `release.json`의 `wheelSha256`과 같아야 한다. 묶음에�
 
 ```sh
 sudo -u doggabi ./install_runtime.sh --prefix /srv/doggabi/ai \
-  --wheel /path/doggabi_rag-0.3.0-py3-none-any.whl \
+  --wheel /path/doggabi_rag-0.3.1-py3-none-any.whl \
   --content /path/approved-content-78.tar.gz
 ```
 
@@ -49,7 +49,7 @@ Flyway 마이그레이션으로 넣는 방안은 기존 서버 테스트가 `JEO
 ./check_runtime.py --env-file /etc/doggabi/ai-runtime.env --approval /srv/doggabi/ai/content/approval.json
 ```
 
-`RESULT PASS`가 나와야 한다. 점검 내용: 인터프리터에서 `doggabi_rag 0.3.0` import, worker 경로, 3곳 콘텐츠의 `content-info.json`·`approval.json` 해시 일치와 운영 승인값, 설치본이 override 없이 콘텐츠를 읽는지, 키 파일 권한, 파이프라인·공급자·대체 설정, presence 설정의 `approved`와 3곳 지점. 네트워크·공급자 호출은 하지 않는다.
+`RESULT PASS`가 나와야 한다. 점검 내용: 인터프리터에서 `doggabi_rag 0.3.1` import, worker 경로, 3곳 콘텐츠의 `content-info.json`·`approval.json` 해시 일치와 운영 승인값, 설치본이 override 없이 콘텐츠를 읽는지, 키 파일 권한, 파이프라인·공급자·대체 설정, presence 설정의 `approved`와 3곳 지점. 네트워크·공급자 호출은 하지 않는다.
 
 ## 7. 서버 시작 후 확인
 
