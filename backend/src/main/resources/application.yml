@@ -1,9 +1,6 @@
 doggabi:
   ai:
     request-hmac-key: ${AI_REQUEST_HMAC_KEY:}
-    location-consent-required: ${AI_LOCATION_CONSENT_REQUIRED:true}   # 위치기반서비스 이용약관 동의 없이는 위치가 담긴 AI 질문을 받지 않는다(위치정보법 제18조). 끄지 않는다.
-    presence:
-      config: ${AI_PRESENCE_CONFIG:}
     rag:
       mode: ${AI_RAG_MODE:disabled}
       python: ${AI_RAG_PYTHON:}

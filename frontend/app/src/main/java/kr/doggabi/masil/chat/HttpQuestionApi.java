@@ -124,22 +124,29 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
-                // 위치정보법 제18조: 위치기반서비스 이용약관에 동의하기 전에는 위치를 재거나 보내지 않는다.
+                // 위치기반서비스 이용약관에 동의하기 전에는 위치를 재지 않는다.
                 boolean firebase = tokens instanceof FirebaseQuestionTokenProvider;
-                boolean locationConsent = firebase && ((FirebaseQuestionTokenProvider) tokens).locationConsent();
-                if (firebase && !locationConsent) {
+                if (firebase && !((FirebaseQuestionTokenProvider) tokens).locationConsent()) {
                     deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_CONSENT_REQUIRED,
                             null, null, null, false, "AI_LOCATION_CONSENT_REQUIRED", false));
                     return;
                 }
+                // 현장 여부는 기기 안에서만 판정한다(해설 재생과 같은 승인 지점·반경). 좌표는 서버로 보내지 않는다.
                 kr.doggabi.masil.site.Presence presence = presenceGate.currentPresence(request.siteId, () -> stopped);
                 if (stopped) return;
-                if (presence == null) {
+                PresenceGate.Verdict verdict = presence == null
+                        ? PresenceGate.Verdict.UNVERIFIED : presenceGate.check(request.siteId);
+                if (verdict == PresenceGate.Verdict.OFF_SITE) {
+                    deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.NOT_ON_SITE,
+                            null, null, null, false, "AI_NOT_ON_SITE", false));
+                    return;
+                }
+                if (verdict != PresenceGate.Verdict.ON_SITE) {
                     deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_UNVERIFIED,
                             null, null, null, false, "AI_PRESENCE_UNVERIFIED", false));
                     return;
                 }
-                String body = QuestionJson.questionBody(request, presence, locationConsent);
+                String body = QuestionJson.questionBody(request);
                 Response response;
                 try {
                     response = request("POST", PREFIX + "/questions", body, () -> !stopped);

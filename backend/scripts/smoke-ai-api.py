@@ -77,9 +77,7 @@ def main():
     context,session=str(uuid.uuid4()),str(uuid.uuid4())
     def question(text):
         return {"clientRequestId":str(uuid.uuid4()),"contextId":context,"chatSessionId":session,
-                "siteId":"JEONGNEUNG","storyId":"demo-jeongneung-story","question":text,
-                "presence":{"latitude":37.000123,"longitude":127.0,"accuracyMeters":10,
-                            "measuredAt":datetime.now(timezone.utc).isoformat()},"recentTurns":[]}
+                "siteId":"JEONGNEUNG","storyId":"demo-jeongneung-story","question":text,"recentTurns":[]}
     def await_result(id):
         end=time.monotonic()+5
         while time.monotonic()<end:

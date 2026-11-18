@@ -29,7 +29,7 @@
 
 ## 질문 예시
 
-아래 위치·이야기는 **ai-demo 전용 합성 값**이다. 실제 정릉 관람 허용 지점이나 실제 이야기 ID가 아니다. measuredAt은 호출 때의 UTC 시각으로 바꾼다.
+아래 이야기는 **ai-demo 전용 합성 값**이다. 실제 이야기 ID가 아니다. 질문에는 위치를 넣지 않는다.
 
 ```json
 {
@@ -39,7 +39,6 @@
   "siteId":"JEONGNEUNG",
   "storyId":"demo-jeongneung-story",
   "question":"연동 확인 질문",
-  "presence":{"latitude":37.0,"longitude":127.0,"accuracyMeters":10,"measuredAt":"2026-11-03T00:00:00Z"},
   "recentTurns":[]
 }
 ```
@@ -48,7 +47,7 @@
 - clientRequestId는 UUID이며 재전송할 때 유지한다. 같은 UID·같은 ID·같은 의미 입력은 같은 작업이다. 질문·문맥·retryOfRequestId가 달라지면 409다. 현장 위치는 fingerprint에 포함하지 않는다. 새 작업만 위치를 검사하며, 동일 작업 재전송에 새 위치는 필요하지 않다.
 - recentTurns는 최대 3개의 `{"answerId":"..."}`만 받는다. 서버가 본인·같은 이야기/세션/문맥의 수신 완료 답변을 조회한다. 클라이언트의 질문/답변 원문은 받지 않는다. 최근 사용자 질문 합계 1,500자까지가 초기 기술 설정이다.
 - 현재 참고 Python RAG 엔진은 최근 대화 인자를 지원하기 전까지 단일 질문만 연결한다. process 모드의 context-supported 기본값은 false다. 지원하지 않는 문맥은 생성 전에 AI_CONTEXT_UNAVAILABLE로 차단하며 조용히 무시하지 않는다.
-- 새 질문의 위치는 거리·신선도·정확도 검사에만 일시 사용한다. 요청 상태·로그·RAG 입력에 저장/전달하지 않는다.
+- 질문 요청에는 위치(좌표)를 넣지 않는다. 현장 여부는 앱이 기기 안에서 판정하고, `presence`·`locationConsent` 등 알 수 없는 필드는 400 `AI_INVALID_QUESTION`이다. 서버가 개인위치정보를 받으면 위치기반서비스사업 신고 대상이 되기 때문이다.
 - 실제 관람 허용 지점은 별도 승인 설정으로 주입한다. sites의 임시 중심 좌표를 실제 허용 지점으로 사용하지 않는다. 예림·원섭의 현장 데이터가 준비되기 전 실제 현장 판정 완료로 표시하지 않는다.
 
 ## 응답·차감·음성
@@ -108,7 +107,7 @@ python3 scripts/smoke-ai-api.py --output-dir /tmp/doggabi-api-smoke-new
 ./gradlew bootRun --args='--spring.profiles.active=local,ai-demo'
 ```
 
-ai-demo는 127.0.0.1/::1 바인딩만 허용하고 공개 바인딩은 시작 실패한다. 일반 local 프로필만으로는 가짜 인증이 켜지지 않는다. 데모의 storyId는 demo-jeongneung-story, 위치는37.0/127.0, measuredAt은현재UTC다.
+ai-demo는 127.0.0.1/::1 바인딩만 허용하고 공개 바인딩은 시작 실패한다. 일반 local 프로필만으로는 가짜 인증이 켜지지 않는다. 데모의 storyId는 demo-jeongneung-story다. 서버는 위치를 받지 않는다.
 
 fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixture:partial·fixture:bad-source·fixture:timeout으로 화면 분기를 테스트한다. 다른 질문은 합성 답변이다. 이 fixture 단어를 실제 RAG의 답변 규칙에 넣지 않는다.
 
@@ -121,7 +120,7 @@ fixture 모드에서는 fixture:abstain·fixture:refused·fixture:clarify·fixtu
 1. 공통 `TokenVerifier`를 `FirebaseAiMemberVerifier`가 기본 연결한다. 실제 서버에는 팀 Firebase 서비스 계정을 설정하고, 비회원 질문을 제공하는 프로젝트에는 Anonymous 로그인 제공자를 활성화한다. invalid token은 거절하고, 인증 서비스 장애는 `AUTH_VERIFIER_UNAVAILABLE`로 구분한다. 클라이언트 UID를 신뢰하거나 질문을 위해 가짜 서비스 회원을 만들지 않는다.
 2. 실제 stories ID, 승인된 관람 지점/정확도·신선도 설정, 사용 조건을 통과한 콘텐츠 manifest를 준비한다.
 3. AI_RAG_MODE=process, AI_RAG_PYTHON/AI_RAG_WORKER/AI_CONTENT_MANIFEST를 절대 경로로 지정한다. production에서는 manifest의 approvedForProduction=true가 필요하다.
-4. AI_PRESENCE_CONFIG는 approved=true와 실제 sites별 관람 허용 지점 목록·반경·maxAgeSeconds·maxAccuracyMeters·maxFutureSkewSeconds를 제공한다. 추천 수치를 실측 완료 값으로 취급하지 않는다.
+4. 현장 허용 지점·반경은 서버가 아니라 앱의 `presence.json`에 둔다(서버는 위치를 받지 않음).
 5. 배포 주소·TLS·영구 DB/콘텐츠 위치·키 보관을 설정하고 실제 앱에서 호출·수신·음성 연계를 검증한다. 배포 업체/결제는 아직 선택하지 않았다.
 
 RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG-WORKER.md), 패키지 설치는 [ai/README.md](../ai/README.md)에 있다. 모델·검색 설정을 변경하지 않고 RAG 개선과 API 개발을 독립 진행한다.

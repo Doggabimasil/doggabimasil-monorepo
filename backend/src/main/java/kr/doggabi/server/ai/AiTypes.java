@@ -21,7 +21,6 @@ public final class AiTypes {
                        String storyId, State state, Result result, String deliveryId,
                        Charge questionCharge, String deadlineAt, Error error) {}
     record Turn(String answerId, String question, String answer) {}
-    record Presence(double latitude, double longitude, double accuracyMeters, Instant measuredAt) {}
     record Question(String clientRequestId, String contextId, String chatSessionId, String siteId,
                     String storyId, String question, List<String> recentAnswerIds, String retryOfRequestId) {}
     record Row(String requestId, String uid, String clientRequestId, String fingerprint,
