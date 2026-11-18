@@ -93,7 +93,6 @@ public class HeritageMapFragment extends Fragment {
     private NarrationViewModel narration;
     private final List<View> topicCards = new ArrayList<>();
     private String topicSiteId;
-    private androidx.appcompat.app.AlertDialog placeChangeDialog;
     private boolean collectionPlaceChangePending;
     private long scheduledMapFocus = -1;
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
@@ -745,15 +744,8 @@ public class HeritageMapFragment extends Fragment {
             host.confirmPlaceChange(commit, cancelled);
             return;
         }
-        Site target = MapSelection.find(selectable, id);
-        placeChangeDialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.site_change_title, target.name))
-                .setMessage(R.string.site_change_body)
-                .setNegativeButton(R.string.site_change_cancel, (d, which) -> cancelled.run())
-                .setPositiveButton(R.string.site_change_confirm, (d, which) -> commit.run())
-                .create();
-        placeChangeDialog.setOnDismissListener(d -> { cancelled.run(); placeChangeDialog = null; });
-        placeChangeDialog.show();
+        // 단순 장소 변경은 확인 창 없이 바로 바꾼다(해설은 자동으로 시작하지 않는다).
+        commit.run();
     }
 
     private void cancelPlaceChange() {
@@ -763,8 +755,6 @@ public class HeritageMapFragment extends Fragment {
         if (cancelCollection && getActivity() instanceof NarrationActivity) {
             ((NarrationActivity) getActivity()).cancelPendingPlaceChange();
         }
-        if (placeChangeDialog != null) placeChangeDialog.dismiss();
-        placeChangeDialog = null;
     }
 
     private void applyPlaceSelection() {
