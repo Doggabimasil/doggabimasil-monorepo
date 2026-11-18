@@ -77,7 +77,6 @@ final class AiQuestionService {
                 time(now.plus(settings.metadataRetention())),q.retryOfRequestId(),null);
         tx.executeWithoutResult(s->{
             repo.member(uid);
-            if(repo.daily(uid,day)>=settings.dailyLimit()) throw new AiException(429,"AI_DAILY_LIMIT",time(now.atZone(KST).toLocalDate().plusDays(1).atStartOfDay(KST).toInstant()));
             if(repo.minute(uid,time(now.minusSeconds(60)))>=settings.minuteLimit())
                 throw new AiException(429,"AI_RATE_LIMIT",time(Instant.parse(repo.oldestInMinute(uid,time(now.minusSeconds(60)))).plusSeconds(60)));
             monthly(month,now);
@@ -420,9 +419,6 @@ final class AiQuestionService {
     }
     private static String day(Instant now) {return now.atZone(KST).toLocalDate().toString();}
 
-    int remainingFreeQuestions(String uid) {
-        return Math.max(0, settings.dailyLimit() - repo.daily(uid, day(clock.instant())));
-    }
     private static String month(Instant now) {return now.atZone(KST).toLocalDate().toString().substring(0,7);}
     @PreDestroy synchronized void close() {executor.shutdownNow();memory.clear();answerIndex.clear();sessions.clear();previews.clear();previewOwners.clear();}
 }

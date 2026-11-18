@@ -20,13 +20,6 @@
     <string name="mypage_greeting">%1$s님, 마실 갈까요?</string>
     <dimen name="mypage_horizontal_inset">16dp</dimen>
     <string name="mypage_meeting_days">도깨비와 만난 지 %1$d일째</string>
-    <string name="mypage_quota">질문 잔여 현황</string>
-    <string name="mypage_quota_remaining">무료 질문 %1$d회 남음</string>
-    <string name="mypage_quota_loading">잔여 횟수 확인 중</string>
-    <string name="mypage_quota_unavailable">잔여 횟수를 불러오지 못했어요</string>
-    <string name="mypage_pass">이용권 관리 ›</string>
-    <string name="mypage_pass_caption">무료 질문 소진 후 이용권 사용</string>
-    <string name="mypage_pass_balance">보유 질문 이용권 0회</string>
     <string name="mypage_saved_count">저장한 문화유산 %1$d곳</string>
     <string name="mypage_saved_loading">저장한 문화유산 확인 중</string>
     <string name="mypage_saved_unavailable">저장한 문화유산 수를 불러오지 못했어요</string>
