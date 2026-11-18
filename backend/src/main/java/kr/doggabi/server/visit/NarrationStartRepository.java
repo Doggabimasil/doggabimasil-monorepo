@@ -5,7 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-final class NarrationStartRepository {
+class NarrationStartRepository {
     record Visit(long id, String siteId, String storyId, String startedAt) { }
 
     private final JdbcTemplate jdbc;

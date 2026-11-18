@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-final class NarrationStartService {
+class NarrationStartService {
     record Result(NarrationStartResponse response, boolean created) { }
 
     private final NarrationStartRepository visits;
