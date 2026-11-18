@@ -55,7 +55,7 @@ public class MemberService {
 		String agreedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString();
 
 		boolean created = members.insertIfAbsent(token.uid(), nickname, token.provider(), termsVersion, agreedAt,
-				isTrue(request.locationAgreed()), isTrue(request.notificationAgreed()));
+				isTrue(request.notificationAgreed()));
 		Member member = members.findByUid(token.uid()).orElseThrow();
 		return new Registration(checkUsable(member), created);
 	}

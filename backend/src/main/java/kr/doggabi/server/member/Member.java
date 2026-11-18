@@ -7,7 +7,6 @@ public record Member(
 		String provider,
 		String termsVersion,
 		String agreedAt,
-		boolean consentLocation,
 		boolean consentNotification,
 		String status,
 		String createdAt) {

@@ -22,7 +22,7 @@ public record MemberResponse(
 	private static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
 
-	public record Consents(boolean location, boolean notification) {
+	public record Consents(boolean notification) {
 	}
 
 	public static MemberResponse of(Member member, VerifiedToken token) {
@@ -38,6 +38,6 @@ public record MemberResponse(
 	private static MemberResponse from(Member member, VerifiedToken token, Long meetingDays) {
 		return new MemberResponse(member.uid(), member.nickname(), member.provider(), token.emailVerified(),
 				member.status(), member.termsVersion(), member.agreedAt(),
-				new Consents(member.consentLocation(), member.consentNotification()), meetingDays);
+				new Consents(member.consentNotification()), meetingDays);
 	}
 }

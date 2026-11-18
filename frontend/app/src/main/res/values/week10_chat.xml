@@ -39,12 +39,5 @@
     <string name="ai_notice_title">AI가 답해요</string>
     <string name="ai_notice_body">여기서 만나는 인물의 답변과 목소리는 AI가 만든 거예요. 실제 역사 인물의 말이 아니고 틀릴 수 있어요.\n\n검수한 자료에 근거한 답에는 출처를 보여 드리니 중요한 내용은 출처로 확인해 주세요. 잘못된 답은 신고할 수 있어요.</string>
     <string name="ai_notice_ok">확인하고 질문하기</string>
-    <!-- 위치정보법 제18조: AI 현장 질문 전 위치기반서비스 이용약관 동의 -->
-    <string name="chat_status_location_consent">위치 약관 동의 필요</string>
-    <string name="answer_location_consent">현장 질문은 위치기반서비스 이용약관에 동의한 뒤 할 수 있어요.</string>
-    <string name="location_consent_title">위치기반서비스 이용약관 동의</string>
-    <string name="location_consent_body">현장에서 질문하면 지금 유적지 근처에 계신지 휴대폰 안에서 확인해요. 위치는 서버로 보내지 않고 저장하지도 않아요.\n\n동의하지 않아도 지도, 해설 목록, 미리 준비한 답변은 이용할 수 있어요. 동의 철회는 마이페이지 → 도움말 및 문의 → 문의하기로 요청할 수 있어요.</string>
-    <string name="location_consent_agree">동의하고 질문하기</string>
-    <string name="location_consent_later">나중에</string>
-    <string name="location_consent_done">동의했어요. 질문을 다시 보내 주세요.</string>
+    <string name="ai_notice_later">나중에</string>
 </resources>

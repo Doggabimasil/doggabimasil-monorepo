@@ -124,13 +124,6 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
-                // 위치기반서비스 이용약관에 동의하기 전에는 위치를 재지 않는다.
-                boolean firebase = tokens instanceof FirebaseQuestionTokenProvider;
-                if (firebase && !((FirebaseQuestionTokenProvider) tokens).locationConsent()) {
-                    deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_CONSENT_REQUIRED,
-                            null, null, null, false, "AI_LOCATION_CONSENT_REQUIRED", false));
-                    return;
-                }
                 // 현장 여부는 기기 안에서만 판정한다(해설 재생과 같은 승인 지점·반경). 좌표는 서버로 보내지 않는다.
                 kr.doggabi.masil.site.Presence presence = presenceGate.currentPresence(request.siteId, () -> stopped);
                 if (stopped) return;

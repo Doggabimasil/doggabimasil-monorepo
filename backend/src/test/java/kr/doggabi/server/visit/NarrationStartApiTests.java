@@ -1,7 +1,6 @@
 package kr.doggabi.server.visit;
 
 import kr.doggabi.server.auth.TokenVerifier;
-import kr.doggabi.server.auth.VerifiedToken;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,18 +11,18 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willReturn;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** 해설 시작은 장소·이야기·날짜별 횟수로만 남고, 누가 시작했는지는 서버에 남지 않는다. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class NarrationStartApiTests {
@@ -40,48 +39,52 @@ class NarrationStartApiTests {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
 
-    private static final String EVENT = "f88d31bf-9c45-4a44-8eb6-e7f6b17f7959";
-
     @BeforeEach void reset() {
-        jdbc.update("DELETE FROM visits");
-        jdbc.update("DELETE FROM users");
+        jdbc.update("DELETE FROM narration_start_counts");
         jdbc.update("""
                 INSERT OR IGNORE INTO stories (story_id, site_id, seq, title, script) VALUES
                 ('JEONGNEUNG-01','JEONGNEUNG',1,'정릉 이야기',''),('UIREUNG-01','UIREUNG',1,'의릉 이야기','')
                 """);
-        given(verifier.verify(anyString())).willThrow(new TokenVerifier.InvalidTokenException("bad", null));
-        jdbc.update("""
-                INSERT INTO users(uid,nickname,provider,terms_version,agreed_at,age_confirmed)
-                VALUES('u1','해설 검증','email','draft-2026-11','2026-11-18T00:00:00Z',1)
-                """);
-        willReturn(new VerifiedToken("u1", "test@example.invalid", true, "email", null)).given(verifier).verify("a");
     }
 
-    private org.springframework.test.web.servlet.ResultActions start(String event, String site, String story) throws Exception {
-        return mvc.perform(post("/api/v1/narration-starts").header("Authorization", "Bearer a")
-                .contentType("application/json")
-                .content("{\"eventId\":\"" + event + "\",\"siteId\":\"" + site + "\",\"storyId\":\"" + story + "\"}"));
+    private ResultActions start(String body, String authorization) throws Exception {
+        var request = post("/api/v1/narration-starts").contentType("application/json").content(body);
+        if (authorization != null) request.header("Authorization", authorization);
+        return mvc.perform(request);
     }
 
-    @Test void firstStartIsCreatedAndTheSameEventReplaysWithoutASecondVisit() throws Exception {
-        start(EVENT, "JEONGNEUNG", "JEONGNEUNG-01").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.siteId").value("JEONGNEUNG")).andExpect(jsonPath("$.storyId").value("JEONGNEUNG-01"));
-        start(EVENT, "JEONGNEUNG", "JEONGNEUNG-01").andExpect(status().isOk());
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM visits WHERE uid='u1'", Integer.class)).isEqualTo(1);
+    private int starts(String storyId) {
+        Integer n = jdbc.queryForObject("SELECT COALESCE(SUM(starts),0) FROM narration_start_counts WHERE story_id=?",
+                Integer.class, storyId);
+        return n == null ? 0 : n;
     }
 
-    @Test void reusedEventForAnotherStoryConflictsAndUnknownOrMismatchedStoryIsNotFound() throws Exception {
-        start(EVENT, "JEONGNEUNG", "JEONGNEUNG-01").andExpect(status().isCreated());
-        start(EVENT, "UIREUNG", "UIREUNG-01").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("NARRATION_START_ID_REUSED"));
-        start("0b6e5f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "UIREUNG", "JEONGNEUNG-01").andExpect(status().isNotFound());
-        start("1b6e5f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "NOWHERE", "NOWHERE-01").andExpect(status().isNotFound());
+    @Test void startsAreCountedPerStoryWithoutAnyAccount() throws Exception {
+        start("{\"siteId\":\"JEONGNEUNG\",\"storyId\":\"JEONGNEUNG-01\"}", null).andExpect(status().isNoContent());
+        start("{\"siteId\":\"JEONGNEUNG\",\"storyId\":\"JEONGNEUNG-01\"}", null).andExpect(status().isNoContent());
+        assertThat(starts("JEONGNEUNG-01")).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM narration_start_counts", Integer.class)).isEqualTo(1);
+        var columns = jdbc.queryForList("SELECT name FROM pragma_table_info('narration_start_counts')", String.class);
+        assertThat(columns).containsExactlyInAnyOrder("site_id", "story_id", "day", "starts");
     }
 
-    @Test void requestWithoutAValidTokenIsRejected() throws Exception {
-        mvc.perform(post("/api/v1/narration-starts").contentType("application/json")
-                .content("{\"eventId\":\"" + EVENT + "\",\"siteId\":\"JEONGNEUNG\",\"storyId\":\"JEONGNEUNG-01\"}"))
-                .andExpect(status().isUnauthorized());
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM visits", Integer.class)).isZero();
+    @Test void oldAppRequestWithTokenAndEventIdIsCountedButTheTokenIsNeverRead() throws Exception {
+        start("{\"eventId\":\"f88d31bf-9c45-4a44-8eb6-e7f6b17f7959\",\"siteId\":\"UIREUNG\",\"storyId\":\"UIREUNG-01\"}",
+                "Bearer old-app-token").andExpect(status().isNoContent());
+        assertThat(starts("UIREUNG-01")).isEqualTo(1);
+        verifyNoInteractions(verifier);
+    }
+
+    @Test void unknownOrMismatchedStoryIsNotFoundAndNotCounted() throws Exception {
+        start("{\"siteId\":\"UIREUNG\",\"storyId\":\"JEONGNEUNG-01\"}", null)
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("NARRATION_STORY_NOT_FOUND"));
+        start("{\"siteId\":\"NOWHERE\",\"storyId\":\"NOWHERE-01\"}", null).andExpect(status().isNotFound());
+        start("{\"siteId\":\"JEONGNEUNG\"}", null).andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM narration_start_counts", Integer.class)).isZero();
+    }
+
+    @Test void personalVisitTableNoLongerExists() {
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='visits'",
+                Integer.class)).isZero();
     }
 }
