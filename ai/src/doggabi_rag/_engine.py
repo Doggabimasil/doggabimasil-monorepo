@@ -54,6 +54,9 @@ EMBEDDING_TIMEOUT_SECONDS = 5
 
 
 class AnswerEngine:
+    # Open persona engines still answer in character when retrieval finds nothing citable.
+    open_answers = False
+
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
                  provider=None, clock=time.monotonic, retriever=None, site_id):
         self.cache, self.provider, self.clock, self.db_path = cache, provider or self._generate, clock, db_path
@@ -104,7 +107,7 @@ class AnswerEngine:
             if matches:
                 matches = self.claim_binder(matches)
                 output["retrieval"]["matches"] = matches
-            if not matches:
+            if not matches and not self.open_answers:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
                     "kind": "limitation", "text": _site_profile.profile(self.site_id).no_match, "citations": []}]}
             else:
@@ -123,7 +126,7 @@ class AnswerEngine:
                 value = parse_generated_json(response)
                 candidate_for_debug = value
             output["result"] = (self.validator(value, matches, output["retrieval"]["question"])
-                                if matches else _empty_result(value))
+                                if matches or self.open_answers else _empty_result(value))
             self._remaining()
             output["state"] = "LOCAL_RESULT_READY"
         except TimeoutError:

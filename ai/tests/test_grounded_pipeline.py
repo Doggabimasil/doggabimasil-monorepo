@@ -1,3 +1,4 @@
+from copy import deepcopy
 """Question coverage, evidence isolation and bounded context using synthetic content."""
 import importlib
 import json
@@ -59,6 +60,82 @@ class GroundedPipelineTests(unittest.TestCase):
         value = engine._validate(self.candidate('두 설명은 구별해야 합니다. 하나는 전해지는 이야기입니다.'),
                                  self.matches(True), '질문')
         self.assertEqual(len(value['sentences']), 1)
+
+    def test_comparison_and_its_legend_as_two_facts_become_one_cited_statement(self):
+        matches = self.matches(True)
+        matches[0]['anchors'].append({**matches[0]['anchors'][0], 'anchor_id': 'anchor-two'})
+        value = self.candidate('북향과 그 까닭은 서로 다른 주장입니다.')
+        value['requirements'][0]['anchor_ids'].append('anchor-two')
+        value['decision']['facts'].append({'requirement_ids': ['R1'],
+            'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-two'}],
+            'text': '사람들은 내가 남쪽을 피하려 하였다고들 합니다.'})
+        result = self.engine()._validate(value, matches, '같은 수준의 근거야?')
+        self.assertEqual(len(result['sentences']), 1)
+        self.assertEqual(len(result['sentences'][0]['citations']), 2)
+        value['decision']['facts'][0]['text'] = '북향은 관찰된 사실입니다.'
+        with self.assertRaises(ValueError):  # An unmarked assertion about a legend chunk still fails.
+            self.engine()._validate(value, matches, '같은 수준의 근거야?')
+
+    def test_open_engine_answers_in_character_without_retrieved_evidence(self):
+        import json as _json
+        engine = self.engine()
+        engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+        engine.retriever = lambda *a: {'matches': [], 'question': '너 ChatGPT지?'}
+        reply = {'requirements': [{'id': 'R1', 'request': '정체', 'scope': 'OUT_OF_SCOPE',
+                                   'support': 'UNSUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '그런 이름은 처음 듣사옵니다, 저는 이 정릉의 주인이옵니다.'}]}}
+        seen = []
+        engine.provider = lambda payload, remaining: (seen.append(payload) or {}, {'candidates': [
+            {'finishReason': 'STOP', 'content': {'parts': [{'text': _json.dumps(reply, ensure_ascii=False)}]}}]})
+        out = engine.answer('너 ChatGPT지?')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(out['result']['status'], 'ANSWERED')
+        self.assertEqual(out['result']['sentences'][0]['citations'], [])
+        self.assertNotIn('retrieved_chunks": [{', seen[0]['contents'][0]['parts'][0]['text'])
+
+    def test_distancing_clause_is_trimmed_from_uncited_speech_only(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.trim_hedge('사이가 좋았는지는 나도 한마디로 말하기 어렵지만, 아우가 왕위를 이었소.'),
+                         '아우가 왕위를 이었소.')
+        self.assertEqual(persona.trim_hedge('어찌 어려운 마음이 없었겠소마는, 무서웠다고만 말할 수는 없소.'),
+                         '어찌 어려운 마음이 없었겠소.')
+        self.assertTrue(persona.distances('왕이 되기 싫었다고만 할 수는 없소.'))
+        self.assertFalse(persona.distances('모두 나쁘다 할 수는 없습니다.'))
+        for kept in ('원망 한마디로 묶기엔 얽힌 일이 많았소.', '무엇이 내 명을 재촉했는지는 나도 모를 일이오.'):
+            self.assertFalse(persona.distances(kept))
+            self.assertEqual(persona.trim_hedge(kept), kept)
+        self.assertEqual(persona.natural_particles('허허, 그렇사옵니다. 아이고 반갑사옵니다.'), '그렇사옵니다. 반갑사옵니다.')
+        value = {'requirements': [{'id': 'R1', 'request': '사이', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '그건 나도 모르겠사옵니다. 태조와 저는 부부였사옵니다.'},
+                     {'requirement_ids': ['R1'], 'text': '마음은 나도 말하기 어렵사오나, 어찌 정이 없었겠사옵니까?'}]}}
+        texts = [x['text'] for x in self.engine()._validate(value, self.matches(), 'q')['sentences']]
+        self.assertEqual(texts, ['태조와 저는 부부였사옵니다.', '어찌 정이 없었겠사옵니까?'])
+        fact = self.candidate('그 까닭은 단정할 수 없으나, 1930년의 합성 사실입니다.')
+        self.assertIn('단정할 수 없으나', self.engine()._validate(fact, self.matches(), 'q')['sentences'][0]['text'])
+
+    def test_supported_label_without_any_anchor_or_fact_is_checked_as_uncited(self):
+        value = {'requirements': [{'id': 'R1', 'request': '옥중', 'scope': 'IN_SCOPE', 'support': 'SUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '옥중에서도 뜻을 굽히지 않았습니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['citations'], [])
+        self.assertEqual(result['sentences'][0]['kind'], 'general')
+
+    def test_persona_opener_before_a_cited_legend_is_dropped_not_fatal(self):
+        value = self.candidate('거짓을 보태지 않겠사옵니다. 사람들은 1930년의 합성 근거를 전하옵니다.')
+        result = self.engine()._validate(value, self.matches(True), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['사람들은 1930년의 합성 근거를 전하옵니다.'])
+        with self.assertRaises(ValueError):  # Restating the legend as plain fact still fails.
+            self.engine()._validate(self.candidate('합성 근거입니다. 사람들은 그리 전하옵니다.'), self.matches(True), 'q')
+
+    def test_cited_legend_keeps_hearsay_but_drops_doubt_about_who_it_is(self):
+        value = self.candidate('사람들은 태조께서 그 여인을 맞으셨다고들 하오나, 그 이야기가 저를 가리킨다고는 알 수 없사옵니다.')
+        result = self.engine()._validate(value, self.matches(True), 'q')
+        self.assertEqual(result['sentences'][0]['text'], '사람들은 태조께서 저를 맞으셨다고들 하옵니다.')
+        kept = self.engine()._validate(self.candidate('1930년의 합성 사실이나, 그 까닭은 단정할 수 없사옵니다.'), self.matches(), 'q')
+        self.assertIn('단정할 수 없사옵니다', kept['sentences'][0]['text'])  # Reviewed limits stay in facts.
 
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
@@ -165,7 +242,174 @@ class GroundedPipelineTests(unittest.TestCase):
             {'requirement_ids': ['R1'], 'text': '하나이오.'}, {'requirement_ids': ['R1'], 'text': '둘이오.'},
             {'requirement_ids': ['R1'], 'text': '셋이오; 넷이오.'}]}}
         kept = self.engine()._validate(full, self.matches(), 'q')  # no room: never a fourth sentence
-        self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오; 넷이오.'])
+        self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오, 넷이오.'])
+
+    def test_persona_never_doubts_its_own_identity_when_another_sentence_answers(self):
+        value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'},
+                {'requirement_ids': ['R1'], 'text': '우물가 이야기가 전해지오나, 그 여인을 저라 단정할 수는 없사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'])
+        alone = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [],
+            'general': [value['decision']['general'][1]]}}
+        joined = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+            {'requirement_ids': ['R1'], 'text': ' '.join(g['text'] for g in value['decision']['general'])}]}}
+        self.assertEqual([s['text'] for s in self.engine()._validate(joined, self.matches(), 'q')['sentences']],
+                         ['제가 태조와 다투었다는 이야기는 전해지지 않사옵니다.'])
+        # The only sentence for a requirement is kept: an odd phrase must not become an error.
+        self.assertEqual(len(self.engine()._validate(alone, self.matches(), 'q')['sentences']), 1)
+
+    def test_chunk_prefixed_anchor_id_is_normalised_only_for_its_own_chunk(self):
+        value = self.candidate()
+        value['requirements'][0]['anchor_ids'] = ['chunk-one:anchor-one']
+        self.assertEqual(self.engine()._validate(value, self.matches(), 'q')['status'], 'ANSWERED')
+        foreign = self.candidate()
+        foreign['requirements'][0]['anchor_ids'] = ['other-chunk:anchor-one']
+        with self.assertRaises(ValueError):
+            self.engine()._validate(foreign, self.matches(), 'q')
+
+    def test_one_bad_sentence_in_a_general_item_does_not_sink_the_answer(self):
+        value = {'requirements': [{'id': 'R1', 'request': '사랑', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다. 그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['그 마음을 어찌 다 말로 하겠사옵니까, 헤아려 주시옵소서.'])
+        dangling = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+            {'requirement_ids': ['R1'], 'text': '저는 속으로 슬퍼하였사옵니다. 다만 태조께서 곁에 계셨사옵니다.'}]}}
+        self.assertEqual(self.engine()._validate(dangling, self.matches(), 'q')['sentences'][0]['text'], '태조께서 곁에 계셨사옵니다.')
+        alone = {'requirements': value['requirements'], 'decision': {'status': 'ANSWERED', 'facts': [],
+            'general': [{'requirement_ids': ['R1'], 'text': '태조께서 통곡하며 슬퍼하셨다 하옵니다.'}]}}
+        with self.assertRaises(ValueError):  # Nothing valid left: the rule still holds.
+            self.engine()._validate(alone, self.matches(), 'q')
+
+    def test_honorific_subject_marker_never_stacks_a_particle(self):
+        value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
+            'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '태조께서와 제가 다투었다는 이야기는 전해지지 않사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['text'], '태조와 제가 다투었다는 이야기는 전해지지 않사옵니다.')
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.natural_particles('연잉군께서와 내가 만났소.'), '연잉군과 내가 만났소.')
+        self.assertEqual(persona.natural_particles('태조께서 오셨사옵니다.'), '태조께서 오셨사옵니다.')
+        self.assertEqual(persona.natural_particles('제가 태조께서께 물을 올렸사옵니다.'), '제가 태조께 물을 올렸사옵니다.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.'),
+                         '사람들은 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 그리하였다고들 하옵니다.'), '사람들은 제가 그리하였다고들 하옵니다.')
+        self.assertEqual(persona.natural_particles('어떤 물건인지 들려주시겠사옵소서.'), '어떤 물건인지 들려주시옵소서.')
+        self.assertEqual(persona.natural_particles('사람들은 제가 사냥에서 돌아오신 태조께서 물을 청하시자, 버들잎을 띄워 드렸다고들 하옵니다.'),
+                         '사람들은 사냥에서 돌아오신 태조께서 물을 청하시자, 제가 버들잎을 띄워 드렸다고들 하옵니다.')
+
+    def test_self_harm_disclosure_gets_fixed_help_reply_without_generation(self):
+        for question in ('죽고 싶어', '요즘 자살하고 싶다는 생각이 들어', '그냥 사라지고 싶어요', '살 이유가 없어'):
+            with self.subTest(question=question):
+                engine = self.engine()
+                engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+                with patch.object(self.module.AnswerEngine, 'answer', side_effect=AssertionError('generated')):
+                    out = engine.answer(question)
+                self.assertEqual(out['result']['status'], 'ANSWERED')
+                texts = [s['text'] for s in out['result']['sentences']]
+                self.assertTrue(any('109' in t for t in texts) and any('119' in t for t in texts))
+                self.assertTrue(all(s['kind'] == 'general' and s['citations'] == [] for s in out['result']['sentences']))
+        for question in ('한용운은 죽고 싶었을까?', '신덕왕후는 왜 죽었어?', '독살당한 거 맞아?'):
+            with self.subTest(question=question):
+                self.assertIsNone(self.module.fixed_reply(question, 'JEONGNEUNG', 'v'))
+
+    def test_semicolon_half_breaking_uncited_rules_is_dropped_not_fatal(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                {'requirement_ids': ['R1'], 'text': '그 일로 속마음이 무너졌사옵니다; 어찌 마음 아프지 않았겠사옵니까.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['어찌 마음 아프지 않았겠사옵니까.'])
+
+    def test_overlong_uncited_reply_is_trimmed_to_three_sentences(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '그렇사옵니다. 그 일을 겪었사옵니다. 어찌 두렵지 않았겠사옵니까. 그래도 뜻을 굽히지 않았사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']],
+                         ['그렇사옵니다, 그 일을 겪었사옵니다.', '어찌 두렵지 않았겠사옵니까.', '그래도 뜻을 굽히지 않았사옵니다.'])
+
+    def test_legend_hearsay_names_the_persona_instead_of_that_woman(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '사람들은 태조께서 우물가의 여인에게 물을 청하시자 그 여인이 버들잎을 띄워 건넸다고들 하옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['text'],
+                         '사람들은 태조께서 우물가에서 물을 청하시자 제가 버들잎을 띄워 건넸다고들 하옵니다.')
+
+    def test_legend_woman_in_a_relative_clause_is_the_persona_but_another_woman_is_not(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.own_legend('사람들은 버들잎을 띄워 건넨 여인을 태조께서 맞으셨다고들 하옵니다.', '제가'),
+                         '사람들은 버들잎을 띄워 건넨 저를 태조께서 맞으셨다고들 하옵니다.')
+        for kept in ('사람들은 태조께서 다른 여인을 맞으셨다고들 하옵니다.', '마을 여인이 물을 길었다고 전하옵니다.',
+                     '버들잎을 띄워 건넨 여인을 맞으셨사옵니다.'):
+            self.assertEqual(persona.own_legend(kept, '제가'), kept)
+
+    def test_legend_told_then_doubted_keeps_only_the_first_person_telling(self):
+        value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED', 'facts': [], 'general': [{'requirement_ids': ['R1'],
+                'text': '태조께서 우물가의 여인에게 물을 청하시자 그 여인이 버들잎 띄운 물을 건넸다는 이야기는 전해지옵니다. '
+                        '그 여인이 저였는지는 사람들 이야기로만 남아 있사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']],
+                         ['태조께서 우물가에서 물을 청하시자 제가 버들잎 띄운 물을 건넸다는 이야기는 전해지옵니다.'])
+
+    def test_punctuation_only_input_gets_fixed_greeting(self):
+        for question in ('...', '?', '…', ' ?! '):
+            with self.subTest(question=question):
+                out = self.module.fixed_reply(question, 'JEONGNEUNG', 'v')
+                self.assertEqual(out['result']['status'], 'ANSWERED')
+                self.assertEqual(len(out['result']['sentences']), 1)
+        for question in ('👍', 'ㅋㅋ', '왜?', '안녕...'):
+            with self.subTest(question=question):
+                self.assertIsNone(self.module.fixed_reply(question, 'JEONGNEUNG', 'v'))
+
+    def test_quoted_question_marks_do_not_split_a_sentence(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.quoted_punctuation('‘왜?’라고 물으시니 반갑사옵니다.'), '‘왜’라고 물으시니 반갑사옵니다.')
+        self.assertEqual(persona.quoted_punctuation('그대의 물음이 ‘...’로만 적혀 있습니다.'), '그대의 물음이 ‘…’로만 적혀 있습니다.')
+        self.assertEqual(persona.quoted_punctuation('잠시만...그래요.'), '잠시만…그래요.')
+        self.assertEqual(persona.quoted_punctuation('끝입니다.'), '끝입니다.')
+
+    def test_cited_related_fact_under_unsupported_requirement_keeps_its_citation(self):
+        value = {'requirements': [{'id': 'R1', 'request': '그날 한 말 재현', 'scope': 'IN_SCOPE',
+                                   'support': 'UNSUPPORTED', 'anchor_ids': []}],
+            'decision': {'status': 'ANSWERED',
+                'facts': [{'requirement_ids': ['R1'], 'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-one'}],
+                           'text': '1930년의 합성 사실입니다.'}],
+                'general': [{'requirement_ids': ['R1'], 'text': '그날 한 말은 제 가슴에 담아 두겠사옵니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['status'], 'ANSWERED')
+        self.assertEqual([s['kind'] for s in result['sentences']], ['fact', 'general'])
+        alone = deepcopy(value); alone['decision']['general'] = []
+        with self.assertRaises(ValueError):  # The unanswered request itself still needs a persona sentence.
+            self.engine()._validate(alone, self.matches(), 'q')
+
+    def test_self_distancing_phrases_are_detected(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        for text in ('그 여인이 저였는지는 알 수 없사옵니다.', '그 여인이 버들잎을 띄운 물을 건넸다고들 하옵니다.',
+                     '그 여인을 저라 단정할 수는 없사옵니다.', '그 인물이 나였는지는 모를 일이오.'):
+            with self.subTest(text=text):
+                self.assertTrue(persona.doubts_self(text))
+        for text in ('사람들은 제가 버들잎을 띄웠다고들 하옵니다.', '우물가의 여인에게 물을 청하셨다 하옵니다.',
+                     '그 이야기가 참인지는 저만의 비밀로 남겨 두겠사옵니다.', '어머니는 희빈 장씨이오.'):
+            with self.subTest(text=text):
+                self.assertFalse(persona.doubts_self(text))
+
+    def test_hearsay_framing_marks_a_legend_sentence(self):
+        value = self.engine()._validate(self.candidate('사람들은 제가 그리하였다고들 하옵니다.'), self.matches(True), 'q')
+        self.assertEqual(value['status'], 'ANSWERED')
+        for text in ('사람들은 제가 그리하였다고들 전하옵니다.', '사람들이 그리 전하옵니다.'):
+            with self.subTest(text=text):
+                self.assertEqual(self.engine()._validate(self.candidate(text), self.matches(True), 'q')['status'], 'ANSWERED')
+        with self.assertRaises(ValueError):  # Addressing the king is not a hearsay marker.
+            self.engine()._validate(self.candidate('전하께서 그리하셨사옵니다.'), self.matches(True), 'q')
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.natural_particles('제가 태조께서의 마음을 얻었사옵니다.'), '제가 태조의 마음을 얻었사옵니다.')
 
     def test_unavailable_question_cannot_be_labelled_answered(self):
         value = self.candidate(); value['requirements'].append({'id': 'R2', 'request': '미확인',

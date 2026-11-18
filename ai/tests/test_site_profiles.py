@@ -87,3 +87,56 @@ class SiteProfileTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PersonaExamplePhraseTests(unittest.TestCase):
+    def test_declining_or_rhetorical_inner_state_is_not_an_assertion(self):
+        from doggabi_rag import _contract
+        for text in ('마지막 속마음은 제 가슴에만 담아 두겠사옵니다.',
+                     '아들을 둔 어미의 마음이 어찌 가볍기만 하였겠사옵니까.',
+                     '그 속마음은 저만의 비밀로 남겨 두겠사옵니다.'):
+            with self.subTest(text=text):
+                _contract._general_sentence(text)
+        with self.assertRaises(_contract.OutputValidationError):
+            _contract._general_sentence('저는 태종을 원망하였사옵니다.')
+        for present in ('저는 그분을 그리워하며 이곳을 지키고 있사옵니다.', '너무 슬퍼하지 마시옵소서.'):
+            _contract._general_sentence(present)  # The persona speaking now, not a recorded feeling.
+        for past in ('그 일로 속마음이 무너졌사옵니다.', '태조께서는 저를 그리워하셨사옵니다.'):
+            with self.assertRaises(_contract.OutputValidationError):
+                _contract._general_sentence(past)
+
+    def test_every_persona_has_the_ten_personality_layers_in_its_prompt(self):
+        from doggabi_rag import _persona_bible
+        layers = [layer for layer, _ in _persona_bible.PERSONALITY["JEONGNEUNG"]]
+        self.assertEqual(len(layers), 11)
+        for site in _site_profile.PROFILES:
+            self.assertEqual([layer for layer, _ in _persona_bible.PERSONALITY[site]], layers)
+            rendered = _site_profile.render("{personality}", site)
+            for layer in layers:
+                self.assertIn(f"- {layer}: ", rendered)
+
+    def test_approved_interpretations_are_valid_uncited_persona_sentences(self):
+        from doggabi_rag import _contract, _persona, _persona_bible
+        for site in _site_profile.PROFILES:
+            lines = _persona_bible.INTERPRETATIONS[site]
+            self.assertGreaterEqual(len(lines), 10)
+            for topic, line in lines:
+                with self.subTest(site=site, topic=topic):
+                    _contract._general_sentence(line)
+                    self.assertFalse(_persona.distances(line))
+            self.assertIn(lines[0][1], _site_profile.render("{interpretations}", site))
+
+    def test_example_phrases_pass_the_uncited_sentence_rules(self):
+        # A prompt example the validator rejects teaches the model to fail whole answers.
+        from doggabi_rag import _contract
+        for site, profile in _site_profile.PROFILES.items():
+            with self.subTest(site=site, name='open_unknown'):
+                _contract._sentence(profile.open_unknown)
+                _contract._general_sentence(profile.open_unknown)
+            with self.subTest(site=site, name='crisis'):
+                self.assertEqual(len(profile.crisis), 3)
+                for line in profile.crisis:
+                    _contract._sentence(line)
+                _contract._general_sentence(profile.idle)
+            with self.subTest(site=site, name='card'):
+                self.assertTrue(profile.card)
