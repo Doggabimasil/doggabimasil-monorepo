@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# AI 런타임 0.3.0 운영 설치: 가상환경 + wheel + 승인 콘텐츠 묶음 + 사이트 맵 생성 + 사전 점검.
-# 사용: install_runtime.sh --prefix /srv/doggabi/ai --wheel doggabi_rag-0.3.0-py3-none-any.whl \
+# AI 런타임 0.3.1 운영 설치: 가상환경 + wheel + 승인 콘텐츠 묶음 + 사이트 맵 생성 + 사전 점검.
+# 사용: install_runtime.sh --prefix /srv/doggabi/ai --wheel doggabi_rag-0.3.1-py3-none-any.whl \
 #        --content approved-content-78.tar.gz [--python python3]
 # 서버 환경 변수·키·presence 설정·DB 이야기 행은 이 스크립트가 만들지 않는다(README 참조).
 set -euo pipefail

@@ -90,8 +90,8 @@ def check_interpreter(python, worker):
              + (" (" + out.stderr.strip().splitlines()[-1] + ")" if out.stderr.strip() else ""))
         return False
     version = out.stdout.strip()
-    if version != "0.3.0":
-        fail(f"설치된 doggabi-rag 버전 {version} — 0.3.0이 필요함")
+    if version != "0.3.1":
+        fail(f"설치된 doggabi-rag 버전 {version} — 0.3.1이 필요함")
     w = Path(worker)
     if not w.is_absolute() or not w.is_file():
         fail("AI_RAG_WORKER: 존재하는 절대 경로가 아님")
