@@ -99,6 +99,11 @@ class PersonaExamplePhraseTests(unittest.TestCase):
                 _contract._general_sentence(text)
         with self.assertRaises(_contract.OutputValidationError):
             _contract._general_sentence('저는 태종을 원망하였사옵니다.')
+        for present in ('저는 그분을 그리워하며 이곳을 지키고 있사옵니다.', '너무 슬퍼하지 마시옵소서.'):
+            _contract._general_sentence(present)  # The persona speaking now, not a recorded feeling.
+        for past in ('그 일로 속마음이 무너졌사옵니다.', '태조께서는 저를 그리워하셨사옵니다.'):
+            with self.assertRaises(_contract.OutputValidationError):
+                _contract._general_sentence(past)
 
     def test_example_phrases_pass_the_uncited_sentence_rules(self):
         # A prompt example the validator rejects teaches the model to fail whole answers.

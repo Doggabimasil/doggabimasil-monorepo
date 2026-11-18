@@ -121,6 +121,13 @@ class GroundedPipelineTests(unittest.TestCase):
         self.assertEqual(result['sentences'][0]['citations'], [])
         self.assertEqual(result['sentences'][0]['kind'], 'general')
 
+    def test_persona_opener_before_a_cited_legend_is_dropped_not_fatal(self):
+        value = self.candidate('거짓을 보태지 않겠사옵니다. 사람들은 1930년의 합성 근거를 전하옵니다.')
+        result = self.engine()._validate(value, self.matches(True), 'q')
+        self.assertEqual([s['text'] for s in result['sentences']], ['사람들은 1930년의 합성 근거를 전하옵니다.'])
+        with self.assertRaises(ValueError):  # Restating the legend as plain fact still fails.
+            self.engine()._validate(self.candidate('합성 근거입니다. 사람들은 그리 전하옵니다.'), self.matches(True), 'q')
+
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
         for text in ('1931년의 사실입니다.', '하나입니다. 둘입니다. 셋입니다. 넷입니다.'):

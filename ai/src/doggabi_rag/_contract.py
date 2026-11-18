@@ -179,12 +179,25 @@ CONJECTURE = re.compile(r"짐작|헤아려|헤아리|헤아릴|아마|생각하�
                         r"|(?:않|없)(?:았|었)?겠|[았었였]겠(?:사옵니까|습니까|소|느냐)|한마디로|(?:담아|묻어)\s*두|비밀로|리가 있겠|기록에 남은 (?:말|바)|기록이 없|남아 있지 않|어렵사옵|어렵소|어렵습니다")
 
 
+def _past_tense(clause):
+    """A syllable with the past marker ㅆ (었·았·였·졌·셨…), but not 있 (to be) or 겠 (would)."""
+    return any(0 <= ord(c) - 0xAC00 <= 11171 and (ord(c) - 0xAC00) % 28 == 20 and c not in "있겠"
+               for c in clause)
+
+
+def _past_inner_state(text):
+    """Only a past inner state reads as a historical claim. 'I miss him as I keep this place' or
+    'do not be sad' is the persona speaking now, not a record of what someone felt."""
+    return any(_past_tense(re.split(r"[,，]", text[m.start():], maxsplit=1)[0])
+               for m in INNER_TOPIC.finditer(text))
+
+
 def _general_sentence(text):
     """A persona sentence without reviewed evidence: no fabricated quotes, inner states only as conjecture."""
     text = _sentence(text)
     if GENERAL_QUOTE.search(text):
         raise OutputValidationError("General sentence must not quote fabricated speech")
-    if INNER_TOPIC.search(text) and not CONJECTURE.search(text):
+    if INNER_TOPIC.search(text) and not CONJECTURE.search(text) and _past_inner_state(text):
         raise OutputValidationError("Inner states without evidence must be framed as conjecture")
     return text
 
