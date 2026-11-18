@@ -12,7 +12,7 @@ from .provider import ANSWER_MODEL, post
 from .settings import load_settings
 
 
-PROMPT_VERSION = "grounded-hybrid-v2.1-open"
+PROMPT_VERSION = "grounded-hybrid-v2.2-persona-bible"
 # Open-answer policy (2026-11-15 operator decision): answer almost everything in the persona's voice.
 # Reviewed evidence filters and grounds what it covers (cited facts); the rest is a short persona
 # "general" sentence without citations. Harmful/privacy requests are still refused.
