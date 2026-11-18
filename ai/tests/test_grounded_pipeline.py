@@ -128,6 +128,13 @@ class GroundedPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # Restating the legend as plain fact still fails.
             self.engine()._validate(self.candidate('합성 근거입니다. 사람들은 그리 전하옵니다.'), self.matches(True), 'q')
 
+    def test_cited_legend_keeps_hearsay_but_drops_doubt_about_who_it_is(self):
+        value = self.candidate('사람들은 태조께서 그 여인을 맞으셨다고들 하오나, 그 이야기가 저를 가리킨다고는 알 수 없사옵니다.')
+        result = self.engine()._validate(value, self.matches(True), 'q')
+        self.assertEqual(result['sentences'][0]['text'], '사람들은 태조께서 저를 맞으셨다고들 하옵니다.')
+        kept = self.engine()._validate(self.candidate('1930년의 합성 사실이나, 그 까닭은 단정할 수 없사옵니다.'), self.matches(), 'q')
+        self.assertIn('단정할 수 없사옵니다', kept['sentences'][0]['text'])  # Reviewed limits stay in facts.
+
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
         for text in ('1931년의 사실입니다.', '하나입니다. 둘입니다. 셋입니다. 넷입니다.'):
@@ -331,6 +338,14 @@ class GroundedPipelineTests(unittest.TestCase):
         result = self.engine()._validate(value, self.matches(), 'q')
         self.assertEqual(result['sentences'][0]['text'],
                          '사람들은 태조께서 우물가에서 물을 청하시자 제가 버들잎을 띄워 건넸다고들 하옵니다.')
+
+    def test_legend_woman_in_a_relative_clause_is_the_persona_but_another_woman_is_not(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.own_legend('사람들은 버들잎을 띄워 건넨 여인을 태조께서 맞으셨다고들 하옵니다.', '제가'),
+                         '사람들은 버들잎을 띄워 건넨 저를 태조께서 맞으셨다고들 하옵니다.')
+        for kept in ('사람들은 태조께서 다른 여인을 맞으셨다고들 하옵니다.', '마을 여인이 물을 길었다고 전하옵니다.',
+                     '버들잎을 띄워 건넨 여인을 맞으셨사옵니다.'):
+            self.assertEqual(persona.own_legend(kept, '제가'), kept)
 
     def test_legend_told_then_doubted_keeps_only_the_first_person_telling(self):
         value = {'requirements': [{'id': 'R1', 'request': 'q', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
