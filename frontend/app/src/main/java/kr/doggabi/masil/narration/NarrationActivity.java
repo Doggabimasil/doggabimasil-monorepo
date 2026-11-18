@@ -653,9 +653,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
     }
 
-    /** Save/discard/cancel uses the same collection gate as ending narration. No automatic playback. */
+    /** 80% 이상이면 저장/버리기/취소를 묻고, 80% 미만이면 창 없이 버리고 바꾼다(CollectionSaver.confirmPlaceSwitch). 자동 재생 없음. */
     public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
-        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+        kr.doggabi.masil.collection.CollectionSaver.confirmPlaceSwitch(this, story.storyId, story.siteId,
                 story.siteName, story.persona, story.title, confirmed,
                 () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
     }
@@ -813,7 +813,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case READY:
             case PAUSED:
             case COMPLETED:
-                // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
+                // 이미 현장 확인을 통과해 시작한 해설을 멈췄다 다시 들을 때는 위치를 다시 확인하지 않는다.
+                if (model.canResumeWithoutPresence()) { model.resumeNarration(); break; }
+                // D10: 처음 시작(다시 처음부터 포함)은 사용자 동작과 현장 확인 후에만 재생한다.
                 withPlaybackLocation(story.siteId, () -> {
                     PresenceGate.Verdict verdict = model.playNarration();
                     showNarrationBlocked(verdict);
