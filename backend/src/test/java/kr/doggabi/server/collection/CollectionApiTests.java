@@ -563,4 +563,24 @@ class CollectionApiTests {
 				.isEqualTo("남겨 둔 요약");
 	}
 
+	@Test
+	void uireungAndSimwoojangUseTheirOwnFullListeningBundles() throws Exception {
+		member("t1", "u1", true);
+		// 기본 해설 길이만 보낸 이전 앱 기록은 자격이 없다
+		save("t1", bundleSave("UIREUNG-01", 162000, 162000))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+		// 의릉 7편 837,600ms 중 80%
+		save("t1", bundleSave("UIREUNG-01", 837600, 670079)).andExpect(status().isForbidden());
+		save("t1", bundleSave("UIREUNG-01", 837600, 670080)).andExpect(status().isCreated());
+		// 심우장 7편 977,040ms 중 80%
+		save("t1", bundleSave("SIMWOOJANG-01", 977040, 781632)).andExpect(status().isCreated());
+		assertThat(count("SELECT COUNT(*) FROM collection WHERE uid = 'u1'")).isEqualTo(2);
+	}
+
+	private static String bundleSave(String storyId, long durationMs, long heardMs) {
+		return """
+				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
+				 "listening":{"durationMs":%d,"segments":[[0,%d]]}}""".formatted(UUID.randomUUID(), storyId, durationMs, heardMs);
+	}
+
 }

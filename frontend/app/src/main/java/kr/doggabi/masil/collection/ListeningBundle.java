@@ -47,9 +47,22 @@ public final class ListeningBundle {
         return new ListeningBundle(story,version,total,tracks);
     }
 
+    /** 앱 자산 경로. 정릉·의릉·심우장 기본 이야기(SITE-01)만 묶음이 있고, 그 밖은 null. */
+    static String assetPath(String storyId) {
+        if(storyId==null) return null;
+        switch(storyId) {
+            case "JEONGNEUNG-01": return "collection/jeongneung-listening-bundle.json";
+            case "UIREUNG-01": return "collection/uireung-listening-bundle.json";
+            case "SIMWOOJANG-01": return "collection/simwoojang-listening-bundle.json";
+            default: return null;
+        }
+    }
+
     /** 미구성·불일치 시 기본 음원만으로 수집 자격을 만들지 않는다. */
     public static ListeningBundle load(Context context, String storyId) {
-        try(var in=context.getAssets().open("collection/jeongneung-listening-bundle.json");
+        String asset=assetPath(storyId);
+        if(asset==null) return null;
+        try(var in=context.getAssets().open(asset);
             var bytes=new java.io.ByteArrayOutputStream()) {
             byte[] buffer=new byte[4096]; int n;
             while((n=in.read(buffer))!=-1) bytes.write(buffer,0,n);

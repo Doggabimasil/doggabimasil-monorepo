@@ -882,7 +882,7 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailTopics.setVisibility(topics.isEmpty() ? View.GONE : View.VISIBLE);
         Site titleSite = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
         binding.detail.detailTopicsTitle.setText(getString(R.string.topic_section_title_site, titleSite != null ? titleSite.name : ""));
-        // 도감 모으기 진행률은 청취 묶음이 있는 장소(현재 정릉)에서만 보여 준다.
+        // 도감 모으기 진행률은 청취 묶음이 있는 장소(정릉·의릉·심우장)에서만 보여 준다.
         binding.detail.detailBundleProgress.setVisibility(
                 kr.doggabi.masil.collection.ListeningBundle.load(requireContext(), siteStoryId(siteId)) != null ? View.VISIBLE : View.GONE);
         if (!siteId.equals(topicSiteId) || topicCards.size() != topics.size()) {

@@ -1,0 +1,56 @@
+{
+  "storyId": "SIMWOOJANG-01",
+  "version": "simwoojang-listening-2670b94213afed1c",
+  "totalDurationMs": 977040,
+  "tracks": [
+    {
+      "trackId": "SIMWOOJANG-01",
+      "audioAsset": "narration/simwoojang_01.wav",
+      "durationMs": 195520,
+      "offsetMs": 0,
+      "audioSha256": "1a908d3b4653c6f17bc8ed83f34d09d420d8d32cb92fc1674251fcfd22c87bc9"
+    },
+    {
+      "trackId": "sj_topic_01",
+      "audioAsset": "narration/topics/sj_topic_01_life.wav",
+      "durationMs": 142140,
+      "offsetMs": 195520,
+      "audioSha256": "a5e806e556e20e12234b6d637859f5c62dc76a32f826cc04f1d26525a889e41d"
+    },
+    {
+      "trackId": "sj_topic_02",
+      "audioAsset": "narration/topics/sj_topic_02_north.wav",
+      "durationMs": 133460,
+      "offsetMs": 337660,
+      "audioSha256": "d346d676cd1b537f0c6dc109dc641f2d615aa5f4df7dd0fff14cb2de40c247c2"
+    },
+    {
+      "trackId": "sj_topic_03",
+      "audioAsset": "narration/topics/sj_topic_03_march.wav",
+      "durationMs": 122740,
+      "offsetMs": 471120,
+      "audioSha256": "970611b6f980d8f9341cdd1d952d87b16dcd778aaa35c38601dae5e3af016ed2"
+    },
+    {
+      "trackId": "sj_topic_04",
+      "audioAsset": "narration/topics/sj_topic_04_poetry.wav",
+      "durationMs": 133660,
+      "offsetMs": 593860,
+      "audioSha256": "e786bd09cc069026587ed478283b2e90c236f422f621091cfcc48bdb47d8e219"
+    },
+    {
+      "trackId": "sj_topic_05",
+      "audioAsset": "narration/topics/sj_topic_05_lastyears.wav",
+      "durationMs": 120920,
+      "offsetMs": 727520,
+      "audioSha256": "a99d513ef64e728727fd924ec4da0f68e682d5dcd077aa1930455f61bbe239c8"
+    },
+    {
+      "trackId": "sj_topic_06",
+      "audioAsset": "narration/topics/sj_topic_06_legacy.wav",
+      "durationMs": 128600,
+      "offsetMs": 848440,
+      "audioSha256": "06024d4b1fa57b6af1ad8266941286e55f3c5780f73241b12f8a4175e0ac419d"
+    }
+  ]
+}
