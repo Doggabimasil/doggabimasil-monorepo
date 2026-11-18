@@ -43,6 +43,25 @@ public class ListeningBundleTest {
             assertEquals(track.getLong("durationMs"),dataBytes*1000/byteRate);
         }
     }
+    @Test public void everySiteBundleMatchesItsPackagedAudioAndTheServerCopy() throws Exception {
+        for(String story:new String[]{"JEONGNEUNG-01","UIREUNG-01","SIMWOOJANG-01"}) {
+            String asset=ListeningBundle.assetPath(story);
+            assertNotNull(asset);
+            byte[] app=Files.readAllBytes(Path.of("src/main/assets",asset));
+            byte[] server=Files.readAllBytes(Path.of("../../backend/src/main/resources",asset));
+            assertArrayEquals(story,app,server);
+            var b=ListeningBundle.parse(new String(app,java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(story,b.storyId);assertEquals(7,b.trackCount());
+            var tracks=new JSONObject(new String(app,java.nio.charset.StandardCharsets.UTF_8)).getJSONArray("tracks");
+            for(int i=0;i<tracks.length();i++) {
+                byte[] wav=Files.readAllBytes(Path.of("src/main/assets",tracks.getJSONObject(i).getString("audioAsset")));
+                assertEquals(tracks.getJSONObject(i).getString("audioSha256"),
+                        java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(wav)));
+            }
+        }
+        assertNull(ListeningBundle.assetPath("demo-jeongneung-story"));
+        assertNull(ListeningBundle.assetPath(null));
+    }
     @Test public void basicOnlyAndRepeatingItNeverUnlocksCollection() throws Exception {
         ListeningBundle b=real();ListeningTracker t=new ListeningTracker();
         play(t,b,"JEONGNEUNG-01",b.track("JEONGNEUNG-01").durationMs);
