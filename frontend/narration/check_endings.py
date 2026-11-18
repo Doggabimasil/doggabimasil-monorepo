@@ -8,6 +8,8 @@ import sys
 from collections import Counter
 
 ARCHAIC = re.compile(r"(옵니다|사옵|이니이다|나이다|하였나이다|소서|하오)")
+# 해요체 어미. 하오체에서 받침 없는 명사 뒤의 '~요'(예: 선의왕후요)는 잡지 않도록 동사·형용사 어미만 본다.
+HAEYO = re.compile(r"(어요|아요|에요|예요|세요|지요|죠|까요|고요|해요|네요|게요|든요|래요|데요|군요|가요|워요|여요|져요|혀요|봐요|줘요|와요|려요|대요|나요)$")
 PRONOUNS = re.compile(r"(?<![가-힣])(저는|제가|저도|저의|나는|내가|나의|과인|소신|우리)(?![가-힣])")
 
 
@@ -20,8 +22,14 @@ def ending(sentence):
     return "-" + s[-2:]
 
 
+def is_haeyo(sentence):
+    return bool(HAEYO.search(re.sub(r"[\s\"'”’.!?…]+$", "", sentence)))
+
+
 def main():
-    for path in sys.argv[1:]:
+    strict = "--no-haeyo" in sys.argv
+    total_haeyo = 0
+    for path in [a for a in sys.argv[1:] if a != "--no-haeyo"]:
         text = open(path, encoding="utf-8").read()
         sentences = [s.strip() for s in re.split(r"(?<=[.?!])\s+", text) if s.strip()]
         ends = [ending(s) for s in sentences]
@@ -43,6 +51,12 @@ def main():
         print("  문장 %d, 질문 %d, 끝맺음 %s" % (len(sentences), questions, dict(counts.most_common(6))))
         print("  같은 끝맺음 3연속 이상: %s" % (["%s x%d (문장 %d부터)" % r for r in runs] or "없음"))
         print("  사극체 어미: %s / 인칭: %s" % (archaic or "없음", dict(pronouns) or "없음"))
+        haeyo = [s for s in sentences if is_haeyo(s)]
+        total_haeyo += len(haeyo)
+        print("  해요체 문장: %d%s" % (len(haeyo), "" if not haeyo else " → " + " / ".join(h[-20:] for h in haeyo[:5])))
+    print("해요체 합계: %d" % total_haeyo)
+    if strict and total_haeyo:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
