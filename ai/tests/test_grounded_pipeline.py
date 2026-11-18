@@ -100,6 +100,8 @@ class GroundedPipelineTests(unittest.TestCase):
                          '아우가 왕위를 이었소.')
         self.assertEqual(persona.trim_hedge('어찌 어려운 마음이 없었겠소마는, 무서웠다고만 말할 수는 없소.'),
                          '어찌 어려운 마음이 없었겠소.')
+        self.assertTrue(persona.distances('왕이 되기 싫었다고만 할 수는 없소.'))
+        self.assertFalse(persona.distances('모두 나쁘다 할 수는 없습니다.'))
         for kept in ('원망 한마디로 묶기엔 얽힌 일이 많았소.', '무엇이 내 명을 재촉했는지는 나도 모를 일이오.'):
             self.assertFalse(persona.distances(kept))
             self.assertEqual(persona.trim_hedge(kept), kept)
