@@ -67,6 +67,39 @@ public class PersonaSpeechStyleTest {
         }
     }
 
+    /** 질문 화면 인사말(res/values/yeon_voice.xml)을 이름으로 읽는다. */
+    private static String greeting(String name) throws Exception {
+        String xml = read(Paths.get("src/main/res/values/yeon_voice.xml"));
+        java.util.regex.Matcher m = Pattern.compile("<string name=\"" + name + "\">([^<]*)</string>").matcher(xml);
+        assertTrue(name + " 문구가 있어야 함", m.find());
+        return m.group(1).replace("\\n", "\n");
+    }
+
+    @Test
+    public void questionGreetingsFollowEachPersona() throws Exception {
+        for (String name : new String[]{"voice_greeting", "voice_greeting_bubble"}) {
+            String text = greeting(name);
+            assertNoHaeyo(List.of(text));
+            assertTrue("정릉 인사말은 사극체: " + text, COURT.matcher(text).find());
+        }
+        for (String name : new String[]{"voice_greeting_uireung", "voice_greeting_bubble_uireung"}) {
+            String text = greeting(name);
+            assertNoHaeyo(List.of(text));
+            assertFalse("경종 인사말에 사극체 없음: " + text, COURT.matcher(text).find());
+            assertTrue("경종 인사말은 하오체(~시오): " + text, text.contains("시오"));
+        }
+        for (String name : new String[]{"voice_greeting_simwoojang", "voice_greeting_bubble_simwoojang"}) {
+            String text = greeting(name);
+            assertNoHaeyo(List.of(text));
+            assertFalse("한용운 인사말에 사극체 없음: " + text, COURT.matcher(text).find());
+            assertTrue("한용운 인사말은 ~십시오: " + text, text.contains("십시오"));
+        }
+        for (String name : new String[]{"voice_greeting", "voice_greeting_bubble", "voice_greeting_uireung",
+                "voice_greeting_bubble_uireung", "voice_greeting_simwoojang", "voice_greeting_bubble_simwoojang"}) {
+            assertFalse("하게체 '~게나' 없음: " + name, greeting(name).contains("게나"));
+        }
+    }
+
     @Test
     public void jeongneungSpeaksInCourtStyle() throws Exception {
         List<String> texts = siteTexts("jeongneung_01.txt", "jn_topic_", "suggested/jeongneung-01.json");
