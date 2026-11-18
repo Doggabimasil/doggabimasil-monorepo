@@ -653,9 +653,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
     }
 
-    /** Save/discard/cancel uses the same collection gate as ending narration. No automatic playback. */
+    /** 80% 이상이면 저장/버리기/취소를 묻고, 80% 미만이면 창 없이 버리고 바꾼다(CollectionSaver.confirmPlaceSwitch). 자동 재생 없음. */
     public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
-        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
+        kr.doggabi.masil.collection.CollectionSaver.confirmPlaceSwitch(this, story.storyId, story.siteId,
                 story.siteName, story.persona, story.title, confirmed,
                 () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
     }
