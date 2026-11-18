@@ -30,12 +30,11 @@ public final class ConsentGroup {
 		required = new ItemConsentBinding[] {binding.itemAge, binding.itemService, binding.itemPrivacy};
 		all = new ItemConsentBinding[] {
 				binding.itemAge, binding.itemService, binding.itemPrivacy,
-				binding.itemLocation, binding.itemNotification};
+				binding.itemNotification};
 
 		setUp(binding.itemAge, true, R.string.consent_age, 0);
 		setUp(binding.itemService, true, R.string.consent_service, R.string.consent_service_draft);
 		setUp(binding.itemPrivacy, true, R.string.consent_privacy, R.string.consent_privacy_draft);
-		setUp(binding.itemLocation, false, R.string.consent_location, R.string.consent_location_draft);
 		setUp(binding.itemNotification, false, R.string.consent_notification, 0);
 
 		binding.rowAll.setOnClickListener(v -> {
@@ -59,7 +58,7 @@ public final class ConsentGroup {
 	}
 
 	/**
-	 * 다섯 항목이 같은 레이아웃(같은 체크박스 ID)을 재사용해 Android 자동 상태 저장이 서로 덮어쓰므로,
+	 * 네 항목이 같은 레이아웃(같은 체크박스 ID)을 재사용해 Android 자동 상태 저장이 서로 덮어쓰므로,
 	 * 체크박스 자동 저장은 끄고(saveEnabled=false) 여기서 직접 저장·복원한다.
 	 */
 	public void saveState(Bundle outState, String key) {
@@ -82,7 +81,7 @@ public final class ConsentGroup {
 	}
 
 	public Consents result() {
-		return new Consents(binding.itemLocation.check.isChecked(), binding.itemNotification.check.isChecked());
+		return new Consents(binding.itemNotification.check.isChecked());
 	}
 
 	private void setUp(ItemConsentBinding item, boolean isRequired, int labelRes, int detailsRes) {

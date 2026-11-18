@@ -66,7 +66,6 @@ class DeletionApiTests {
  @Test void externalFailureIsRetriedAndDeletesOnlyOwnedData() throws Exception {
   jdbc.update("INSERT OR IGNORE INTO stories(story_id,site_id,seq,title,script) VALUES ('deletion-test','JEONGNEUNG',999,'test','test')");
   for(String uid:new String[]{"a","b"}) {
-   jdbc.update("INSERT INTO visits(uid,site_id) VALUES (?,'JEONGNEUNG')",uid);
    jdbc.update("INSERT INTO collection(uid,story_id) VALUES (?,'deletion-test')",uid);
    jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES (?,'deletion-test','summary')",uid);
    jdbc.update("INSERT INTO reports(uid,site_id,answer_text,reason) VALUES (?,'JEONGNEUNG','answer','etc')",uid);
@@ -77,7 +76,7 @@ class DeletionApiTests {
   assertThat(jdbc.queryForObject("SELECT completed_at FROM account_deletions WHERE uid='a'",String.class)).isNull();
   assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM collection WHERE uid='a'",Integer.class)).isEqualTo(1);
   willDoNothing().given(identity).delete("a");worker.run();
-  for(String table:new String[]{"users","visits","collection","chat_summaries","reports"}) {
+  for(String table:new String[]{"users","collection","chat_summaries","reports"}) {
    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE uid='a'",Integer.class)).isZero();
    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE uid='b'",Integer.class)).isEqualTo(1);
   }

@@ -23,7 +23,6 @@ public final class MemberJson {
 		body.put("ageConfirmed", true);
 		body.put("serviceTermsAgreed", true);
 		body.put("privacyAgreed", true);
-		body.put("locationAgreed", consents.location);
 		body.put("notificationAgreed", consents.notification);
 		return body.toString();
 	}
@@ -33,16 +32,6 @@ public final class MemberJson {
 		return new MemberApi.Member(root.getString("uid"), root.getString("nickname"),
 				root.getString("provider"), root.optBoolean("emailVerified", false), root.getString("status"),
 				root.optLong("meetingDays", 0));
-	}
-
-	/** 회원 응답의 위치기반서비스 이용약관 동의(consents.location). 값이 없으면 null. */
-	public static Boolean locationAgreed(String json) {
-		try {
-			JSONObject consents = new JSONObject(json).optJSONObject("consents");
-			return consents == null || !consents.has("location") ? null : consents.getBoolean("location");
-		} catch (JSONException | NullPointerException invalid) {
-			return null;
-		}
 	}
 
 	/** 실패 응답(HTTP 상태 + {code, ...})을 앱이 처리할 결과로 바꾼다. */

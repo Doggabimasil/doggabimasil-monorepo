@@ -167,14 +167,13 @@ class MemberApiTests {
 				.andExpect(jsonPath("$.provider").value("email"))
 				.andExpect(jsonPath("$.emailVerified").value(false))
 				.andExpect(jsonPath("$.termsVersion").value(TERMS))
-				.andExpect(jsonPath("$.consents.location").value(false))
 				.andExpect(jsonPath("$.consents.notification").value(true));
 
 		// 재시도·재로그인: 같은 UID면 회원 행·동의를 바꾸지 않는다
 		register("t1", body("다른이름", true, true, true, true, false, TERMS))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.nickname").value("마실친구"))
-				.andExpect(jsonPath("$.consents.location").value(false));
+				.andExpect(jsonPath("$.consents.notification").value(true));
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT age_confirmed FROM users WHERE uid = 'u1'", Integer.class)).isEqualTo(1);
 
@@ -292,35 +291,18 @@ class MemberApiTests {
 
 
 	@Test
-	void locationConsentCanBeGivenAndWithdrawnAfterSignUp() throws Exception {
+	void locationConsentIsNoLongerCollected() throws Exception {
 		token("loc", googleUser("loc-user", "마실"));
-		register("loc", body(null, true, true, true, false, false, TERMS))
+		// 옛 앱은 locationAgreed를 보내지만 서버는 무시한다. 위치는 기기 안에서만 쓴다.
+		register("loc", body(null, true, true, true, true, false, TERMS))
 				.andExpect(status().isCreated())
-				.andExpect(jsonPath("$.consents.location").value(false));
-		String path = "/api/v1/members/me/consents/location";
-
-		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"agreed\":true}"))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.location").value(true));
-		me("loc").andExpect(jsonPath("$.consents.location").value(true));
-
-		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"agreed\":false}"))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.location").value(false));
-		me("loc").andExpect(jsonPath("$.consents.location").value(false));
-
-		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
-						.content("{}"))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
-		mvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content("{\"agreed\":true}"))
-				.andExpect(status().isUnauthorized());
-
-		jdbc.update("UPDATE users SET status = 'deletion_pending' WHERE uid = 'loc-user'");
-		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"agreed\":true}"))
-				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
+				.andExpect(jsonPath("$.consents.location").doesNotExist())
+				.andExpect(jsonPath("$.consents.notification").value(false));
 		assertThat(jdbc.queryForObject("SELECT consent_location FROM users WHERE uid = 'loc-user'", Integer.class))
 				.isZero();
+		mvc.perform(put("/api/v1/members/me/consents/location").header("Authorization", "Bearer loc")
+						.contentType(MediaType.APPLICATION_JSON).content("{\"agreed\":true}"))
+				.andExpect(result -> assertThat(result.getResponse().getStatus()).isIn(404, 405));
 	}
 
 }

@@ -1,7 +1,6 @@
 package kr.doggabi.masil.auth;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -12,20 +11,20 @@ public class MemberJsonTest {
 
 	@Test
 	public void registrationBodySendsRequiredConsentsAndTermsVersion() throws Exception {
-		JSONObject body = new JSONObject(MemberJson.registrationBody("마실친구", new Consents(false, true)));
+		JSONObject body = new JSONObject(MemberJson.registrationBody("마실친구", new Consents(true)));
 
 		assertEquals("마실친구", body.getString("nickname"));
 		assertEquals(Consents.TERMS_VERSION, body.getString("termsVersion"));
 		assertTrue(body.getBoolean("ageConfirmed"));
 		assertTrue(body.getBoolean("serviceTermsAgreed"));
 		assertTrue(body.getBoolean("privacyAgreed"));
-		assertFalse(body.getBoolean("locationAgreed"));
+		assertFalse("위치는 기기 안에서만 쓰므로 위치 동의를 보내지 않는다", body.has("locationAgreed"));
 		assertTrue(body.getBoolean("notificationAgreed"));
 	}
 
 	@Test
 	public void googleRegistrationOmitsNicknameSoServerUsesAccountName() throws Exception {
-		JSONObject body = new JSONObject(MemberJson.registrationBody(null, new Consents(false, false)));
+		JSONObject body = new JSONObject(MemberJson.registrationBody(null, new Consents(false)));
 
 		assertFalse(body.has("nickname"));
 	}
@@ -41,14 +40,6 @@ public class MemberJsonTest {
 		assertEquals("마실", member.nickname);
 		assertEquals("email", member.provider);
 		assertFalse(member.emailVerified);
-	}
-
-	@Test
-	public void readsLocationConsentFromMemberResponse() {
-		assertEquals(Boolean.TRUE, MemberJson.locationAgreed("{\"uid\":\"u1\",\"consents\":{\"location\":true,\"notification\":false}}"));
-		assertEquals(Boolean.FALSE, MemberJson.locationAgreed("{\"uid\":\"u1\",\"consents\":{\"location\":false}}"));
-		assertNull(MemberJson.locationAgreed("{\"uid\":\"u1\"}"));
-		assertNull(MemberJson.locationAgreed("<html>"));
 	}
 
 	@Test

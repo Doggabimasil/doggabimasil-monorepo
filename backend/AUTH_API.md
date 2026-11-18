@@ -19,15 +19,12 @@ PR #26 · Java 17 / Spring Boot · 회원 기능의 백엔드 계약. 앱이 Fir
 | GET /api/v1/members/me | 본인 회원 정보와 이번 토큰의 이메일 인증 상태 | 200; 미등록은 403 |
 | GET /api/v1/members/me/profile | 본인 닉네임과 프로필 사진 조회 | 200 |
 | PUT /api/v1/members/me/profile | 본인 닉네임과 프로필 사진 저장 | 200 |
-| PUT /api/v1/members/me/consents/location | 위치기반서비스 이용약관 선택 동의 변경(동의·철회) | 200 `{"location": true}` |
 
 프로필 저장 본문은 `nickname`과 `imageBase64`를 포함한다. 사진은 최대 512×512 픽셀, 256 KiB의 JPEG이며, `imageBase64: null`은 사진을 삭제한다. 두 API 모두 활성 회원 인증이 필요하다.
 
 `GET /api/v1/members/me`의 `meetingDays`는 한국 시간으로 가입일이 1인 일수다.
 
-위치 동의 변경 본문은 `{"agreed": true}` 또는 `{"agreed": false}`다. 값이 없으면 400 `REQUEST_INVALID`, 탈퇴 대기면 403 `AUTH_ACCOUNT_DELETING`이다.
-
-AI 질문(`POST /api/v1/ai/questions`)은 위치를 서버로 보내지 않는다. 현장 여부는 앱이 기기 안에서 판정하므로 서버는 위치 동의를 확인하지 않는다. 위 동의 API는 이용자의 선택 동의 기록용이다. 회원 DB 동의가 없고 요청에 `"locationConsent": true`도 없으면 위치를 판정하기 전에 403 `AI_LOCATION_CONSENT_REQUIRED`로 거절한다. 앱은 동의 화면을 거친 뒤에만 `locationConsent: true`를 보내고, 회원이면 서버가 그 동의를 `consent_location=1`로 남긴다. 둘러보기(익명) 이용자는 요청의 값으로만 판단한다.
+위치는 기기 안에서만 쓰므로 위치기반서비스 이용약관 동의를 받지 않는다. 위치 동의 API(`PUT /members/me/consents/location`)는 없앴고, AI 질문도 위치를 받지 않는다(2026-11-18).
 
 POST 예시:
 
@@ -38,14 +35,13 @@ POST 예시:
   "ageConfirmed": true,
   "serviceTermsAgreed": true,
   "privacyAgreed": true,
-  "locationAgreed": false,
   "notificationAgreed": false
 }
 ```
 
 닉네임은 코드 포인트 기준 1~12자다. Google은 nickname을 생략하면 계정 이름을 최대 12자 사용하고 이름이 없으면 ‘마실친구’다. 이메일 가입자는 이메일 인증 전에도 가입 동의 등록과 `/members/me` 조회가 가능하지만 개인 기능은 메일 인증 후에만 이용한다. 같은 UID 재등록은 기존 닉네임·동의를 변경하지 않는다.
 
-성공 결과 필드는 `uid`, `nickname`, `provider`, `emailVerified`, `status`, `termsVersion`, `agreedAt`, `consents`다. consents는 `location`, `notification` 두 boolean이다. 앱 `Consents.TERMS_VERSION`과 서버 `doggabi.terms.version`을 함께 관리한다. 현재 값은 개발용 약관 버전이며 약관 본문 확정·게시 완료를 뜻하지 않는다.
+성공 결과 필드는 `uid`, `nickname`, `provider`, `emailVerified`, `status`, `termsVersion`, `agreedAt`, `consents`다. consents는 `notification` boolean이다. 옛 앱이 보내는 `locationAgreed`는 무시한다. 앱 `Consents.TERMS_VERSION`과 서버 `doggabi.terms.version`을 함께 관리한다. 현재 값은 개발용 약관 버전이며 약관 본문 확정·게시 완료를 뜻하지 않는다.
 
 ## 오류
 

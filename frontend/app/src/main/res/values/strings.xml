@@ -39,7 +39,6 @@
     <string name="consent_age">만 14세 이상이에요</string>
     <string name="consent_service">서비스 이용약관</string>
     <string name="consent_privacy">개인정보 수집·이용</string>
-    <string name="consent_location">위치기반서비스 이용약관</string>
     <string name="consent_notification">새 이야기 알림 받기</string>
     <string name="consent_google_start">동의하고 시작하기</string>
     <string name="consent_google_note">Google 로그인 동의와 별개로, 도깨비마실 이용에 필요한 동의예요.</string>

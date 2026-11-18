@@ -63,15 +63,6 @@ public class QuestionJsonTest {
     }
 
     @Test
-    public void missingLocationConsentHasItsOwnStatus() {
-        QuestionResult r = QuestionJson.fromFailure(REQUEST, 403,
-                "{\"error\":{\"code\":\"AI_LOCATION_CONSENT_REQUIRED\",\"retryable\":false}}");
-        assertEquals(AnswerStatus.LOCATION_CONSENT_REQUIRED, r.status);
-        assertFalse(r.status.isRetryable());
-        assertFalse(r.status.hasAnswer());
-    }
-
-    @Test
     public void answeredViewNeedsReceiptAndIsVoiceCandidate() throws Exception {
         QuestionResult r = QuestionJson.fromView(REQUEST, view("DELIVERY_PENDING", result("ANSWERED", true)));
         assertEquals(AnswerStatus.ANSWERED, r.status);

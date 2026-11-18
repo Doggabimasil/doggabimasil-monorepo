@@ -49,7 +49,7 @@ public class DeletionRepository {
       """, uid, now.toString()) == 1;
  }
  @Transactional public void complete(String uid, Instant now) {
-  for(String table: List.of("reports","chat_summaries","collection","visits")) jdbc.update("DELETE FROM "+table+" WHERE uid = ?",uid);
+  for(String table: List.of("reports","chat_summaries","collection")) jdbc.update("DELETE FROM "+table+" WHERE uid = ?",uid);
   jdbc.update("DELETE FROM users WHERE uid = ?",uid);
   jdbc.update("UPDATE account_deletions SET completed_at = ? WHERE uid = ?",now.toString(),uid);
  }

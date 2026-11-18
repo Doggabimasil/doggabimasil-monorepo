@@ -28,7 +28,7 @@
 | sites 유적지 | 유적지 하나에 여러 stories·rag_chunks 연결 | 첫 출시 정릉·의릉·심우장의 식별자를 고정. 장소명과 식별자를 혼용하지 않음 | SQLite 콘텐츠 원본. 예림이 장소 데이터, 연주가 스키마 조율 |
 | stories 이야기 | sites에 소속; collection·chat_summaries가 이야기 참조 | 첫 출시 장소별 기본 이야기 1개. 음성 파일은 영구 파일 영역, DB에는 참조 경로. 개인 탈퇴로 공개 이야기 삭제 안 함 | 검수 대본·출처는 콘텐츠 원본, 음성 파일은 파일 원본. 예림·민섭·원섭 담당, 연주 구조 조율 |
 | rag_chunks 검수 근거 | sites와 연결; 답변·요약·신고가 출처 식별자 참조 | 유적지·출처·검수 버전 식별 가능. 개인 탈퇴로 공용 근거 자료 삭제 안 함 | SQLite 검수 근거 원본. 민섭이 자료 검색·갱신, 연주 스키마 검토 |
-| visits 이용 시작 기록 | users와 sites에 연결; 필요한 이야기 식별은 해설 계약에서 합의 | 로그인 사용자의 해설 시작 시각. 현장 방문 인증 아님. 기록 조회 화면은 후순위. 삭제 시 개인 기록에 포함 | 서버 SQLite 원본. 원섭이 시작 이벤트를 연결하고 연주가 개인 기록·삭제 관계 검토 |
+| narration_start_counts 이용 시작 횟수 | sites·stories에 연결, (장소, 이야기, KST 날짜) 기본키 | 해설 시작 횟수 합계만. 회원·기기·시각을 남기지 않는다(현장 확인 뒤 시작이라 회원과 묶으면 개인위치정보). V14에서 기존 visits를 합계로 옮기고 삭제 | 서버 SQLite 원본. 인증 없는 `POST /api/v1/narration-starts` |
 | collection 이야기 수집 | users와 stories의 연결 | 사용자·이야기 조합 유일. 동일 저장 재시도는 수집·획득일을 중복 생성하거나 변경하지 않음 | 서버 SQLite 원본. 지훈이 저장·조회·중복 처리, 연주 제약·삭제 검토 |
 | chat_summaries 대화 요약 | 사용자·이야기에 연결; 수집에는 요약이 없어도 됨 | 사용자·이야기별 최신 요약 최대 1개. 교체 확인 후 갱신. 이야기만 재저장하면 기존 요약 유지. 과거 버전·대화 원문 미보관 | 서버 SQLite 저장 요약 원본. 민섭이 생성, 지훈이 저장·교체·조회, 연주 제약·삭제 검토 |
 | reports AI 답변 신고 | 검증된 신고 주체 UID(비회원 포함)와 답변 스냅샷·출처·사유·처리 상태 연결 | 일반 보관은 접수일부터 최대 90일. 회원탈퇴를 취소하지 않으면 7일 유예 경과 후 연결된 신고도 삭제. 접수 실패를 성공 처리하지 않음 | 서버 SQLite 신고 원본. 민섭이 접수·검토를 주도하고 연주가 삭제·보관, 지훈이 통합 검증 |
@@ -66,14 +66,13 @@ POST 예시:
   "ageConfirmed": true,
   "serviceTermsAgreed": true,
   "privacyAgreed": true,
-  "locationAgreed": false,
   "notificationAgreed": false
 }
 ```
 
 닉네임은 코드 포인트 기준 1~12자다. Google은 nickname을 생략하면 계정 이름을 최대 12자 사용하고 이름이 없으면 ‘마실친구’다. 이메일 가입자는 이메일 인증 전에도 가입 동의 등록과 `/members/me` 조회가 가능하지만 개인 기능은 메일 인증 후에만 이용한다. 같은 UID 재등록은 기존 닉네임·동의를 변경하지 않는다.
 
-성공 결과 필드는 `uid`, `nickname`, `provider`, `emailVerified`, `status`, `termsVersion`, `agreedAt`, `consents`다. consents는 `location`, `notification` 두 boolean이다. 앱 `Consents.TERMS_VERSION`과 서버 `doggabi.terms.version`을 함께 관리한다. 현재 값은 개발용 약관 버전이며 약관 본문 확정·게시 완료를 뜻하지 않는다.
+성공 결과 필드는 `uid`, `nickname`, `provider`, `emailVerified`, `status`, `termsVersion`, `agreedAt`, `consents`다. consents는 `notification` boolean이다. 위치 동의는 받지 않는다(옛 앱의 `locationAgreed`는 무시). 앱 `Consents.TERMS_VERSION`과 서버 `doggabi.terms.version`을 함께 관리한다. 현재 값은 개발용 약관 버전이며 약관 본문 확정·게시 완료를 뜻하지 않는다.
 
 ### 오류
 

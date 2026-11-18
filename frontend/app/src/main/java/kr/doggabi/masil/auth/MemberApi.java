@@ -202,10 +202,6 @@ public final class MemberApi {
             if (code >= 200 && code < 300) {
 				try {
 					Member member = MemberJson.parseMember(body);
-					Boolean locationAgreed = MemberJson.locationAgreed(body);
-					if (locationAgreed != null) {
-						kr.doggabi.masil.location.LocationConsent.rememberMember(member.uid, locationAgreed);
-					}
 					return new Result(code == 201 ? Outcome.CREATED : Outcome.OK, member);
 				} catch (JSONException e) {
 					return new Result(Outcome.SERVER_ERROR, null);

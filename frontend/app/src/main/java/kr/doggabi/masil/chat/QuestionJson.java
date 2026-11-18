@@ -110,8 +110,6 @@ public final class QuestionJson {
             status = AnswerStatus.NOT_ON_SITE;
         } else if ("AI_PRESENCE_UNVERIFIED".equals(code)) {
             status = AnswerStatus.LOCATION_UNVERIFIED;
-        } else if ("AI_LOCATION_CONSENT_REQUIRED".equals(code)) {
-            status = AnswerStatus.LOCATION_CONSENT_REQUIRED;
         } else if ("AI_PRESENCE_NOT_CONFIGURED".equals(code)) {
             status = AnswerStatus.LOCATION_NOT_CONFIGURED;
         } else if (httpStatus == 429) {

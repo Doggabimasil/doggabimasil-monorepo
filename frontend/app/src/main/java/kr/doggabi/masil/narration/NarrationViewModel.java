@@ -584,12 +584,8 @@ public class NarrationViewModel extends AndroidViewModel
     public void onStateChanged(NarrationPlayer.State state) {
         if (state == NarrationPlayer.State.PLAYING && !narrationStartRecorded
                 && NarrationStartApi.isConfigured()) {
-            FirebaseUser user = AuthSession.currentUser(getApplication());
-            if (user != null && !user.isAnonymous()) {
-                narrationStartRecorded = true;
-                NarrationStartApi.record(getApplication(), user, story.siteId, story.storyId,
-                        java.util.UUID.randomUUID().toString());
-            }
+            narrationStartRecorded = true;
+            NarrationStartApi.record(story.siteId, story.storyId);
         }
         if (state == NarrationPlayer.State.ERROR) {
             positionMs = 0;
