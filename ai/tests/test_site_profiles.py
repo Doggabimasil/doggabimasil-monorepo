@@ -105,6 +105,17 @@ class PersonaExamplePhraseTests(unittest.TestCase):
             with self.assertRaises(_contract.OutputValidationError):
                 _contract._general_sentence(past)
 
+    def test_approved_interpretations_are_valid_uncited_persona_sentences(self):
+        from doggabi_rag import _contract, _persona, _persona_bible
+        for site in _site_profile.PROFILES:
+            lines = _persona_bible.INTERPRETATIONS[site]
+            self.assertGreaterEqual(len(lines), 10)
+            for topic, line in lines:
+                with self.subTest(site=site, topic=topic):
+                    _contract._general_sentence(line)
+                    self.assertFalse(_persona.distances(line))
+            self.assertIn(lines[0][1], _site_profile.render("{interpretations}", site))
+
     def test_example_phrases_pass_the_uncited_sentence_rules(self):
         # A prompt example the validator rejects teaches the model to fail whole answers.
         from doggabi_rag import _contract
