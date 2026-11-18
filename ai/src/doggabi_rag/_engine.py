@@ -54,11 +54,8 @@ EMBEDDING_TIMEOUT_SECONDS = 5
 
 
 class AnswerEngine:
+    # Open persona engines still answer in character when retrieval finds nothing citable.
     open_answers = False
-
-    def _no_match_text(self):
-        profile = _site_profile.profile(self.site_id)
-        return profile.open_unknown if self.open_answers and profile.open_unknown else profile.no_match
 
     def __init__(self, cache, *, db_path, claim_binder, payload_builder, validator, prompt_version,
                  provider=None, clock=time.monotonic, retriever=None, site_id):
@@ -110,9 +107,9 @@ class AnswerEngine:
             if matches:
                 matches = self.claim_binder(matches)
                 output["retrieval"]["matches"] = matches
-            if not matches:
+            if not matches and not self.open_answers:
                 value = {"status": "INSUFFICIENT_EVIDENCE", "reason": "MISSING_FACTS", "sentences": [{
-                    "kind": "limitation", "text": self._no_match_text(), "citations": []}]}
+                    "kind": "limitation", "text": _site_profile.profile(self.site_id).no_match, "citations": []}]}
             else:
                 payload = self.payload_builder(output["retrieval"]["question"], matches)
                 output["payload_sha256"] = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -129,7 +126,7 @@ class AnswerEngine:
                 value = parse_generated_json(response)
                 candidate_for_debug = value
             output["result"] = (self.validator(value, matches, output["retrieval"]["question"])
-                                if matches else _empty_result(value))
+                                if matches or self.open_answers else _empty_result(value))
             self._remaining()
             output["state"] = "LOCAL_RESULT_READY"
         except TimeoutError:

@@ -57,6 +57,10 @@ def natural_particles(text):
         return noun + particle
     if not isinstance(text, str):
         return text
+    # "들려주시겠사옵소서" fuses a question and a request; the request form is "들려주시옵소서".
+    text = re.sub(r"시겠사옵소서", "시옵소서", text)
+    # A mimicked laugh or a modern exclamation at the start of a sentence breaks the period voice.
+    text = re.sub(r"(^|(?<=[.!?]\s))(?:허허|하하|호호|어머나|아이고)[,!]?\s*", r"\1", text)
     # "사람들은 제가 ... 태조께서 ...하시자, 제가 ..." names the speaker twice; keep the one next to the act.
     text = DOUBLE_SELF.sub(r"\1", HONORIFIC_PARTICLE.sub(fix, text))
     # "사람들은 제가 [태조께서 ...하시자,] ..." -> "사람들은 [태조께서 ...하시자,] 제가 ...": the speaker follows the other's act.
@@ -88,5 +92,34 @@ def own_legend(text, self_subject):
     return text.replace("그 여인이", self_subject, 1)
 
 
+# Epistemic distancing: the speaker weighing whether it may speak instead of speaking as a person.
+HEDGE = re.compile(r"(?:말하기|말씀드리기|헤아리기|알기|가르기|꼽기|짚기)\s*(?:는\s*)?어렵|(?:말할|말씀드릴|헤아릴|단정할|알)\s*수(?:는|가|도)?\s*없"
+                   r"|단정|한마디로\s*(?:다\s*)?(?:말하|가르|꼽)|나도\s*(?:잘\s*)?모르겠|만으로는|넘기겠")
+LEAD = re.compile(r"^(?P<head>[^,.!?]+?(?:지만|소만|오만|다만|요만|으나|사오나|오나|는데|으니|니)),\s*(?P<rest>[^,].+)$")
+TAIL = re.compile(r"^(?P<rest>.+?(?:소|다|오|요|까))(?:마는|만)?,\s*(?:허나|하지만|그러나|다만\s)?\s*(?P<tail>[^,]+)$")
+
+
 def doubts_self(text):
     return isinstance(text, str) and bool(SELF_DOUBT.search(text))
+
+
+def distances(text):
+    """The persona doubts who it is or weighs whether it may speak; never natural speech."""
+    return isinstance(text, str) and bool(SELF_DOUBT.search(text) or HEDGE.search(text))
+
+
+def trim_hedge(sentence):
+    """'A는 나도 말하기 어렵지만, B.' -> 'B.'; 'A였겠소마는, 말할 수는 없소.' -> 'A였겠소.' (one clause only).
+
+    Only an uncited sentence may be trimmed, and the caller keeps the original when the rest would
+    break the uncited-sentence rules (for example an inner state that loses its conjecture frame).
+    """
+    if not isinstance(sentence, str):
+        return sentence
+    lead = LEAD.match(sentence)
+    if lead and HEDGE.search(lead["head"]) and not HEDGE.search(lead["rest"]):
+        return re.sub(r"^(?:다만|그러나|허나|하지만|그래도)\s*,?\s*", "", lead["rest"])
+    tail = TAIL.match(sentence)
+    if tail and HEDGE.search(tail["tail"]) and not HEDGE.search(tail["rest"]):
+        return tail["rest"] + ("?" if tail["rest"].endswith("까") else ".")
+    return sentence

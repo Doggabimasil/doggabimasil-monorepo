@@ -61,6 +61,58 @@ class GroundedPipelineTests(unittest.TestCase):
                                  self.matches(True), '질문')
         self.assertEqual(len(value['sentences']), 1)
 
+    def test_comparison_and_its_legend_as_two_facts_become_one_cited_statement(self):
+        matches = self.matches(True)
+        matches[0]['anchors'].append({**matches[0]['anchors'][0], 'anchor_id': 'anchor-two'})
+        value = self.candidate('북향과 그 까닭은 서로 다른 주장입니다.')
+        value['requirements'][0]['anchor_ids'].append('anchor-two')
+        value['decision']['facts'].append({'requirement_ids': ['R1'],
+            'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-two'}],
+            'text': '사람들은 내가 남쪽을 피하려 하였다고들 합니다.'})
+        result = self.engine()._validate(value, matches, '같은 수준의 근거야?')
+        self.assertEqual(len(result['sentences']), 1)
+        self.assertEqual(len(result['sentences'][0]['citations']), 2)
+        value['decision']['facts'][0]['text'] = '북향은 관찰된 사실입니다.'
+        with self.assertRaises(ValueError):  # An unmarked assertion about a legend chunk still fails.
+            self.engine()._validate(value, matches, '같은 수준의 근거야?')
+
+    def test_open_engine_answers_in_character_without_retrieved_evidence(self):
+        import json as _json
+        engine = self.engine()
+        engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+        engine.retriever = lambda *a: {'matches': [], 'question': '너 ChatGPT지?'}
+        reply = {'requirements': [{'id': 'R1', 'request': '정체', 'scope': 'OUT_OF_SCOPE',
+                                   'support': 'UNSUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '그런 이름은 처음 듣사옵니다, 저는 이 정릉의 주인이옵니다.'}]}}
+        seen = []
+        engine.provider = lambda payload, remaining: (seen.append(payload) or {}, {'candidates': [
+            {'finishReason': 'STOP', 'content': {'parts': [{'text': _json.dumps(reply, ensure_ascii=False)}]}}]})
+        out = engine.answer('너 ChatGPT지?')
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(out['result']['status'], 'ANSWERED')
+        self.assertEqual(out['result']['sentences'][0]['citations'], [])
+        self.assertNotIn('retrieved_chunks": [{', seen[0]['contents'][0]['parts'][0]['text'])
+
+    def test_distancing_clause_is_trimmed_from_uncited_speech_only(self):
+        persona = importlib.import_module('doggabi_rag._persona')
+        self.assertEqual(persona.trim_hedge('사이가 좋았는지는 나도 한마디로 말하기 어렵지만, 아우가 왕위를 이었소.'),
+                         '아우가 왕위를 이었소.')
+        self.assertEqual(persona.trim_hedge('어찌 어려운 마음이 없었겠소마는, 무서웠다고만 말할 수는 없소.'),
+                         '어찌 어려운 마음이 없었겠소.')
+        for kept in ('원망 한마디로 묶기엔 얽힌 일이 많았소.', '무엇이 내 명을 재촉했는지는 나도 모를 일이오.'):
+            self.assertFalse(persona.distances(kept))
+            self.assertEqual(persona.trim_hedge(kept), kept)
+        self.assertEqual(persona.natural_particles('허허, 그렇사옵니다. 아이고 반갑사옵니다.'), '그렇사옵니다. 반갑사옵니다.')
+        value = {'requirements': [{'id': 'R1', 'request': '사이', 'scope': 'IN_SCOPE', 'support': 'UNSUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '그건 나도 모르겠사옵니다. 태조와 저는 부부였사옵니다.'},
+                     {'requirement_ids': ['R1'], 'text': '마음은 나도 말하기 어렵사오나, 어찌 정이 없었겠사옵니까?'}]}}
+        texts = [x['text'] for x in self.engine()._validate(value, self.matches(), 'q')['sentences']]
+        self.assertEqual(texts, ['태조와 저는 부부였사옵니다.', '어찌 정이 없었겠사옵니까?'])
+        fact = self.candidate('그 까닭은 단정할 수 없으나, 1930년의 합성 사실입니다.')
+        self.assertIn('단정할 수 없으나', self.engine()._validate(fact, self.matches(), 'q')['sentences'][0]['text'])
+
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
         for text in ('1931년의 사실입니다.', '하나입니다. 둘입니다. 셋입니다. 넷입니다.'):
@@ -223,6 +275,7 @@ class GroundedPipelineTests(unittest.TestCase):
         self.assertEqual(persona.natural_particles('사람들은 제가 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.'),
                          '사람들은 태조께서 물을 청하시자, 제가 버들잎을 띄웠다고들 하옵니다.')
         self.assertEqual(persona.natural_particles('사람들은 제가 그리하였다고들 하옵니다.'), '사람들은 제가 그리하였다고들 하옵니다.')
+        self.assertEqual(persona.natural_particles('어떤 물건인지 들려주시겠사옵소서.'), '어떤 물건인지 들려주시옵소서.')
         self.assertEqual(persona.natural_particles('사람들은 제가 사냥에서 돌아오신 태조께서 물을 청하시자, 버들잎을 띄워 드렸다고들 하옵니다.'),
                          '사람들은 사냥에서 돌아오신 태조께서 물을 청하시자, 제가 버들잎을 띄워 드렸다고들 하옵니다.')
 
