@@ -12,6 +12,8 @@ public final class FirebaseQuestionTokenProvider implements QuestionTokenProvide
     private final Context context;
     private final QuestionIdentity identity = new QuestionIdentity();
     public FirebaseQuestionTokenProvider(Context context) { this.context = context.getApplicationContext(); }
+    /** 위치기반서비스 이용약관 동의 여부. 동의 전에는 질문에 위치를 재거나 보내지 않는다. */
+    public boolean locationConsent() { return kr.doggabi.masil.location.LocationConsent.agreed(context); }
     @Override public synchronized String token(boolean allowAnonymous) throws Failure {
         if (!AuthSession.isConfigured(context)) throw new Failure("AUTH_NOT_CONFIGURED");
         FirebaseAuth auth = FirebaseAuth.getInstance();

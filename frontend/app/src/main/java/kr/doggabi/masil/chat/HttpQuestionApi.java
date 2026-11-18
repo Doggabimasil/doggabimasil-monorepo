@@ -124,6 +124,14 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
+                // 위치정보법 제18조: 위치기반서비스 이용약관에 동의하기 전에는 위치를 재거나 보내지 않는다.
+                boolean firebase = tokens instanceof FirebaseQuestionTokenProvider;
+                boolean locationConsent = firebase && ((FirebaseQuestionTokenProvider) tokens).locationConsent();
+                if (firebase && !locationConsent) {
+                    deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_CONSENT_REQUIRED,
+                            null, null, null, false, "AI_LOCATION_CONSENT_REQUIRED", false));
+                    return;
+                }
                 kr.doggabi.masil.site.Presence presence = presenceGate.currentPresence(request.siteId, () -> stopped);
                 if (stopped) return;
                 if (presence == null) {
@@ -131,7 +139,7 @@ public final class HttpQuestionApi implements QuestionApi {
                             null, null, null, false, "AI_PRESENCE_UNVERIFIED", false));
                     return;
                 }
-                String body = QuestionJson.questionBody(request, presence);
+                String body = QuestionJson.questionBody(request, presence, locationConsent);
                 Response response;
                 try {
                     response = request("POST", PREFIX + "/questions", body, () -> !stopped);

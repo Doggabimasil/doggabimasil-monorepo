@@ -20,6 +20,15 @@ public final class QuestionJson {
 
     /** 새 작업에만 현재 위치를 붙인다. recentTurns는 RAG가 문맥을 지원할 때까지 비워 둔다. */
     public static String questionBody(QuestionRequest request, Presence presence) throws JSONException {
+        return questionBody(request, presence, false);
+    }
+
+    /**
+     * @param locationConsent 이용자가 위치기반서비스 이용약관 동의 화면을 거쳤을 때만 true.
+     *                        서버는 동의 없는 위치 질문을 받지 않는다(AI_LOCATION_CONSENT_REQUIRED).
+     */
+    public static String questionBody(QuestionRequest request, Presence presence, boolean locationConsent)
+            throws JSONException {
         JSONObject body = new JSONObject()
                 .put("clientRequestId", request.clientRequestId)
                 .put("contextId", request.contextId)
@@ -37,6 +46,9 @@ public final class QuestionJson {
         }
         if (request.retryOfRequestId != null) {
             body.put("retryOfRequestId", request.retryOfRequestId);
+        }
+        if (locationConsent) {
+            body.put("locationConsent", true);
         }
         return body.toString();
     }
@@ -115,6 +127,8 @@ public final class QuestionJson {
             status = AnswerStatus.NOT_ON_SITE;
         } else if ("AI_PRESENCE_UNVERIFIED".equals(code)) {
             status = AnswerStatus.LOCATION_UNVERIFIED;
+        } else if ("AI_LOCATION_CONSENT_REQUIRED".equals(code)) {
+            status = AnswerStatus.LOCATION_CONSENT_REQUIRED;
         } else if ("AI_PRESENCE_NOT_CONFIGURED".equals(code)) {
             status = AnswerStatus.LOCATION_NOT_CONFIGURED;
         } else if (httpStatus == 429) {
