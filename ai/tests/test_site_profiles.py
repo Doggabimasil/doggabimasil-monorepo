@@ -105,6 +105,16 @@ class PersonaExamplePhraseTests(unittest.TestCase):
             with self.assertRaises(_contract.OutputValidationError):
                 _contract._general_sentence(past)
 
+    def test_every_persona_has_the_ten_personality_layers_in_its_prompt(self):
+        from doggabi_rag import _persona_bible
+        layers = [layer for layer, _ in _persona_bible.PERSONALITY["JEONGNEUNG"]]
+        self.assertEqual(len(layers), 10)
+        for site in _site_profile.PROFILES:
+            self.assertEqual([layer for layer, _ in _persona_bible.PERSONALITY[site]], layers)
+            rendered = _site_profile.render("{personality}", site)
+            for layer in layers:
+                self.assertIn(f"- {layer}: ", rendered)
+
     def test_approved_interpretations_are_valid_uncited_persona_sentences(self):
         from doggabi_rag import _contract, _persona, _persona_bible
         for site in _site_profile.PROFILES:

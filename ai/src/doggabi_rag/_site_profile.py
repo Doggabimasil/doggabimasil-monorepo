@@ -58,7 +58,8 @@ class SiteProfile:
     def values(self):
         return {**self.__dict__, "persona_subject": self.persona_subject,
                 "persona_or": self.persona_or, "self_subject": self.self_subject,
-                "interpretations": _persona_bible.render(self.site_id), "open_register": self.open_register or self.register, "unknown_quote": self.unknown.rstrip(".")}
+                "interpretations": _persona_bible.render(self.site_id),
+                "personality": _persona_bible.personality(self.site_id), "open_register": self.open_register or self.register, "unknown_quote": self.unknown.rstrip(".")}
 
 
 PROFILES = {
