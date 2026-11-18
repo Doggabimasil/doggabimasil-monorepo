@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 import org.json.JSONObject;
 import org.junit.Test;
 
-import kr.doggabi.masil.site.Presence;
 
 public class QuestionJsonTest {
     @Test public void separatesOutsideMissingAndUnconfiguredLocation() {
@@ -44,21 +43,23 @@ public class QuestionJsonTest {
 
     @Test
     public void questionBodyFollowsContract() throws Exception {
-        JSONObject body = new JSONObject(QuestionJson.questionBody(REQUEST,
-                new Presence(37.0, 127.0, 10, "2026-11-03T00:00:00Z")));
+        JSONObject body = new JSONObject(QuestionJson.questionBody(REQUEST));
         assertEquals(REQUEST.clientRequestId, body.getString("clientRequestId"));
         assertEquals(REQUEST.sessionId, body.getString("chatSessionId"));
         assertEquals(0, body.getJSONArray("recentTurns").length());
-        assertEquals("2026-11-03T00:00:00Z", body.getJSONObject("presence").getString("measuredAt"));
         assertFalse(body.has("retryOfRequestId"));
     }
 
+    /** 위치정보는 기기 안에서만 판정한다. 질문 본문에 좌표·위치 관련 값이 실리면 안 된다. */
     @Test
-    public void locationConsentIsSentOnlyAfterTheUserAgreed() throws Exception {
-        Presence presence = new Presence(37.0, 127.0, 10, "2026-11-03T00:00:00Z");
-        assertFalse(new JSONObject(QuestionJson.questionBody(REQUEST, presence)).has("locationConsent"));
-        assertFalse(new JSONObject(QuestionJson.questionBody(REQUEST, presence, false)).has("locationConsent"));
-        assertTrue(new JSONObject(QuestionJson.questionBody(REQUEST, presence, true)).getBoolean("locationConsent"));
+    public void questionBodyNeverCarriesLocation() throws Exception {
+        String raw = QuestionJson.questionBody(REQUEST);
+        JSONObject body = new JSONObject(raw);
+        assertFalse(body.has("presence"));
+        assertFalse(body.has("locationConsent"));
+        assertFalse(raw.contains("latitude"));
+        assertFalse(raw.contains("longitude"));
+        assertFalse(raw.contains("accuracyMeters"));
     }
 
     @Test

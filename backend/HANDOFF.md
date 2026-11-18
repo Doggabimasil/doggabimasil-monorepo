@@ -43,7 +43,7 @@
 
 ## 직접 호출 예제
 
-API.md의 질문 JSON을 자기 컴퓨터의 `request.json`에 저장한다. UUID 3개와 `presence.measuredAt`을 현재 값으로 바꾼다. AI_API_TOKEN에는 데모 서버와 같은 테스트 토큰을 로컬 환경으로 주입한다. 토큰을 명령 인자나 JSON 파일에 쓰지 않는다.
+API.md의 질문 JSON을 자기 컴퓨터의 `request.json`에 저장한다. UUID 3개를 현재 값으로 바꾼다(위치는 넣지 않는다). AI_API_TOKEN에는 데모 서버와 같은 테스트 토큰을 로컬 환경으로 주입한다. 토큰을 명령 인자나 JSON 파일에 쓰지 않는다.
 
 ```sh
 python3 scripts/ai_api_client.py --base-url http://127.0.0.1:8080 < request.json

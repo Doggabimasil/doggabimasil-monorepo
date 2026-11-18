@@ -20,7 +20,6 @@ final class AiQuestionService {
     private final AiRepository repo;
     private final RagGateway gateway;
     private final AiEvidenceCatalog catalog;
-    private final AiPresencePolicy presence;
     private final AiSettings settings;
     private final Clock clock;
     private final JsonMapper mapper;
@@ -43,15 +42,15 @@ final class AiQuestionService {
         final String uid; final Question question; Instant touched; Result result; boolean reported; List<AiEvidenceCatalog.Fact> facts=List.of();
         Memory(String uid,Question q,Instant now) { this.uid=uid;question=q;touched=now; }
     }
-    AiQuestionService(AiRepository repo,RagGateway gateway,AiEvidenceCatalog catalog,AiPresencePolicy presence,
+    AiQuestionService(AiRepository repo,RagGateway gateway,AiEvidenceCatalog catalog,
                       AiSettings settings,Clock clock,JsonMapper mapper,TransactionTemplate tx,AiStoreLock storeLock,
                       AiProviderGuard guard) {
         this.guard=guard;
-        this.repo=repo;this.gateway=gateway;this.catalog=catalog;this.presence=presence;
+        this.repo=repo;this.gateway=gateway;this.catalog=catalog;
         this.settings=settings;this.clock=clock;this.mapper=mapper;this.tx=tx;
         tx.executeWithoutResult(s->{for(Row r:repo.unfinished()) terminal(r,State.RESULT_UNAVAILABLE,"AI_RESULT_UNAVAILABLE");});
     }
-    synchronized View create(String uid,Question q,Presence proof) {
+    synchronized View create(String uid,Question q) {
         sweep();repo.member(uid);repo.story(q.siteId(),q.storyId());
         if(settings.fingerprintKey().length==0) throw new AiException(503,"AI_NOT_CONFIGURED");
         String fingerprint=fingerprint(q);
@@ -62,7 +61,6 @@ final class AiQuestionService {
         }
         if(!gateway.ready() || !catalog.available(q.siteId(),q.storyId())) throw new AiException(503,"AI_CONTENT_NOT_READY");
         if(!q.recentAnswerIds().isEmpty() && !gateway.supportsContext())throw new AiException(400,"AI_CONTEXT_UNAVAILABLE");
-        presence.verify(q.siteId(),proof,clock.instant());
         if(active.containsKey(uid)) throw new AiException(409,"AI_REQUEST_IN_PROGRESS");
         SessionKey key=new SessionKey(uid,q.chatSessionId());
         Session session=sessions.get(key);

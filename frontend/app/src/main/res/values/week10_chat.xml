@@ -43,7 +43,7 @@
     <string name="chat_status_location_consent">위치 약관 동의 필요</string>
     <string name="answer_location_consent">현장 질문은 위치기반서비스 이용약관에 동의한 뒤 할 수 있어요.</string>
     <string name="location_consent_title">위치기반서비스 이용약관 동의</string>
-    <string name="location_consent_body">현장에서 질문하면 지금 유적지 근처에 계신지 확인하려고 현재 위치(좌표·정확도·측정 시각)를 서버로 한 번 보내요. 서버는 확인한 뒤 바로 버리고 저장하지 않아요.\n\n동의하지 않아도 지도, 해설 목록, 미리 준비한 답변은 이용할 수 있어요. 동의 철회는 마이페이지 → 도움말 및 문의 → 문의하기로 요청할 수 있어요.</string>
+    <string name="location_consent_body">현장에서 질문하면 지금 유적지 근처에 계신지 휴대폰 안에서 확인해요. 위치는 서버로 보내지 않고 저장하지도 않아요.\n\n동의하지 않아도 지도, 해설 목록, 미리 준비한 답변은 이용할 수 있어요. 동의 철회는 마이페이지 → 도움말 및 문의 → 문의하기로 요청할 수 있어요.</string>
     <string name="location_consent_agree">동의하고 질문하기</string>
     <string name="location_consent_later">나중에</string>
     <string name="location_consent_done">동의했어요. 질문을 다시 보내 주세요.</string>

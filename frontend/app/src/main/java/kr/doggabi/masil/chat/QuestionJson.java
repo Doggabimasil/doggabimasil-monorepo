@@ -7,8 +7,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import kr.doggabi.masil.site.Presence;
-
 /** 질문 API v0.1.0의 요청 본문을 만들고 View·Failure 응답을 화면용 결과로 바꾼다. */
 public final class QuestionJson {
 
@@ -18,17 +16,12 @@ public final class QuestionJson {
     private QuestionJson() {
     }
 
-    /** 새 작업에만 현재 위치를 붙인다. recentTurns는 RAG가 문맥을 지원할 때까지 비워 둔다. */
-    public static String questionBody(QuestionRequest request, Presence presence) throws JSONException {
-        return questionBody(request, presence, false);
-    }
-
     /**
-     * @param locationConsent 이용자가 위치기반서비스 이용약관 동의 화면을 거쳤을 때만 true.
-     *                        서버는 동의 없는 위치 질문을 받지 않는다(AI_LOCATION_CONSENT_REQUIRED).
+     * 새 질문 본문. 위치(좌표·정확도·측정 시각)와 위치 동의 여부는 넣지 않는다.
+     * 현장 여부는 기기 안에서 {@link kr.doggabi.masil.site.PresenceGate}로 판정하고, 서버는 좌표를 받지 않는다.
+     * recentTurns는 RAG가 문맥을 지원할 때까지 비워 둔다.
      */
-    public static String questionBody(QuestionRequest request, Presence presence, boolean locationConsent)
-            throws JSONException {
+    public static String questionBody(QuestionRequest request) throws JSONException {
         JSONObject body = new JSONObject()
                 .put("clientRequestId", request.clientRequestId)
                 .put("contextId", request.contextId)
@@ -37,18 +30,8 @@ public final class QuestionJson {
                 .put("storyId", request.storyId)
                 .put("question", request.question)
                 .put("recentTurns", new JSONArray());
-        if (presence != null) {
-            body.put("presence", new JSONObject()
-                    .put("latitude", presence.latitude)
-                    .put("longitude", presence.longitude)
-                    .put("accuracyMeters", presence.accuracyMeters)
-                    .put("measuredAt", presence.measuredAt));
-        }
         if (request.retryOfRequestId != null) {
             body.put("retryOfRequestId", request.retryOfRequestId);
-        }
-        if (locationConsent) {
-            body.put("locationConsent", true);
         }
         return body.toString();
     }

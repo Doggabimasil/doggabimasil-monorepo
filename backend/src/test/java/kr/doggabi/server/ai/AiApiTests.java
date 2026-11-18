@@ -90,7 +90,6 @@ class AiApiTests {
     @Autowired AiRepository repo;
     @Autowired AiEvidenceCatalog catalog;
     @Autowired AiProviderGuard providerGuard;
-    @Autowired AiPresencePolicy presence;
     @Autowired AiSettings settings;
     @Autowired org.springframework.transaction.support.TransactionTemplate tx;
     @Autowired AiStoreLock storeLock;
@@ -103,8 +102,6 @@ class AiApiTests {
         Map<String,Object> n=new LinkedHashMap<>();
         n.put("clientRequestId",UUID.randomUUID().toString());n.put("contextId",context);n.put("chatSessionId",session);
         n.put("siteId","JEONGNEUNG");n.put("storyId","demo-jeongneung-story");n.put("question",text);
-        n.put("presence",new LinkedHashMap<>(Map.of("latitude",37.000123,"longitude",127.0,
-                "accuracyMeters",10,"measuredAt",clock.instant().toString())));
         n.put("recentTurns",List.of());return n;
     }
     private JsonNode create(Map<String,Object> q) throws Exception {
@@ -168,9 +165,8 @@ class AiApiTests {
         }
         assertThat(jdbc.queryForObject("SELECT charged FROM ai_question_daily_usage WHERE uid='alice'",Integer.class)).isEqualTo(1);
     }
-    @Test void duplicateIgnoresFreshCoordinatesButRejectsChangedQuestionAndRetryMetadata() throws Exception {
+    @Test void duplicateReturnsSameRequestButRejectsChangedQuestionAndRetryMetadata() throws Exception {
         var q=question("동일 질문");String id=create(q).path("requestId").asString();JsonNode answer=await(id);
-        q.remove("presence");
         assertThat(create(q).path("requestId").asString()).isEqualTo(id);
         q.put("question","다른 질문");
         mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
@@ -191,20 +187,20 @@ class AiApiTests {
         String id=create(question("질문")).path("requestId").asString();await(id);
         mvc.perform(get("/api/v1/ai/questions/"+id).header("Authorization","Bearer test-bob-auth")).andExpect(status().isNotFound());
     }
-    @Test void locationFreshnessAccuracyRangeAndForgedFlagsAreRejected() throws Exception {
-        for(Map<String,Object> point:List.of(
-                Map.<String,Object>of("latitude",38.0,"longitude",127.0,"accuracyMeters",10,"measuredAt",clock.instant().toString()),
-                Map.<String,Object>of("latitude",37.0,"longitude",127.0,"accuracyMeters",51,"measuredAt",clock.instant().toString()),
-                Map.<String,Object>of("latitude",37.0,"longitude",127.0,"accuracyMeters",10,"measuredAt",clock.instant().minusSeconds(31).toString()),
-                Map.<String,Object>of("latitude",37.0,"longitude",127.0,"accuracyMeters",10,"measuredAt",clock.instant().plusSeconds(6).toString()))) {
-            var q=question("질문");q.put("presence",point);
+    /** 위치는 기기 안에서만 판정한다. 서버는 좌표·위치 동의·현장 플래그가 실린 질문을 받지 않는다(위치기반서비스사업 신고 대상 방지). */
+    @Test void locationAndForgedSiteFlagsAreNeverAccepted() throws Exception {
+        List<Map<String,Object>> extras=List.of(
+                Map.of("presence",Map.of("latitude",37.0,"longitude",127.0,"accuracyMeters",10,"measuredAt",clock.instant().toString())),
+                Map.of("locationConsent",true),
+                Map.of("onSite",true));
+        for(Map<String,Object> extra:extras) {
+            var q=question("질문");q.putAll(extra);
             mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
-                    .content(mapper.writeValueAsString(q))).andExpect(status().isForbidden());
+                    .content(mapper.writeValueAsString(q))).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.code").value("AI_INVALID_QUESTION"));
         }
-        var forged=question("질문");forged.put("onSite",true);
-        mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
-                .content(mapper.writeValueAsString(forged))).andExpect(status().isBadRequest());
         assertThat(gateway.calls.get()).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM ai_question_requests",Integer.class)).isZero();
     }
     @Test void unicodeLimitAndBoundedBodyRejectBeforeGenerating() throws Exception {
         var q=question("😀".repeat(501));
@@ -329,7 +325,7 @@ class AiApiTests {
         String id=create(question("재시작 질문")).path("requestId").asString();await(id);
         int attempts=gateway.calls.get();
         // Simulate a new API service with the same durable metadata and no in-memory body.
-        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,presence,settings,clock,mapper,tx,storeLock,providerGuard);
+        AiQuestionService restarted=new AiQuestionService(repo,gateway,catalog,settings,clock,mapper,tx,storeLock,providerGuard);
         try {
             var view=restarted.get("alice",id);
             assertThat(view.state()).isEqualTo(State.RESULT_UNAVAILABLE);
@@ -491,7 +487,7 @@ class AiApiTests {
     @Test void questionsAndSummaryShareMinuteLimitAndSummaryRejectsDuringQuestionGeneration() throws Exception {
         delivered("질문");summarize(UUID.randomUUID().toString());summarize(UUID.randomUUID().toString());
         assertThatThrownBy(()->summarize(UUID.randomUUID().toString())).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_RATE_LIMIT"));
-        assertThatThrownBy(()->service.create("alice",new Question(UUID.randomUUID().toString(),context,session,"JEONGNEUNG","demo-jeongneung-story","다음",List.of(),null),new Presence(37,127,10,clock.instant())))
+        assertThatThrownBy(()->service.create("alice",new Question(UUID.randomUUID().toString(),context,session,"JEONGNEUNG","demo-jeongneung-story","다음",List.of(),null)))
                 .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_RATE_LIMIT"));
         clock.advance(Duration.ofSeconds(61));gateway.gate=new CountDownLatch(1);
         String id=create(question("다음 질문")).path("requestId").asString();

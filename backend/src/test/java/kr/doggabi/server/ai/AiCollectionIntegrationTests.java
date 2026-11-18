@@ -3,7 +3,6 @@ package kr.doggabi.server.ai;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,8 +86,7 @@ class AiCollectionIntegrationTests {
     }
     private JsonNode deliveredAnswer() throws Exception {
         var body=Map.of("clientRequestId",UUID.randomUUID().toString(),"contextId",context,"chatSessionId",session,
-                "siteId","JEONGNEUNG","storyId",STORY,"question","합성 연결 질문","recentTurns",List.of(),
-                "presence",Map.of("latitude",37.0,"longitude",127.0,"accuracyMeters",10,"measuredAt",Instant.now().toString()));
+                "siteId","JEONGNEUNG","storyId",STORY,"question","합성 연결 질문","recentTurns",List.of());
         JsonNode submitted=postJson("/api/v1/ai/questions",body,202);
         String path="/api/v1/ai/questions/"+submitted.path("requestId").asString();
         JsonNode result=null;long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);

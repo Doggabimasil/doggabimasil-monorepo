@@ -28,9 +28,9 @@ sudo -u doggabi ./install_runtime.sh --prefix /srv/doggabi/ai \
 - OpenAI 키는 `OPENAI_API_KEY_FILE`(Git 밖·서비스 사용자 소유·0600·심볼릭 링크 아님) 또는 `OPENAI_API_KEY` 중 하나만 둔다. 같은 키가 질문 생성·임베딩·인물 음성(`/api/v1/voice/speech`)에 쓰인다.
 - `AI_REQUEST_HMAC_KEY`는 공급자 키와 다른 서버 비밀값이다. `DB_PATH`·`FIREBASE_CREDENTIALS`는 서버 담당 설정과 함께 주입한다.
 
-## 4. 현장 판정 설정
+## 4. 현장 판정 설정 (서버에는 넣지 않음)
 
-[presence.example.json](presence.example.json)을 복사해 `AI_PRESENCE_CONFIG`로 지정한다. 서버는 `approved: true`가 아니면 모든 AI 질문에 `AI_PRESENCE_NOT_CONFIGURED`(503)를 돌려준다. 좌표는 지도 담당(예림)의 검수 결과로 확정한다. 예시의 정릉·의릉 좌표는 궁능유적본부 공식 안내 지도점이고 심우장은 임시 좌표다. 앱의 현장 판정과 **같은 지점·반경**을 써야 앱은 통과하는데 서버가 거절하는 어긋남이 생기지 않는다.
+서버는 AI 질문에서 위치(좌표)를 받지 않는다. 현장 여부는 앱이 기기 안에서 앱에 포함된 `presence.json`(예림 검수 지점·반경)으로 판정한다. 서버가 개인위치정보를 받으면 위치기반서비스사업 신고 대상이 되기 때문이다. 따라서 `AI_PRESENCE_CONFIG`는 지정하지 않으며, 지정해도 서버가 쓰지 않는다. 좌표를 바꿀 때는 앱의 `presence.json`을 고쳐 새 앱을 배포한다.
 
 ## 5. 이야기 행
 
@@ -49,13 +49,13 @@ Flyway 마이그레이션으로 넣는 방안은 기존 서버 테스트가 `JEO
 ./check_runtime.py --env-file /etc/doggabi/ai-runtime.env --approval /srv/doggabi/ai/content/approval.json
 ```
 
-`RESULT PASS`가 나와야 한다. 점검 내용: 인터프리터에서 `doggabi_rag 0.3.1` import, worker 경로, 3곳 콘텐츠의 `content-info.json`·`approval.json` 해시 일치와 운영 승인값, 설치본이 override 없이 콘텐츠를 읽는지, 키 파일 권한, 파이프라인·공급자·대체 설정, presence 설정의 `approved`와 3곳 지점. 네트워크·공급자 호출은 하지 않는다.
+`RESULT PASS`가 나와야 한다. 점검 내용: 인터프리터에서 `doggabi_rag 0.3.1` import, worker 경로, 3곳 콘텐츠의 `content-info.json`·`approval.json` 해시 일치와 운영 승인값, 설치본이 override 없이 콘텐츠를 읽는지, 키 파일 권한, 파이프라인·공급자·대체 설정. 네트워크·공급자 호출은 하지 않는다.
 
 ## 7. 서버 시작 후 확인
 
 1. `GET /api/v1/ai/questions/<임의 UUID>`에 토큰 없이 요청하면 401이어야 한다(서버 기동·AI 모듈 로드 확인).
 2. 실제 Firebase 회원 토큰으로 3곳에 각 1문항씩 질문해 `DELIVERY_PENDING → receipt → COMPLETED`와 출처 표시를 확인한다. `backend/scripts/ai_api_client.py`를 쓸 수 있다.
-3. 범위 밖 질문 1문항이 `INSUFFICIENT_EVIDENCE`로 보류되는지, 허용 지점 밖 좌표가 `AI_NOT_ON_SITE`(403)인지 확인한다.
+3. 범위 밖 질문 1문항이 `INSUFFICIENT_EVIDENCE`로 보류되는지, 본문에 `presence`(좌표)를 넣은 요청이 `AI_INVALID_QUESTION`(400)으로 거절되는지 확인한다.
 4. 첫 질문은 Python 기동·임베딩 대기 때문에 느릴 수 있다. 격리 검증(2026-11-15)에서 서버 HTTP 기준 글자 준비 2.5~8.3초, 첫 질문 1건은 15초 초과였다. 반복 시간 초과는 공급자 상태·네트워크를 먼저 본다.
 
 ## 8. 운영 한도와 중지

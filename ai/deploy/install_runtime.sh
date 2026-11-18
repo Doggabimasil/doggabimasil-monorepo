@@ -2,7 +2,7 @@
 # AI 런타임 0.3.1 운영 설치: 가상환경 + wheel + 승인 콘텐츠 묶음 + 사이트 맵 생성 + 사전 점검.
 # 사용: install_runtime.sh --prefix /srv/doggabi/ai --wheel doggabi_rag-0.3.1-py3-none-any.whl \
 #        --content approved-content-78.tar.gz [--python python3]
-# 서버 환경 변수·키·presence 설정·DB 이야기 행은 이 스크립트가 만들지 않는다(README 참조).
+# 서버 환경 변수·키·DB 이야기 행은 이 스크립트가 만들지 않는다(README 참조).
 set -euo pipefail
 
 PREFIX="" WHEEL="" CONTENT="" PYTHON="python3"
@@ -67,7 +67,7 @@ Installed. Next:
   AI_RAG_PYTHON=$PREFIX/venv/bin/python   (use this symlink path as is; never its realpath)
   AI_RAG_WORKER=$PREFIX/worker_entry.py
   AI_RAG_SITES=$PREFIX/ai-sites.json
-Then set the remaining variables from ai-runtime.env.example, the presence config, and run
-  check_runtime.py --env-file <your env file> --presence <presence.json>
+Then set the remaining variables from ai-runtime.env.example and run
+  check_runtime.py --env-file <your env file>
 before starting the server.
 EOF

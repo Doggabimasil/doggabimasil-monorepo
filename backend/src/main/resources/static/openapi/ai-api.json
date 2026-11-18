@@ -932,36 +932,6 @@
       }
     },
     "schemas": {
-      "Presence": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "latitude": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90
-          },
-          "longitude": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180
-          },
-          "accuracyMeters": {
-            "type": "number",
-            "minimum": 0
-          },
-          "measuredAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "latitude",
-          "longitude",
-          "accuracyMeters",
-          "measuredAt"
-        ]
-      },
       "RecentTurn": {
         "type": "object",
         "additionalProperties": false,
@@ -1005,17 +975,6 @@
             "maxLength": 500,
             "description": "Unicode code points after Unicode whitespace collapse and trimming."
           },
-          "presence": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Presence"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required only for a new operation; raw coordinates are never persisted or sent to RAG."
-          },
           "recentTurns": {
             "type": "array",
             "items": {
@@ -1039,7 +998,8 @@
           "siteId",
           "storyId",
           "question"
-        ]
+        ],
+        "description": "Location is never sent: the app decides on-site presence on the device, and unknown fields such as presence are rejected with AI_INVALID_QUESTION."
       },
       "Source": {
         "type": "object",
