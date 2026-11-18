@@ -115,8 +115,10 @@ UIREUNG_TOPICS = [
 ]
 
 # 기본 해설 배경음·효과음(앱 BasicAmbience가 음원 옆 *.ambience.json으로 읽는다).
-# (음원, 말소리 지도, 배경음, 효과음 계획). 지도가 없는 항목(정릉)은 이미 만든 파일을 그대로 둔다.
+# (음원, 말소리 지도, 배경음, 효과음 계획). 지도가 없는 항목은 이미 만든 파일을 그대로 둔다.
 BASIC = [
+    # 정릉은 한옥풍 배경음만 깐다(효과음 없음, 2026-11-18 사극체 재녹음 때 말소리 지도를 새로 만듦).
+    ("narration/jeongneung_01.wav", "jeongneung_01", "bgm_hanok", []),
     ("narration/simwoojang_01.wav", "simwoojang_01", "sj_bgm_basic",
      [("start", "birds"), (4, "door"), (5, "wind"), (6, "brush")]),
     ("narration/uireung_01.wav", "uireung_01", "bgm_landscape",
