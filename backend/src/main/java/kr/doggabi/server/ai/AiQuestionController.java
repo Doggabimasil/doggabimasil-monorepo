@@ -19,18 +19,26 @@ class AiQuestionController {
     private final AiQuestionService service;
     private final JsonMapper mapper;
     private final AiSettings settings;
-    AiQuestionController(AiMemberVerifier verifier,AiQuestionService service,JsonMapper mapper,AiSettings settings) {
+    private final kr.doggabi.server.member.MemberRepository members;
+    /** 위치정보법 제18조: 위치기반서비스 이용약관에 동의한 회원의 위치만 서버가 받는다. ai-demo(합성 위치)에서만 끈다. */
+    private final boolean locationConsentRequired;
+    AiQuestionController(AiMemberVerifier verifier,AiQuestionService service,JsonMapper mapper,AiSettings settings,
+            kr.doggabi.server.member.MemberRepository members,
+            @org.springframework.beans.factory.annotation.Value("${doggabi.ai.location-consent-required:true}") boolean locationConsentRequired) {
         this.verifier=verifier;this.service=service;this.mapper=mapper;this.settings=settings;
+        this.members=members;this.locationConsentRequired=locationConsentRequired;
     }
     @PostMapping(value="/questions",consumes="application/json")
     ResponseEntity<View> create(HttpServletRequest request) {
         String uid=uid(request);
         JsonNode n=body(request);
-        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","question","presence","recentTurns","retryOfRequestId"));
+        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","question","presence","recentTurns","retryOfRequestId","locationConsent"));
         Question question=new Question(AiJson.uuid(n,"clientRequestId"),AiJson.uuid(n,"contextId"),AiJson.uuid(n,"chatSessionId"),
                 AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128),AiJson.normalize(AiJson.text(n,"question",6000)),
                 AiJson.answerIds(n.get("recentTurns"),settings.maxRecentTurns()),
                 n.hasNonNull("retryOfRequestId")?AiJson.uuid(n,"retryOfRequestId"):null);
+        if(n.has("locationConsent") && !n.get("locationConsent").isBoolean())throw new AiException(400,"AI_INVALID_QUESTION");
+        requireLocationConsent(uid,n.path("locationConsent").asBoolean(false));
         return ResponseEntity.accepted().body(service.create(uid,question,proof(n.get("presence"))));
     }
     @GetMapping("/questions/{requestId}")
@@ -80,6 +88,18 @@ class AiQuestionController {
         AiJson.fields(n,Set.of("clientReportId","answerId","reason","detail"));
         String detail=n.hasNonNull("detail")?AiJson.text(n,"detail",500).strip():null;
         return service.report(uid,AiJson.uuid(n,"clientReportId"),AiJson.uuid(n,"answerId"),AiJson.text(n,"reason",40),detail);
+    }
+    /**
+     * 위치기반서비스 이용약관에 동의한 경우에만 위치가 담긴 질문을 받는다. 동의는 회원 DB 값이거나,
+     * 앱이 동의 화면을 거친 뒤 보내는 locationConsent=true(둘러보기 이용자 포함)다. 회원이 요청으로 동의하면 DB에도 남긴다.
+     * 탈퇴 대기 회원은 기존 순서대로 service가 AUTH_ACCOUNT_DELETING을 돌려준다.
+     */
+    private void requireLocationConsent(String uid,boolean consentInRequest) {
+        if(!locationConsentRequired)return;
+        var member=members.findByUid(uid);
+        if(member.isPresent() && (member.get().isDeletionPending() || member.get().consentLocation()))return;
+        if(!consentInRequest)throw new AiException(403,"AI_LOCATION_CONSENT_REQUIRED");
+        if(member.isPresent())members.updateLocationConsent(uid,true);
     }
     private String uid(HttpServletRequest request) {
         String header=request.getHeader("Authorization");
