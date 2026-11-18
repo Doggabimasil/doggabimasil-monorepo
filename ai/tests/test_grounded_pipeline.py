@@ -113,6 +113,14 @@ class GroundedPipelineTests(unittest.TestCase):
         fact = self.candidate('그 까닭은 단정할 수 없으나, 1930년의 합성 사실입니다.')
         self.assertIn('단정할 수 없으나', self.engine()._validate(fact, self.matches(), 'q')['sentences'][0]['text'])
 
+    def test_supported_label_without_any_anchor_or_fact_is_checked_as_uncited(self):
+        value = {'requirements': [{'id': 'R1', 'request': '옥중', 'scope': 'IN_SCOPE', 'support': 'SUPPORTED', 'anchor_ids': []}],
+                 'decision': {'status': 'ANSWERED', 'facts': [], 'general': [
+                     {'requirement_ids': ['R1'], 'text': '옥중에서도 뜻을 굽히지 않았습니다.'}]}}
+        result = self.engine()._validate(value, self.matches(), 'q')
+        self.assertEqual(result['sentences'][0]['citations'], [])
+        self.assertEqual(result['sentences'][0]['kind'], 'general')
+
     def test_numbers_and_three_sentence_limit_are_checked(self):
         engine = self.engine()
         for text in ('1931년의 사실입니다.', '하나입니다. 둘입니다. 셋입니다. 넷입니다.'):
@@ -218,7 +226,7 @@ class GroundedPipelineTests(unittest.TestCase):
             {'requirement_ids': ['R1'], 'text': '하나이오.'}, {'requirement_ids': ['R1'], 'text': '둘이오.'},
             {'requirement_ids': ['R1'], 'text': '셋이오; 넷이오.'}]}}
         kept = self.engine()._validate(full, self.matches(), 'q')  # no room: never a fourth sentence
-        self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오; 넷이오.'])
+        self.assertEqual([s['text'] for s in kept['sentences']], ['하나이오.', '둘이오.', '셋이오, 넷이오.'])
 
     def test_persona_never_doubts_its_own_identity_when_another_sentence_answers(self):
         value = {'requirements': [{'id': 'R1', 'request': '다툼', 'scope': 'IN_SCOPE',
