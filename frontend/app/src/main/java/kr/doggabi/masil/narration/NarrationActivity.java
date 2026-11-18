@@ -813,7 +813,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case READY:
             case PAUSED:
             case COMPLETED:
-                // D10: 시작·재개 모두 사용자 동작과 현장 확인 후에만 재생한다.
+                // 이미 현장 확인을 통과해 시작한 해설을 멈췄다 다시 들을 때는 위치를 다시 확인하지 않는다.
+                if (model.canResumeWithoutPresence()) { model.resumeNarration(); break; }
+                // D10: 처음 시작(다시 처음부터 포함)은 사용자 동작과 현장 확인 후에만 재생한다.
                 withPlaybackLocation(story.siteId, () -> {
                     PresenceGate.Verdict verdict = model.playNarration();
                     showNarrationBlocked(verdict);
