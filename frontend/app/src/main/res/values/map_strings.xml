@@ -5,7 +5,7 @@
     <string name="map_tombs">왕릉</string>
     <string name="map_historic">역사 공간</string>
     <string name="map_tab">지도</string>
-    <string name="map_fire_tab">도깨비불</string>
+    <string name="map_fire_tab">지도</string>
     <string name="map_collection_tab">도감</string>
     <string name="map_account_label">마이페이지</string>
     <string name="map_zoom_in">지도 확대</string>

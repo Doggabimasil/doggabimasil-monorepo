@@ -134,27 +134,6 @@ class AiApiTests {
         while(gateway.calls.get()<number && System.nanoTime()<end)Thread.sleep(5);
         assertThat(gateway.calls.get()).isEqualTo(number);
     }
-    @Test void memberBalanceUsesOnlyTheirCurrentKoreanDay() throws Exception {
-        repo.member("alice");
-        repo.reserve("alice", "2026-11-03");
-
-        mvc.perform(get("/api/v1/ai/questions/balance")
-                .header("Authorization", "Bearer test-alice-auth"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit() - 1));
-        mvc.perform(get("/api/v1/ai/questions/balance")
-                .header("Authorization", "Bearer test-bob-auth"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit()));
-        mvc.perform(get("/api/v1/ai/questions/balance")).andExpect(status().isUnauthorized());
-
-        clock.advance(Duration.ofHours(15));
-        mvc.perform(get("/api/v1/ai/questions/balance")
-                .header("Authorization", "Bearer test-alice-auth"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.remainingFreeQuestions").value(settings.dailyLimit()));
-    }
-
     @Test void syntheticAiCredentialCannotAuthorizeMemberOrVoiceEndpoints() throws Exception {
         mvc.perform(get("/api/v1/members/me")
                 .header("Authorization", "Bearer synthetic-demo-token-not-a-real-secret"))
@@ -298,22 +277,20 @@ class AiApiTests {
         assertThat(gateway.calls.get()).isEqualTo(2);
         assertThat(jdbc.queryForObject("SELECT attempts FROM ai_generation_monthly_usage",Integer.class)).isEqualTo(2);
     }
-    @Test void minuteDailyAndMonthlyLimitsDoNotCallGatewayWhenBlocked() throws Exception {
+    @Test void minuteAndMonthlyLimitsBlockButDailyUsageNoLongerDoes() throws Exception {
         for(int i=0;i<3;i++)receipt(await(create(question("질문"+i)).path("requestId").asString()));
         var q=question("한도 질문");
         mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
                 .content(mapper.writeValueAsString(q))).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.error.code").value("AI_RATE_LIMIT"));
         clock.advance(Duration.ofSeconds(61));
         jdbc.update("UPDATE ai_question_daily_usage SET charged=20 WHERE uid='alice'");
-        q=question("일 한도");
-        mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
-                .content(mapper.writeValueAsString(q))).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.error.code").value("AI_DAILY_LIMIT"));
-        jdbc.update("UPDATE ai_question_daily_usage SET charged=0 WHERE uid='alice'");
+        // Questions have no daily cap (D01, 2026-11-18): the 21st question of the day is still answered.
+        receipt(await(create(question("일 한도 없음")).path("requestId").asString()));
         jdbc.update("UPDATE ai_generation_monthly_usage SET attempts=1000");
         q=question("월 한도");
         mvc.perform(post("/api/v1/ai/questions").header("Authorization","Bearer test-alice-auth").contentType("application/json")
                 .content(mapper.writeValueAsString(q))).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.error.code").value("AI_MONTHLY_LIMIT"));
-        assertThat(gateway.calls.get()).isEqualTo(3);
+        assertThat(gateway.calls.get()).isEqualTo(4);
     }
     @Test void recentTurnsUseOnlyOwnedCompletedServerTextAndReportedAnswersAreExcluded() throws Exception {
         JsonNode first=receipt(await(create(question("첫 질문")).path("requestId").asString()));

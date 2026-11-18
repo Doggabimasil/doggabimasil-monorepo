@@ -17,12 +17,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.bookmark.BookmarkApi;
 import kr.doggabi.masil.bookmark.SavedSitesActivity;
-import kr.doggabi.masil.collection.CollectionHttp;
 import androidx.fragment.app.FragmentActivity;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 
@@ -76,16 +74,6 @@ final class MyPageView {
                     11, R.color.mypage_caption), 0);
         }
 
-        LinearLayout quota = card(R.color.mypage_card, 16);
-        append(quota, heading(activity.getString(R.string.mypage_quota), 15), 0);
-        TextView balance = heading(activity.getString(R.string.mypage_quota_loading), 22);
-        balance.setTextColor(activity.getColor(R.color.accent_dokkaebi));
-        append(quota, balance, 8);
-        loadFreeQuestions(user, balance);
-        append(quota, label(activity.getString(R.string.mypage_pass_caption), 11, R.color.mypage_caption), 8);
-        append(quota, label(activity.getString(R.string.mypage_pass_balance), 13, R.color.text_primary), 8);
-        append(quota, primary(R.string.mypage_pass, R.color.accent_dokkaebi, () -> pending(R.string.mypage_pass)), 8);
-
         LinearLayout saved = card(R.color.mypage_card, 10);
         TextView savedCount = label(activity.getString(R.string.mypage_saved_loading), 11, R.color.mypage_caption);
         row(saved, R.string.bookmark_title, savedCount, R.color.text_primary, 48,
@@ -106,28 +94,6 @@ final class MyPageView {
         settingsRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
         settingsRow(settings, R.string.mypage_about, R.string.mypage_about_caption);
         row(settings, R.string.mypage_manage, R.string.mypage_manage_caption, R.color.text_primary, manage);
-    }
-
-    private void loadFreeQuestions(FirebaseUser user, TextView balance) {
-        if (!CollectionHttp.configured()) {
-            balance.setText(R.string.mypage_quota_unavailable);
-            return;
-        }
-        CollectionHttp.send(user, "GET", "/api/v1/ai/questions/balance", null, result -> {
-            if (AuthSession.currentUser(activity) != user) return;
-            if (result.success()) {
-                try {
-                    int remaining = new JSONObject(result.body).getInt("remainingFreeQuestions");
-                    if (remaining >= 0) {
-                        balance.setText(activity.getString(R.string.mypage_quota_remaining, remaining));
-                        return;
-                    }
-                } catch (JSONException ignored) {
-                    // An invalid response is treated as unavailable.
-                }
-            }
-            balance.setText(R.string.mypage_quota_unavailable);
-        });
     }
 
     TextView manage(MemberApi.Member member, String email, Runnable logout, Runnable delete) {

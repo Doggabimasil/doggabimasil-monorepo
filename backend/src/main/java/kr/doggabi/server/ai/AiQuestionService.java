@@ -419,9 +419,6 @@ final class AiQuestionService {
     }
     private static String day(Instant now) {return now.atZone(KST).toLocalDate().toString();}
 
-    int remainingFreeQuestions(String uid) {
-        return Math.max(0, settings.dailyLimit() - repo.daily(uid, day(clock.instant())));
-    }
     private static String month(Instant now) {return now.atZone(KST).toLocalDate().toString().substring(0,7);}
     @PreDestroy synchronized void close() {executor.shutdownNow();memory.clear();answerIndex.clear();sessions.clear();previews.clear();previewOwners.clear();}
 }

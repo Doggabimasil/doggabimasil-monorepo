@@ -45,10 +45,6 @@ class AiQuestionController {
     View get(HttpServletRequest request,@PathVariable String requestId) {
         return service.get(uid(request),AiJson.uuid(requestId));
     }
-    @GetMapping("/questions/balance")
-    Map<String,Integer> balance(@kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member) {
-        return Map.of("remainingFreeQuestions", service.remainingFreeQuestions(member.uid()));
-    }
     @PostMapping(value="/questions/{requestId}/receipts",consumes="application/json")
     View receipt(HttpServletRequest request,@PathVariable String requestId) {
         String uid=uid(request);JsonNode n=body(request);AiJson.fields(n,Set.of("deliveryId"));

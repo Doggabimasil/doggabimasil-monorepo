@@ -1148,13 +1148,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         answerBubble.setBackground(androidx.core.content.ContextCompat.getDrawable(this,
                 isHold ? R.drawable.bg_bubble_guide_hold : R.drawable.bg_bubble_guide));
         scrollChatToBottom();
-        if (result.status == AnswerStatus.RATE_LIMITED
-                && ("AI_DAILY_LIMIT".equals(result.errorCode)
-                        || "AI_MONTHLY_LIMIT".equals(result.errorCode))) {
-            QuotaSheetDialog.show(this,
-                    () -> Toast.makeText(this, R.string.quota_pass_unavailable, Toast.LENGTH_SHORT).show(),
-                    null);
-        }
     }
 
     @Override
@@ -1281,8 +1274,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
             case LOCATION_CONSENT_REQUIRED: return getString(R.string.answer_location_consent);
             case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
-            case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
-                    : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited : R.string.answer_too_fast);
+            case RATE_LIMITED: return getString("AI_MONTHLY_LIMIT".equals(result.errorCode)
+                    ? R.string.answer_monthly_limited
+                    : "AI_RATE_LIMIT".equals(result.errorCode) ? R.string.answer_too_fast : R.string.answer_rate_limited);
             case AUTH_REQUIRED: return getString(R.string.answer_auth_required);
             case CANCELLED: return getString(R.string.question_cancelled);
             case RESULT_UNAVAILABLE: return getString(canRetry ? R.string.chat_unavailable : R.string.chat_failed);
