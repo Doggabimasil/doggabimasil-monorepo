@@ -54,6 +54,23 @@ public class QuestionJsonTest {
     }
 
     @Test
+    public void locationConsentIsSentOnlyAfterTheUserAgreed() throws Exception {
+        Presence presence = new Presence(37.0, 127.0, 10, "2026-11-03T00:00:00Z");
+        assertFalse(new JSONObject(QuestionJson.questionBody(REQUEST, presence)).has("locationConsent"));
+        assertFalse(new JSONObject(QuestionJson.questionBody(REQUEST, presence, false)).has("locationConsent"));
+        assertTrue(new JSONObject(QuestionJson.questionBody(REQUEST, presence, true)).getBoolean("locationConsent"));
+    }
+
+    @Test
+    public void missingLocationConsentHasItsOwnStatus() {
+        QuestionResult r = QuestionJson.fromFailure(REQUEST, 403,
+                "{\"error\":{\"code\":\"AI_LOCATION_CONSENT_REQUIRED\",\"retryable\":false}}");
+        assertEquals(AnswerStatus.LOCATION_CONSENT_REQUIRED, r.status);
+        assertFalse(r.status.isRetryable());
+        assertFalse(r.status.hasAnswer());
+    }
+
+    @Test
     public void answeredViewNeedsReceiptAndIsVoiceCandidate() throws Exception {
         QuestionResult r = QuestionJson.fromView(REQUEST, view("DELIVERY_PENDING", result("ANSWERED", true)));
         assertEquals(AnswerStatus.ANSWERED, r.status);

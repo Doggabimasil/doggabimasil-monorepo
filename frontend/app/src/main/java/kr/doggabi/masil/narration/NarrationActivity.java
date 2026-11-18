@@ -247,10 +247,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 updateComposer();
             }
         });
-        retryButton.setOnClickListener(v -> locationPermission.run(() -> {
+        retryButton.setOnClickListener(v -> withLocationConsent(() -> locationPermission.run(() -> {
             retryButton.setVisibility(View.GONE);
             model.retry();
-        }));
+        })));
         cancelButton.setOnClickListener(v -> model.cancelQuestion());
         voiceButton.setOnClickListener(v -> {
             if (model.answerVoiceActive()) model.toggleAnswerVoice();
@@ -964,7 +964,44 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         String text = questionInput.getText() == null ? "" : questionInput.getText().toString();
         if (QuestionController.normalize(text).isEmpty()) { showQuestionError(getString(R.string.question_empty)); return; }
         // 권한 승인 후 API worker가 실제 위치를 한 번 수집한다.
-        locationPermission.run(() -> sendLocatedQuestion(text));
+        withAiNotice(() -> withLocationConsent(() -> locationPermission.run(() -> sendLocatedQuestion(text))));
+    }
+
+    /** AI기본법 제31조 사전 고지: 처음 질문하기 전에 한 번, 답변과 목소리가 AI로 만든 것임을 알린다. */
+    private void withAiNotice(Runnable action) {
+        android.content.SharedPreferences prefs = getSharedPreferences("ai_notice", MODE_PRIVATE);
+        if (prefs.getBoolean("seen", false)) { action.run(); return; }
+        hideKeyboard();
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.ai_notice_title)
+                .setMessage(R.string.ai_notice_body)
+                .setPositiveButton(R.string.ai_notice_ok, (dialog, which) -> {
+                    prefs.edit().putBoolean("seen", true).apply();
+                    action.run();
+                })
+                .setNegativeButton(R.string.location_consent_later, null)
+                .show();
+    }
+
+    /**
+     * 위치정보법 제18조: AI 현장 질문은 위치기반서비스 이용약관에 동의한 뒤에만 위치를 확인해 보낸다.
+     * 동의 기록은 LocationConsent가 갖고, 다음 질문에 locationConsent=true가 실려 회원이면 서버에도 남는다.
+     */
+    private void withLocationConsent(Runnable action) {
+        if (!AuthSession.isConfigured(this) || kr.doggabi.masil.location.LocationConsent.agreed(this)) {
+            action.run();
+            return;
+        }
+        hideKeyboard();
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.location_consent_title)
+                .setMessage(R.string.location_consent_body)
+                .setNegativeButton(R.string.location_consent_later, null)
+                .setPositiveButton(R.string.location_consent_agree, (dialog, which) -> {
+                    kr.doggabi.masil.location.LocationConsent.agree(this);
+                    action.run();
+                })
+                .show();
     }
 
     private void sendLocatedQuestion(String text) {
@@ -1086,6 +1123,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                     !"AUTH_EMAIL_NOT_VERIFIED".equals(result.errorCode));
             return;
         }
+        if (result.status == AnswerStatus.LOCATION_CONSENT_REQUIRED) {
+            withLocationConsent(() -> Toast.makeText(this, R.string.location_consent_done, Toast.LENGTH_SHORT).show());
+        }
         answerRow.setVisibility(View.VISIBLE);
         answerText.setVisibility(View.VISIBLE);
         ((TextView)findViewById(R.id.answer_status)).setText(statusLabel(result));
@@ -1197,6 +1237,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (result.isSuggested()) return R.string.chat_status_suggested;
         if (providerBusy(result)) return R.string.chat_status_provider_busy;
         if ("AI_PROVIDER_RATE_LIMITED".equals(result.errorCode)) return R.string.chat_status_provider_limit;
+        // AI기본법 제31조 표시: 출처가 없는 인물 말투 일반 답변도 AI 답변임을 밝힌다.
+        if (result.status == AnswerStatus.ANSWERED && result.sources.isEmpty()) return R.string.chat_status_answer_general;
         return statusLabel(result.status);
     }
 
@@ -1215,6 +1257,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case LOCATION_UNVERIFIED:
             case LOCATION_NOT_CONFIGURED:
             case NOT_ON_SITE: return R.string.chat_status_location;
+            case LOCATION_CONSENT_REQUIRED: return R.string.chat_status_location_consent;
             case TIMED_OUT: return R.string.chat_status_timeout;
             case RATE_LIMITED: return R.string.chat_status_limit;
             case AUTH_REQUIRED: return R.string.chat_status_auth;
@@ -1234,6 +1277,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             case LOCATION_UNVERIFIED: return getString(R.string.question_location_unverified);
             case LOCATION_NOT_CONFIGURED: return getString(R.string.question_location_not_configured);
             case NOT_ON_SITE: return getString(R.string.answer_not_on_site);
+            case LOCATION_CONSENT_REQUIRED: return getString(R.string.answer_location_consent);
             case TIMED_OUT: return getString(canRetry ? R.string.answer_timed_out : R.string.chat_timeout_finished);
             case RATE_LIMITED: return getString("AI_DAILY_LIMIT".equals(result.errorCode) ? R.string.answer_rate_limited
                     : "AI_MONTHLY_LIMIT".equals(result.errorCode) ? R.string.answer_monthly_limited : R.string.answer_too_fast);

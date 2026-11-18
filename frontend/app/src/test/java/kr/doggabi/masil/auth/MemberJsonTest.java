@@ -1,6 +1,7 @@
 package kr.doggabi.masil.auth;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -40,6 +41,14 @@ public class MemberJsonTest {
 		assertEquals("마실", member.nickname);
 		assertEquals("email", member.provider);
 		assertFalse(member.emailVerified);
+	}
+
+	@Test
+	public void readsLocationConsentFromMemberResponse() {
+		assertEquals(Boolean.TRUE, MemberJson.locationAgreed("{\"uid\":\"u1\",\"consents\":{\"location\":true,\"notification\":false}}"));
+		assertEquals(Boolean.FALSE, MemberJson.locationAgreed("{\"uid\":\"u1\",\"consents\":{\"location\":false}}"));
+		assertNull(MemberJson.locationAgreed("{\"uid\":\"u1\"}"));
+		assertNull(MemberJson.locationAgreed("<html>"));
 	}
 
 	@Test

@@ -42,6 +42,20 @@ public class MemberRepository {
 				""", nickname, image, uid, uid) == 1;
 	}
 
+	/**
+	 * 가입 뒤 위치기반서비스 이용약관 선택 동의를 바꾼다(AI 현장 질문 직전 동의·철회).
+	 * 탈퇴 대기 계정은 바꾸지 않는다.
+	 *
+	 * @return 바꿨으면 true
+	 */
+	public boolean updateLocationConsent(String uid, boolean agreed) {
+		return jdbc.update("""
+				UPDATE users SET consent_location = ?
+				WHERE uid = ? AND status = 'active'
+				AND NOT EXISTS (SELECT 1 FROM account_deletions WHERE uid = ?)
+				""", agreed ? 1 : 0, uid, uid) == 1;
+	}
+
 	public boolean hasDeletionRequest(String uid) {
  return jdbc.queryForObject("SELECT COUNT(*) FROM account_deletions WHERE uid = ?",Integer.class,uid)>0;
  }

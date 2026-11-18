@@ -18,6 +18,8 @@ public enum AnswerStatus {
     NOT_ON_SITE,
     LOCATION_UNVERIFIED,
     LOCATION_NOT_CONFIGURED,
+    /** 위치기반서비스 이용약관 동의 전: 위치를 보내지 않고 동의 화면으로 안내한다. */
+    LOCATION_CONSENT_REQUIRED,
     CANCELLED;
 
     /** 서버 result.status 문자열을 바꾼다. 모르는 값은 정상 답처럼 보이지 않게 실패로 둔다. */

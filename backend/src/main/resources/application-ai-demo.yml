@@ -6,6 +6,7 @@ doggabi:
     path: ${AI_DEMO_DB_PATH:./data/ai-demo.db}
   ai:
     request-hmac-key: ${AI_REQUEST_HMAC_KEY:}
+    location-consent-required: ${AI_LOCATION_CONSENT_REQUIRED:false}   # 합성 위치만 쓰는 로컬 점검 모드라 동의 확인을 끈다.
     demo:
       enabled: ${AI_DEMO_ENABLED:false}
       token: ${AI_DEMO_TOKEN:}

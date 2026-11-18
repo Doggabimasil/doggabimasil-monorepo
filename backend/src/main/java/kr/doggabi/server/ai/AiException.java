@@ -22,6 +22,7 @@ final class AiException extends RuntimeException {
             case "AI_INVALID_REPORT" -> "신고 사유를 확인해 주세요.";
             case "AI_NOT_ON_SITE" -> "장소에 도착하면 질문할 수 있어요.";
             case "AI_PRESENCE_UNVERIFIED" -> "현재 위치를 정확히 확인하지 못했어요.";
+            case "AI_LOCATION_CONSENT_REQUIRED" -> "현장 질문은 위치기반서비스 이용약관에 동의한 뒤 할 수 있어요.";
             case "AI_INVALID_QUESTION" -> "질문과 요청 형식을 확인해 주세요.";
             case "AI_CONTEXT_MISMATCH", "AI_CONTEXT_UNAVAILABLE" -> "대화 문맥을 확인할 수 없어요. 필요한 내용을 다시 질문해 주세요.";
             case "AI_REQUEST_ID_REUSED" -> "같은 요청 ID로 다른 질문을 보낼 수 없어요.";

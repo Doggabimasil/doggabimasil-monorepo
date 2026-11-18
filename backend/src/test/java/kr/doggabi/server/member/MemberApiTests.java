@@ -290,4 +290,37 @@ class MemberApiTests {
 				Integer.class, "profile-user")).isEqualTo(1);
 	}
 
+
+	@Test
+	void locationConsentCanBeGivenAndWithdrawnAfterSignUp() throws Exception {
+		token("loc", googleUser("loc-user", "마실"));
+		register("loc", body(null, true, true, true, false, false, TERMS))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.consents.location").value(false));
+		String path = "/api/v1/members/me/consents/location";
+
+		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"agreed\":true}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.location").value(true));
+		me("loc").andExpect(jsonPath("$.consents.location").value(true));
+
+		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"agreed\":false}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.location").value(false));
+		me("loc").andExpect(jsonPath("$.consents.location").value(false));
+
+		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
+						.content("{}"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("REQUEST_INVALID"));
+		mvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content("{\"agreed\":true}"))
+				.andExpect(status().isUnauthorized());
+
+		jdbc.update("UPDATE users SET status = 'deletion_pending' WHERE uid = 'loc-user'");
+		mvc.perform(put(path).header("Authorization", "Bearer loc").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"agreed\":true}"))
+				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("AUTH_ACCOUNT_DELETING"));
+		assertThat(jdbc.queryForObject("SELECT consent_location FROM users WHERE uid = 'loc-user'", Integer.class))
+				.isZero();
+	}
+
 }

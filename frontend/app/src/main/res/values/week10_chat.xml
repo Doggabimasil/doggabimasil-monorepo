@@ -3,9 +3,10 @@
     <string name="question_invalid">사용할 수 없는 문자가 있어요. 질문을 확인해 주세요.</string>
     <string name="chat_status_loading">답변 준비 중</string>
     <string name="chat_status_slow">근거를 확인하고 있어요</string>
-    <string name="chat_status_answer">근거 답변</string>
+    <string name="chat_status_answer">AI 답변 · 출처 있음</string>
+    <string name="chat_status_answer_general">AI 답변</string>
     <string name="chat_status_suggested">미리 준비한 답변</string>
-    <string name="chat_status_partial">일부만 확인된 답변</string>
+    <string name="chat_status_partial">AI 답변 · 일부만 확인</string>
     <string name="chat_status_insufficient">근거 부족</string>
     <string name="chat_status_refused">응답 제한</string>
     <string name="chat_status_clarify">추가 확인 필요</string>
@@ -34,4 +35,16 @@
     <string name="chat_status_provider_limit">AI 서비스 이용 제한</string>
     <string name="chat_provider_busy">지금 답변 요청이 몰려 처리하지 못했어요. 질문 횟수는 차감하지 않았어요.</string>
     <string name="chat_provider_limit">AI 서비스의 이용 한도로 답변을 준비하지 못했어요. 질문 횟수는 차감하지 않았어요.</string>
+    <!-- AI기본법 제31조 사전 고지 (처음 질문할 때 한 번) -->
+    <string name="ai_notice_title">AI가 답해요</string>
+    <string name="ai_notice_body">여기서 만나는 인물의 답변과 목소리는 AI가 만든 거예요. 실제 역사 인물의 말이 아니고 틀릴 수 있어요.\n\n검수한 자료에 근거한 답에는 출처를 보여 드리니 중요한 내용은 출처로 확인해 주세요. 잘못된 답은 신고할 수 있어요.</string>
+    <string name="ai_notice_ok">확인하고 질문하기</string>
+    <!-- 위치정보법 제18조: AI 현장 질문 전 위치기반서비스 이용약관 동의 -->
+    <string name="chat_status_location_consent">위치 약관 동의 필요</string>
+    <string name="answer_location_consent">현장 질문은 위치기반서비스 이용약관에 동의한 뒤 할 수 있어요.</string>
+    <string name="location_consent_title">위치기반서비스 이용약관 동의</string>
+    <string name="location_consent_body">현장에서 질문하면 지금 유적지 근처에 계신지 확인하려고 현재 위치(좌표·정확도·측정 시각)를 서버로 한 번 보내요. 서버는 확인한 뒤 바로 버리고 저장하지 않아요.\n\n동의하지 않아도 지도, 해설 목록, 미리 준비한 답변은 이용할 수 있어요. 동의 철회는 마이페이지 → 도움말 및 문의 → 문의하기로 요청할 수 있어요.</string>
+    <string name="location_consent_agree">동의하고 질문하기</string>
+    <string name="location_consent_later">나중에</string>
+    <string name="location_consent_done">동의했어요. 질문을 다시 보내 주세요.</string>
 </resources>
