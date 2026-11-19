@@ -1,40 +1,36 @@
 package kr.doggabi.masil.auth;
 
-/** 가입 비밀번호 규칙: 8자 이상, 영문과 숫자 모두 포함, 기호 포함. */
+import java.util.Locale;
+import java.util.Set;
+
+/** Client-side feedback for new passwords. Firebase enforces the configured length policy. */
 public final class PasswordRules {
+    public static final int MIN_LENGTH = 15;
+    public static final int MAX_LENGTH = 64;
 
-	private PasswordRules() {
-	}
+    private static final Set<String> COMMON_PASSWORDS = Set.of(
+            "123456789012345", "1234567890123456", "12345678901234567890",
+            "passwordpassword", "password123456789", "password1234567890",
+            "qwertyuiopasdfghjkl", "qwertyuiopasdfghjklzxcvbnm",
+            "abcdefghijklmnop", "abcdefghijklmnopqrstuvwxyz",
+            "correcthorsebatterystaple", "doggabimasil1234"
+    );
 
-	public static boolean hasMinLength(String password) {
-		return password.length() >= 8;
-	}
+    private PasswordRules() {
+    }
 
-	public static boolean hasLetterAndDigit(String password) {
-		boolean letter = false;
-		boolean digit = false;
-		for (int i = 0; i < password.length(); i++) {
-			char c = password.charAt(i);
-			if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-				letter = true;
-			} else if (c >= '0' && c <= '9') {
-				digit = true;
-			}
-		}
-		return letter && digit;
-	}
+    public static boolean hasValidLength(CharSequence password) {
+        int length = Character.codePointCount(password, 0, password.length());
+        return length >= MIN_LENGTH && length <= MAX_LENGTH;
+    }
 
-	public static boolean hasSymbol(String password) {
-		for (int i = 0; i < password.length(); i++) {
-			char c = password.charAt(i);
-			if (!Character.isLetterOrDigit(c) && !Character.isWhitespace(c)) {
-				return true;
-			}
-		}
-		return false;
-	}
+    public static boolean isCommon(String password) {
+        String candidate = password.trim().toLowerCase(Locale.ROOT);
+        return COMMON_PASSWORDS.contains(candidate) || (!candidate.isEmpty()
+                && candidate.codePoints().allMatch(value -> value == candidate.codePointAt(0)));
+    }
 
-	public static boolean isValid(String password) {
-		return hasMinLength(password) && hasLetterAndDigit(password) && hasSymbol(password);
-	}
+    public static boolean isValid(String password) {
+        return hasValidLength(password) && !isCommon(password);
+    }
 }

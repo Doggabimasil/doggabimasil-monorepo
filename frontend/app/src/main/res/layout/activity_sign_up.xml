@@ -76,15 +76,40 @@
                     android:labelFor="@id/emailInput"
                     android:text="@string/label_email" />
 
-                <EditText
-                    android:id="@+id/emailInput"
-                    style="@style/Widget.Masil.TextField"
+                <LinearLayout
                     android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:autofillHints="emailAddress"
-                    android:hint="@string/hint_email"
-                    android:imeOptions="actionNext"
-                    android:inputType="textEmailAddress" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <EditText
+                        android:id="@+id/emailInput"
+                        style="@style/Widget.Masil.TextField"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:autofillHints="emailAddress"
+                        android:hint="@string/hint_email"
+                        android:imeOptions="actionNext"
+                        android:inputType="textEmailAddress" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/sendSignupCode"
+                        style="@style/Widget.Masil.Button.Ghost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="56dp"
+                        android:minWidth="112dp"
+                        android:layout_marginStart="8dp"
+                        android:enabled="false"
+                        android:paddingHorizontal="10dp"
+                        android:text="@string/verify_code_send" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/signupResendTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_soft"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/emailErrorRow"
@@ -112,6 +137,50 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/signupCode"
+                        style="@style/Widget.Masil.TextField"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:hint="@string/verify_code_hint"
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:saveEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/signupCodeTimer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:textColor="@color/accent_dokkaebi"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/confirmSignupCode"
+                        style="@style/Widget.Masil.Button.Ghost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="8dp"
+                        android:enabled="false"
+                        android:text="@string/signup_code_confirm" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/signupCodeStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/text_soft"
+                    android:visibility="gone" />
+
                 <!-- 비밀번호 -->
                 <TextView
                     android:id="@+id/passwordLabel"
@@ -132,6 +201,7 @@
                         style="@style/Widget.Masil.TextField"
                         android:layout_width="match_parent"
                         android:autofillHints="newPassword"
+                        android:saveEnabled="false"
                         android:hint="@string/hint_password"
                         android:imeOptions="actionDone"
                         android:inputType="textPassword"
@@ -145,34 +215,51 @@
                         android:layout_marginEnd="3dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/show_password"
-                        android:src="@drawable/ic_eye"
-                        app:tint="@color/text_soft" />
+                        android:src="@drawable/ic_eye_off"
+                        app:tint="@color/text_muted" />
                 </FrameLayout>
 
-                <!-- 비밀번호 규칙: 충족하면 청록 체크, 아니면 회색 점 -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/ruleLength"
+                    style="@style/Widget.Masil.RuleChip"
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:id="@+id/passwordError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/state_error"
+                    android:visibility="gone" />
+
+                <TextView
+                    style="@style/Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:orientation="horizontal">
+                    android:labelFor="@id/passwordConfirmation"
+                    android:text="@string/password_confirmation" />
 
-                    <TextView
-                        android:id="@+id/ruleLength"
-                        style="@style/Widget.Masil.RuleChip"
-                        android:text="@string/rule_length" />
+                <EditText
+                    android:id="@+id/passwordConfirmation"
+                    style="@style/Widget.Masil.TextField"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:autofillHints="newPassword"
+                    android:hint="@string/password_confirmation"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:saveEnabled="false" />
 
-                    <TextView
-                        android:id="@+id/ruleLetterDigit"
-                        style="@style/Widget.Masil.RuleChip"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/rule_letter_digit" />
-
-                    <TextView
-                        android:id="@+id/ruleSymbol"
-                        style="@style/Widget.Masil.RuleChip"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/rule_symbol" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/passwordMismatch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/password_mismatch"
+                    android:textColor="@color/state_error"
+                    android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/nextButton"

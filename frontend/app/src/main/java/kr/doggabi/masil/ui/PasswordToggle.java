@@ -17,14 +17,22 @@ public final class PasswordToggle {
 	}
 
 	public static void bind(EditText field, ImageButton toggle) {
+		updateIcon(toggle, !(field.getTransformationMethod() instanceof PasswordTransformationMethod));
 		toggle.setOnClickListener(v -> {
 			boolean show = field.getTransformationMethod() instanceof PasswordTransformationMethod;
 			field.setTransformationMethod(show
 					? HideReturnsTransformationMethod.getInstance()
 					: PasswordTransformationMethod.getInstance());
 			field.setSelection(field.length());
-			toggle.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(toggle.getContext(),
-					show ? R.color.accent_dokkaebi : R.color.text_soft)));
+			updateIcon(toggle, show);
 		});
+	}
+
+	private static void updateIcon(ImageButton toggle, boolean visible) {
+		toggle.setImageResource(visible ? R.drawable.ic_eye : R.drawable.ic_eye_off);
+		toggle.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(toggle.getContext(),
+				visible ? R.color.accent_dokkaebi : R.color.text_muted)));
+		toggle.setContentDescription(toggle.getContext().getString(
+				visible ? R.string.hide_password : R.string.show_password));
 	}
 }

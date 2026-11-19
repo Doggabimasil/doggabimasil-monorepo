@@ -85,6 +85,7 @@
                         style="@style/Widget.Masil.TextField"
                         android:layout_width="match_parent"
                         android:autofillHints="password"
+                        android:saveEnabled="false"
                         android:hint="@string/hint_password"
                         android:imeOptions="actionDone"
                         android:inputType="textPassword"
@@ -98,8 +99,8 @@
                         android:layout_marginEnd="3dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/show_password"
-                        android:src="@drawable/ic_eye"
-                        app:tint="@color/text_soft" />
+                        android:src="@drawable/ic_eye_off"
+                        app:tint="@color/text_muted" />
                 </FrameLayout>
 
                 <LinearLayout
