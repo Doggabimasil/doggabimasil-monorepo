@@ -32,5 +32,14 @@ public final class MapViewModel extends AndroidViewModel {
     }
     public LiveData<SiteRepository.State> state() { return state; }
     public boolean refresh() { return repository.refresh(); }
+    /** Retry stale data on foreground entry; normal snapshots refresh after six hours. */
+    public boolean refreshIfDue() {
+        SiteRepository.State current = state.getValue();
+        if (current == null || current.loading) return false;
+        if (current.fetchedAt == null || current.stale
+                || java.time.Duration.between(current.fetchedAt, java.time.Instant.now()).toHours() >= 6)
+            return repository.refresh();
+        return false;
+    }
     @Override protected void onCleared() { repository.close(); }
 }

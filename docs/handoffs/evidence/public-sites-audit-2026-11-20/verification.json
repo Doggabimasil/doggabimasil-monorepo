@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-20",
+  "gitHead": "56f3b8f",
+  "baseUrl": "https://doggabimasil-api.duckdns.org",
+  "unauthenticatedGet": {
+    "/api/v1/sites": 200,
+    "/api/v1/members/me": 401
+  },
+  "siteCacheAndTransportTests": {
+    "tests": 21,
+    "failures": 0,
+    "errors": 0
+  },
+  "backendSiteApiTests": "Not rerun: Java 17 toolchain unavailable"
+}

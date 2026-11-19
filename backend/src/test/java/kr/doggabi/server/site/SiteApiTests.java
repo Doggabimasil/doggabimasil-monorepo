@@ -40,6 +40,7 @@ class SiteApiTests {
     }
 
     @MockitoBean TokenVerifier tokenVerifier;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean PublicVisitingCatalog visiting;
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired JsonMapper mapper;
@@ -116,6 +117,31 @@ class SiteApiTests {
         assertEquals("VERIFIED", snapshot().path("items").get(0).path("coordinateStatus").asString());
         jdbc.update("UPDATE sites SET lat = lat + 0.001 WHERE site_id = 'JEONGNEUNG'");
         assertNotEquals(verified, snapshot().path("contentVersion").asString());
+    }
+
+    @Test
+    void providesReviewedOperatingInfoFeesAndSourcesForAllThreeSites() throws Exception {
+        for (JsonNode site : snapshot().path("items")) {
+            JsonNode info = site.path("visitingInfo");
+            assertEquals(site.path("siteId").asString(), info.path("siteId").asString());
+            assertEquals("2026-11-20", info.path("checkedAt").asString());
+            assertTrue(info.path("seasons").size() > 0);
+            assertTrue(info.path("sources").path("hours").path("url").asString().startsWith("https://"));
+            assertTrue(info.path("sources").path("fees").path("url").asString().startsWith("https://"));
+            assertEquals(site.path("siteId").asString().equals("SIMWOOJANG") ? 0 : 1000,
+                    info.path("fees").path("individualWon").asInt());
+        }
+        verifyNoInteractions(tokenVerifier);
+    }
+
+    @Test
+    void visitingInfoChangesInvalidatePublicSnapshotVersion() throws Exception {
+        String before = snapshot().path("contentVersion").asString();
+        JsonNode updated = visiting.forSite("JEONGNEUNG").deepCopy();
+        ((tools.jackson.databind.node.ObjectNode) updated.path("fees")).put("individualWon", 1200);
+        org.mockito.Mockito.doReturn(updated).when(visiting).forSite("JEONGNEUNG");
+        assertNotEquals(before, snapshot().path("contentVersion").asString());
+        assertEquals(1200, snapshot().path("items").get(0).path("visitingInfo").path("fees").path("individualWon").asInt());
     }
 
     @Test

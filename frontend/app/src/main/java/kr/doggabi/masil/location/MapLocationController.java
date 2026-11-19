@@ -33,6 +33,9 @@ public final class MapLocationController {
     private LocationListener listener;
     private AlertDialog dialog;
     private boolean permissionPending;
+    private Runnable unavailable = () -> { };
+
+    public void setOnUnavailableListener(Runnable listener) { unavailable = listener; }
 
     public MapLocationController(Fragment fragment, Consumer<Location> changed, Consumer<Boolean> loading) {
         this.fragment = fragment;
@@ -68,9 +71,9 @@ public final class MapLocationController {
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
                 .setTitle(R.string.map_my_location)
                 .setMessage(settings ? R.string.map_location_settings : R.string.map_location_rationale)
-                .setNegativeButton(R.string.location_later, null)
+                .setNegativeButton(R.string.location_later, (d, w) -> unavailable.run())
                 .setPositiveButton(settings ? R.string.location_settings : R.string.location_allow, (d, w) -> {
-                    if (settings) openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    if (settings) { unavailable.run(); openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS); }
                     else {
                         permissionPending = true;
                         fragment.requireContext().getSharedPreferences("map-location", Context.MODE_PRIVATE)
@@ -126,6 +129,7 @@ public final class MapLocationController {
     }
 
     private void show(int body, String settingsAction) {
+        unavailable.run();
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
                 .setTitle(R.string.map_my_location).setMessage(body)
                 .setNegativeButton(R.string.map_close, null);
@@ -146,6 +150,7 @@ public final class MapLocationController {
         AlertDialog next = builder.create();
         dialog = next;
         next.setOnDismissListener(d -> { if (dialog == next) dialog = null; });
+        next.setOnCancelListener(d -> unavailable.run());
         next.show();
     }
 

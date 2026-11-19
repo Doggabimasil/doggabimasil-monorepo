@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "sites-v1-b7e60375d561a054",
+  "items": [
+    {
+      "siteId": "JEONGNEUNG",
+      "name": "정릉",
+      "lat": 37.6026,
+      "lng": 127.0104,
+      "categoryCode": "ROYAL_TOMB",
+      "persona": "신덕왕후",
+      "coordinateStatus": "PROVISIONAL",
+      "story": {
+        "storyId": "JEONGNEUNG-01",
+        "title": "도성 밖으로 옮겨진 능"
+      },
+      "visitingInfo": {
+        "siteId": "JEONGNEUNG",
+        "name": "정릉",
+        "checkedAt": "2026-11-20",
+        "seasons": [
+          {
+            "months": [
+              2,
+              3,
+              4,
+              5,
+              9,
+              10
+            ],
+            "label": "2~5월·9~10월",
+            "open": "06:00",
+            "close": "18:00",
+            "lastEntry": "17:00"
+          },
+          {
+            "months": [
+              6,
+              7,
+              8
+            ],
+            "label": "6~8월",
+            "open": "06:00",
+            "close": "18:30",
+            "lastEntry": "17:30"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1
+            ],
+            "label": "11~1월",
+            "open": "06:30",
+            "close": "17:30",
+            "lastEntry": "16:30"
+          }
+        ],
+        "regularClosure": "월요일 휴무",
+        "holidayException": "월요일이 공휴일 또는 대체공휴일이면 정상 운영하며, 이후 첫 번째 비공휴일에 쉽니다.",
+        "fees": {
+          "individualWon": 1000,
+          "groupWon": 800,
+          "groupMinimum": 10,
+          "domesticPaidAges": [
+            25,
+            64
+          ],
+          "foreignPaidAges": [
+            19,
+            64
+          ],
+          "residentDistrict": "성북구",
+          "residentDiscountPercent": 50,
+          "freeDomesticAges": "만 24세 이하·만 65세 이상",
+          "freeForeignAges": "만 18세 이하·만 65세 이상",
+          "otherFree": "한복 착용자, 등록장애인 등 공식 무료관람 대상자",
+          "freeDay": "매주 수요일 문화가 있는 날 무료관람",
+          "proof": "무료·할인 대상은 신분증 등 해당 증빙이 필요하며, 할인은 중복 적용되지 않습니다."
+        },
+        "sources": {
+          "hours": {
+            "title": "궁능유적본부 관람시간",
+            "url": "https://royal.khs.go.kr/ROYAL/contents/R702000000.do"
+          },
+          "fees": {
+            "title": "궁능유적본부 관람요금",
+            "url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do"
+          }
+        }
+      }
+    },
+    {
+      "siteId": "UIREUNG",
+      "name": "의릉",
+      "lat": 37.6118,
+      "lng": 127.0571,
+      "categoryCode": "ROYAL_TOMB",
+      "persona": "경종",
+      "coordinateStatus": "PROVISIONAL",
+      "story": {
+        "storyId": "UIREUNG-01",
+        "title": "위아래로 놓인 두 봉분"
+      },
+      "visitingInfo": {
+        "siteId": "UIREUNG",
+        "name": "의릉",
+        "checkedAt": "2026-11-20",
+        "seasons": [
+          {
+            "months": [
+              2,
+              3,
+              4,
+              5,
+              9,
+              10
+            ],
+            "label": "2~5월·9~10월",
+            "open": "09:00",
+            "close": "18:00",
+            "lastEntry": "17:00"
+          },
+          {
+            "months": [
+              6,
+              7,
+              8
+            ],
+            "label": "6~8월",
+            "open": "09:00",
+            "close": "18:30",
+            "lastEntry": "17:30"
+          },
+          {
+            "months": [
+              11,
+              12,
+              1
+            ],
+            "label": "11~1월",
+            "open": "09:00",
+            "close": "17:30",
+            "lastEntry": "16:30"
+          }
+        ],
+        "regularClosure": "월요일 휴무",
+        "holidayException": "월요일이 공휴일 또는 대체공휴일이면 정상 운영하며, 이후 첫 번째 비공휴일에 쉽니다.",
+        "fees": {
+          "individualWon": 1000,
+          "groupWon": 800,
+          "groupMinimum": 10,
+          "domesticPaidAges": [
+            25,
+            64
+          ],
+          "foreignPaidAges": [
+            19,
+            64
+          ],
+          "residentDistrict": "성북구",
+          "residentDiscountPercent": 50,
+          "freeDomesticAges": "만 24세 이하·만 65세 이상",
+          "freeForeignAges": "만 18세 이하·만 65세 이상",
+          "otherFree": "한복 착용자, 등록장애인 등 공식 무료관람 대상자",
+          "freeDay": "매주 수요일 문화가 있는 날 무료관람",
+          "proof": "무료·할인 대상은 신분증 등 해당 증빙이 필요하며, 할인은 중복 적용되지 않습니다."
+        },
+        "sources": {
+          "hours": {
+            "title": "궁능유적본부 관람시간",
+            "url": "https://royal.khs.go.kr/ROYAL/contents/R702000000.do"
+          },
+          "fees": {
+            "title": "궁능유적본부 관람요금",
+            "url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do"
+          }
+        }
+      }
+    },
+    {
+      "siteId": "SIMWOOJANG",
+      "name": "심우장",
+      "lat": 37.5935,
+      "lng": 127.0035,
+      "categoryCode": "HISTORIC_SPACE",
+      "persona": "한용운",
+      "coordinateStatus": "PROVISIONAL",
+      "story": {
+        "storyId": "SIMWOOJANG-01",
+        "title": "북쪽을 향한 집"
+      },
+      "visitingInfo": {
+        "siteId": "SIMWOOJANG",
+        "name": "심우장",
+        "checkedAt": "2026-11-20",
+        "seasons": [
+          {
+            "months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "label": "연중",
+            "open": "09:00",
+            "close": "18:00",
+            "lastEntry": null
+          }
+        ],
+        "regularClosure": "연중무휴",
+        "holidayException": "",
+        "fees": {
+          "individualWon": 0,
+          "groupWon": 0,
+          "groupMinimum": 0
+        },
+        "sources": {
+          "hours": {
+            "title": "서울 공식 관광정보 · 심우장",
+            "url": "https://korean.visitseoul.net/attractions/만해한용운-심우장/KOP001399"
+          },
+          "fees": {
+            "title": "서울 공식 관광정보 · 심우장",
+            "url": "https://korean.visitseoul.net/attractions/만해한용운-심우장/KOP001399"
+          }
+        }
+      }
+    }
+  ]
+}

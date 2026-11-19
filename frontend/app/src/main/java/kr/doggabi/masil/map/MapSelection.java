@@ -11,7 +11,10 @@ import kr.doggabi.masil.site.Site;
 public final class MapSelection {
     public String query = "", candidateSiteId;
     public int category;
-    public boolean listMode, cameraFitted;
+    public boolean listMode, searchMode, cameraFitted;
+    public final MapAreaSearch areaSearch = new MapAreaSearch();
+    public final MapSearchMovement searchMovement = new MapSearchMovement();
+    public final MapNearbyFilter nearby = new MapNearbyFilter();
     private String pendingSiteId, pendingOrigin;
     private long pendingTicket;
     public boolean stage(List<Site> sites, String id) {

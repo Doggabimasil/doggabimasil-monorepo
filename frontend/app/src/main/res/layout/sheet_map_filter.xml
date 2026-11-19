@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/bg_surface"
+    android:theme="@style/ThemeOverlay.Masil.MapFilter">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/map_filter" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/text_primary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="@string/map_filter_type" android:textSize="16sp" android:textColor="@color/text_primary" />
+        <com.google.android.material.chip.ChipGroup android:id="@+id/filterTypes" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp" app:singleSelection="true" app:selectionRequired="true">
+            <com.google.android.material.chip.Chip android:id="@+id/filterAll" style="@style/MapFilterChip"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/map_all" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterTombs" style="@style/MapFilterChip"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/map_tombs" />
+            <com.google.android.material.chip.Chip android:id="@+id/filterHistoric" style="@style/MapFilterChip"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/map_historic" />
+        </com.google.android.material.chip.ChipGroup>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:text="@string/map_filter_region" android:textSize="16sp" android:textColor="@color/text_primary" />
+        <com.google.android.material.chip.Chip android:layout_width="wrap_content" android:layout_height="wrap_content"
+            style="@style/MapFilterChip" android:text="@string/map_filter_seongbuk"
+            android:checked="true" android:checkable="true" android:clickable="false" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/map_filter_region_hint" android:textSize="13sp" android:textColor="@color/text_muted" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/filterNearby"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:layout_marginTop="20dp"
+            android:text="@string/map_filter_nearby" android:textColor="@color/text_primary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/map_filter_nearby_hint" android:textSize="13sp" android:textColor="@color/text_muted" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/filterReset" style="@style/Widget.Masil.Button.Ghost"
+                android:layout_width="wrap_content" android:layout_height="52dp" android:text="@string/map_filter_reset" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/filterApply" style="@style/Widget.Masil.Button.Primary"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp" android:layout_marginStart="12dp"
+                android:text="@string/map_filter_apply" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
