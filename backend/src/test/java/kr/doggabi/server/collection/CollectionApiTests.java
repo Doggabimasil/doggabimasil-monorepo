@@ -148,20 +148,20 @@ class CollectionApiTests {
 	private static String withSummary(String saveRequestId, String previewId, boolean replaceConfirmed, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"WITH_SUMMARY","summaryPreviewId":"%s",
-				 "replaceConfirmed":%s,"listening":{"durationMs":953000,"segments":%s}}"""
+				 "replaceConfirmed":%s,"listening":{"durationMs":1128720,"segments":%s}}"""
 				.formatted(saveRequestId, JN, previewId, replaceConfirmed, bundleSegments(segments));
 	}
 
 	private static String storyOnlyWithId(String saveRequestId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":953000,"segments":%s}}""".formatted(saveRequestId, JN, bundleSegments(segments));
+				 "listening":{"durationMs":1128720,"segments":%s}}""".formatted(saveRequestId, JN, bundleSegments(segments));
 	}
 
     private static String bundleSegments(String segments) {
         var m = java.util.regex.Pattern.compile("[0-9]+").matcher(segments);
         StringBuilder out = new StringBuilder();
-        while (m.find()) m.appendReplacement(out, Long.toString(Long.parseLong(m.group()) * 953_000L / 10_000L));
+        while (m.find()) m.appendReplacement(out, Long.toString(Long.parseLong(m.group()) * 1_128_720L / 10_000L));
         m.appendTail(out);
         return out.toString();
     }
@@ -200,7 +200,7 @@ class CollectionApiTests {
 	private static String listened(String storyId, String segments) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
-				 "listening":{"durationMs":953000,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, bundleSegments(segments));
+				 "listening":{"durationMs":1128720,"segments":%s}}""".formatted(UUID.randomUUID(), storyId, bundleSegments(segments));
 	}
 
 	@Test
@@ -318,7 +318,7 @@ class CollectionApiTests {
 	void modeDefaultsToStoryOnly() throws Exception {
 		member("t1", "u1", true);
 		save("t1", """
-				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":953000,"segments":[[0,953000]]}}""".formatted(JN))
+				{"saveRequestId":"r1","storyId":"%s","listening":{"durationMs":1128720,"segments":[[0,1128720]]}}""".formatted(JN))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.result").value("CREATED"));
 	}
 
@@ -344,8 +344,8 @@ class CollectionApiTests {
     @Test void basicNarrationAloneNeverUnlocksTheNewCollectionBundle() throws Exception {
         member("t1", "u1", true);
         for (String listening : List.of(
-                "{\"durationMs\":162300,\"segments\":[[0,162300]]}",
-                "{\"durationMs\":953000,\"segments\":[[0,162300],[0,162300],[0,162300]]}")) {
+                "{\"durationMs\":194020,\"segments\":[[0,194020]]}",
+                "{\"durationMs\":1128720,\"segments\":[[0,194020],[0,194020],[0,194020]]}")) {
             save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN+"\",\"listening\":"+listening+"}")
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
         }
@@ -354,10 +354,10 @@ class CollectionApiTests {
 
     @Test void exactBundleEightyPercentBoundaryIsEnforced() throws Exception {
         member("t1", "u1", true);
-        for (long covered : new long[]{762399, 762400}) {
+        for (long covered : new long[]{902975, 902976}) {
             var response = save("t1", "{\"saveRequestId\":\""+UUID.randomUUID()+"\",\"storyId\":\""+JN
-                +"\",\"listening\":{\"durationMs\":953000,\"segments\":[[0,"+covered+"]]}}");
-            response.andExpect(covered == 762400 ? status().isCreated() : status().isForbidden());
+                +"\",\"listening\":{\"durationMs\":1128720,\"segments\":[[0,"+covered+"]]}}");
+            response.andExpect(covered == 902976 ? status().isCreated() : status().isForbidden());
         }
     }
 
@@ -569,11 +569,11 @@ class CollectionApiTests {
 		// 기본 해설 길이만 보낸 이전 앱 기록은 자격이 없다
 		save("t1", bundleSave("UIREUNG-01", 162000, 162000))
 				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
-		// 의릉 7편 837,600ms 중 80%
-		save("t1", bundleSave("UIREUNG-01", 837600, 670079)).andExpect(status().isForbidden());
-		save("t1", bundleSave("UIREUNG-01", 837600, 670080)).andExpect(status().isCreated());
-		// 심우장 7편 977,040ms 중 80%
-		save("t1", bundleSave("SIMWOOJANG-01", 977040, 781632)).andExpect(status().isCreated());
+		// 의릉 7편 812,200ms 중 80% (11/18 인물 말투 음성 재생성 기준)
+		save("t1", bundleSave("UIREUNG-01", 812200, 649759)).andExpect(status().isForbidden());
+		save("t1", bundleSave("UIREUNG-01", 812200, 649760)).andExpect(status().isCreated());
+		// 심우장 7편 982,380ms 중 80%
+		save("t1", bundleSave("SIMWOOJANG-01", 982380, 785904)).andExpect(status().isCreated());
 		assertThat(count("SELECT COUNT(*) FROM collection WHERE uid = 'u1'")).isEqualTo(2);
 	}
 

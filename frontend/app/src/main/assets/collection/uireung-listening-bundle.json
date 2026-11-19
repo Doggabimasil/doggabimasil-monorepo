@@ -1,56 +1,56 @@
 {
   "storyId": "UIREUNG-01",
-  "version": "uireung-listening-b23fae3cf596904a",
-  "totalDurationMs": 837600,
+  "version": "uireung-listening-f4fef236f21d027b",
+  "totalDurationMs": 812200,
   "tracks": [
     {
       "trackId": "UIREUNG-01",
       "audioAsset": "narration/uireung_01.wav",
-      "durationMs": 187280,
+      "durationMs": 181760,
       "offsetMs": 0,
-      "audioSha256": "5d32a052055687a58d2548e55ef6340765e083a60d49432ab8450f3f7e1919a6"
+      "audioSha256": "238791c8bf421dd79fba7eaa402bb6917cf3bbc15e0579043ac4f3d8e56b3979"
     },
     {
       "trackId": "ur_topic_01",
       "audioAsset": "narration/topics/ur_topic_01_king.wav",
-      "durationMs": 117040,
-      "offsetMs": 187280,
-      "audioSha256": "09d32fa57e263378975082108fe384c4ee35b091acb2bba0e1833f8ab3ddd03d"
+      "durationMs": 117780,
+      "offsetMs": 181760,
+      "audioSha256": "05d922e67e59463e547e89964b89013ebaa60513a1bedee99ca11fec516329e1"
     },
     {
       "trackId": "ur_topic_02",
       "audioAsset": "narration/topics/ur_topic_02_succession.wav",
-      "durationMs": 112540,
-      "offsetMs": 304320,
-      "audioSha256": "912879dc5e99b9ecf3e365c770fba4160d62ce7932b9ddddb6afeefa8292d9fa"
+      "durationMs": 110640,
+      "offsetMs": 299540,
+      "audioSha256": "4701473cc33c4aacc5a3e0eba8042286d02c51f85c67e508f20adcff1e2a76ad"
     },
     {
       "trackId": "ur_topic_03",
       "audioAsset": "narration/topics/ur_topic_03_tombs.wav",
-      "durationMs": 114560,
-      "offsetMs": 416860,
-      "audioSha256": "d2defd84101dfe810c65ef2e559bdc8acee919474b0b9c78764505de844a98de"
+      "durationMs": 108320,
+      "offsetMs": 410180,
+      "audioSha256": "cf5b102fcf189885b190a8b2ff78dd3e8c2c3e8796db9bfa8bd759f39098b575"
     },
     {
       "trackId": "ur_topic_04",
       "audioAsset": "narration/topics/ur_topic_04_stones.wav",
-      "durationMs": 105020,
-      "offsetMs": 531420,
-      "audioSha256": "bf9100331c9adf0332ef76ae91b45ebd801e3de778278cabe8728f85cf204ffe"
+      "durationMs": 102000,
+      "offsetMs": 518500,
+      "audioSha256": "0ad4d7d92e6c7743cd02a6bb8b69f06a46b5a1ba636b6527bc932318af7270f3"
     },
     {
       "trackId": "ur_topic_05",
       "audioAsset": "narration/topics/ur_topic_05_modern.wav",
-      "durationMs": 111080,
-      "offsetMs": 636440,
-      "audioSha256": "1ac191362b36ad960ab50e0154133e932c0f99f155ef4e72e758b18e047b82c0"
+      "durationMs": 107860,
+      "offsetMs": 620500,
+      "audioSha256": "333417d90006bbf25c3ad02a5fd3c9561c97ef85dbffe6ced81123c5b5627b83"
     },
     {
       "trackId": "ur_topic_06",
       "audioAsset": "narration/topics/ur_topic_06_queen.wav",
-      "durationMs": 90080,
-      "offsetMs": 747520,
-      "audioSha256": "77e322dc412778633303a41d4203bc7b734c7839688b2c63a75f647ed2c99868"
+      "durationMs": 83840,
+      "offsetMs": 728360,
+      "audioSha256": "81cd782565c55af3514b9d67e3d5c047149fdc94c60779c944ddb23ffe7bf8b7"
     }
   ]
 }
