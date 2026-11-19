@@ -93,7 +93,6 @@ public class HeritageMapFragment extends Fragment {
     private NarrationViewModel narration;
     private final List<View> topicCards = new ArrayList<>();
     private String topicSiteId;
-    private boolean collectionPlaceChangePending;
     private long scheduledMapFocus = -1;
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
     private kr.doggabi.masil.location.MapLocationController mapLocation;
@@ -711,50 +710,20 @@ public class HeritageMapFragment extends Fragment {
         List<Site> selectable = suggestion && data != null && data.response != null ? data.response.items : visibleSites;
         if (!model.selection.stage(selectable, id)) return;
         long ticket = model.selection.pendingTicket();
-        NarrationActivity host = getActivity() instanceof NarrationActivity ? (NarrationActivity) getActivity() : null;
-        boolean discard = host != null && host.hasSessionForOtherPlace(id);
         boolean changed = model.selection.candidateSiteId != null && !id.equals(model.selection.candidateSiteId);
-        Runnable commit = () -> {
-            List<Site> currentSites = suggestion && data != null && data.response != null ? data.response.items : visibleSites;
-            if (binding == null || !model.selection.commitStaged(currentSites, ticket)) return;
-            collectionPlaceChangePending = false;
-            if (discard) host.discardForPlaceChange();
-            if (changed || discard) { selectedStorySiteId = null; selectedStoryId = null; }
-            if (suggestion) {
-                model.selection.category = 0;
-                selectCategory(0, false);
-                binding.searchInput.setText("");
-            }
-            applyPlaceSelection();
-            // List and empty-result suggestions open detail only after selection commits.
-            if (thenOpenDetail) openDetail(id);
-        };
-        Runnable cancelled = () -> {
-            if (model != null && model.selection.pendingTicket() == ticket) {
-                collectionPlaceChangePending = false;
-                model.selection.cancelStaged();
-            }
-        };
-        if (!changed && !discard) { commit.run(); return; }
-        if (host != null) host.pauseForPlaceChange();
-        if (discard) {
-            // Collection owns save eligibility and the save/discard/cancel result. Selection is
-            // unchanged while loading, previewing or saving, and changes only after success/discard.
-            collectionPlaceChangePending = true;
-            host.confirmPlaceChange(commit, cancelled);
-            return;
+        if (!model.selection.commitStaged(selectable, ticket)) return;
+        if (changed) { selectedStorySiteId = null; selectedStoryId = null; }
+        if (suggestion) {
+            model.selection.category = 0;
+            selectCategory(0, false);
+            binding.searchInput.setText("");
         }
-        // 단순 장소 변경은 확인 창 없이 바로 바꾼다(해설은 자동으로 시작하지 않는다).
-        commit.run();
+        applyPlaceSelection();
+        if (thenOpenDetail) openDetail(id);
     }
 
     private void cancelPlaceChange() {
         if (model != null) model.selection.cancelStaged();
-        boolean cancelCollection = collectionPlaceChangePending;
-        collectionPlaceChangePending = false;
-        if (cancelCollection && getActivity() instanceof NarrationActivity) {
-            ((NarrationActivity) getActivity()).cancelPendingPlaceChange();
-        }
     }
 
     private void applyPlaceSelection() {

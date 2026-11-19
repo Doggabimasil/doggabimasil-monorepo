@@ -17,6 +17,11 @@ final class CollectionListeningPolicy {
     /** 묶음 파일 이름(소문자 siteId). storyId는 대문자 siteId + "-01"이다. */
     static final List<String> SITES = List.of("jeongneung", "uireung", "simwoojang");
     private static final int TRACKS_PER_BUNDLE = 7;
+    // Bundles shipped before the persona audio update (#176). Remove when those apps are retired.
+    private static final Map<String, Long> PRE_PERSONA_DURATIONS = Map.of(
+            "JEONGNEUNG-01", 953_000L,
+            "UIREUNG-01", 837_600L,
+            "SIMWOOJANG-01", 977_040L);
 
     private final Map<String, Long> totalDurationsByStory;
 
@@ -52,10 +57,11 @@ final class CollectionListeningPolicy {
         totalDurationsByStory = Map.copyOf(loaded);
     }
 
-    /** 묶음이 있는 이야기는 앱이 같은 묶음 전체 길이로 보낸 청취 기록만 받는다. */
-    void requireCurrentDuration(String requestedStoryId, Long durationMs) {
-        Long total = totalDurationsByStory.get(requestedStoryId);
-        if (total != null && (durationMs == null || durationMs.longValue() != total)) {
+    /** Accepts the complete timeline of either supported app generation. */
+    void requireSupportedDuration(String requestedStoryId, Long durationMs) {
+        Long current = totalDurationsByStory.get(requestedStoryId);
+        if (current != null && !current.equals(durationMs)
+                && !PRE_PERSONA_DURATIONS.get(requestedStoryId).equals(durationMs)) {
             throw CollectionErrors.notEligible();
         }
     }

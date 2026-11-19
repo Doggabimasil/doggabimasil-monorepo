@@ -202,7 +202,7 @@ public class CollectionService {
 		if (listening == null) {
 			throw CollectionErrors.notEligible();
 		}
-		listeningPolicy.requireCurrentDuration(storyId, listening.durationMs());
+		listeningPolicy.requireSupportedDuration(storyId, listening.durationMs());
 		long covered;
 		try {
 			covered = ListeningCoverage.coveredMs(listening.durationMs(), listening.segments());

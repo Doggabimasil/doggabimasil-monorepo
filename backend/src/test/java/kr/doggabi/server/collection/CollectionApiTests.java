@@ -577,6 +577,21 @@ class CollectionApiTests {
 		assertThat(count("SELECT COUNT(*) FROM collection WHERE uid = 'u1'")).isEqualTo(2);
 	}
 
+	@Test
+	void previousAppBundlesStillUseTheirOwnEightyPercentBoundary() throws Exception {
+		member("t1", "u1", true);
+		for (var entry : java.util.Map.of(JN, 953_000L, "UIREUNG-01", 837_600L,
+				"SIMWOOJANG-01", 977_040L).entrySet()) {
+			long duration = entry.getValue();
+			long threshold = duration * 4 / 5;
+			save("t1", bundleSave(entry.getKey(), duration - 1, duration - 1))
+					.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+			save("t1", bundleSave(entry.getKey(), duration, threshold - 1))
+					.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+			save("t1", bundleSave(entry.getKey(), duration, threshold)).andExpect(status().isCreated());
+		}
+	}
+
 	private static String bundleSave(String storyId, long durationMs, long heardMs) {
 		return """
 				{"saveRequestId":"%s","storyId":"%s","mode":"STORY_ONLY",
