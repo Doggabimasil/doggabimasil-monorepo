@@ -9,7 +9,12 @@ doggabi:
       # 3곳 동시 제공: {"JEONGNEUNG":"/abs/content/jeongneung", ...} JSON 절대 경로. manifest와 함께 지정하지 않는다.
       sites: ${AI_RAG_SITES:}
       context-supported: ${AI_RAG_SUPPORTS_CONTEXT:false}
-    # 서버 전체 공급자 보호(서버 1대 기준). 회원별 한도(분 3·일 20)와 별개로, 공급자 공유 한도보다 낮게 둔다.
+    # 질문·요약 생성 한도(D01). 질문에는 일일 횟수 한도가 없다.
+    # member-per-minute: 회원(비회원 포함 주체 UID)별 분당 생성 요청. monthly-generations: 서비스 전체 월 생성 시도(재시도 포함, 매월 1일 0시 KST 초기화).
+    limits:
+      member-per-minute: ${AI_MEMBER_QUESTIONS_PER_MINUTE:3}
+      monthly-generations: ${AI_MONTHLY_GENERATION_LIMIT:1000}
+    # 서버 전체 공급자 보호(서버 1대 기준, 메모리 집계라 재시작 시 일 횟수 초기화). 위 한도와 별개로, 공급자 공유 한도보다 낮게 둔다.
     # 질문당 생성 최대 2회를 고려한 보수적 기본값. 실제 OpenAI 계정의 RPM·TPM·잔액과 별도로 확인한다.
     provider:
       primary: ${AI_PROVIDER_PRIMARY:${RAG_GENERATION_PROVIDER:openai}}   # 기본은 worker의 생성 공급자 설정을 따른다
