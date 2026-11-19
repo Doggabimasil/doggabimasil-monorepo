@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 import org.json.JSONObject;
 import org.junit.Test;
 
-import kr.doggabi.masil.site.Presence;
 
 public class QuestionJsonTest {
     @Test public void separatesOutsideMissingAndUnconfiguredLocation() {
@@ -44,13 +43,24 @@ public class QuestionJsonTest {
 
     @Test
     public void questionBodyFollowsContract() throws Exception {
-        JSONObject body = new JSONObject(QuestionJson.questionBody(REQUEST,
-                new Presence(37.0, 127.0, 10, "2026-11-03T00:00:00Z")));
+        JSONObject body = new JSONObject(QuestionJson.questionBody(REQUEST, true));
         assertEquals(REQUEST.clientRequestId, body.getString("clientRequestId"));
         assertEquals(REQUEST.sessionId, body.getString("chatSessionId"));
+        assertEquals(REQUEST.siteId, body.getString("siteId"));
         assertEquals(0, body.getJSONArray("recentTurns").length());
-        assertEquals("2026-11-03T00:00:00Z", body.getJSONObject("presence").getString("measuredAt"));
+        assertTrue(body.getBoolean("deviceOnSite"));
         assertFalse(body.has("retryOfRequestId"));
+    }
+
+    /** 위치정보법·원스토어 심사: 질문 요청에 위치 좌표가 절대 실리지 않는다. 현장 판정은 기기 안에서만 한다. */
+    @Test
+    public void questionBodyNeverCarriesCoordinates() throws Exception {
+        String raw = QuestionJson.questionBody(REQUEST, true);
+        JSONObject body = new JSONObject(raw);
+        assertFalse(body.has("presence"));
+        for (String key : new String[]{"latitude", "longitude", "accuracyMeters", "measuredAt", "lat", "lng"}) {
+            assertFalse("질문 요청에 좌표 필드 " + key + "가 있으면 안 됨", raw.contains("\"" + key + "\""));
+        }
     }
 
     @Test

@@ -7,8 +7,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-import kr.doggabi.masil.site.Presence;
-
 /** 질문 API v0.1.0의 요청 본문을 만들고 View·Failure 응답을 화면용 결과로 바꾼다. */
 public final class QuestionJson {
 
@@ -18,8 +16,12 @@ public final class QuestionJson {
     private QuestionJson() {
     }
 
-    /** 새 작업에만 현재 위치를 붙인다. recentTurns는 RAG가 문맥을 지원할 때까지 비워 둔다. */
-    public static String questionBody(QuestionRequest request, Presence presence) throws JSONException {
+    /**
+     * 질문 요청 본문. 위치 좌표(위도·경도·정확도·측정 시각)는 서버로 보내지 않는다(위치정보법·원스토어 심사).
+     * 현장 판정은 기기 안에서만 하고, 그 결과(deviceOnSite)와 장소 ID만 보낸다.
+     * recentTurns는 RAG가 문맥을 지원할 때까지 비워 둔다.
+     */
+    public static String questionBody(QuestionRequest request, boolean deviceOnSite) throws JSONException {
         JSONObject body = new JSONObject()
                 .put("clientRequestId", request.clientRequestId)
                 .put("contextId", request.contextId)
@@ -27,14 +29,8 @@ public final class QuestionJson {
                 .put("siteId", request.siteId)
                 .put("storyId", request.storyId)
                 .put("question", request.question)
-                .put("recentTurns", new JSONArray());
-        if (presence != null) {
-            body.put("presence", new JSONObject()
-                    .put("latitude", presence.latitude)
-                    .put("longitude", presence.longitude)
-                    .put("accuracyMeters", presence.accuracyMeters)
-                    .put("measuredAt", presence.measuredAt));
-        }
+                .put("recentTurns", new JSONArray())
+                .put("deviceOnSite", deviceOnSite);
         if (request.retryOfRequestId != null) {
             body.put("retryOfRequestId", request.retryOfRequestId);
         }

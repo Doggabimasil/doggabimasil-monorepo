@@ -1,18 +1,13 @@
 package kr.doggabi.masil.site;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import java.util.TimeZone;
-
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.chat.AiDevConfig;
 
 /**
  * 해설·답변 음성 시작·재개와 새 질문 전에 쓰는 현장 확인(D10).
- * 질문은 기기 측정값을 수집하고 서버가 현장 여부를 판정한다.
- * 재생은 최근 기기 측정값과 승인된 공개 위치 정책으로 판정한다.
- * 합성 좌표는 디버그 설정의 presenceMode=synthetic일 때만 사용한다.
+ * 해설과 질문 모두 최근 기기 측정값과 승인된 공개 위치 정책(assets/presence.json)으로 기기 안에서 판정한다.
+ * 측정 좌표는 기기 밖(서버)으로 보내지 않는다. 질문 요청에는 판정 결과만 실린다.
+ * 디버그 설정의 presenceMode=synthetic이면 설정에 등록된 장소만 현장으로 본다(좌표는 쓰지 않음).
  */
 public final class PresenceGate {
 
@@ -65,24 +60,24 @@ public final class PresenceGate {
         return playbackPolicy.check(requestedSiteId, measured, System.currentTimeMillis());
     }
 
-    /** 질문 worker에서 실제 위치를 수집한다. 합성 위치는 명시적 내부 시험 모드만 허용한다. */
-    public Presence currentPresence(String requestedSiteId, java.util.function.BooleanSupplier cancelled) {
-        if (cancelled.getAsBoolean()) return null;
-        if (!internalTest || !config.syntheticPresence) {
-            Presence fix = DevicePresence.read(context, cancelled);
-            if (!cancelled.getAsBoolean()) {
-                measured = fix;
-                receivedAt = android.os.SystemClock.elapsedRealtime();
-            }
-            return fix;
+    /**
+     * 기기 위치를 새로 측정해 이 안에만 보관한다(판정용, 저장·전송 없음). 백그라운드 스레드에서 부른다.
+     * 합성 시험 모드에서는 측정하지 않는다.
+     */
+    public void refreshLocation(java.util.function.BooleanSupplier cancelled) {
+        if (cancelled.getAsBoolean()) return;
+        if (internalTest && config.syntheticPresence) return;
+        Presence fix = DevicePresence.read(context, cancelled);
+        if (!cancelled.getAsBoolean()) {
+            measured = fix;
+            receivedAt = android.os.SystemClock.elapsedRealtime();
         }
-        if (!internalTest || config == null
-                || !kr.doggabi.masil.location.LocationPermissionController.hasPrecise(context)) return null;
-        AiDevConfig.TestLocation point = config.presenceForSite(requestedSiteId);
-        if (point == null) return null;
-        SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT);
-        utc.setTimeZone(TimeZone.getTimeZone("UTC"));
-        return new Presence(point.latitude, point.longitude, point.accuracyMeters,
-                utc.format(new Date()));
+    }
+
+    /** 새 질문 전 현장 판정. 해설과 같은 기준(check)으로 기기 안에서만 판정한다. 백그라운드 스레드에서 부른다. */
+    public Verdict verifyForQuestion(String requestedSiteId, java.util.function.BooleanSupplier cancelled) {
+        refreshLocation(cancelled);
+        if (cancelled.getAsBoolean()) return Verdict.UNVERIFIED;
+        return check(requestedSiteId);
     }
 }

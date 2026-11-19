@@ -22,6 +22,7 @@ import kr.doggabi.masil.BuildConfig;
  * 서버 실행 도구(start_ai_handoff.py)가 만든 app-development.json을 디버그 앱에서만 읽는다.
  * 파일은 adb로 앱 내부 저장소에 넣으며(frontend/scripts/push-ai-dev-config.ps1) Git·APK에 포함하지 않는다.
  * 개발 토큰·합성 위치는 loopback 내부 시험용이며 실제 로그인·현장 인증이 아니다.
+ * 합성 위치는 "이 장소를 현장으로 본다"는 등록으로만 쓰며, 좌표 값은 판정·전송에 쓰지 않는다.
  */
 public final class AiDevConfig {
 
@@ -33,9 +34,6 @@ public final class AiDevConfig {
     public final boolean syntheticPresence;
     public final String siteId;
     public final String storyId;
-    public final double latitude;
-    public final double longitude;
-    public final double accuracyMeters;
     private final Map<String, TestLocation> presenceBySite;
 
     /** 개발 전용 합성 위치. 실제 현장 판정에 사용하지 않는다. */
@@ -60,7 +58,7 @@ public final class AiDevConfig {
     }
 
     private AiDevConfig(String baseUrl, String token, String siteId, String storyId,
-                        double latitude, double longitude, double accuracyMeters, boolean firebaseAuth,
+                        boolean firebaseAuth,
                         Map<String, TestLocation> presenceBySite, boolean syntheticPresence) {
         this.baseUrl = baseUrl;
         this.token = token;
@@ -68,9 +66,6 @@ public final class AiDevConfig {
         this.syntheticPresence = syntheticPresence;
         this.siteId = siteId;
         this.storyId = storyId;
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.accuracyMeters = accuracyMeters;
         this.presenceBySite = Collections.unmodifiableMap(new HashMap<>(presenceBySite));
     }
 
@@ -97,11 +92,9 @@ public final class AiDevConfig {
         String siteId = root.optString("siteId", "");
         String storyId = root.optString("storyId", "");
         Map<String, TestLocation> points = new HashMap<>();
-        TestLocation legacy = null;
         if (root.has("presence")) {
             if (siteId.isBlank()) throw new IllegalArgumentException("Legacy presence needs a site");
-            legacy = new TestLocation(root.getJSONObject("presence"));
-            points.put(siteId, legacy);
+            points.put(siteId, new TestLocation(root.getJSONObject("presence")));
         }
         if (root.has("presenceBySite")) {
             JSONObject locations = root.getJSONObject("presenceBySite");
@@ -117,9 +110,7 @@ public final class AiDevConfig {
         String mode = auth.optString("mode", "developmentToken");
         if (!mode.equals("firebase") && !mode.equals("developmentToken")) throw new IllegalArgumentException("Unknown auth mode");
         return new AiDevConfig(baseUrl.replaceAll("/+$", ""), mode.equals("firebase") ? null : auth.getString("developmentToken"),
-                siteId, storyId, legacy == null ? Double.NaN : legacy.latitude,
-                legacy == null ? Double.NaN : legacy.longitude,
-                legacy == null ? Double.NaN : legacy.accuracyMeters, mode.equals("firebase"), points, presenceMode.equals("synthetic"));
+                siteId, storyId, mode.equals("firebase"), points, presenceMode.equals("synthetic"));
     }
 
     private static String read(InputStream in) throws IOException {

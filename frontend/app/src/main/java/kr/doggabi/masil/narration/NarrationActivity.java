@@ -832,7 +832,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             final int ticket = ++playbackLocationTicket;
             Toast.makeText(this, R.string.narration_locating, Toast.LENGTH_SHORT).show();
             java.util.concurrent.CompletableFuture.runAsync(() -> {
-                model.presenceGate.currentPresence(siteId, () -> ticket != playbackLocationTicket);
+                model.presenceGate.refreshLocation(() -> ticket != playbackLocationTicket);
                 runOnUiThread(() -> {
                     if (ticket != playbackLocationTicket || isFinishing() || isDestroyed()
                             || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;

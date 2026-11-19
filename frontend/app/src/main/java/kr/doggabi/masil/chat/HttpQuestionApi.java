@@ -124,14 +124,21 @@ public final class HttpQuestionApi implements QuestionApi {
         @Override
         public void run() {
             try {
-                kr.doggabi.masil.site.Presence presence = presenceGate.currentPresence(request.siteId, () -> stopped);
+                // 현장 판정은 기기 안에서만 한다. 좌표는 서버로 보내지 않는다.
+                kr.doggabi.masil.site.PresenceGate.Verdict verdict =
+                        presenceGate.verifyForQuestion(request.siteId, () -> stopped);
                 if (stopped) return;
-                if (presence == null) {
+                if (verdict == kr.doggabi.masil.site.PresenceGate.Verdict.OFF_SITE) {
+                    deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.NOT_ON_SITE,
+                            null, null, null, false, "AI_NOT_ON_SITE", false));
+                    return;
+                }
+                if (verdict != kr.doggabi.masil.site.PresenceGate.Verdict.ON_SITE) {
                     deliver(new QuestionResult(request.clientRequestId, null, AnswerStatus.LOCATION_UNVERIFIED,
                             null, null, null, false, "AI_PRESENCE_UNVERIFIED", false));
                     return;
                 }
-                String body = QuestionJson.questionBody(request, presence);
+                String body = QuestionJson.questionBody(request, true);
                 Response response;
                 try {
                     response = request("POST", PREFIX + "/questions", body, () -> !stopped);
