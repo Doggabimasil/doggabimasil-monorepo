@@ -34,12 +34,13 @@ Figma `48:1284`의 기존 사진·색상·폰트·버튼을 유지하고 사용�
 
 | 장소 | storyId | 묶음 파일 | 7편 전체 길이 | 80% 기준 |
 |---|---|---|---|---|
-| 정릉 | JEONGNEUNG-01 | jeongneung-listening-bundle.json | 953,000ms | 762,400ms |
-| 의릉 | UIREUNG-01 | uireung-listening-bundle.json | 837,600ms | 670,080ms |
-| 심우장 | SIMWOOJANG-01 | simwoojang-listening-bundle.json | 977,040ms | 781,632ms |
+| 정릉 | JEONGNEUNG-01 | jeongneung-listening-bundle.json | 1,128,720ms | 902,976ms |
+| 의릉 | UIREUNG-01 | uireung-listening-bundle.json | 812,200ms | 649,760ms |
+| 심우장 | SIMWOOJANG-01 | simwoojang-listening-bundle.json | 982,380ms | 785,904ms |
 
 - `build_listening_bundle.py`가 세 장소 묶음을 앱 `assets/collection/`과 서버 `resources/collection/`에 같은 내용으로 만든다(`--check`·`--write`).
 - 서버 `CollectionListeningPolicy`는 세 묶음을 모두 읽고, 해당 이야기는 묶음 전체 길이로 보낸 청취 기록만 받는다. 앱 `ListeningBundle.load`도 storyId별 묶음을 고른다.
 - 이전 앱(의릉·심우장 묶음 없음)은 기본 음원 길이만 보내므로 새 서버에서 두 장소 저장이 거절된다. 앱과 서버를 함께 배포한다.
 - 운영 DB에 `UIREUNG-01`·`SIMWOOJANG-01` stories 행이 있어야 저장된다(로컬은 `CollectionLocalSeed`가 넣는다).
 
+> 2026-11-18 인물 말투 음성 재생성(#168) 기준 값이다. 음원을 다시 만들면 `python3 frontend/narration/build_listening_bundle.py --write`로 앱·서버 묶음을 함께 갱신하고 `CollectionApiTests`의 경계 값도 맞춘다.

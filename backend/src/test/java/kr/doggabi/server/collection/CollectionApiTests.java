@@ -569,11 +569,11 @@ class CollectionApiTests {
 		// 기본 해설 길이만 보낸 이전 앱 기록은 자격이 없다
 		save("t1", bundleSave("UIREUNG-01", 162000, 162000))
 				.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
-		// 의릉 7편 837,600ms 중 80%
-		save("t1", bundleSave("UIREUNG-01", 837600, 670079)).andExpect(status().isForbidden());
-		save("t1", bundleSave("UIREUNG-01", 837600, 670080)).andExpect(status().isCreated());
-		// 심우장 7편 977,040ms 중 80%
-		save("t1", bundleSave("SIMWOOJANG-01", 977040, 781632)).andExpect(status().isCreated());
+		// 의릉 7편 812,200ms 중 80% (11/18 인물 말투 음성 재생성 기준)
+		save("t1", bundleSave("UIREUNG-01", 812200, 649759)).andExpect(status().isForbidden());
+		save("t1", bundleSave("UIREUNG-01", 812200, 649760)).andExpect(status().isCreated());
+		// 심우장 7편 982,380ms 중 80%
+		save("t1", bundleSave("SIMWOOJANG-01", 982380, 785904)).andExpect(status().isCreated());
 		assertThat(count("SELECT COUNT(*) FROM collection WHERE uid = 'u1'")).isEqualTo(2);
 	}
 
