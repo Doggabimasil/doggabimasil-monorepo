@@ -1,7 +1,7 @@
 <resources>
 <style name="Yeon.VoiceCircle" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">50%</item></style>
 <style name="Yeon.Suggestion" parent="Doggabi.Text.Caption11"><item name="android:background">@drawable/bg_chip_surface</item><item name="android:paddingHorizontal">12dp</item><item name="android:paddingVertical">7dp</item><item name="android:minHeight">32dp</item><item name="android:textColor">@color/narration_text_primary</item><item name="android:textSize">13sp</item><item name="android:gravity">center</item><item name="android:clickable">true</item><item name="android:focusable">true</item></style>
-<string name="voice_greeting">정릉의 이야기가 궁금한가?\n궁금한 것은 편히 물어보게나.</string>
+<string name="voice_greeting">정릉의 이야기가 궁금하시옵니까?\n궁금하신 것은 편히 물어 주시옵소서.</string>
 <string name="voice_suggestions">이렇게 물어봐도 좋아요</string>
 <string name="narration_suggestion_description">추천 질문: %1$s. 누르면 질문 입력창에 넣어요</string>
 <string name="voice_example_one">왜 능을 여기로 옮겼어?</string>
@@ -34,15 +34,16 @@
 <string name="voice_example_four">광통교랑 무슨 사이야?</string>
 <string name="voice_record_hint">마이크를 꾹 누르고 있는 동안 말하면 돼요</string>
 <string name="voice_persona">신덕왕후</string>
-<!-- 심우장(만해 한용운) 인사말: 사극체를 쓰지 않고 차분한 구어체로 쓴다. -->
-<string name="voice_greeting_simwoojang">심우장의 이야기가 궁금하신가요?
-편하게 물어보세요.</string>
-<string name="voice_greeting_bubble_simwoojang">심우장과 내 삶에 대해 궁금한 것이 있으면 편하게 물어보세요.</string>
-<!-- 의릉(경종) 인사말: 정릉과 같은 왕실 인물의 하오체. -->
-<string name="voice_greeting_uireung">의릉의 이야기가 궁금한가?
-궁금한 것은 편히 물어보게나.</string>
-<string name="voice_greeting_bubble_uireung">의릉과 나의 이야기가 궁금한가? 궁금한 것은 편히 물어보게나.</string>
-<string name="voice_greeting_bubble">정릉의 이야기가 궁금한가? 궁금한 것은 편히 물어보게나.</string>
+<!-- 심우장(만해 한용운) 인사말: 사극체·해요체 없이 ~입니다/~십시오(2026-11-18 인물 설계서). -->
+<string name="voice_greeting_simwoojang">심우장의 이야기가 궁금하십니까?
+편하게 물어보십시오.</string>
+<string name="voice_greeting_bubble_simwoojang">심우장과 내 삶에 대해 궁금한 것이 있으면 편하게 물어보십시오.</string>
+<!-- 의릉(경종) 인사말: 하오체(~이오/~소/~시오). -->
+<string name="voice_greeting_uireung">의릉의 이야기가 궁금하오?
+궁금한 것은 편히 물어보시오.</string>
+<string name="voice_greeting_bubble_uireung">어서 오시오, 반갑소. 의릉과 나의 이야기가 궁금하면 편히 물어보시오.</string>
+<!-- 정릉(신덕왕후) 인사말: 사극체(~옵니다/~옵소서). -->
+<string name="voice_greeting_bubble">어서 오시옵소서. 정릉의 이야기가 궁금하시거든 편히 물어 주시옵소서.</string>
 <string name="voice_permission_point_one">버튼을 누르고 있는 동안만 들어요</string>
 <string name="voice_permission_point_two">음성은 인식을 위해 서버로 전송될 수 있어요</string>
 <string name="voice_permission_point_three">유적지 현장 반경에서만 질문을 보내요</string>
