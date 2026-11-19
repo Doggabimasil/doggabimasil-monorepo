@@ -20,12 +20,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Lifecycle;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import kr.doggabi.masil.R;
 
-/** Explicit, foreground-only map lookup. Never supplies narration/AI presence proof. */
+/** Foreground-only map lookup. Never supplies narration/AI presence proof. */
 public final class MapLocationController {
     private final Fragment fragment;
-    private final Consumer<Location> changed;
+    private final BiConsumer<Location, Boolean> changed;
     private final Consumer<Boolean> loading;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final LocationManager manager;
@@ -33,8 +34,12 @@ public final class MapLocationController {
     private LocationListener listener;
     private AlertDialog dialog;
     private boolean permissionPending;
+    private boolean interactiveRequest = true;
+    private Runnable unavailable = () -> { };
 
-    public MapLocationController(Fragment fragment, Consumer<Location> changed, Consumer<Boolean> loading) {
+    public void setOnUnavailableListener(Runnable listener) { unavailable = listener; }
+
+    public MapLocationController(Fragment fragment, BiConsumer<Location, Boolean> changed, Consumer<Boolean> loading) {
         this.fragment = fragment;
         this.changed = changed;
         this.loading = loading;
@@ -43,7 +48,7 @@ public final class MapLocationController {
             boolean requested = permissionPending;
             permissionPending = false;
             if (!requested || !active()) return;
-            if (allowed()) locate();
+            if (allowed()) locate(true);
             else show(R.string.map_location_denied, null);
         });
     }
@@ -59,18 +64,27 @@ public final class MapLocationController {
                 || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    /** Entry lookup never requests permission or opens a failure/settings dialog. */
+    public void requestAutomatically() {
+        if (!active() || !allowed() || permissionPending || listener != null || dialog != null) return;
+        locate(false);
+    }
+
     public void request() {
+        // An explicit request takes over a pending entry lookup and keeps its normal feedback.
+        if (!interactiveRequest && listener != null) cancel();
         if (!active() || permissionPending || listener != null || dialog != null) return;
-        if (allowed()) { locate(); return; }
+        if (allowed()) { locate(true); return; }
+        interactiveRequest = true;
         boolean asked = fragment.requireContext().getSharedPreferences("map-location", Context.MODE_PRIVATE)
                 .getBoolean("asked", false);
         boolean settings = asked && !fragment.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext(), R.style.ThemeOverlay_Masil_MapDialog)
                 .setTitle(R.string.map_my_location)
                 .setMessage(settings ? R.string.map_location_settings : R.string.map_location_rationale)
-                .setNegativeButton(R.string.location_later, null)
+                .setNegativeButton(R.string.location_later, (d, w) -> unavailable.run())
                 .setPositiveButton(settings ? R.string.location_settings : R.string.location_allow, (d, w) -> {
-                    if (settings) openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    if (settings) { unavailable.run(); openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS); }
                     else {
                         permissionPending = true;
                         fragment.requireContext().getSharedPreferences("map-location", Context.MODE_PRIVATE)
@@ -82,9 +96,10 @@ public final class MapLocationController {
     }
 
     @SuppressWarnings("MissingPermission")
-    private void locate() {
+    private void locate(boolean interactive) {
         cancel();
-        changed.accept(null);
+        interactiveRequest = interactive;
+        changed.accept(null, !interactive);
         if (manager == null || !manager.isLocationEnabled()) {
             show(R.string.map_location_disabled, Settings.ACTION_LOCATION_SOURCE_SETTINGS);
             return;
@@ -96,10 +111,11 @@ public final class MapLocationController {
                 long age = (SystemClock.elapsedRealtimeNanos() - location.getElapsedRealtimeNanos()) / 1_000_000;
                 if (!MapLocationFix.usable(location.getLatitude(), location.getLongitude(),
                         location.hasAccuracy() ? location.getAccuracy() : Float.NaN, age)) return;
+                boolean automatic = !interactiveRequest;
                 cancel();
-                changed.accept(location);
+                changed.accept(location, automatic);
                 // Expire the displayed fix, too; an old measurement must never look current.
-                handler.postDelayed(() -> changed.accept(null), MapLocationFix.MAX_AGE_MS - age);
+                handler.postDelayed(() -> changed.accept(null, false), MapLocationFix.MAX_AGE_MS - age);
             }
             @Override public void onProviderDisabled(String provider) { }
             @Override public void onProviderEnabled(String provider) { }
@@ -107,7 +123,7 @@ public final class MapLocationController {
         };
         handler.postDelayed(() -> {
             cancel();
-            changed.accept(null);
+            changed.accept(null, false);
             if (active()) show(R.string.map_location_failed, null);
         }, 15_000);
         int requested = 0;
@@ -126,7 +142,9 @@ public final class MapLocationController {
     }
 
     private void show(int body, String settingsAction) {
-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext())
+        unavailable.run();
+        if (!interactiveRequest) return;
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(fragment.requireContext(), R.style.ThemeOverlay_Masil_MapDialog)
                 .setTitle(R.string.map_my_location).setMessage(body)
                 .setNegativeButton(R.string.map_close, null);
         if (settingsAction != null) builder.setPositiveButton(R.string.location_settings, (d, w) -> openSettings(settingsAction));
@@ -146,6 +164,7 @@ public final class MapLocationController {
         AlertDialog next = builder.create();
         dialog = next;
         next.setOnDismissListener(d -> { if (dialog == next) dialog = null; });
+        next.setOnCancelListener(d -> unavailable.run());
         next.show();
     }
 

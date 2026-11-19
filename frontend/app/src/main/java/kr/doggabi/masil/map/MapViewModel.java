@@ -16,6 +16,7 @@ import kr.doggabi.masil.site.SiteSourceFactory;
 /** Retained across rotation. Holds application context and data, never a map or a view. */
 public final class MapViewModel extends AndroidViewModel {
     public final MapSelection selection = new MapSelection();
+    public boolean entryLocationAttempted;
     public final MapFocusRequest mapFocus = new MapFocusRequest();
     private final MutableLiveData<SiteRepository.State> state = new MutableLiveData<>();
     private final SiteRepository repository;
@@ -32,5 +33,14 @@ public final class MapViewModel extends AndroidViewModel {
     }
     public LiveData<SiteRepository.State> state() { return state; }
     public boolean refresh() { return repository.refresh(); }
+    /** Retry stale data on foreground entry; normal snapshots refresh after six hours. */
+    public boolean refreshIfDue() {
+        SiteRepository.State current = state.getValue();
+        if (current == null || current.loading) return false;
+        if (current.fetchedAt == null || current.stale
+                || java.time.Duration.between(current.fetchedAt, java.time.Instant.now()).toHours() >= 6)
+            return repository.refresh();
+        return false;
+    }
     @Override protected void onCleared() { repository.close(); }
 }

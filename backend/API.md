@@ -147,3 +147,7 @@ RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG
 - `coordinateStatus`는 DB에 `PROVISIONAL`/`VERIFIED`로 보관한다. 기존 임시 좌표는 V10에서 `PROVISIONAL`로 유지하며 확인 없이 검증 완료로 승격하지 않는다. 앱 debug만 임시 좌표를 허용하고 release는 검증 좌표가 필요하다. 현장 판정의 승인 관측점 설정과 별개다.
 - 목록 `contentVersion`은 공개 필드가 바뀌면 바뀌는 `sites-v1-<16자리 해시>`다. RAG 근거의 `contentVersion`과 다른 계약이다.
 - 응답에는 모든 지원 장소가 포함된다. 위 예시는 한 항목의 필드 형식만 보여준다.
+
+### 운영정보·관람료·출처 확장 (로컬 구현)
+
+기존 공개 장소 응답에 `visitingInfo`를 추가했다. 공유 원본·필드·버전 갱신·앱 캐시·구버전 호환·검증·배포 인계는 [공개 장소 API 변경안](PUBLIC_SITE_API.md)을 따른다. 이 절은 운영 배포 완료를 뜻하지 않는다.

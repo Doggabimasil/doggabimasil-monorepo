@@ -1,4 +1,101 @@
 <resources>
+    <style name="ThemeOverlay.Masil.MapDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/accent_dokkaebi</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_soft</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="alertDialogStyle">@style/MapDialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MapDialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MapDialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/MapDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/MapDialogSecondaryButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/MapDialogSecondaryButton</item>
+    </style>
+    <style name="MapDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/bg_surface</item>
+    </style>
+    <style name="MapDialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="MapDialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_soft</item>
+        <item name="android:textColorLink">@color/accent_dokkaebi</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+    <style name="MapDialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/accent_dokkaebi</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="MapDialogSecondaryButton" parent="MapDialogButton">
+        <item name="android:textColor">@color/text_soft</item>
+    </style>
+    <style name="DetailInfoPill" parent="Yeon.InfoPill">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:drawableTint">@color/text_muted</item>
+        <item name="android:drawablePadding">5dp</item>
+    </style>
+    <style name="VisitingInfoPill" parent="DetailInfoPill">
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/ic_info_circle</item>
+    </style>
+    <style name="ThemeOverlay.Masil.MapFilter" parent="">
+        <item name="colorPrimary">@color/accent_dokkaebi</item>
+        <item name="colorOnPrimary">@color/bg_base</item>
+        <item name="colorPrimaryContainer">@color/accent_dokkaebi_soft</item>
+        <item name="colorOnPrimaryContainer">@color/accent_dokkaebi</item>
+        <item name="colorSecondaryContainer">@color/accent_dokkaebi</item>
+        <item name="colorOnSecondaryContainer">@color/bg_base</item>
+        <item name="colorControlActivated">@color/accent_dokkaebi</item>
+    </style>
+    <style name="MapFilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/map_filter_chip_background</item>
+        <item name="android:textColor">@color/map_filter_chip_text</item>
+        <item name="checkedIconTint">@color/bg_base</item>
+        <item name="chipStrokeColor">@color/border_default</item>
+    </style>
+    <style name="MapListButton" parent="MapAreaSearchButton">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="strokeColor">@color/border_default</item>
+        <item name="icon">@null</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="iconTint">@color/text_primary</item>
+    </style>
+    <style name="MapAreaSearchButton" parent="Widget.Masil.Button.Ghost">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/accent_dokkaebi</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:elevation">6dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/bg_surface</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="strokeColor">@color/accent_dokkaebi</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="icon">@drawable/ic_map_refresh</item>
+        <item name="iconTint">@color/accent_dokkaebi</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+    </style>
     <style name="MapChip" parent="">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">30dp</item>

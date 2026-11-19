@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-20",
+  "environment": "Pixel_2 / Android API 35 / debug APK",
+  "unitTests": {
+    "tests": 229,
+    "failures": 0,
+    "errors": 0
+  },
+  "checks": [
+    "testDebugUnitTest",
+    "assembleDebug",
+    "lintDebug"
+  ],
+  "deviceChecks": {
+    "noPermission": {
+      "noAutomaticPermissionDialog": true,
+      "directSelection": true,
+      "distance": "위치 확인 후 거리 표시"
+    },
+    "gpsOff": {
+      "noAutomaticErrorDialog": true,
+      "manualErrorDialog": true,
+      "directSelection": true
+    },
+    "authorizedEntry": {
+      "distanceWithoutLocationButton": "195m",
+      "directSelection": true
+    }
+  },
+  "restoredDeviceSettings": true,
+  "limitations": [
+    "실제 GPS 음영 환경에서 15초 수신 시간 초과는 별도 재현하지 않음",
+    "실제 Android 휴대폰 검증 미수행"
+  ]
+}

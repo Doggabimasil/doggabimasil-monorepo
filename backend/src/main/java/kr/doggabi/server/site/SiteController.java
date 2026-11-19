@@ -14,11 +14,12 @@ import java.util.List;
 public class SiteController {
     private final JdbcTemplate jdbc;
 
-    public SiteController(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final PublicVisitingCatalog visiting;
+    public SiteController(JdbcTemplate jdbc, PublicVisitingCatalog visiting) { this.jdbc = jdbc; this.visiting = visiting; }
 
     public record Story(String storyId, String title) { }
     public record Site(String siteId, String name, double lat, double lng, String categoryCode,
-                       String persona, String coordinateStatus, Story story) { }
+                       String persona, String coordinateStatus, Story story, tools.jackson.databind.JsonNode visitingInfo) { }
     public record Snapshot(int schemaVersion, String contentVersion, List<Site> items) { }
 
     @GetMapping("/api/v1/sites")
@@ -36,7 +37,7 @@ public class SiteController {
             return new Site(id, rs.getString("name"), rs.getDouble("lat"), rs.getDouble("lng"),
                     id.equals("SIMWOOJANG") ? "HISTORIC_SPACE" : "ROYAL_TOMB",
                     rs.getString("persona"), rs.getString("coordinate_status"),
-                    storyId == null ? null : new Story(storyId, rs.getString("title")));
+                    storyId == null ? null : new Story(storyId, rs.getString("title")), visiting.forSite(id));
         });
         return new Snapshot(1, version(items), items);
     }
@@ -48,7 +49,8 @@ public class SiteController {
             for (Site s : items) {
                 for (String field : new String[]{s.siteId(), s.name(), Double.toString(s.lat()),
                         Double.toString(s.lng()), s.categoryCode(), s.persona(), s.coordinateStatus(),
-                        s.story() == null ? "" : s.story().storyId(), s.story() == null ? "" : s.story().title()}) {
+                        s.story() == null ? "" : s.story().storyId(), s.story() == null ? "" : s.story().title(),
+                        s.visitingInfo().toString()}) {
                     byte[] bytes = field.getBytes(StandardCharsets.UTF_8);
                     digest.update(Integer.toString(bytes.length).getBytes(StandardCharsets.UTF_8));
                     digest.update((byte) ':');

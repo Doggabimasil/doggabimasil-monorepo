@@ -40,3 +40,8 @@ tasks.named('bootRun') {
 	workingDir = projectDir
 	systemProperty 'spring.profiles.active', 'local'
 }
+
+// Shared reviewed visitor data; packaged into the jar, never read from a workstation path at runtime.
+tasks.named('processResources') {
+    from(rootProject.file('../docs/content/site-visiting-info-v1.json')) { into 'public-content' }
+}

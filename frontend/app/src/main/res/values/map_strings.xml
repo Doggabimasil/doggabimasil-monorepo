@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="map_search_back">검색을 닫고 지도로 돌아가기</string>
+    <string name="map_filter">검색 필터</string>
+    <string name="map_filter_type">종류</string>
+    <string name="map_filter_region">지역</string>
+    <string name="map_filter_seongbuk">성북구</string>
+    <string name="map_filter_region_hint">현재는 서울 성북구의 유적지를 제공해요.</string>
+    <string name="map_filter_nearby">내 주변 1km만 보기</string>
+    <string name="map_filter_nearby_hint">적용할 때 확인한 내 위치를 기준으로 찾아요. 위치를 확인할 수 없으면 기존 필터를 유지해요.</string>
+    <string name="map_filter_reset">초기화</string>
+    <string name="map_filter_apply">적용하기</string>
+    <string name="map_filter_active">검색 필터, 적용 중</string>
+    <string name="map_filter_nearby_active">내 주변 1km · 적용 당시 위치 기준</string>
+    <string name="map_filter_nearby_empty">내 주변 1km에 조건에 맞는 유적지가 없어요. 필터에서 종류를 바꾸거나 내 주변을 꺼 주세요.</string>
     <string name="map_search_hint">정릉·의릉·심우장 검색</string>
     <string name="map_all">전체</string>
     <string name="map_tombs">왕릉</string>
@@ -12,6 +25,10 @@
     <string name="map_zoom_out">지도 축소</string>
     <string name="map_my_location">내 위치</string>
     <string name="map_north">북쪽으로 정렬</string>
+    <string name="map_search_area">이 지역 재검색</string>
+    <string name="map_search_area_empty">이 지역에 조건에 맞는 장소가 없어요. 지도를 이동하거나 축소한 뒤 다시 검색해 주세요.</string>
+    <string name="map_area_list_empty">이 지역에 유적지가 없어요.\n지도로 돌아가 검색 지역을 바꿔 보세요.</string>
+    <string name="map_search_area_count">이 지역에서 장소 %1$d곳을 찾았어요.</string>
     <string name="map_setup_title">지도를 준비하고 있어요</string>
     <string name="map_setup_body">잠시만 기다려 주세요.</string>
     <string name="map_loading_title">지도를 불러오고 있어요</string>
