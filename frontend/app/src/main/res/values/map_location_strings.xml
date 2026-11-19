@@ -12,9 +12,6 @@
     <string name="site_distance_straight">\u0020· 직선거리</string>
     <string name="site_distance_provisional">\u0020· 직선거리, 장소 위치 확인 중</string>
     <string name="site_directions_app_unavailable">네이버 지도 앱을 열지 못했어요</string>
-    <string name="site_destination_unverified">입구 위치 확인이 필요해요</string>
-    <string name="site_destination_check">%1$s\n%2$s\n\n현재 지도 좌표는 입구 위치 검수 전이에요. 주소로 검색한 뒤 목적지를 확인해 주세요.</string>
-    <string name="site_search_address">주소로 찾기</string>
     <string name="site_destination_fallback">네이버 지도 앱을 열지 못했어요.\n\n목적지: %1$s\n%2$s\n\n웹 지도에서 주소를 검색할 수 있어요.</string>
     <string name="site_search_web">웹에서 찾기</string>
     <string name="site_web_unavailable">웹 지도를 열지 못했어요</string>

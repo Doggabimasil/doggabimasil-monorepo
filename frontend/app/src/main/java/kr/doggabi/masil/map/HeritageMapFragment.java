@@ -102,6 +102,7 @@ public class HeritageMapFragment extends Fragment {
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
     private kr.doggabi.masil.location.MapLocationController mapLocation;
     private android.location.Location locationFix;
+    private long automaticLocationFocusTicket;
     private Integer pendingNearbyCategory;
     private Boolean lastNearbyEmpty, lastAreaEmpty;
     private Snackbar nearbyNotice;
@@ -110,7 +111,7 @@ public class HeritageMapFragment extends Fragment {
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         bookmarks = new kr.doggabi.masil.bookmark.BookmarkButtons(this);
-        mapLocation = new kr.doggabi.masil.location.MapLocationController(this, fix -> {
+        mapLocation = new kr.doggabi.masil.location.MapLocationController(this, (fix, automatic) -> {
             locationFix = fix;
             if (binding == null) return;
             if (map != null) {
@@ -118,10 +119,16 @@ public class HeritageMapFragment extends Fragment {
                 if (fix != null) {
                     LatLng position = new LatLng(fix.getLatitude(), fix.getLongitude());
                     map.getLocationOverlay().setPosition(position);
-                    model.mapFocus.cancel();
-                    model.selection.cameraFitted = true;
-                    model.selection.searchMovement.onUserMove();
-                    map.moveCamera(CameraUpdate.scrollTo(position));
+                    if (!automatic || (model.mapFocus.ticket() == automaticLocationFocusTicket
+                            && model.mapFocus.pendingSiteId() == null && model.selection.candidateSiteId == null
+                            && detailSiteId == null && !model.selection.listMode && !model.selection.searchMode
+                            && overlayAllowsPreview && filterDialog == null && !isHidden())) {
+                        model.mapFocus.cancel();
+                        model.selection.cameraFitted = true;
+                        if (automatic) model.selection.searchMovement.reset();
+                        else model.selection.searchMovement.onUserMove();
+                        map.moveCamera(CameraUpdate.scrollTo(position));
+                    }
                 }
             }
             if (fix != null && pendingNearbyCategory != null) {
@@ -142,6 +149,20 @@ public class HeritageMapFragment extends Fragment {
         super.onStart();
         bookmarks.start();
         if (model != null) model.refreshIfDue();
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        startEntryLocation();
+    }
+
+    private void startEntryLocation() {
+        if (binding == null || map == null || model == null || isHidden()
+                || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                || model.entryLocationAttempted) return;
+        model.entryLocationAttempted = true;
+        automaticLocationFocusTicket = model.mapFocus.ticket();
+        mapLocation.requestAutomatically();
     }
 
     @Nullable @Override
@@ -230,7 +251,7 @@ public class HeritageMapFragment extends Fragment {
         binding.searchBack.setOnClickListener(v -> closeSearch());
         binding.mapFilter.setOnClickListener(v -> showMapFilters());
         binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
-        binding.toggleList.setOnClickListener(v -> { model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
+        binding.toggleList.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
         binding.searchThisArea.setOnClickListener(v -> searchThisArea());
         previewBack = new OnBackPressedCallback(false) {
             @Override public void handleOnBackPressed() {
@@ -355,6 +376,7 @@ public class HeritageMapFragment extends Fragment {
             });
             renderData();
             controlsEnabled(true);
+            startEntryLocation();
             loadListener = () -> {
                 if (current(request) && !authFailed) {
                     handler.removeCallbacksAndMessages(null);
@@ -501,7 +523,7 @@ public class HeritageMapFragment extends Fragment {
             message = R.string.map_search_area_empty;
         }
         if (nearbyNotice != null) nearbyNotice.dismiss();
-        nearbyNotice = Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT);
+        nearbyNotice = mapNotice(binding.getRoot(), message);
         nearbyNotice.setAnimationMode(Snackbar.ANIMATION_MODE_FADE);
         nearbyNotice.setAnchorView(binding.bottomNav);
         nearbyNotice.show();
@@ -802,7 +824,7 @@ public class HeritageMapFragment extends Fragment {
             params.topMargin = 0;
             content.description.setLayoutParams(params);
         }
-        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(point.name)
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(point.name)
                 .setView(content.getRoot())
                 .setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
@@ -820,11 +842,12 @@ public class HeritageMapFragment extends Fragment {
         TextView credit = new TextView(requireContext());
         credit.setPadding(dp(24), dp(12), dp(24), dp(12));
         credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));
+        credit.setTextAppearance(R.style.MapDialogBody);
         credit.setMovementMethod(LinkMovementMethod.getInstance());
         androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(requireContext());
         scroll.addView(credit);
         if (heritageDialog != null) heritageDialog.dismiss();
-        heritageDialog = new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.map_heritage_sources)
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.map_heritage_sources)
                 .setView(scroll).setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
     }
@@ -1089,7 +1112,7 @@ public class HeritageMapFragment extends Fragment {
         sheet.visitingOfficial.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(fee ? info.feeSourceUrl : info.hoursSourceUrl))); }
             catch (android.content.ActivityNotFoundException | SecurityException error) {
-                Snackbar.make(sheet.getRoot(), R.string.site_visiting_link_failed, Snackbar.LENGTH_SHORT).show();
+                mapNotice(sheet.getRoot(), R.string.site_visiting_link_failed).show();
             }
         });
         dialog.show();
@@ -1244,12 +1267,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void openDirections(Site site) {
-        if (site.provisional()) {
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_destination_unverified)
-                    .setMessage(getString(R.string.site_destination_check, site.name, SiteArtwork.address(site.siteId)))
-                    .setNegativeButton(R.string.map_close, null)
-                    .setPositiveButton(R.string.site_search_address, (d, w) -> launchDirections(site)).show();
-        } else launchDirections(site);
+        launchDirections(site);
     }
 
     private void launchDirections(Site site) {
@@ -1262,14 +1280,14 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void showDirectionsFallback(Site site) {
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_directions_app_unavailable)
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_directions_app_unavailable)
                 .setMessage(getString(R.string.site_destination_fallback, site.name, SiteArtwork.address(site.siteId)))
                 .setNegativeButton(R.string.map_close, null)
                 .setPositiveButton(R.string.site_search_web, (d, w) -> {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
                             SiteDirections.webUri(SiteArtwork.address(site.siteId))))); }
                     catch (android.content.ActivityNotFoundException | SecurityException ignored) {
-                        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_web_unavailable)
+                        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_web_unavailable)
                                 .setMessage(site.name + "\n" + SiteArtwork.address(site.siteId))
                                 .setPositiveButton(R.string.map_close, null).show();
                     }
@@ -1293,8 +1311,9 @@ public class HeritageMapFragment extends Fragment {
     private void showPhotoCredit(Site site) {
         TextView credit = new TextView(requireContext()); credit.setPadding(dp(24), dp(12), dp(24), dp(12));
         credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
+        credit.setTextAppearance(R.style.MapDialogBody);
         credit.setMovementMethod(LinkMovementMethod.getInstance());
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.site_photo_credit).setView(credit)
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_photo_credit).setView(credit)
                 .setPositiveButton(R.string.map_close, null).show();
     }
 
@@ -1346,9 +1365,15 @@ public class HeritageMapFragment extends Fragment {
         binding.retryMap.setVisibility(retry ? View.VISIBLE : View.GONE);
     }
 
+    private Snackbar mapNotice(View anchor, int message) {
+        return Snackbar.make(anchor, message, Snackbar.LENGTH_SHORT)
+                .setBackgroundTint(requireContext().getColor(R.color.bg_surface))
+                .setTextColor(requireContext().getColor(R.color.text_primary))
+                .setActionTextColor(requireContext().getColor(R.color.accent_dokkaebi));
+    }
+
     private void notice(int message) {
-        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT)
-                .setAnchorView(binding.bottomNav).show();
+        mapNotice(binding.getRoot(), message).setAnchorView(binding.bottomNav).show();
     }
 
     private void releaseListeners() {
@@ -1389,6 +1414,7 @@ public class HeritageMapFragment extends Fragment {
     @Override public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (binding != null) renderData();
+        if (!hidden) startEntryLocation();
     }
 
     public void clearTransientMapState() {

@@ -1,4 +1,42 @@
 <resources>
+    <style name="ThemeOverlay.Masil.MapDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/accent_dokkaebi</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_soft</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="alertDialogStyle">@style/MapDialog</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MapDialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MapDialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/MapDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/MapDialogSecondaryButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/MapDialogSecondaryButton</item>
+    </style>
+    <style name="MapDialog" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/bg_surface</item>
+    </style>
+    <style name="MapDialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="MapDialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_soft</item>
+        <item name="android:textColorLink">@color/accent_dokkaebi</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+    <style name="MapDialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/accent_dokkaebi</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="MapDialogSecondaryButton" parent="MapDialogButton">
+        <item name="android:textColor">@color/text_soft</item>
+    </style>
     <style name="DetailInfoPill" parent="Yeon.InfoPill">
         <item name="android:minHeight">36dp</item>
         <item name="android:gravity">center_vertical</item>
