@@ -216,7 +216,8 @@ public class HeritageMapFragment extends Fragment {
             previewSuppressed = savedInstanceState.getBoolean("previewSuppressed");
             detailSiteId = savedInstanceState.getString("detailSiteId");
             String pendingFocus = savedInstanceState.getString("pendingMapFocus");
-            if (pendingFocus != null) model.mapFocus.request(pendingFocus);
+            if (savedInstanceState.getBoolean("pendingMapPreview")) model.mapFocus.requestPreview(pendingFocus);
+            else if (pendingFocus != null) model.mapFocus.request(pendingFocus);
             model.selection.category = savedInstanceState.getInt(STATE_CATEGORY, 0);
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
@@ -628,7 +629,8 @@ public class HeritageMapFragment extends Fragment {
     private void renderData() {
         if (binding == null || model == null) return;
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
-        model.selection.select(all, model.mapFocus.pendingSiteId());
+        Site pendingPreview = model.mapFocus.takePreviewSite(all);
+        if (pendingPreview != null) model.selection.candidateSiteId = pendingPreview.siteId;
         if (data != null && data.response != null) model.selection.reconcile(all);
         // Base markers stay discoverable when returning from a search in another region.
         mapSites = model.selection.nearby.filter(model.selection.filter(all), heritagePoints);
@@ -783,7 +785,7 @@ public class HeritageMapFragment extends Fragment {
         model.selection.category = 0;
         binding.searchInput.setText("");
         model.selection.cameraFitted = true;
-        model.mapFocus.request(siteId);
+        model.mapFocus.requestPreview(siteId);
         if (getActivity() instanceof NarrationActivity) ((NarrationActivity) getActivity()).onMapCandidateSelected();
         hideKeyboard();
         renderData();
@@ -1507,6 +1509,7 @@ public class HeritageMapFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putString("pendingMapFocus", model.mapFocus.pendingSiteId());
+        outState.putBoolean("pendingMapPreview", model.mapFocus.hasPendingPreview());
         outState.putString("selectedStorySiteId", selectedStorySiteId);
         outState.putString("selectedStoryId", selectedStoryId);
         outState.putBoolean("previewSuppressed", previewSuppressed);
