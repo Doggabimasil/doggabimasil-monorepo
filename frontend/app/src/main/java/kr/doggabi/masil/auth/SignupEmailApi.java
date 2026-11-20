@@ -7,7 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -72,10 +71,8 @@ final class SignupEmailApi {
                         MAIN.post(() -> callback.complete(status, null));
                         return;
                     }
-                    try (InputStream input = connection.getInputStream()) {
-                        JSONObject result = new JSONObject(new String(input.readAllBytes(), StandardCharsets.UTF_8));
-                        MAIN.post(() -> callback.complete(status, result));
-                    }
+                    JSONObject result = new JSONObject(MemberApi.readAll(connection.getInputStream()));
+                    MAIN.post(() -> callback.complete(status, result));
                 } finally {
                     connection.disconnect();
                 }

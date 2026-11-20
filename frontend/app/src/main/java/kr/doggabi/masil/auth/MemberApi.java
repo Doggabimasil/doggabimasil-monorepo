@@ -262,7 +262,8 @@ public final class MemberApi {
 		}
 	}
 
-	private static String readAll(InputStream in) throws IOException {
+	/** minSdk 29: InputStream.readAllBytes()는 API 33부터라 직접 읽는다. */
+	static String readAll(InputStream in) throws IOException {
 		try (InputStream input = in) {
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 			byte[] buffer = new byte[4096];
