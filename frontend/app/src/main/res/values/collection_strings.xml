@@ -14,11 +14,11 @@
     <string name="collection_card_chip">%1$s의 이야기</string>
     <string name="collection_card_meta">%1$s · %2$s</string>
     <string name="collection_card_meta_summary">%1$s · %2$s · 대화 요약 있음</string>
-    <string name="collection_empty_title">%1$s 이야기가 남았어</string>
-    <string name="collection_empty_body">가서 해설을 들으면 불이 켜져</string>
+    <string name="collection_empty_title">%1$s 이야기가 남았어요</string>
+    <string name="collection_empty_body">가서 들으면 불이 켜져요</string>
     <string name="collection_empty_action">지도에서 찾기</string>
     <string name="collection_empty_ready_title">%1$s 이야기를 다 들었어요</string>
-    <string name="collection_empty_ready_body">눌러서 도감에 담아 봐</string>
+    <string name="collection_empty_ready_body">눌러서 도감에 담아 보세요</string>
     <string name="collection_empty_ready_action">도감에 담기</string>
     <string name="collection_none_yet" formatted="false">아직 모은 이야기가 없어요. 정릉의 기본 해설과 골라 듣기를 합쳐 전체의 80% 이상 듣고 도감에 담으면 첫 도깨비불이 켜져요.</string>
 
@@ -125,5 +125,5 @@
     <string name="collection_leave_lookup_failed">수집한 이야기인지 확인하지 못했어요. 다시 확인하거나 저장하지 않고 나갈 수 있어요.</string>
     <string name="collection_leave_collected_body">이미 도감에 담은 「%1$s」 이야기예요. 다시 듣지 않아도 지금 나눈 대화의 요약을 남길 수 있어요.</string>
     <string name="collection_offer_collected_body">「%1$s」 이야기는 이미 도감에 있어요. 현재 대화의 요약을 선택해 추가하거나 바꿀 수 있어요.</string>
-    <string name="collection_bundle_progress">도감 청취 %1$d%% · 기본 해설 1편 + 이야기 %2$d편</string>
+    <string name="collection_bundle_progress">이번 도감 청취 %1$d%% · 기본 해설 1편 + 이야기 %2$d편</string>
 </resources>

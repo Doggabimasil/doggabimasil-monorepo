@@ -179,6 +179,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         player = model.player;
         bindViews();
+        kr.doggabi.masil.ui.PhotoAppBar.bind(findViewById(R.id.expanded_content),
+                findViewById(R.id.expanded_photo), findViewById(R.id.expanded_app_bar_surface));
         bindStory();
         voiceQuestion = new VoiceQuestionUi(this, new VoiceQuestionUi.Host() {
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
@@ -193,8 +195,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
-        findViewById(R.id.back_15_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
-        findViewById(R.id.forward_15_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
+        findViewById(R.id.back_5_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
+        findViewById(R.id.forward_5_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
         expandedProgress.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser) expandedPosition.setText(formatTime(progress)); // 끄는 동안 이동할 시각을 미리 보여 준다
@@ -441,7 +443,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             credit.setPadding(padding, padding, padding, padding);
             credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
             credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit)
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit_dialog)
                     .setView(credit).setPositiveButton(R.string.map_close, null).show();
         });
     }
@@ -1165,6 +1167,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 다른 장소 이야기로 바뀌면 인물·사진·인사말·추천 질문을 새로 그리고 이전 장소의 대화 화면을 비운다. */
     @Override public void onStoryChanged() {
+        ((NestedScrollView) findViewById(R.id.expanded_content)).scrollTo(0, 0);
         story = model.story;
         bindStory();
         voiceQuestion.setSuggestions(model.getSuggestions().items);
