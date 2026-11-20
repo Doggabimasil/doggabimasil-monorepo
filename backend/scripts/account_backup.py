@@ -26,6 +26,9 @@ def snapshot(source, target, ledger=None):
         has_legacy_visits = out.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='visits'"
         ).fetchone() is not None
+        has_signup_challenges = out.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='signup_email_challenges'"
+        ).fetchone() is not None
         with out:
             for job in deletions:
                 if job[4] is None:
@@ -33,6 +36,8 @@ def snapshot(source, target, ledger=None):
                 uid = job[0]
                 if has_legacy_visits:
                     out.execute("DELETE FROM visits WHERE uid=?", (uid,))
+                if has_signup_challenges:
+                    out.execute("DELETE FROM signup_email_challenges WHERE claimed_uid=?", (uid,))
                 for table in PERSONAL_TABLES:
                     out.execute(f"DELETE FROM {table} WHERE uid=?", (uid,))
             # Request ledger is operational state; backups must not prolong its UID retention.
