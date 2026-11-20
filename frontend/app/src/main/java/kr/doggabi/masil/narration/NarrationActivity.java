@@ -49,6 +49,7 @@ import kr.doggabi.masil.chat.ConversationLog;
 import kr.doggabi.masil.chat.AnswerStatus;
 import kr.doggabi.masil.chat.QuestionController;
 import kr.doggabi.masil.chat.QuestionResult;
+import kr.doggabi.masil.collection.CollectionSaver;
 import kr.doggabi.masil.site.PresenceGate;
 import kr.doggabi.masil.site.StoryContent;
 
@@ -66,6 +67,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private kr.doggabi.masil.location.LocationPermissionController locationPermission;
     private volatile int playbackLocationTicket;
+    private boolean placeStartPending;
     private NarrationViewModel model;
     private StoryContent story;
     private NarrationPlayer player;
@@ -558,7 +560,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     protected void onDestroy() {
-        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
+        CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
         if (sourceDetails != null) sourceDetails.dismiss();
@@ -587,7 +589,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** Only the explicit start action on the place detail screen requests playback. */
     public void startNarration(StoryContent content) {
         if (content == null) return;
-        withPlaybackLocation(content.siteId, () -> {
+        startAtPlace(content.siteId, () -> {
             // 다른 장소의 해설을 시작하면 그 장소 이야기로 바꾼 뒤(이전 해설·배경음·대화 정리) 재생한다.
             model.selectStory(content);
             // 주제별 해설을 듣던 중이면 기본 해설로 바꿔 재생한다.
@@ -612,7 +614,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public boolean startTopic(String narrationId) {
         NarrationTopic topic = model.catalog.find(narrationId);
         if (topic == null || !topic.hasAudio()) return false;
-        withPlaybackLocation(topic.siteId, () -> {
+        startAtPlace(topic.siteId, () -> {
             PresenceGate.Verdict verdict = model.playTopic(narrationId);
             if (verdict != PresenceGate.Verdict.ON_SITE) {
                 Toast.makeText(this, R.string.narration_presence_unverified, Toast.LENGTH_LONG).show();
@@ -639,33 +641,40 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     /** Opening a different full screen pauses audio and never resumes it automatically. */
-    public void cancelLocationStart() { playbackLocationTicket++; if (locationPermission != null) locationPermission.cancel(); }
-
-    public boolean hasSessionForOtherPlace(String siteId) {
-        return !story.siteId.equals(siteId) && (model.hasSessionData()
-                || !questionInput.getText().toString().trim().isEmpty());
+    public void cancelLocationStart() {
+        playbackLocationTicket++;
+        if (locationPermission != null) locationPermission.cancel();
+        if (placeStartPending) CollectionSaver.cancelPendingLeave(this);
     }
 
-    public void pauseForPlaceChange() {
+    public boolean hasUnsentQuestion() {
+        return !questionInput.getText().toString().trim().isEmpty();
+    }
+
+    private void startAtPlace(String siteId, Runnable start) {
         cancelLocationStart();
-        model.stopForMap();
-        hideKeyboard();
-        if (model.mode != Mode.HIDDEN) setMode(Mode.MINI);
+        withPlaybackLocation(siteId, () -> {
+            if (story.siteId.equals(siteId) || (!model.hasSessionData() && !hasUnsentQuestion())) {
+                start.run();
+                return;
+            }
+            model.stopForMap();
+            placeStartPending = true;
+            CollectionSaver.confirmLeave(this, story.storyId, story.siteId, story.siteName,
+                    story.persona, story.title, () -> {
+                        placeStartPending = false;
+                        Runnable switchSession = () -> {
+                            finishNarrationSession();
+                            start.run();
+                        };
+                        if (model.presenceGate.check(siteId) == PresenceGate.Verdict.ON_SITE) switchSession.run();
+                        else withPlaybackLocation(siteId, switchSession);
+                    }, () -> {
+                        placeStartPending = false;
+                        returnToCurrentNarration();
+                    }, () -> placeStartPending = false);
+        });
     }
-
-    /** 80% 이상이면 저장/버리기/취소를 묻고, 80% 미만이면 창 없이 버리고 바꾼다(CollectionSaver.confirmPlaceSwitch). 자동 재생 없음. */
-    public void confirmPlaceChange(Runnable confirmed, Runnable cancelled) {
-        kr.doggabi.masil.collection.CollectionSaver.confirmPlaceSwitch(this, story.storyId, story.siteId,
-                story.siteName, story.persona, story.title, confirmed,
-                () -> { cancelled.run(); returnToCurrentNarration(); }, cancelled);
-    }
-
-    public void cancelPendingPlaceChange() {
-        kr.doggabi.masil.collection.CollectionSaver.cancelPendingLeave(this);
-    }
-
-    /** Called only after save succeeded or the user explicitly chose to discard. */
-    public void discardForPlaceChange() { finishNarrationSession(); }
 
     private void finishNarrationSession() {
         cancelLocationStart();
