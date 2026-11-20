@@ -1,0 +1,60 @@
+{
+  "version": "uireung-naver-points-v1",
+  "license": "SOURCE_REFERENCE",
+  "attribution": "NAVER Place location references",
+  "copyrightUrl": "https://map.naver.com/",
+  "note": "Public place references checked individually on Naver Maps. Kept separate from the OSM/ODbL-derived dataset. No map tiles, photographs or reviews are bundled.",
+  "points": [
+    {
+      "pointId": "UIREUNG-TICKET-OFFICE",
+      "siteId": "UIREUNG",
+      "name": "매표소",
+      "kind": "TICKET_OFFICE",
+      "lat": 37.604439,
+      "lng": 127.0586822,
+      "description": "의릉 매표소다. 주소는 서울 성북구 화랑로32길 146-35이며 관람권과 입장 안내는 현장에서 확인한다.",
+      "address": "서울 성북구 화랑로32길 146-35",
+      "referencePlaceName": "의릉경종왕릉의릉매표소",
+      "coordinateStatus": "MAPPED_NOT_FIELD_VERIFIED",
+      "coordinateMethod": "NAVER_PLACE_ROUTE_DESTINATION",
+      "coordinateSourceUrl": "https://pcmap.place.naver.com/place/18923877/home",
+      "descriptionSourceUrl": "https://pcmap.place.naver.com/place/18923877/home",
+      "checkedAt": "2026-11-21",
+      "referenceRouteUrl": "https://map.naver.com/p/directions/-/3zl32m,2ANDGC,의릉경종왕릉의릉매표소,18923877,PLACE_POI/-/walk"
+    },
+    {
+      "pointId": "UIREUNG-KING-TOMB",
+      "siteId": "UIREUNG",
+      "name": "경종왕릉",
+      "kind": "LANDMARK",
+      "lat": 37.6033804,
+      "lng": 127.0567108,
+      "description": "의릉의 경종왕릉이다. 선의왕후릉과 별도 지점으로 표시하며 능침 관람은 현장 동선과 통제 안내를 따른다.",
+      "address": "서울 성북구 화랑로32길 146-35",
+      "referencePlaceName": "의릉경종왕릉",
+      "coordinateStatus": "MAPPED_NOT_FIELD_VERIFIED",
+      "coordinateMethod": "NAVER_PLACE_ROUTE_DESTINATION",
+      "coordinateSourceUrl": "https://pcmap.place.naver.com/place/38080159/home",
+      "descriptionSourceUrl": "https://pcmap.place.naver.com/place/38080159/home",
+      "checkedAt": "2026-11-21",
+      "referenceRouteUrl": "https://map.naver.com/p/directions/-/3zkXUo,2ANAVS,의릉경종왕릉,38080159,PLACE_POI/-/walk"
+    },
+    {
+      "pointId": "UIREUNG-QUEEN-TOMB",
+      "siteId": "UIREUNG",
+      "name": "선의왕후릉",
+      "kind": "LANDMARK",
+      "lat": 37.6035424,
+      "lng": 127.0571463,
+      "description": "의릉의 선의왕후릉이다. 경종왕릉과 별도 지점으로 표시하며 능침 관람은 현장 동선과 통제 안내를 따른다.",
+      "address": "서울 성북구 화랑로32길 146-35",
+      "referencePlaceName": "의릉경종왕비선의왕후릉",
+      "coordinateStatus": "MAPPED_NOT_FIELD_VERIFIED",
+      "coordinateMethod": "NAVER_PLACE_ROUTE_DESTINATION",
+      "coordinateSourceUrl": "https://pcmap.place.naver.com/place/18924131/home",
+      "descriptionSourceUrl": "https://pcmap.place.naver.com/place/18924131/home",
+      "checkedAt": "2026-11-21",
+      "referenceRouteUrl": "https://map.naver.com/p/directions/-/3zkZ2D,2ANBm0,의릉경종왕비선의왕후릉,18924131,PLACE_POI/-/walk"
+    }
+  ]
+}
