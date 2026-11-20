@@ -1,5 +1,7 @@
 # 질문의 실제 기기 위치 연결 수정
 
+> **2026-11-18 이후 변경(#172·#173):** 서버는 위치를 받지 않는다. 현장 판정은 앱이 이 `presence.json`으로 기기 안에서만 하며, `AI_PRESENCE_CONFIG`는 더 이상 쓰지 않는다. 아래 서버 설정 내용은 변경 전 기록이다.
+
 2026-11-16. 코드 수정·빌드·에뮬레이터 위치 수집 확인 완료. 이후 로컬 서버를 승인된 presence.json으로 재시작하고 앱 설정을 device 모드로 다시 연결했다. PR용 브랜치: `fix/front/device-location-presence-yelim` → `front-develop`.
 
 ## 변경
