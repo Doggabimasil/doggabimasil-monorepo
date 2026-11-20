@@ -1,0 +1,7 @@
+Solar Icons by 480 Design
+Rewind 5 Seconds Back (Linear) and Rewind 5 Seconds Forward (Linear)
+Source: https://github.com/480-Design/Solar-Icon-Set
+Icon paths: https://github.com/iconify/icon-sets/blob/master/json/solar.json
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Adaptation: Converted to Android VectorDrawables and set the display size and color.
