@@ -11,6 +11,7 @@ public final class MapSelection {
     public int category;
     public boolean listMode, searchMode, cameraFitted;
     SiteListSort listSort = SiteListSort.ACCURACY;
+    SiteListSort.Center listCenter = SiteListSort.Center.MAP;
     public final MapAreaSearch areaSearch = new MapAreaSearch();
     public final MapSearchMovement searchMovement = new MapSearchMovement();
     public final MapNearbyFilter nearby = new MapNearbyFilter();

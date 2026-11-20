@@ -14,9 +14,7 @@ import kr.doggabi.masil.site.Site;
 
 enum SiteListSort {
     ACCURACY(R.string.site_sort_accuracy),
-    DISTANCE(R.string.site_sort_distance),
-    MAP_CENTER(R.string.site_sort_map_center),
-    USER_LOCATION(R.string.site_sort_user_location);
+    DISTANCE(R.string.site_sort_distance);
 
     @StringRes final int label;
 
@@ -24,18 +22,24 @@ enum SiteListSort {
         this.label = label;
     }
 
-    @Nullable Origin origin(Origin mapCenter, @Nullable Origin userLocation) {
-        return switch (this) {
-            case ACCURACY -> null;
-            case DISTANCE -> userLocation == null ? mapCenter : userLocation;
-            case MAP_CENTER -> mapCenter;
-            case USER_LOCATION -> userLocation;
-        };
+    enum Center {
+        MAP(R.string.site_sort_map_center),
+        USER(R.string.site_sort_user_location);
+
+        @StringRes final int label;
+
+        Center(@StringRes int label) {
+            this.label = label;
+        }
+
+        @Nullable Origin origin(Origin mapCenter, @Nullable Origin userLocation) {
+            return this == MAP ? mapCenter : userLocation;
+        }
     }
 
-    static List<Site> ordered(List<Site> sites, String query, @Nullable Origin origin) {
+    List<Site> ordered(List<Site> sites, String query, @Nullable Origin origin) {
         List<Site> ordered = new ArrayList<>(sites);
-        if (origin != null) {
+        if (this == DISTANCE && origin != null) {
             ordered.sort(Comparator.comparingDouble(origin::distanceTo).thenComparing(site -> site.name));
         } else {
             String needle = normalize(query);

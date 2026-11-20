@@ -28,7 +28,8 @@ public class SiteListSortTest {
         items.getJSONObject(1).put("name", "의릉 입구");
         items.getJSONObject(2).put("name", "의릉");
         List<Site> sites = SiteResponse.parse(data.toString(), true).items;
-        List<Site> result = SiteListSort.ordered(sites, " 의릉 ", null);
+        SiteListSort.Origin center = new SiteListSort.Origin(sites.get(0).lat, sites.get(0).lng);
+        List<Site> result = SiteListSort.ACCURACY.ordered(sites, " 의릉 ", center);
         assertEquals(List.of(sites.get(2), sites.get(1), sites.get(0)), result);
     }
 
@@ -38,10 +39,9 @@ public class SiteListSortTest {
         SiteVisitLocation second = SiteVisitLocation.resolve(sites.get(1));
         SiteListSort.Origin center = new SiteListSort.Origin(first.lat, first.lng);
         SiteListSort.Origin user = new SiteListSort.Origin(second.lat, second.lng);
-        assertEquals(sites.get(0), SiteListSort.ordered(sites, "", SiteListSort.MAP_CENTER.origin(center, user)).get(0));
-        assertEquals(sites.get(1), SiteListSort.ordered(sites, "", SiteListSort.USER_LOCATION.origin(center, user)).get(0));
-        assertEquals(user, SiteListSort.DISTANCE.origin(center, user));
-        assertEquals(center, SiteListSort.DISTANCE.origin(center, null));
-        assertNull(SiteListSort.USER_LOCATION.origin(center, null));
+        assertEquals(sites.get(0), SiteListSort.DISTANCE.ordered(sites, "", SiteListSort.Center.MAP.origin(center, user)).get(0));
+        assertEquals(sites.get(1), SiteListSort.DISTANCE.ordered(sites, "", SiteListSort.Center.USER.origin(center, user)).get(0));
+        assertEquals(center, SiteListSort.Center.MAP.origin(center, null));
+        assertNull(SiteListSort.Center.USER.origin(center, null));
     }
 }
