@@ -183,7 +183,8 @@ public final class CollectionFragment extends Fragment {
                         slot.siteId, slot.siteName, slot.persona, slot.storyTitle), () -> { if (getView() != null) load(); }));
             } else {
                 title.setText(getString(R.string.collection_empty_title, slot.siteName));
-                empty.setOnClickListener(v -> ((NarrationActivity) requireActivity()).selectHomeTab(NarrationActivity.TAB_MAP)); // 지도로 돌아가서 그 장소를 찾는다
+                empty.setOnClickListener(v ->
+                        ((NarrationActivity) requireActivity()).showSiteOnMap(slot.siteId));
             }
             cards.addView(empty);
         }

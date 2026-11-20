@@ -19,7 +19,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.constraintlayout.widget.Guideline;
+import kr.doggabi.masil.HomeActivity;
 import kr.doggabi.masil.map.HeritageMapFragment;
+import kr.doggabi.masil.map.MapFocusRequest;
 import kr.doggabi.masil.ui.SystemInsets;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -284,6 +286,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         getOnBackPressedDispatcher().addCallback(this, returnToMapOnBack);
         restoreMiniPlayer = savedInstanceState != null && savedInstanceState.getBoolean("home.restoreMini");
         showHomeTab(savedInstanceState == null ? TAB_MAP : savedInstanceState.getInt(TAB_STATE, TAB_MAP));
+    }
+
+    public void showSiteOnMap(String siteId) {
+        if (!MapFocusRequest.isKnownSite(siteId)) return;
+        selectHomeTab(TAB_MAP);
+        Bundle request = new Bundle();
+        request.putString(HomeActivity.EXTRA_MAP_SITE_ID, siteId);
+        getSupportFragmentManager().setFragmentResult(HomeActivity.MAP_FOCUS_RESULT, request);
     }
 
     public void selectHomeTab(int index) {

@@ -1,7 +1,6 @@
 package kr.doggabi.masil;
 
 import kr.doggabi.masil.narration.NarrationActivity;
-import kr.doggabi.masil.map.MapFocusRequest;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -46,11 +45,7 @@ public class HomeActivity extends NarrationActivity {
         }
         String siteId = intent.getStringExtra(EXTRA_MAP_SITE_ID);
         intent.removeExtra(EXTRA_MAP_SITE_ID);
-        if (!MapFocusRequest.isKnownSite(siteId)) return;
-        selectHomeTab(TAB_MAP);
-        Bundle request = new Bundle();
-        request.putString(EXTRA_MAP_SITE_ID, siteId);
-        getSupportFragmentManager().setFragmentResult(MAP_FOCUS_RESULT, request);
+        showSiteOnMap(siteId);
     }
 
     @Override protected boolean opensNarrationOnEntry() { return false; }
