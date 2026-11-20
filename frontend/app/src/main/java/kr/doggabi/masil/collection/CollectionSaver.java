@@ -91,8 +91,7 @@ public final class CollectionSaver {
      * 장소 변경 · 대화(해설) 종료 전에 묻는다 (민섭 3번).
      * <ul>
      *   <li>저장할 수 있으면 「저장 / 버리기 / 취소」. 저장은 성공한 뒤에만 {@code leave}를 부른다</li>
-     *   <li>80% 미만이면 「듣기로 돌아가기 / 버리기 / 취소」. 단, 지도에서 다른 장소로 바꿀 때는 위치가 달라
-     *       어차피 이어 들을 수 없으므로 묻지 않고 버린다({@link #confirmPlaceSwitch})</li>
+     *   <li>80% 미만이면 「듣기로 돌아가기 / 버리기 / 취소」</li>
      *   <li>기존 수집이면 서버 확인 뒤 재청취 없이 현재 대화 요약을 저장할 수 있다</li>
      *   <li>들은 기록도 대화도 없으면 저장 호출 없이 {@code leave}</li>
      * </ul>
@@ -102,26 +101,10 @@ public final class CollectionSaver {
         confirmLeave(activity, storyId, siteId, siteName, persona, storyTitle, leave, backToListening, () -> { });
     }
 
-    /** Same flow with explicit cancellation of the staged destination (question screen close etc.). */
+    /** Same flow for map switches, with explicit cancellation of the staged destination. */
     public static void confirmLeave(Activity activity, String storyId, String siteId, String siteName,
                                     String persona, String storyTitle, Runnable leave, Runnable backToListening,
                                     Runnable cancelled) {
-        confirmLeave(activity, storyId, siteId, siteName, persona, storyTitle, leave, backToListening, cancelled, false);
-    }
-
-    /**
-     * 지도에서 다른 장소로 바꿀 때. 80% 이상이면 저장을 권하고, 80% 미만이면 창 없이 들은 기록을 버리고 바꾼다
-     * (다른 장소에서는 현장 위치가 달라 「듣기로 돌아가기」가 의미 없다).
-     */
-    public static void confirmPlaceSwitch(Activity activity, String storyId, String siteId, String siteName,
-                                          String persona, String storyTitle, Runnable leave, Runnable backToListening,
-                                          Runnable cancelled) {
-        confirmLeave(activity, storyId, siteId, siteName, persona, storyTitle, leave, backToListening, cancelled, true);
-    }
-
-    private static void confirmLeave(Activity activity, String storyId, String siteId, String siteName,
-                                     String persona, String storyTitle, Runnable leave, Runnable backToListening,
-                                     Runnable cancelled, boolean placeSwitch) {
         CollectionHooks.install(activity);
         cancelPendingLeave(activity);
         ListeningTracker tracker = ListeningTracker.current(CollectionHooks.memberUid(activity), storyId);
@@ -130,7 +113,7 @@ public final class CollectionSaver {
         if (!hasDraft) { leave.run(); return; }
         StoryRef story = new StoryRef(storyId, siteId, siteName, persona, storyTitle);
         LeaveRequest request = new LeaveRequest(activity, story, tracker == null ? Listen.empty() : Listen.of(tracker),
-                leave, backToListening, cancelled, placeSwitch);
+                leave, backToListening, cancelled);
         pendingLeaves.put(activity, request);
         verifyLeaveEligibility(request);
     }
@@ -182,10 +165,6 @@ public final class CollectionSaver {
                         if (!request.current()) return;
                         offerSave(activity, request.story, request.listen.asCollected(collected), request::complete);
                     });
-        } else if (request.placeSwitch) {
-            // 다른 장소로 바꾸면 이 장소 해설은 어차피 이어 들을 수 없으니 묻지 않고 버린다.
-            request.discard();
-            return;
         } else {
             builder.setTitle(R.string.collection_leave_short_title)
                     .setMessage(activity.getString(R.string.collection_leave_short_body, request.listen.percent))
@@ -198,8 +177,9 @@ public final class CollectionSaver {
     }
 
     private static boolean hasConversation(Activity activity) {
-        return activity instanceof NarrationActivity && new ViewModelProvider((NarrationActivity) activity)
-                .get(NarrationViewModel.class).myQuestion != null;
+        return activity instanceof NarrationActivity narration
+                && (narration.hasUnsentQuestion() || new ViewModelProvider(narration)
+                .get(NarrationViewModel.class).myQuestion != null);
     }
 
     private static final class LeaveRequest {
@@ -210,10 +190,8 @@ public final class CollectionSaver {
         final String uid;
         final String contextId, sessionId;
         @Nullable AlertDialog dialog;
-        final boolean placeSwitch;
         LeaveRequest(Activity activity, StoryRef story, Listen listen, Runnable leave,
-                     Runnable backToListening, Runnable cancelled, boolean placeSwitch) {
-            this.placeSwitch = placeSwitch;
+                     Runnable backToListening, Runnable cancelled) {
             this.activity = new WeakReference<>(activity); this.story = story; this.listen = listen;
             this.leave = leave; this.backToListening = backToListening; this.cancelled = cancelled;
             this.uid = CollectionHooks.memberUid(activity);
