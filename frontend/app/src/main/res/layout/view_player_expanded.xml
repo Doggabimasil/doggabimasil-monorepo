@@ -63,7 +63,7 @@
         <ImageButton android:id="@+id/minimize_button"
             android:layout_width="48dp" android:layout_height="48dp"
             android:layout_gravity="start|center_vertical" android:layout_marginStart="16dp" android:padding="12dp"
-            android:background="@drawable/bg_chip_surface" android:src="@drawable/ic_chevron_down"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_chevron_down"
             android:contentDescription="@string/narration_minimize" />
     </FrameLayout>
     <LinearLayout android:id="@+id/expanded_controls" android:layout_width="0dp" android:layout_height="wrap_content"

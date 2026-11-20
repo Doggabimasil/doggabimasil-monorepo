@@ -442,7 +442,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             credit.setPadding(padding, padding, padding, padding);
             credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
             credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit)
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit_dialog)
                     .setView(credit).setPositiveButton(R.string.map_close, null).show();
         });
     }

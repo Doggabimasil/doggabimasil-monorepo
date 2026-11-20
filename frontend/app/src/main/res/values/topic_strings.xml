@@ -9,6 +9,8 @@
     <string name="topic_state_paused">일시정지</string>
     <string name="topic_state_loading">준비하는 중</string>
     <string name="topic_state_completed">다 들음</string>
+    <string name="topic_state_resume">이어서 듣기</string>
+    <string name="topic_state_selected">선택됨</string>
     <string name="topic_audio_pending">음성 준비 중이에요. 대본과 출처는 준비되어 있고, 음성 파일이 연결되면 들을 수 있어요.</string>
     <string name="topic_pending_badge">음성 준비 중</string>
     <string name="topic_play">%1$s 듣기</string>

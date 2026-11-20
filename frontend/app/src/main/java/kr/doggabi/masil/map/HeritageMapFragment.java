@@ -101,10 +101,12 @@ public class HeritageMapFragment extends Fragment {
     private final List<View> topicCards = new ArrayList<>();
     private String topicSiteId;
     @Nullable private ListeningBundle detailListeningBundle;
+    @Nullable private String detailBasicStoryId;
     private long scheduledMapFocus = -1;
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
     private kr.doggabi.masil.location.MapLocationController mapLocation;
     private android.location.Location locationFix;
+    private boolean locating;
     private long automaticLocationFocusTicket;
     private Integer pendingNearbyCategory;
     private Boolean lastNearbyEmpty, lastAreaEmpty;
@@ -122,10 +124,10 @@ public class HeritageMapFragment extends Fragment {
                 if (fix != null) {
                     LatLng position = new LatLng(fix.getLatitude(), fix.getLongitude());
                     map.getLocationOverlay().setPosition(position);
-                    if (!automatic || (model.mapFocus.ticket() == automaticLocationFocusTicket
+                    if (detailSiteId == null && (!automatic || (model.mapFocus.ticket() == automaticLocationFocusTicket
                             && model.mapFocus.pendingSiteId() == null && model.selection.candidateSiteId == null
                             && detailSiteId == null && !model.selection.listMode && !model.selection.searchMode
-                            && overlayAllowsPreview && filterDialog == null && !isHidden())) {
+                            && overlayAllowsPreview && filterDialog == null && !isHidden()))) {
                         model.mapFocus.cancel();
                         model.selection.cameraFitted = true;
                         if (automatic) model.selection.searchMovement.reset();
@@ -140,10 +142,13 @@ public class HeritageMapFragment extends Fragment {
                 applyMapFilters(category, fix);
             } else renderData();
         }, loading -> {
+            if (locating == loading) return;
+            locating = loading;
             if (binding == null) return;
             binding.myLocation.setEnabled(!loading);
             binding.myLocation.setContentDescription(getString(loading ? R.string.map_location_loading : R.string.map_my_location));
             binding.myLocation.setAlpha(loading ? .5f : 1f);
+            renderData();
         });
         mapLocation.setOnUnavailableListener(() -> pendingNearbyCategory = null);
     }
@@ -765,7 +770,7 @@ public class HeritageMapFragment extends Fragment {
             top += ((ViewGroup.MarginLayoutParams) binding.mapControls.getLayoutParams()).topMargin + dp(44);
         int right = selected && landscape ? dp(320) : dp(horizontalControls ? 16 : landscape ? 120 : 84);
         int overlayBottom = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
-        int bottom = selected && !landscape ? binding.previewScroll.getHeight() + overlayBottom : overlayBottom;
+        int bottom = selected && !landscape ? binding.previewScroll.getHeight() : overlayBottom;
         bottom = Math.min(bottom, Math.max(0, binding.naverMapHost.getHeight() - top - dp(80)));
         top = Math.min(top, Math.max(0, binding.naverMapHost.getHeight() - bottom - dp(80)));
         if (top != paddingTop || right != paddingRight || bottom != paddingBottom) {
@@ -921,9 +926,16 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void updatePanelInsets() {
-        int margin = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
-        if (margin > 0) margin += dp(8); // Separate a candidate card from an existing mini player.
-        for (View panel : new View[]{binding.previewScroll, binding.siteListScroll, binding.dataEmpty}) {
+        int overlap = Math.max(0, narrationOverlayInset - binding.bottomNav.getHeight());
+        // Extend the preview surface behind the player while keeping its actions above it.
+        View preview = binding.preview.getRoot();
+        int previewPadding = dp(12) + (overlayAllowsPreview ? overlap : 0);
+        if (preview.getPaddingBottom() != previewPadding) {
+            preview.setPaddingRelative(preview.getPaddingStart(), preview.getPaddingTop(),
+                    preview.getPaddingEnd(), previewPadding);
+        }
+        int margin = overlap > 0 ? overlap + dp(8) : 0;
+        for (View panel : new View[]{binding.siteListScroll, binding.dataEmpty}) {
             ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) panel.getLayoutParams();
             if (params.bottomMargin != margin) { params.bottomMargin = margin; panel.setLayoutParams(params); }
         }
@@ -993,6 +1005,7 @@ public class HeritageMapFragment extends Fragment {
     private void bindPreview(Site site) {
         binding.preview.distance.setText(distanceLabel(site));
         binding.preview.distance.setOnClickListener(v -> mapLocation.request());
+        binding.preview.distance.setEnabled(!locating);
         binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
         binding.preview.persona.setText(site.persona);
         binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
@@ -1095,14 +1108,15 @@ public class HeritageMapFragment extends Fragment {
     private void bindDetail(Site site) {
         binding.detail.detailDistance.setText(distanceLabel(site));
         binding.detail.detailDistance.setOnClickListener(v -> mapLocation.request());
-        if (locationFix != null) {
+        binding.detail.detailDistance.setEnabled(!locating);
+        if (!locating && locationFix != null) {
             String summary = getString(R.string.site_distance_walk_summary, distanceLabel(site),
                     WalkingEstimate.minutes(distanceMeters(site)));
             binding.detail.detailDistance.setText(summary);
             binding.detail.detailDistance.setContentDescription(getString(R.string.site_distance_walk_accessibility, summary));
-        } else binding.detail.detailDistance.setContentDescription(getString(R.string.site_distance_unconfirmed));
+        } else binding.detail.detailDistance.setContentDescription(distanceLabel(site));
         boolean ready = site.story != null && site.story.hasBundledAudio(site.siteId);
-        boolean selected = ready && site.siteId.equals(selectedStorySiteId) && site.story.storyId.equals(selectedStoryId);
+        detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
         binding.detail.detailName.setText(site.name);
         binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(site));
@@ -1123,8 +1137,6 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailHours.setOnClickListener(v -> showVisitingInfo(site.siteId, false));
         binding.detail.detailFee.setOnClickListener(v -> showVisitingInfo(site.siteId, true));
         binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
-        binding.detail.detailChapterMeta.setText(ready ? (selected ? R.string.location_story_selected : R.string.location_story_tap_to_start) : R.string.map_narration_not_ready);
-        binding.detail.detailChapter.setSelected(selected);
         // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드나 '해설 시작하기'를 누르면 바로 해설 화면으로 간다.
         binding.detail.detailStoryHint.setVisibility(View.GONE);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
@@ -1135,8 +1147,14 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
         binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
         binding.detail.detailChapter.setOnClickListener(v -> {
+            NarrationViewModel.TopicPlayback playback = narration == null ? null : narration.topicPlayback().getValue();
+            if (playback != null && detailBasicStoryId != null && detailBasicStoryId.equals(playback.currentId)
+                    && playback.state == NarrationPlayer.State.PLAYING) {
+                narration.player.pause();
+                return;
+            }
             selectBasicStory(site);
-            bindDetail(site);
+            renderBasicStory(playback);
             openNarration(site.siteId);
         });
         bindTopics(site.siteId, ready);
@@ -1170,7 +1188,7 @@ public class HeritageMapFragment extends Fragment {
             }
             topicSiteId = siteId;
         }
-        if (narration != null) renderTopics(narration.topicPlayback().getValue());
+        renderTopics(narration == null ? null : narration.topicPlayback().getValue());
     }
 
     private void onTopicClicked(NarrationTopic topic) {
@@ -1191,6 +1209,7 @@ public class HeritageMapFragment extends Fragment {
 
     private void renderTopics(@Nullable NarrationViewModel.TopicPlayback playback) {
         if (binding == null) return;
+        renderBasicStory(playback);
         if (detailListeningBundle != null) {
             binding.detail.detailBundleProgress.setText(getString(R.string.collection_bundle_progress,
                     CollectionHooks.percent(requireContext(), detailListeningBundle.storyId),
@@ -1206,23 +1225,19 @@ public class HeritageMapFragment extends Fragment {
             card.setBackgroundResource(selected ? R.drawable.topic_card_selected : R.drawable.site_story_background);
 
             long duration = selected && playback.durationMs > 0 ? playback.durationMs : topic.durationMs;
-            long seconds = Math.round(duration / 1000.0);
-            String length = getString(R.string.topic_duration, seconds / 60, seconds % 60);
-            String status;
-            if (!topic.hasAudio()) status = getString(R.string.topic_pending_badge);
-            else if (selected && playing) status = getString(R.string.topic_state_playing);
-            else if (selected && state == NarrationPlayer.State.PAUSED) status = getString(R.string.topic_state_paused);
-            else if (selected && (state == NarrationPlayer.State.LOADING || state == NarrationPlayer.State.READY)) status = getString(R.string.topic_state_loading);
-            else if (completed || (selected && state == NarrationPlayer.State.COMPLETED)) status = getString(R.string.topic_state_completed);
-            else status = topic.category;
+            String length = trackLength(duration);
+            String status = topic.hasAudio()
+                    ? trackStatus(state, completed, playback != null && playback.started.contains(topic.narrationId))
+                    : getString(R.string.topic_pending_badge);
             TextView meta = card.findViewById(R.id.topicMeta);
-            meta.setText(length + " · " + status);
+            meta.setText(status.isEmpty() ? length + " · " + topic.category
+                    : length + " · " + topic.category + " · " + status);
             meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_muted));
 
             android.widget.ImageView icon = card.findViewById(R.id.topicPlay);
             icon.setImageResource(playing ? R.drawable.ic_pause_small : R.drawable.ic_play_small);
             icon.setAlpha(topic.hasAudio() ? 1f : .35f);
-            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + length + ", " + status + ". "
+            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + meta.getText() + ". "
                     + getString(playing ? R.string.topic_pause : R.string.topic_play, topic.title));
 
             com.google.android.material.progressindicator.LinearProgressIndicator progress = card.findViewById(R.id.topicProgress);
@@ -1234,6 +1249,59 @@ public class HeritageMapFragment extends Fragment {
                 progress.setProgress((int) playback.positionMs);
             }
         }
+    }
+
+    private void renderBasicStory(@Nullable NarrationViewModel.TopicPlayback playback) {
+        if (detailBasicStoryId == null) {
+            binding.detail.detailChapterMeta.setText(R.string.map_narration_not_ready);
+            binding.detail.detailChapterProgress.setVisibility(View.GONE);
+            binding.detail.detailChapter.setBackgroundResource(R.drawable.site_story_background);
+            binding.detail.detailChapterIcon.setImageResource(R.drawable.ic_play_small);
+            return;
+        }
+        boolean current = playback != null && detailBasicStoryId.equals(playback.currentId);
+        NarrationPlayer.State state = current ? playback.state : NarrationPlayer.State.IDLE;
+        boolean active = state == NarrationPlayer.State.PLAYING || state == NarrationPlayer.State.PAUSED
+                || state == NarrationPlayer.State.COMPLETED;
+        boolean selected = active || (detailBasicStoryId.equals(selectedStoryId)
+                && (current || playback == null || !isTopicForBoundSite(playback.currentId)));
+        ListeningBundle.Track track = detailListeningBundle == null ? null : detailListeningBundle.track(detailBasicStoryId);
+        long duration = current && playback.durationMs > 0 ? playback.durationMs : track == null ? 0 : track.durationMs;
+        String status = trackStatus(state, playback != null && playback.completed.contains(detailBasicStoryId),
+                playback != null && playback.started.contains(detailBasicStoryId));
+        if (selected) {
+            String selection = getString(R.string.topic_state_selected);
+            status = status.isEmpty() ? selection : selection + " · " + status;
+        }
+        binding.detail.detailChapterMeta.setText(duration == 0 ? status
+                : status.isEmpty() ? trackLength(duration) : trackLength(duration) + " · " + status);
+        binding.detail.detailChapter.setBackgroundResource(selected ? R.drawable.topic_card_selected : R.drawable.site_story_background);
+        binding.detail.detailChapter.setSelected(selected);
+        binding.detail.detailChapterIcon.setImageResource(state == NarrationPlayer.State.PLAYING
+                ? R.drawable.ic_pause_small : R.drawable.ic_play_small);
+        binding.detail.detailChapterProgress.setVisibility(active && duration > 0 ? View.VISIBLE : View.GONE);
+        if (active && duration > 0) {
+            binding.detail.detailChapterProgress.setMax((int) duration);
+            binding.detail.detailChapterProgress.setProgress((int) playback.positionMs);
+        }
+    }
+
+    private boolean isTopicForBoundSite(String trackId) {
+        NarrationTopic topic = narration.catalog.find(trackId);
+        return topic != null && topic.siteId.equals(topicSiteId);
+    }
+
+    private String trackLength(long durationMs) {
+        long seconds = Math.round(durationMs / 1000.0);
+        return getString(R.string.topic_duration, seconds / 60, seconds % 60);
+    }
+
+    private String trackStatus(NarrationPlayer.State state, boolean completed, boolean started) {
+        if (state == NarrationPlayer.State.PLAYING) return getString(R.string.topic_state_playing);
+        if (completed || state == NarrationPlayer.State.COMPLETED) return getString(R.string.topic_state_completed);
+        if (started) return getString(R.string.topic_state_resume);
+        if (state == NarrationPlayer.State.LOADING) return getString(R.string.topic_state_loading);
+        return "";
     }
 
     private void openDirections(Site site) {
@@ -1272,6 +1340,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private String distanceLabel(Site site) {
+        if (locating) return getString(R.string.map_location_loading);
         if (locationFix == null) return getString(R.string.site_distance_unconfirmed);
         float meters = distanceMeters(site);
         return meters < 1000 ? getString(R.string.site_distance_m, Math.round(meters))
@@ -1283,7 +1352,7 @@ public class HeritageMapFragment extends Fragment {
         credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
         credit.setTextAppearance(R.style.MapDialogBody);
         credit.setMovementMethod(LinkMovementMethod.getInstance());
-        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_photo_credit).setView(credit)
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_photo_credit_dialog).setView(credit)
                 .setPositiveButton(R.string.map_close, null).show();
     }
 
@@ -1392,6 +1461,7 @@ public class HeritageMapFragment extends Fragment {
         mapLocation.cancel();
         if (model != null && !requireActivity().isChangingConfigurations()) model.selection.nearby.clear();
         locationFix = null;
+        if (model != null) model.entryLocationAttempted = false;
         if (map != null) map.getLocationOverlay().setVisible(false);
         if (binding != null) renderData();
         cancelPlaceChange();

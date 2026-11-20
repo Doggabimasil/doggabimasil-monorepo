@@ -104,18 +104,23 @@ public final class MapLocationController {
             show(R.string.map_location_disabled, Settings.ACTION_LOCATION_SOURCE_SETTINGS);
             return;
         }
+        Location recent = null;
+        for (String provider : manager.getProviders(true)) {
+            try {
+                Location cached = manager.getLastKnownLocation(provider);
+                if (isUsable(cached) && (recent == null
+                        || cached.getElapsedRealtimeNanos() > recent.getElapsedRealtimeNanos())) recent = cached;
+            } catch (SecurityException | IllegalArgumentException ignored) { /* Try the other providers. */ }
+        }
+        if (recent != null) {
+            publishFix(recent);
+            return;
+        }
         loading.accept(true);
         listener = new LocationListener() {
             @Override public void onLocationChanged(Location location) {
                 if (listener != this || !active() || !allowed()) return;
-                long age = (SystemClock.elapsedRealtimeNanos() - location.getElapsedRealtimeNanos()) / 1_000_000;
-                if (!MapLocationFix.usable(location.getLatitude(), location.getLongitude(),
-                        location.hasAccuracy() ? location.getAccuracy() : Float.NaN, age)) return;
-                boolean automatic = !interactiveRequest;
-                cancel();
-                changed.accept(location, automatic);
-                // Expire the displayed fix, too; an old measurement must never look current.
-                handler.postDelayed(() -> changed.accept(null, false), MapLocationFix.MAX_AGE_MS - age);
+                if (isUsable(location)) publishFix(location);
             }
             @Override public void onProviderDisabled(String provider) { }
             @Override public void onProviderEnabled(String provider) { }
@@ -139,6 +144,23 @@ public final class MapLocationController {
             cancel();
             show(R.string.map_location_failed, null);
         }
+    }
+
+    private boolean isUsable(Location location) {
+        return location != null && MapLocationFix.usable(location.getLatitude(), location.getLongitude(),
+                location.hasAccuracy() ? location.getAccuracy() : Float.NaN, ageMillis(location));
+    }
+
+    private long ageMillis(Location location) {
+        return (SystemClock.elapsedRealtimeNanos() - location.getElapsedRealtimeNanos()) / 1_000_000;
+    }
+
+    private void publishFix(Location location) {
+        boolean automatic = !interactiveRequest;
+        cancel();
+        changed.accept(location, automatic);
+        handler.postDelayed(() -> changed.accept(null, automatic),
+                Math.max(0, MapLocationFix.MAX_AGE_MS - ageMillis(location)));
     }
 
     private void show(int body, String settingsAction) {
