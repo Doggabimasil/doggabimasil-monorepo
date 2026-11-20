@@ -640,6 +640,8 @@ Top 4 검색 정상
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-8084-8b35-c2b8b20f7506/2339a141-b1b4-4f7e-b59e-273706fbaa6e?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 처리할 기능
 
 검수한 기본 해설 파일과 인물별 음성 설정을 제공한다. 장소·이야기·파일이 일치하도록 관리한다.
@@ -874,6 +876,8 @@ Top 4 검색 정상
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-8044-9ba5-f3daa666c1fc/ebb02d2d-d942-408f-8fa9-2ab7246dfb89?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 화면·컴포넌트 동작
 
 현재 이야기의 답변 음성을 재생한다. 합성 실패·첫 음성 20초 초과 시 기기 TTS, 불가 시 글자를 유지한다. 이전 장소의 늦은 음성은 재생하지 않는다.
@@ -890,9 +894,9 @@ Top 4 검색 정상
 
 ## 완료 확인
 
-- [ ] 위 동작과 필요한 예외 상태를 실제 앱에서 확인한다.
-- [ ] 연관 API·데이터·이야기 문맥이 올바르게 연결된다.
-- [ ] PR·빌드·시연 또는 테스트 결과를 남긴다.
+- [x] 위 동작과 필요한 예외 상태를 실제 앱에서 확인한다.
+- [x] 연관 API·데이터·이야기 문맥이 올바르게 연결된다.
+- [x] PR·빌드·시연 또는 테스트 결과를 남긴다.
 
 ## 관련 개발 작업
 
@@ -906,7 +910,7 @@ Top 4 검색 정상
 
 ## 검증 결과
 
-실제 결과·빌드·PR: (11/15 원섭) 통과 - 미리 준비한 답변은 글자·출처와 함께 인물 음성 재생(심우장 onyx, 받아쓰기 유사도 0.96\~1.00), 정릉 실시간 RAG 답변은 서버 인물 목소리(coral)로 재생, 재생 중 플레이어 1개, 해설·배경음 일시정지(실기기 Galaxy S23). 인물 음성 20초 초과·실패 시 기기 TTS, 현장 확인 실패 시 글자만 유지(FIRST\_VOICE\_LIMIT\_MS, 11/8 실험 통과). 근거 부족 답변은 글자만. 이전 장소의 늦은 음성은 utteranceId로 버림(단위 테스트). PR #125·#130·#137 머지.<br />남은 작업: 심우장 실시간 AI 답변 음성은 서버 RAG 콘텐츠가 생긴 뒤 실기기 확인.
+실제 결과·빌드·PR: (11/15 원섭) 통과 - 미리 준비한 답변은 글자·출처와 함께 인물 음성 재생(심우장 onyx, 받아쓰기 유사도 0.96\~1.00), 정릉 실시간 RAG 답변은 서버 인물 목소리(coral)로 재생, 재생 중 플레이어 1개, 해설·배경음 일시정지(실기기 Galaxy S23). 인물 음성 20초 초과·실패 시 기기 TTS, 현장 확인 실패 시 글자만 유지(FIRST\_VOICE\_LIMIT\_MS, 11/8 실험 통과). 근거 부족 답변은 글자만. 이전 장소의 늦은 음성은 utteranceId로 버림(단위 테스트). PR #125·#130·#137 머지. 대체 동작 실기기 재확인(Galaxy S23, 실제 Firebase 로그인, 정릉 실서버 RAG 답변, 인물 목소리 주소를 시험 포트로 지정한 debug 빌드): ① 합성 실패(연결 거부) → 전송 11초 뒤(답변 도착 직후) 기기 TTS(com.google.android.tts) 재생 ② 첫 음성 20초 초과(연결만 받고 응답 없는 서버) → 전송 21초 뒤 기기 TTS, 화면 "인물 목소리를 준비하지 못해 기기 목소리로 읽어요." ③ 인물 음성 대기 중(요청 +6초) 질문 화면 이탈 후 심우장으로 장소 전환·버리기 → 20초 기한 경과 후 35초 동안 앱 음성·기기 TTS 모두 재생 없음. 재생 여부는 dumpsys audio의 실제 플레이어로 판단. ①은 재시험(22:48)에서 화면 안내까지 확인: 전송 12초 뒤 기기 TTS 재생, 재생 후 "인물 목소리를 준비하지 못해 기기 목소리로 읽어요." 표시.<br />남은 작업: 심우장 실시간 AI 답변 음성은 서버 RAG 콘텐츠가 생긴 뒤 실기기 확인.
 
 ---
 
@@ -1528,6 +1532,8 @@ Top 4 검색 정상
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-80ce-a385-e4f9f2c1edee/9b39cc11-3544-4c55-bb22-e97565c205c6?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 처리할 기능
 
@@ -3972,6 +3978,8 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-804f-a111-ef105c0e6c37/f62af606-eb91-4f0a-99d2-d2e94bc4bdbf?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 기준과 작업 범위
 
 저장소 PRD v0.9의 작업 후보를 옮겼습니다. 기준 경로: <code>docs/prd/narration-voice.md</code> · 작업 ID: <code>AUDIO-S1-03</code>.
@@ -5328,6 +5336,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8089-8c6f-e2b93c2bd23e/bbf00cab-c0ec-4e98-9594-d158fb006dd3?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 기준과 작업 범위
 
@@ -7346,6 +7356,8 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-8073-bbba-eb1e4938f081/cf350273-df2e-4a74-96ec-f079fbca6c10?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 분리한 11주차 작업
 
 심우장 자료·질문과 세 장소의 음원·재생 검수는 아래 카드에서 각각 관리합니다.
@@ -7699,6 +7711,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-80f7-b3b4-f84ba92babbe/252c4796-6135-4cfd-a40c-31a5d1dd52b4?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 완료 기준
 
 - [x] 해설 아래에 현재 유적지의 추천 질문을 표시한다. 추천 질문을 탭하면 같은 문구가 질문 입력창에 들어가고, 사용자가 확인한 후 전송할 수 있다.
@@ -7737,6 +7751,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-807e-abb9-cce58aee4661/aa3605a0-08a4-44f0-8fa0-0fe1d073def2?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 완료 기준
 
@@ -7779,6 +7795,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-80b3-8a51-c638ecfcb6fc/9cff150a-b9b3-4773-904c-195d492dd876?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 완료 기준
 
 - [x] 심우장 공식 역사·장소 자료와 출처를 정리해 질문 작성과 검수에 제공한다.
@@ -7819,6 +7837,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8041-aaaa-c976f1962816/bc3398b9-d95d-4494-9e8a-c83a9cdbf790?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 완료 기준
 
@@ -8428,7 +8448,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[공통·운영\\] 하단 탭 재배치와 상단 마이페이지 버튼 제거",
   "url": "https://app.notion.com/p/4161e85ee44d81318618fc0965f9eff5"
 }
