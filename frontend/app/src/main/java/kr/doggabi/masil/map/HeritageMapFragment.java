@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 import kr.doggabi.masil.site.Site;
 import kr.doggabi.masil.site.SiteRepository;
+import kr.doggabi.masil.site.StoryContent;
 import kr.doggabi.masil.databinding.ItemSiteFallbackBinding;
 
 import androidx.annotation.NonNull;
@@ -47,6 +48,8 @@ import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.auth.StartActivity;
+import kr.doggabi.masil.collection.CollectionHooks;
+import kr.doggabi.masil.collection.ListeningBundle;
 import kr.doggabi.masil.narration.NarrationActivity;
 import kr.doggabi.masil.narration.NarrationPlayer;
 import kr.doggabi.masil.narration.NarrationTopic;
@@ -97,6 +100,7 @@ public class HeritageMapFragment extends Fragment {
     private NarrationViewModel narration;
     private final List<View> topicCards = new ArrayList<>();
     private String topicSiteId;
+    @Nullable private ListeningBundle detailListeningBundle;
     private long scheduledMapFocus = -1;
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
     private kr.doggabi.masil.location.MapLocationController mapLocation;
@@ -1146,9 +1150,10 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailTopics.setVisibility(topics.isEmpty() ? View.GONE : View.VISIBLE);
         Site titleSite = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
         binding.detail.detailTopicsTitle.setText(getString(R.string.topic_section_title_site, titleSite != null ? titleSite.name : ""));
-        // 도감 모으기 진행률은 청취 묶음이 있는 장소(정릉·의릉·심우장)에서만 보여 준다.
-        binding.detail.detailBundleProgress.setVisibility(
-                kr.doggabi.masil.collection.ListeningBundle.load(requireContext(), siteStoryId(siteId)) != null ? View.VISIBLE : View.GONE);
+        StoryContent content = StoryContent.forSite(siteId);
+        detailListeningBundle = content == null ? null
+                : ListeningBundle.load(requireContext(), content.storyId);
+        binding.detail.detailBundleProgress.setVisibility(detailListeningBundle == null ? View.GONE : View.VISIBLE);
         if (!siteId.equals(topicSiteId) || topicCards.size() != topics.size()) {
             binding.detail.detailTopicList.removeAllViews();
             topicCards.clear();
@@ -1168,11 +1173,6 @@ public class HeritageMapFragment extends Fragment {
         if (narration != null) renderTopics(narration.topicPlayback().getValue());
     }
 
-    private String siteStoryId(String siteId) {
-        kr.doggabi.masil.site.StoryContent content = kr.doggabi.masil.site.StoryContent.forSite(siteId);
-        return content == null ? "" : content.storyId;
-    }
-
     private void onTopicClicked(NarrationTopic topic) {
         if (!topic.hasAudio()) {
             notice(R.string.topic_audio_pending);
@@ -1190,12 +1190,13 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void renderTopics(@Nullable NarrationViewModel.TopicPlayback playback) {
-        if (binding != null && narration != null) {
+        if (binding == null) return;
+        if (detailListeningBundle != null) {
             binding.detail.detailBundleProgress.setText(getString(R.string.collection_bundle_progress,
-                    kr.doggabi.masil.collection.CollectionHooks.percent(requireContext(), narration.story.storyId)));
+                    CollectionHooks.percent(requireContext(), detailListeningBundle.storyId),
+                    detailListeningBundle.trackCount() - 1));
         }
 
-        if (binding == null) return;
         for (View card : topicCards) {
             NarrationTopic topic = (NarrationTopic) card.getTag();
             boolean selected = playback != null && topic.narrationId.equals(playback.currentId);
