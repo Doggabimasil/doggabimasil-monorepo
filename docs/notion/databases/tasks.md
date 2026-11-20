@@ -797,7 +797,7 @@ Top 4 검색 정상
 ```json
 {
   "요구사항 ID": "AUDIO01",
-  "기능 설명": "로그인 사용자의 실제 해설 시작 시각을 저장한다. 현장 방문 인증이나 이동 경로 기록으로 사용하지 않는다.",
+  "기능 설명": "실제 해설 재생이 시작되면 장소·이야기별 시작 횟수를 한국 시간 기준 일자별로 익명 집계한다.",
   "개발 영역": "[\"백엔드\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
@@ -811,7 +811,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[해설·재생\\] 해설 이용 시작 기록",
   "url": "https://app.notion.com/p/40c1e85ee44d81569b16ccf3942f7780",
-  "상태": "할 일"
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -841,6 +842,22 @@ Top 4 검색 정상
 - API·데이터 계약:
 - 실제 결과·PR·빌드:
 - 남은 작업·차단 원인:
+
+## 실제 구현·검증 기록
+
+- 구현자: 연주. [회원 해설 시작 API](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/2de744a), [마이그레이션 버전 충돌 해결](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/f1cd206). 앱 연결과 API가 [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167)에 통합됐다.
+- 후속 변경: 출시 정책을 반영한 [PR #173](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/173)에서 <code>POST /api/v1/narration-starts</code>를 익명 집계로 전환했다. 앱은 실제 재생이 처음 시작될 때 장소·이야기 ID만 보내고, 서버는 KST 일자별 횟수에 합산한 뒤 204를 반환한다. 같은 이야기의 일시정지 후 재개는 추가 집계하지 않는다.
+- DB 변경: V14가 이전 <code>visits</code> 행을 일별 합계로 이관하고 개인별 기록 테이블을 제거한다.
+- 검증: 기존 해설 시작 API 테스트 4건 통과를 확인했다.
+- 남은 작업: 카드의 ‘로그인 사용자별 시작 시각 저장’ 인수 기준을 최신 익명 집계 정책에 맞춰 팀에서 확인한다.
+
+## 11월 20일 추가 검증
+
+최신 main의 해설 시작 기록은 <code>siteId</code>·<code>storyId</code>를 KST 일자별 익명 횟수로 집계하는 정책을 따른다. 카드의 회원별 시각 저장 요구와 충돌하므로 개인 이력 저장을 추가하지 않았다. 팀의 인수 기준 확인이 남아 있다.
+
+## 완료 근거
+
+출시 정책을 반영해 병합된 PR #173을 완료 기준으로 적용했다. 실제 재생 시작 시 장소·이야기별 일자 집계, 일시정지 후 재개 시 중복 방지, V14의 기존 기록 이관을 구현했고 해설 시작 API 테스트 4건이 통과했다. 이전의 회원별 시각 저장은 이 정책으로 대체됐다.
 
 ---
 
@@ -1009,7 +1026,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[공통·운영\\] 장소 변경·미저장 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d8163b73efab72ab9741f",
-  "상태": "완료"
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
 }
 ```
 
@@ -1183,7 +1201,7 @@ Top 4 검색 정상
 ```json
 {
   "요구사항 ID": "공통 화면 구성, D04",
-  "기능 설명": "도감·지도·마이페이지 3개 탭과 선택 상태를 제공한다. 탭 이동 시 재생은 멈추고 대화는 유지한다. 복귀만으로 자동 재생하지 않는다.",
+  "기능 설명": "도감·지도·마이페이지 3개 탭과 선택 상태를 제공한다. 탭 이동·백그라운드에서도 해설은 계속 재생하고 대화는 유지한다. AI 답변 음성·마이크는 멈춘다.",
   "개발 영역": "[\"프론트\"]",
   "관련 PR/링크": "https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
@@ -1197,7 +1215,7 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[공통·운영\\] Navbar · 하단 탭",
   "url": "https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c",
-  "상태": "진행 중",
+  "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
 }
 ```
@@ -1206,7 +1224,7 @@ Top 4 검색 정상
 
 ## 화면·컴포넌트 동작
 
-도감·지도·마이페이지 3개 탭과 선택 상태를 제공한다. 탭 이동 시 재생은 멈추고 대화는 유지한다. 복귀만으로 자동 재생하지 않는다.
+도감·지도·마이페이지 3개 탭과 선택 상태를 제공한다. 탭 이동·백그라운드에서도 해설은 계속 재생하고 대화는 유지한다. AI 답변 음성·마이크는 멈춘다(11월 17일 변경, #147·#149).
 
 ## 확인할 상태
 
@@ -1221,8 +1239,8 @@ Top 4 검색 정상
 ## 완료 확인
 
 - [x] 위 동작과 필요한 예외 상태를 실제 앱에서 확인한다.
-- [ ] 연관 API·데이터·이야기 문맥이 올바르게 연결된다.
-- [ ] PR·빌드·시연 또는 테스트 결과를 남긴다.
+- [x] 연관 API·데이터·이야기 문맥이 올바르게 연결된다.
+- [x] PR·빌드·시연 또는 테스트 결과를 남긴다.
 
 ## 관련 개발 작업
 
@@ -1248,6 +1266,13 @@ Top 4 검색 정상
 - 자동 재생 없음: 도감, 마이페이지를 거쳐 지도로 돌아오면 미니 플레이어가 일시정지 상태로 남고 다시 재생되지 않음
 - 대화 유지: 질문 1회와 답변 신고 후 도감 탭에 갔다가 돌아와 질문 화면을 열면 질문·답변·신고 상태가 그대로 남아 있음
 - 원섭 확인 요청: 위 규칙이 해설 담당 기준과 같은지 확인 부탁
+
+## 재생 규칙 변경 (11월 17일)
+
+- #147(원섭)·#149(민섭 main 통합)로 탭 전환·백그라운드에서도 해설 계속 재생, AI 답변 음성·마이크는 멈춤
+- 위 11월 15일 확인은 이전 규칙 기준
+- 새 규칙 에뮬레이터 재확인 완료(11월 17일 지훈, main #153 · Pixel 9 API 36): 해설 재생 중 탭 전환·백그라운드에서도 해설 계속 재생
+- 참고: 전체 화면 플레이어·질문 화면에선 하단 탭이 숨겨짐(의도된 동작), 왼쪽 위 ⌄로 줄이면 미니 플레이어와 하단 탭이 나옴
 
 ---
 
@@ -1327,7 +1352,7 @@ Top 4 검색 정상
 ```json
 {
   "요구사항 ID": "AUTH04, D09",
-  "기능 설명": "개인 기록 원본을 서버 영구 디스크 SQLite에 보관한다. 관계·제약과 마이그레이션, 일 1회 백업·최근 7일 보관·복원 시 삭제 요청 재적용을 확인한다.",
+  "기능 설명": "운영 SQLite 영구 디스크, 일일 백업·7일 보관, 격리 복원과 삭제 원장 재적용을 검증한다.",
   "개발 영역": "[\"백엔드\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
@@ -1341,7 +1366,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[공통·운영\\] SQLite 스키마·백업·복원",
   "url": "https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617",
-  "상태": "할 일"
+  "상태": "진행 중",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -1371,6 +1397,22 @@ Top 4 검색 정상
 - API·데이터 계약:
 - 실제 결과·PR·빌드:
 - 남은 작업·차단 원인:
+
+## 실제 구현·검증 기록
+
+- 구현자: 연주. SQLite 기반 [PR #2](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/2), 백업 마이그레이션 수정 [PR #132](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/132), [운영·이전 백업 스키마 호환 보완](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/167ed6d).
+- 데이터·백업 계약: Flyway로 스키마를 적용하고 SQLite 온라인 백업을 만든다. 생성 시각이 7일 이상 지난 관리 대상 백업을 정리한다. 복원할 때 현재 삭제 원장을 읽어 완료 요청을 재적용하며 처리 대기 계정 상태도 복원한다.
+- 복원 보완: 이전 백업에 남을 수 있는 <code>visits</code>를 정리하고, 삭제 원장 재적용과 무결성·외래 키 검사를 마친 파일만 최종 경로에 생성하도록 로컬 검증본을 보완했다.
+- 실제 검증: <code>python -m unittest -v test_account_backup</code> 3건 통과. V14 이전 백업에서 삭제 대상 방문 행 제거, 현재 스키마 복원, 7일 보관, 실패 시 최종 파일 미생성을 확인했다.
+- 남은 작업: 운영 영구 디스크의 경로와 일 1회 백업 실행 이력을 확인하고, 분리된 환경에서 운영 백업 복원을 검증한다.
+
+## 11월 20일 추가 검증
+
+최신 main <code>dfb876d</code> 기준 로컬 통합 커밋 <code>81d8886</code>에 기존 스키마 호환과 원자적 복원 파일 게시 변경을 반영했다. <code>python -m unittest discover -s backend/scripts -p test_account_backup.py -v</code> 3건 통과. 운영 백업 복원과 주기 검증이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+운영 DB 경로와 백업 스케줄·실행 이력, 최근 7일 보관 및 삭제 요청 기준 30일 내 백업 만료를 확인한다. 격리 복원에서 완료 삭제 재적용, 삭제 대기 상태, 복원 실패 시 결과 미게시를 검증한다. 기존 PR #132와 로컬 테스트 3건 통과가 근거다. 앱·웹 삭제 접수 및 활성 데이터 정리는 [계정 삭제 운영 검증](https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685)에 기록한다.
 
 ---
 
@@ -1625,6 +1667,25 @@ Top 4 검색 정상
 
 기존 백엔드 자동 테스트에서 회원·북마크·도감·탈퇴 API 44건이 통과했다. <code>CollectionApiTests</code>의 타인 도감 조회 차단 및 개인 API 권한, <code>MemberApiTests</code>의 삭제 대기 차단, <code>AiApiTests</code>의 타인 요약 초안 저장 거절 검증을 코드에서 대조했다. 근거는 [회원 API PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26)과 [도감·인증 통합 PR #128](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/128)이다. 실제 Firebase 로그인·권한 실기기 검증은 별도 카드에서 관리한다.
 
+## 구현 과정 및 기술 검증
+
+### 연주의 구현 범위와 기능별 연결
+
+- 연주는 [PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26)에서 Firebase 토큰 검증·회원 판정의 기반을 구현했다. 도감·요약은 기능별 구현에 이 공통 인증과 UID 소유권 판정을 적용했으며, [PR #128](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/128)의 통합본에서 연결을 확인했다.
+- 입력 경계에서 Authorization의 Firebase ID 토큰을 검증하고 토큰 UID로 회원을 조회한다. 요청자가 본문이나 식별자로 다른 회원 UID를 선택할 수 있도록 맡기면 화면 검사를 우회할 수 있으므로, 서버가 확인한 UID를 조회·저장 조건에 넣는 구조다.
+- 도감의 목록·상세·저장은 회원과 이야기의 조합으로 판정한다. 다른 사용자의 이야기 상세와 요약 초안은 자기 기록처럼 조회·저장할 수 없다. 삭제 대기 계정은 공통 회원 판정에서 차단되며, 비회원 AI 경로의 별도 원칙은 회원 전용 개인 API에 적용하지 않는다.
+
+### 재현 가능한 기술 근거
+
+| 시험 | 확인할 동작 |
+| --- | --- |
+| <code>CollectionApiTests.detailWithoutSummaryAndHiddenFromOtherMembers</code> | 본인 상세는 요약이 없어도 조회 가능하고, 다른 회원에게는 같은 상세가 노출되지 않음 |
+| <code>BookmarkApiTests.ownershipAndUnknownPlaceCannotAlterAnotherUsersSavedSites</code> | 타인 저장 장소가 변경되지 않음 |
+| <code>AiApiTests</code>의 요약 초안 소유권 사례 | 타인 초안을 자신의 기록으로 저장하는 요청 거절 |
+| <code>MemberApiTests</code> 및 탈퇴 API 시험 | 삭제 대기 계정의 보호 기능 호출 차단 |
+
+회원·북마크·도감·탈퇴 자동 테스트 44건 통과 기록과 위의 사례를 대조했다. 테스트가 검증한 범위는 HTTP 권한과 데이터 소유권이다. 실제 Firebase 토큰을 쓰는 물리 단말 시연은 로그인·개인 기록 권한 검증 카드에서 추적한다.
+
 ---
 
 ## 공개 유적지·이야기 조회
@@ -1841,7 +1902,7 @@ Top 4 검색 정상
 ```json
 {
   "요구사항 ID": "AUTH01, D06",
-  "기능 설명": "가입 후 인증 메일 확인을 안내하고 인증 상태에 맞춰 AI·개인 기록 진입을 제어한다. 독립 화면 여부는 디자인에서 확정한다.",
+  "기능 설명": "가입 화면에서 이메일 인증번호를 발송하고, 올바른 번호로 이메일 소유권을 확인한 뒤 가입을 진행한다.",
   "개발 영역": "[\"프론트\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
@@ -1856,7 +1917,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[계정·마이페이지\\] 이메일 인증 안내",
   "url": "https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870",
-  "상태": "할 일"
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -1900,6 +1962,22 @@ Top 4 검색 정상
 
 가입 시 인증 메일 발송과 인증 화면 이동, 인증 메일 재발송 코드는 현재 main에 있다. 회원 API가 미인증 이메일 계정의 개인 기록 접근을 제한한다. 실제 이메일 수신·링크 클릭·앱 복귀·권한 전환 시연 기록은 확인되지 않아 완료 처리를 보류했다. [회원 API 연동 PR #30](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/30)
 
+## 실제 진행·검증 결과
+
+- 구현자: 연주. 프론트 <code>feature/front/signup-email-code-yeon</code>, 서버 <code>feature/back/signup-email-code-yeon</code>. 통합 프리뷰 <code>bd452f2</code>.
+- 프론트: 가입 화면에서 이메일 형식을 입력 즉시 확인한다. 인증번호 발송 후 입력란을 활성화하고 버튼에 3분 재발송 대기를 표시한다. 화면 재진입 시 발송 상태를 복원한다. 비밀번호 길이·확인 입력도 검증한다. [가입 화면 배치](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/5824419) · [재진입 상태 복원](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/4147791) · [재발송 버튼 표시](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/b6d0a65)
+- 백엔드: Gmail OAuth 발송과 가입 전 이메일 소유 확인 요청을 연결했다. 서버에 발송 가능 시점과 인증 시도를 관리하는 경로를 추가했다. [가입 전 이메일 확인](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/76ef415) · [재발송 대기 조정](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/d260fb2)
+- 검증: 통합 디버그 APK, 기존 비밀번호 규칙 테스트 4건과 가입 이메일 인증 컨트롤러 테스트 1건 통과 기록을 확인했다.
+- 남은 작업: 실제 이메일 수신, 인증번호 입력·만료·재발송, 인증 완료 후 앱 복귀와 AI·개인 기록 진입을 기기에서 확인한다.
+
+## 11월 20일 추가 검증
+
+가입 인증번호 프론트·백엔드를 최신 main 기준 로컬 커밋 <code>81d8886</code>에 통합했다. 가입 전·후 이메일 인증 서버 테스트 각 1건 통과, Firebase 설정을 적용한 디버그 APK 생성. 실제 메일 수신과 기기 권한 전환이 남아 있다.
+
+## 완료 근거
+
+황연주가 실제 앱에서 인증번호 메일 수신, 잘못된 번호로 다음 단계 진입 차단, 올바른 번호로 다음 단계 진입 및 가입 완료를 확인했다. 가입 이메일 인증 흐름의 완료 근거로 기록한다. 개인 기록의 미인증 접근 차단은 기존 도감 API 테스트에서 확인했다.
+
 ---
 
 ## 비밀번호 재설정
@@ -1928,7 +2006,8 @@ Top 4 검색 정상
   "UI": null,
   "작업명": "\\[계정·마이페이지\\] 비밀번호 재설정",
   "url": "https://app.notion.com/p/40c1e85ee44d81eaa362e35a9cfcd382",
-  "상태": "할 일"
+  "상태": "진행 중",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -1971,6 +2050,18 @@ Top 4 검색 정상
 ## 11월 15일 확인
 
 main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확인했다. Firebase 재설정 메일 발송 호출과 성공·실패 안내는 확인되지 않아 미완료로 유지한다.
+
+## 실제 진행·검증 결과
+
+- 구현자: 연주. [비밀번호 재설정과 인증 화면 복귀 보완](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/e100c5c).
+- 사용자 흐름: 이메일 로그인 화면에서 ‘비밀번호를 잊으셨나요?’를 누르면 입력란의 이메일을 검증하고 Firebase <code>sendPasswordResetEmail</code>을 호출한다. 공란·형식 오류는 이메일 입력란에 안내하고 요청 중에는 중복 요청을 막는다.
+- 결과 처리: 발송 성공과 미등록 계정에는 동일한 발송 안내를 보여 계정 등록 여부를 드러내지 않는다. 네트워크 오류·요청 횟수 초과·일반 실패는 각각 안내한다.
+- 검증: 로컬 main 스냅샷에서 버튼 연결, Firebase 호출과 상태별 결과 처리 코드를 확인했다. 이전 카드 기록 이후 확인된 구현 사항이다.
+- 남은 작업: 실제 테스트 계정에서 메일 수신 → 링크 열기 → 새 비밀번호 설정 → 앱 재로그인까지 시연한다.
+
+## 11월 20일 추가 검증
+
+재설정 UI 변경을 최신 main 기준 로컬 커밋 <code>81d8886</code>에 통합하고 Firebase 설정을 적용한 디버그 APK를 생성했다. 실제 재설정 메일 수신과 재로그인 검증이 남아 있다.
 
 ---
 
@@ -2120,7 +2211,7 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
 ## 관련 개발 작업
 
 - <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">[지도·탐색] 정릉 지도·상세와 해설 화면 연결</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a">[지도·탐색] 정릉 콘텐츠·공개 조회·선택 전달 계약</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a">[지도·탐색] 3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약</mention>
 - <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ## 추적 기준
@@ -2311,6 +2402,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 ```
 
 ### 본문
+
+<image source="notion-file-block://41a1e85e-e44d-8060-b377-fcb39da845d2/fbe9e167-bbb4-4748-892e-0b6e243ed39d?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
 ## 화면·컴포넌트 동작
 
@@ -2907,7 +3000,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 삭제 요청·개인정보·백업과 복원 준비</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
 - <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">[AI 대화] 요약 미리보기·AI 답변 신고 연동</mention>
 
 ## 추적 기준
@@ -3025,7 +3118,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 <image source="notion-file-block://4111e85e-e44d-8012-b32b-f17525567374/d2d87418-291a-4313-9606-b562f35adbd9?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
 
-##
+## 
 
 ### 화면·컴포넌트 동작
 
@@ -3122,7 +3215,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 삭제 요청·개인정보·백업과 복원 준비</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
 
 ## 추적 기준
 
@@ -3814,7 +3907,8 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "상태": "할 일",
   "작업명": "\\[공통·운영\\] 앱·서버·인증·지도·AI·음성 연결 실험",
   "url": "https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9",
-  "기능 영역": "공통"
+  "기능 영역": "공통",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -3869,6 +3963,23 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 <mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+## 실제 진행·검증 결과
+
+### 연결 실험 기록
+
+| 범위 | 확인 결과 | 남은 검증 |
+| --- | --- | --- |
+| 앱 빌드 | 통합 프리뷰 <code>bd452f2</code>의 Android 디버그 APK 확인 | 단말 설치·구동과 화면 이동 |
+| 인증·서버 | 기존 회원 API 13건과 가입 인증 컨트롤러 1건 통과 기록 확인 | 실제 Firebase 계정과 메일 수신·권한 전환 |
+| 해설·도감 | 기존 해설 시작 API 4건, 도감 API 24건 통과 기록 확인 | 정릉 수동 해설에서 로그인·저장·재조회까지 한 흐름으로 검증 |
+| AI·지도·음성 | 기존 AI API 41건 통과 기록 확인 | 실제 답변·출처·지도 화면·음성 재생을 같은 빌드에서 확인 |
+
+- 연주 확인 범위는 인증·회원·개인 저장 연결이다. 현재 실행 환경의 ADB·네트워크 문제로 전체 기기 시연은 확인 대기다.
+
+## 11월 20일 추가 검증
+
+통합 디버그 APK를 생성했고 운영 공개 장소 API는 HTTPS 200을 반환했다. 백엔드 166건 중 157건 통과. 실패 9건은 기존 스냅샷에서도 재현된 RAG 실행 파일 경로 검사다. 기기에서 정릉 통합 흐름을 검증하는 작업이 남아 있다.
 
 ---
 
@@ -4043,17 +4154,18 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "본인 확인·삭제 접수와 취소·즉시 접근 차단·7일 내 활성 데이터 삭제를 운영 계정으로 검증한다.",
   "개발 영역": "[\"프론트\",\"백엔드\",\"공통/운영\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-REL-01",
-  "상태": "할 일",
-  "작업명": "\\[계정·마이페이지\\] 삭제 요청·개인정보·백업과 복원 준비",
+  "상태": "진행 중",
+  "작업명": "\\[계정·마이페이지\\] 앱·웹 계정 삭제 운영 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685",
-  "기능 영역": "인증·계정"
+  "기능 영역": "인증·계정",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -4107,6 +4219,21 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 <mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+## 실제 진행·검증 결과
+
+- 담당: 연주. 계정 삭제 API·개인정보·백업 및 복원 검증. 앱·웹 경로는 [PR #161](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/161)과 연계한다.
+- 처리 내용: 내 계정 삭제 요청·취소 경로와 웹 삭제 요청 화면을 마련했다. 서버 정책은 본인 확인과 요청 후 접근 차단, Firebase 계정·활성 개인 데이터·신고 삭제, 백업 만료 순으로 이어진다. [삭제 접수와 개인 데이터 정리](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/9d42d38) · [외부 삭제 요청 페이지](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/a821a7f)
+- 검증: 로컬 SQLite 복원에서 현재 삭제 원장 재적용과 7일 보관을 확인했다. 실패한 복원 결과가 최종 경로에 남는 흐름을 보완했다.
+- 남은 작업: 운영 테스트 계정으로 앱·웹 요청, 즉시 차단, 서버·Firebase 삭제, 복원 후 삭제 유지 여부를 확인한다. 7일 삭제·30일 백업 만료·90일 신고 보관 기준은 운영 설정과 실행 이력으로 확인한다.
+
+## 11월 20일 추가 검증
+
+로컬 복원 테스트 3건 통과. 삭제 원장 재적용 또는 무결성 검사에 실패한 복원 파일이 최종 경로에 게시되지 않는 것을 확인했다. 실제 운영 계정 삭제와 보관 기간 검증이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+운영 웹 삭제 페이지의 Firebase 설정과 승인 도메인, 앱·웹 본인 확인, 접수·취소, 삭제 대기 중 즉시 접근 차단, 7일 내 Firebase·활성 개인 데이터·신고 삭제 및 신고 일반 보관 최대 90일을 확인한다. 운영 개인정보·외부 서비스 고지는 [배포 체크리스트](https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f), 백업 보관·격리 복원은 [SQLite 운영 검증](https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617)에서 관리한다.
 
 ---
 
@@ -4687,7 +4814,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "공통 식별자와 요청·응답·오류 샘플을 관련 담당자가 대조하고 합의 근거를 남긴다.",
   "개발 영역": "[\"프론트\",\"백엔드\",\"AI\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\",\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
@@ -4697,7 +4824,8 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "상태": "할 일",
   "작업명": "\\[공통·운영\\] 공통 식별자·입출력·오류·저장 계약",
   "url": "https://app.notion.com/p/40b1e85ee44d81a6acd6ef0eee606ccc",
-  "기능 영역": "공통"
+  "기능 영역": "공통",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -4752,6 +4880,27 @@ S1-PLAN
 <mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+## 실제 진행·검증 결과
+
+### API·데이터 계약 확인
+
+| 구분 | 식별자·입출력 | 오류·저장 기준 |
+| --- | --- | --- |
+| 인증·회원 | Firebase ID 토큰의 UID, 회원 등록 및 내 정보 조회 | <code>AUTH_REQUIRED</code>, <code>AUTH_REGISTRATION_REQUIRED</code>, <code>AUTH_EMAIL_NOT_VERIFIED</code>, <code>AUTH_ACCOUNT_DELETING</code>. 동일 UID 재가입 시 기존 회원 유지 |
+| 개인 도감 | 인증 UID와 <code>siteId</code>·<code>storyId</code>, 저장·목록·상세 API | 회원·이야기 조합의 중복 저장 제어. 비어 있는 목록과 조회 실패를 구분 |
+| 해설 시작 | <code>POST /api/v1/narration-starts</code>에 <code>siteId</code>·<code>storyId</code> 전달 | 성공 204, 잘못된 이야기 404. 날짜별 익명 횟수로 집계 |
+
+- 검토 자료: [PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26)의 회원 API, [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167)의 통합 변경, [PR #173](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/173)의 해설 집계 정책, [서버 API 명세](https://github.com/Doggabimasil/doggabimasil-monorepo/tree/main/backend).
+- 남은 작업: 연주·지훈 및 관련 기능 담당자가 요청·응답 샘플과 정릉 통합 결과를 함께 확인하고 합의 근거를 남긴다.
+
+## 11월 20일 추가 검증
+
+운영 공개 장소 조회의 <code>siteId=JEONGNEUNG</code>, <code>storyId=JEONGNEUNG-01</code>과 응답의 <code>schemaVersion</code>·<code>contentVersion</code>을 확인했다. 가입 API 빈 요청은 400과 <code>code</code>, <code>message</code>, <code>retryable</code>, <code>retryAt</code> 필드를 반환했다. 팀의 계약 승인과 정릉 사용자 흐름 검증이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+여기서는 계약 샘플과 담당자 합의를 남긴다. 실제 사용자 흐름은 [정릉 통합 검증](https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2)에서 실행하고, 기능별 구현 검증은 해당 카드에 기록한다.
 
 ---
 
@@ -4845,17 +4994,18 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "정릉에서 장소 선택·해설·로그인·AI 질문·저장·도감 재조회 및 예외 흐름을 같은 빌드로 검증한다.",
   "개발 영역": "[\"프론트\",\"백엔드\",\"공통/운영\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-03",
-  "상태": "할 일",
-  "작업명": "\\[공통·운영\\] 공통 상태·정릉 통합 빌드·테스트 준비",
+  "상태": "진행 중",
+  "작업명": "\\[공통·운영\\] 출시 빌드 정릉 통합 흐름 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2",
-  "기능 영역": "공통"
+  "기능 영역": "공통",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -4912,6 +5062,10 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
+## 현재 작업 범위 및 이관 기록
+
+초기 연결 실험(S1-PROBE)의 결과를 이관했다. 통합 프리뷰 bd452f2 및 81d8886 디버그 APK, 운영 공개 장소 HTTPS 200, 회원 13건·가입 인증 1건·해설 시작 4건·도감 24건·AI API 41건 통과를 확인했다. 백엔드 전체 166건 중 157건 통과, 실패 9건은 기존 RAG 실행 경로 검사에서 재현됐다. 가입 이메일 수신·오답 차단·가입 완료는 연주가 앱에서 확인했다. 남은 일은 같은 출시 빌드에서 장소 선택 → 수동 해설 → 로그인 → AI 질문·출처·음성 → 이야기·요약 저장 → 도감 재조회, 질문 없이 저장, 장소 변경 후 이전 응답 차단을 확인하고 빌드·기기·담당 PR·실패 증거를 기록하는 것이다. 각 기능 담당과 검증하며 제출 자체는 [배포 체크리스트](https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f)에서 추적한다.
+
 ---
 
 ## 정릉 콘텐츠·공개 조회·선택 전달 계약
@@ -4925,17 +5079,19 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "정릉·의릉·심우장의 공개 좌표·운영정보·이야기·출처 API와 지도·상세·해설 간 선택 전달 및 캐시 계약을 확인한다.<br />3곳의 좌표·운영정보·이야기·출처를 제공한다. 공개 조회와 개인 API 권한을 구분하고 캐시 갱신 기준을 맞춘다.",
   "개발 영역": "[\"프론트\",\"백엔드\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-01",
-  "상태": "할 일",
-  "작업명": "\\[지도·탐색\\] 정릉 콘텐츠·공개 조회·선택 전달 계약",
+  "상태": "진행 중",
+  "작업명": "\\[지도·탐색\\] 3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약",
   "url": "https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a",
-  "기능 영역": "지도·탐색"
+  "기능 영역": "지도·탐색",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "구현 단위": "기능"
 }
 ```
 
@@ -4943,52 +5099,127 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 ## 기준과 작업 범위
 
-저장소 PRD v0.9의 작업 후보를 옮겼습니다. 기준 경로: <code>docs/prd/map-location.md</code> · 작업 ID: <code>MAP-S1-01</code>.
+작업 ID: <code>MAP-S1-01</code>
 
-연결 요구사항: MAP01, D08, D09.
+연결 요구사항: MAP01, D08, D09
+
+현재 기준 문서:
+
+- <code>docs/prd/02-map-location.md</code>
+- <code>docs/prd/01-common.md</code>
+- <code>docs/planning/development-workflow.md</code>
+
+정릉의 콘텐츠·공식 출처·운영정보와 공개 조회·선택 전달 계약을 정리한다. 구현은 의릉·심우장까지 공통으로 적용했다.
+
+현재 상태: 계약 초안·구현·로컬 검증 완료. 담당자 합의·PR 검토·병합·운영 배포는 대기.
 
 ## 이번 작업 산출물
 
-정릉 콘텐츠 목록과 출처 검수 상태, 공개 조회·선택 전달 계약 초안
+- 정릉 기본 이야기·출처·검수 상태 정리
+- 공개 장소·이야기·운영정보 조회 계약
+- 지도·목록·상세·해설 간 장소·이야기 선택 전달
+- 캐시 갱신·조회 실패·이전 응답 무효화 처리
+- 테스트 결과·실제 HTTP 응답·배포 인계 문서
 
-## 선행 의존
+## 관련 담당자 확인
 
-민섭의 사실 검수, 연주의 공통 스키마, 원섭·지훈의 이야기 식별·전환 기준
+- 예림: 지도·탐색·운영정보 정리
+- 민섭: 역사적 사실·RAG 근거·출처 검수 확인
+- 연주: 공통 스키마·공개/개인 API 권한 확인
+- 원섭·지훈: 이야기 식별·재생·장소 전환 기준 확인
+
+실제 검토자와 합의 완료 여부는 별도 기록한다. 이 카드에 이름이 있다는 이유로 검토 완료로 처리하지 않는다.
 
 ## 인수 기준과 완료 증거
 
-- [ ] 장소·이야기·운영정보·출처의 입력과 조회 실패 상태가 정리되고 관련 담당자가 합의한다. 엔드포인트·필드는 이 설계 작업에서 확정한다
-- [ ] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·증거를 기록한다.
+- [ ] 장소·이야기·운영정보·출처의 입력·출력·실패 상태와 캐시 갱신 기준을 관련 담당자가 검토하고 합의한다.
+- [x] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·테스트·증거를 기록한다.
 
-## 적용할 PRD 정책
+## 현재 API·데이터 계약
 
-- 기본 해설 시작·이야기 수집에 위치나 현장 도착 조건을 붙이지 않는다. GPS 방문 인증·도착 감지는 첫 출시 제외다.
-- 위치는 요청한 내 위치·거리 확인에만 사용하고 권한 거부·GPS 실패에도 직접 선택·해설 시작을 유지한다.
-- 지도·도깨비불의 선택을 공유한다. 장소 변경은 저장·버림·취소 확인 후 확정하고 이전 요청 결과를 무효화한다.
-- 공개 콘텐츠 캐시는 허용한다. 캐시 없음·통신 실패·검색 빈 결과를 구분하고 외부 앱 부재 시 목적지와 실패 안내를 제공한다.
+- <code>GET /api/v1/sites</code>: 인증·위치 없이 공개 조회
+- 기본 응답: <code>schemaVersion</code>, <code>contentVersion</code>, <code>items</code>
+- 장소 정보: 장소 ID·이름·좌표·분류·인물·좌표 검수 상태
+- 이야기 정보: 기본 이야기의 ID·제목. 미등록 시 <code>null</code>
+- <code>visitingInfo</code>: 계절별 운영시간·입장 마감·휴무 예외·관람료·무료/할인 조건·공식 출처·확인일
+- 개인 기록·이야기 본문·비공개 음원 경로는 공개 응답에서 제외
 
-## 개발 착수 시 정할 상세 계약
+운영정보 원본은 <code>docs/content/site-visiting-info-v1.json</code>이며 서버 jar와 앱 asset에 함께 포함한다. DB 마이그레이션은 없다.
 
-공통 식별자·최소 입출력 초안으로 실제 연결을 실험한 뒤 API 경로·요청/응답·오류 코드·세부 DB 필드·테스트 조건을 관련 주담당과 확정합니다. PRD에 정해진 권한·한도·저장·재생 정책은 다시 미정으로 돌리지 않습니다.
+세부 계약·검증·배포 절차는 <code>backend/PUBLIC_SITE_API.md</code>에 기록했다. 추가 필드와 갱신 정책은 담당자 검토 대상이다.
 
-## 이후 확대 범위
+## 선택 전달·실패·캐시 처리
 
-첫 스프린트는 정릉의 탐색·상세·선택 전달을 우선한다. 이후 의릉·심우장, 외부 길찾기와 위치·거리·캐시의 나머지 검증을 계획한다. 3곳과 MAP01\~03은 정식 출시 전에 모두 완료한다.
+- 지도·목록·상세에서 선택한 <code>siteId</code>와 해당 <code>storyId</code>를 연결한다.
+- 장소 선택만으로 해설을 자동 재생하지 않는다.
+- 단순 장소 변경은 바로 처리하고, 저장할 세션이 있으면 저장·버림·취소 흐름에 위임한다.
+- 변경 취소 시 기존 선택을 유지하고, 취소되거나 이전 선택에 속한 늦은 응답은 적용하지 않는다.
+- 캐시 없음·통신 실패·정상 빈 응답·검색 결과 없음을 구분한다.
+- 갱신 실패 시 마지막 정상 캐시와 조회 시각을 유지하고 실패를 안내한다.
+- 최초 조회 및 마지막 성공 조회 후 6시간 경과 또는 이전 실패 상태에서 앱 전면 복귀 시 재조회한다.
+- 운영정보·출처·확인일 변경도 <code>contentVersion</code>에 반영한다.
+- 구버전 서버에 운영정보가 없으면 동봉 안내를 사용하고 출처에서 이를 구분한다.
 
-## 검증 결과
+## 적용할 현재 정책
 
-- 실행 환경·빌드:
-- 실제 결과와 실패·미확인 조건:
-- 코드 PR·검토·병합·시연 증거:
-- 남은 작업·차단 원인·다음 확인:
+- 지도·검색·상세·이야기 목록 조회와 직접 선택은 위치 권한 없이 제공한다.
+- 새 해설 시작은 현재 PRD D10의 위치 권한·현장 확인 조건을 따른다. 같은 장소의 기존 세션 재개 예외도 D10을 따른다.
+- 위치 거부·GPS 실패에도 공개 탐색은 유지하지만 현장 확인이 필요한 해설 시작을 우회하지 않는다.
+- 자동 도착 감지·백그라운드 위치 추적은 제공하지 않는다.
+- 공개 콘텐츠 조회 권한을 개인 API·해설·수집 권한으로 간주하지 않는다.
 
-## 계획과 참고
+## 콘텐츠·출처 검수 상태
 
-이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
+- 정릉 기본 이야기: <code>JEONGNEUNG-01</code>, 「도성 밖으로 옮겨진 능」
+- 대본·문장별 근거·발음 검수 기록: <code>frontend/narration/jeongneung_01_review.md</code>
+- 운영정보·관람료의 공식 출처와 확인일은 데이터와 안내창에 표시
+- 운영정보 출처 확인과 역사 콘텐츠 전체의 사실·권리·발음 검수는 구분
+- 정릉 콘텐츠의 <code>approvedForProduction</code>은 현재 <code>false</code>. 공개 승인 완료로 처리하지 않음
+- 장소 좌표는 <code>PROVISIONAL</code>을 유지하며 출시용 좌표 검수는 별도
 
-<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
+## 실제 진행·검증 결과
 
-정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+### 통과
+
+- 백엔드 전체 테스트 <b>164개</b>
+- 앱 전체 테스트 <b>229개</b>
+- <code>bootJar</code>, <code>assembleDebug</code>, <code>lintDebug</code>
+- 격리된 로컬 서버의 공개 조회 HTTP <b>200</b>, 3곳 <code>visitingInfo</code> 반환
+- 비로그인 회원 조회 HTTP <b>401</b>
+- 운영정보 변경 시 버전 갱신
+- 서버 운영정보의 앱 캐시 저장·복원
+- 구버전 응답 호환, 잘못된 운영정보·장소 연결 거부
+- Pixel\_2에서 탐색·필터·목록·상세 및 운영시간·관람료 안내창 확인
+
+### 대기·미확인
+
+- 관련 담당자의 최종 계약 합의
+- PR 검토·병합 및 운영 서버 배포
+- 배포 후 실제 운영 API의 운영정보·버전·권한 재확인
+- 콘텐츠 공개 승인과 출시용 좌표·실제 현장 검증
+
+로컬 HTTP 검증은 임시 DB와 loopback 테스트 환경에서 수행했다. 운영 배포·실제 Firebase 인증·현장 검증 완료를 뜻하지 않는다.
+
+## 코드·검토·증거
+
+- 브랜치: <code>feature/map/public-sites-exploration-yelim</code>
+- 커밋: <code>d5d0cdc</code>
+- [PR #178 — 지도 재검색·필터 및 공개 운영정보 연동](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/178)
+- API 명세·배포 안내: <code>backend/PUBLIC_SITE_API.md</code>
+- 실제 HTTP·테스트 증거: <code>docs/handoffs/evidence/public-visiting-api-2026-11-20/</code>
+- 지도 검증 기록: <code>frontend/docs/map-area-search.md</code>
+- 운영정보 화면·출처 기록: <code>frontend/docs/site-visiting-info.md</code>
+
+## 남은 작업·다음 확인
+
+1. 추가 필드 구조·선택 전달·6시간 갱신 정책에 대한 담당자 검토 결과 기록
+2. PR 검토·병합 후 서버 담당자 배포
+3. 운영 API의 3곳 <code>visitingInfo</code>, 변경된 <code>contentVersion</code>, 비로그인 회원 조회 401 확인
+4. 콘텐츠 공개 승인·좌표 검수·실제 현장 검증 결과를 별도 기록
+
+## 현재 작업 범위 및 이관 기록
+
+동일 담당의 공개 유적지·이야기 조회 카드(MAP01·D08·D09)의 요구와 체크 기록을 이관했다. 정상/오류 검증과 호출·증거 기록은 기존 체크를 승계하고, 세 장소 공개 조회와 개인 API 권한 분리, 6시간 갱신 및 이전 응답 무효화에 대한 합의를 남긴다. [PR #178](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/178)은 main에 병합됐으며 운영 HTTPS 공개 조회 200을 확인했다. 3곳 운영정보와 권한·콘텐츠 승인 및 출시 좌표는 추가 확인한다. 지도 배경·마커 기기 검증은 [실기기 검증 카드](https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395)에서 추적한다.
 
 ---
 
@@ -5003,17 +5234,18 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "도감 저장 로그인 복귀·취소·계정 전환 및 다른 회원 데이터 접근 거절을 검증한다.",
   "개발 영역": "[\"프론트\",\"백엔드\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-02",
-  "상태": "할 일",
+  "상태": "진행 중",
   "작업명": "\\[개인 도감\\] 개인 API 소유권 계약과 저장 복귀 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1",
-  "기능 영역": "도감"
+  "기능 영역": "도감",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -5067,6 +5299,22 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 <mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+## 실제 진행·검증 결과
+
+- 담당: 연주. SQLite 초기 스키마 [PR #2](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/2)와 Firebase UID 회원 판정 [PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26)을 개인 도감 연동에 사용한다.
+- API·저장 계약: <code>GET /api/v1/collection</code>은 내 수집 상태, <code>GET /api/v1/collection/{storyId}</code>는 이야기별 상태, <code>POST /api/v1/collection/saves</code>는 개인 저장을 처리한다. 서버는 인증한 사용자의 UID를 사용한다. 수집 행은 회원·이야기 조합으로 중복 저장을 제어한다.
+- 앱 흐름: 개인 도감 저장 중 로그인으로 이동한 뒤 원래 저장 흐름이 이어지는지, 취소하거나 계정을 바꾸면 이전 저장 요청이 적용되지 않는지 확인한다.
+- 검증: Flyway 신규 SQLite 스키마 적용과 로컬 통합본의 기존 도감 API 테스트 24건 통과 기록을 확인했다.
+- 남은 작업: 정릉 해설 → 로그인 → 저장 복귀 → 도감 재조회까지 실제 기기에서 시연하고 계정 전환·취소·다른 회원 접근 실패를 확인한다.
+
+## 11월 20일 추가 검증
+
+최신 main 기준 로컬 통합본에서 도감 API 24건과 AI·도감 통합 3건이 통과했다. 기기에서 로그인 후 저장 복귀·취소·계정 전환을 확인하는 작업이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617), 회원 연결은 [인증 카드](https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871)에 기록한다. 정릉 저장 복귀와 다른 UID 접근 거절은 여기서 추적한다.
 
 ---
 
@@ -5242,17 +5490,18 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "",
+  "기능 설명": "출시 서명 앱의 Google·이메일 로그인과 동일 UID 회원 연결 및 세션 복귀를 검증한다.",
   "개발 영역": "[\"프론트\",\"백엔드\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-01",
-  "상태": "할 일",
+  "상태": "진행 중",
   "작업명": "\\[계정·마이페이지\\] 구글·이메일 인증과 회원 연결",
   "url": "https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871",
-  "기능 영역": "인증·계정"
+  "기능 영역": "인증·계정",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -5306,6 +5555,22 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 <mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+## 실제 진행·검증 결과
+
+- 구현자: 연주. Spring Boot·SQLite 기초 [PR #2](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/2), ID 토큰 검증·회원 API [PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26)가 <code>back-develop</code>에 병합됐다. 앱 연결은 [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167)과 연계한다.
+- 인증 흐름: 앱에서 Google Credential Manager 또는 이메일/비밀번호로 Firebase에 로그인한다. 서버는 Authorization 헤더의 ID 토큰을 Firebase Admin SDK로 확인하고 토큰 UID로 회원을 조회한다.
+- 회원 계약: <code>POST /api/v1/members</code>로 가입 동의·닉네임을 검증하고 <code>GET /api/v1/members/me</code>로 내 정보를 조회한다. 같은 UID로 재요청하면 기존 회원을 사용한다. 이메일이 같아도 다른 UID의 기록은 별도로 유지한다.
+- 공통 판정: <code>@CurrentMember</code>로 토큰·등록 여부·삭제 대기·이메일 인증 상태를 확인한다. 이메일 미인증 및 삭제 대기 상태는 별도 오류로 안내한다. 비로그인 사용자는 지도·해설을 둘러볼 수 있으며 개인 도감 저장 시 로그인으로 연결된다.
+- 검증: 로컬 통합본의 회원 API 기존 테스트 13건 통과를 확인했다. 실제 Google·이메일 로그인, 비밀번호 복구, 인증 후 세션 복귀, 동일 UID 재접속 시연은 확인 대기다.
+
+## 11월 20일 추가 검증
+
+로컬 통합본에서 회원 API 테스트 13건 및 가입 전·후 이메일 인증 테스트 각 1건 통과. 실제 Google 로그인, 이메일 수신·확인, 출시 서명 환경 검증이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+가입 이메일 인증번호 수신·오답 차단·가입 완료는 [완료 카드](https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870)에 기록했다. 비밀번호 복구 기기 검증은 [비밀번호 재설정](https://app.notion.com/p/40c1e85ee44d81eaa362e35a9cfcd382), 도감 저장 복귀 및 계정 전환은 [개인 도감 검증](https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1)에서 관리한다. 이 카드는 출시 서명 환경의 Google·이메일 로그인, 토큰 갱신·세션 복귀, 동일 UID 중복 방지, 비로그인 둘러보기를 검증한다.
 
 ---
 
@@ -6584,9 +6849,10 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "우선순위": "높음",
-  "상태": "할 일",
+  "상태": "진행 중",
   "작업명": "\\[지도·탐색\\] 네이버 지도 배경·마커·외부 길찾기 실기기 검증",
-  "url": "https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395"
+  "url": "https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -6599,8 +6865,8 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 ## 인수 기준
 
 - [ ] Android 실기기에서 지도 배경과 현재 제공하는 유적지 마커 위치를 확인한다.
-- [ ] 마커 선택부터 상세·해설 진입까지 같은 장소가 전달되는지 확인한다.
-- [ ] 네이버 지도 앱으로 올바른 목적지를 전달하고 외부 앱이 없을 때 대체 안내를 확인한다.
+- [x] 마커 선택부터 상세·해설 진입까지 같은 장소가 전달되는지 확인한다.
+- [x] 네이버 지도 앱으로 올바른 목적지를 전달하고 외부 앱이 없을 때 대체 안내를 확인한다.
 
 ## 9주차 근거와 관련 작업
 
@@ -7021,9 +7287,10 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[계정·운영\\] 운영 서버·인증·개인정보 준비 점검",
-  "url": "https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209"
+  "url": "https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209",
+  "작업 유형": "문서 관리"
 }
 ```
 
@@ -7049,7 +7316,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 삭제 요청·개인정보·백업과 복원 준비</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
 
 ## 인수 기준
 
@@ -7064,6 +7331,23 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 ## 검증 결과
 
 예정. 실행 후 빌드·PR·테스트 또는 산출물 링크를 기록한다.
+
+## 구현 과정 및 기술 검증
+
+### 연주가 맡은 일과 분리 기준
+
+운영 환경 구성, 앱과 운영 API 연결, 계정 권한, 개인정보·탈퇴 정책, 심우장 질문 검토를 맡았다. 처음에는 하나의 준비 점검으로 묶여 있었으나, 공개 API가 응답하는 것과 실제 인증 계정으로 개인 API가 되는 것은 증거가 다르다. 운영 인프라·배포 앱·인증·정책·콘텐츠 카드에 각각 검증 범위와 실패 조건을 남겼다.
+
+| 범위 | 수행한 일 | 확인 근거 |
+| --- | --- | --- |
+| 운영 인프라 | Lightsail·Duck DNS·Caddy HTTPS 구성, 운영 SQLite 및 제한 권한 키 파일 분리, 백업 타이머 확인 | 공개 장소 API HTTP 200, 타이머 활성, AI 런타임 사전 점검 PASS |
+| 앱과 인증 | 배포 앱 공통 API 주소 주입, Firebase 프로젝트 대조, 에뮬레이터 Google 로그인 및 회원 확인 | [PR #111](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/111), 인증·개인 API 자동 시험 기록 |
+| 개인정보와 복구 | 약관 버전, 탈퇴 취소·삭제·백업 정책을 앱·서버·웹 동작과 대조 | [PR #57](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/57), [PR #58](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/58), SQLite 복원 시험 [PR #132](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/132) |
+| 심우장 QA | 예상 질문 10개에 기대 상태·필수 사실·근거·금지 추론을 작성하고 원섭 문항 10개를 검토 | 이 카드와 연결된 연주 질문 카드의 원본 표 및 수정 제안 |
+
+### 상태 판단
+
+운영 준비는 공개 연결·설정·로컬 복원까지 확인했다. 인증이 필요한 운영 회원 조회, 실제 이메일 수신·재설정, 운영 백업 복구 훈련과 실모델 응답 검증은 각 후속 카드에서 확인한다.
 
 ---
 
@@ -7149,7 +7433,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
   "기능 영역": "도감",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[도감·배포\\] 도감·요약·신고 흐름과 배포 경로 점검",
   "url": "https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db"
 }
@@ -7179,8 +7463,8 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 ## 인수 기준
 
 - [x] 도감 수집 기준은 등록 이야기 전체의 고유 청취율 합산 80%, 정릉 7편 기준으로 확인한다.
-- [ ] 질문 없이 저장, 요약 실패 시 이야기만 저장, 중복 방지, 로그인 후 복귀·재조회, 신고 흐름을 검수한다.
-- [ ] 내부 테스트와 스토어 출시 중 목표 경로·계정 권한·비용을 검토하고 결정사항을 기록한다.
+- [x] 질문 없이 저장, 요약 실패 시 이야기만 저장, 중복 방지, 로그인 후 복귀·재조회, 신고 흐름을 검수한다.
+- [x] 내부 테스트와 스토어 출시 중 목표 경로·계정 권한·비용을 검토하고 결정사항을 기록한다.
 
 ## 후속 작업
 
@@ -7195,6 +7479,14 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 2026-11-12 검증: 도감 서버 회귀 27개와 실제 Firebase·OpenAI·HTTP 흐름 20개 통과. 정릉 7편 합계 952,900ms 기준 79% 저장 거부·80% 명시 저장·이야기만 저장 시 요약 미생성·멱등 재전송·요약 미리보기·최종 저장·교체 확인·재조회·소유권을 확인했다. 관리자 인증 처리한 일회용 테스트 회원, 내부 서버·합성 위치·합성 청취 구간을 사용한 API 검증이며 실제 앱 전체 청취나 현장 인수 완료를 뜻하지 않는다. 영상은 사용자 제출 완료로 확인했다. 남은 항목: 앱의 실제 80% 청취 후 저장·로그인 복귀 확인, 배포 경로와 비용 결정, 실기기·현장 검수. main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/110](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/110) 및 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/113)
 
 2026-11-12 추가 검증: Android 15 에뮬레이터의 설치 앱에서 탐색·구간 주입 없이 1.5배속으로 기본 해설과 추가 이야기 1\~5를 재생해 전체 청취율 86%를 확인했다. 자동 저장 0건 → 사용자가 도감에 담기 선택 → 이야기만 저장(요약 선택 비활성·미선택) → 새 획득 팝업 → 도감 1/3 및 같은 이야기 상세 재조회까지 성공했다. 서버 DB는 수집 1건·요약 0건·요약 생성 요청 0건이다. 위치는 합성값이며 실제 현장 GPS나 사람의 음성 품질 검수 증거는 아니다. 요약 없는 상세에 이야기 출처가 누락되는 결함을 발견하여 수정·재검증 중이다. 로그인 후 저장 초안 복귀의 이번 실제 앱 검증은 아직 남아 있다.<br />배포 방향 결정(사용자): Oracle A1 무료 우선으로 자원 확보를 시도한다. 서버 \$0 범위이며 용량 부족·저사용 회수 가능성을 감수한다. 월 1,000질문·질문당 신규 음성 15초의 API 예산 약 \$6는 사용량 가정값이다. 계정 생성·결제·운영 배포는 아직 수행하지 않았다. 영상은 사용자 제출 완료다.
+
+### 2026-11-16 완료 정리 (지훈)
+
+- 저장·신고 흐름 확인: 질문 없이 저장·이야기만 저장(요약 미생성)·중복 저장 방지(멱등 재전송)는 11/12, 로그인 후 복귀·재조회는 11/14 에뮬레이터, 신고는 11/15 앱에서 서버 DB까지 확인함. 세부 기록은 「도감 저장·재조회 잔여 흐름 검수」 카드
+- 요약 실패 시 이야기만 저장: 실패를 일부러 만든 시험은 없고, 같은 저장 경로(이야기만 저장)로 확인함
+- 배포 경로 결정 변경(11/15 팀 단톡): 위 Oracle 무료 서버 계획 대신 운영 서버는 AWS(지훈 명의), AI는 당분간 민섭 OpenAI API 사용
+- 출시 순서: 원스토어 먼저 → 지인 피드백 반영 → Google Play(11주차 회고록). 원스토어 콘솔 계정은 준비됨. Google Play 개인 계정이면 비공개 테스트 12명·14일이 필요해 계정 명의는 11/16 회의에서 확인
+- 한계: 합성 위치·로컬 서버 결과. 실제 현장 GPS·운영 서버 확인은 12주차 실기기·현장 검수에서 진행
 
 ## 배포 후속 작업
 
@@ -7290,7 +7582,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[계정·마이페이지\\] 마이페이지·해설 로그인 필요 안내 팝업",
   "url": "https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223"
 }
@@ -7327,6 +7619,27 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 ## 11월 15일 검증
 
 최신 프론트 기반 APK를 에뮬레이터에서 실행해 비회원 마이페이지 진입 시 로그인 필요 팝업이 뜨고 닫으면 비회원 마이페이지가 남는 것을 확인했다. 실기기 ADB 연결과 실제 세션 만료·해설 화면 검증은 대기 중이다.
+
+## 구현 과정 및 기술 검증
+
+### 구현자와 진입점
+
+연주가 <code>feat/front/mypage-login-yeon</code>에서 공통 로그인 안내를 구현했다. [마이페이지 개편·공통 팝업](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/362d8e3) → [PR #111](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/111) → main 통합 [PR #128](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/128). 취소 버튼의 한국어 문구는 [PR #131](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/131)에 병합됐다.
+
+### 문제와 구현 선택
+
+- 마이페이지의 개인 기능과 해설 화면의 로그인 요구가 화면마다 다르게 나타났다. 해설 질문에서 인증 거절을 일반 답변·오류와 같은 영역에 표시하면 사용자가 로그인으로 진행해야 한다는 점을 놓칠 수 있었다. 각 화면에 별도 다이얼로그를 구현하는 대신 Material 팝업을 공통 진입점으로 만들고 화면별 메시지·이동 콜백을 넘겼다.
+- <code>LoginRequiredDialog.show</code>는 화면이 종료 중이면 호출을 무시한다. 닫기는 다이얼로그만 닫고, 로그인은 <code>StartActivity</code>를 연다. 재인증 플래그가 있는 경우에는 사용자가 로그인 이동을 고른 시점에 기존 세션을 정리한다.
+- 마이페이지는 게스트 화면과 보호 동작에 로그인 콜백을 연결했다. 해설에서는 질문 인증 거절을 팝업 분기로 보내 일반 실패 메시지와 겹치지 않게 했다. 실제 로그인 후의 기능 수행은 각 화면이 담당한다.
+
+### 재현·검증
+
+| 조건 | 확인 결과 |
+| --- | --- |
+| 비회원 마이페이지에서 팝업 닫기 | 에뮬레이터에서 비회원 마이페이지 유지 |
+| 비회원 마이페이지에서 로그인 선택 | 에뮬레이터에서 로그인 화면 이동 |
+| 해설 질문에서 인증 거절 | 에뮬레이터 기록에서 로그인 팝업 확인 |
+| 실제 세션 만료·두 화면의 물리 단말 재시연 | 확인 대기 |
 
 ---
 
@@ -7416,7 +7729,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "작업 유형": "기능 개발",
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[계정·마이페이지\\] 로그인·개인 기록 권한 검증",
   "url": "https://app.notion.com/p/4161e85ee44d8110a173cdd260baa9d2"
 }
@@ -7440,6 +7753,17 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 회원·북마크·도감·탈퇴 API 자동 테스트 44건 통과. 인증 토큰 검증을 대체한 서버 시험이므로 실제 Firebase 로그인·이메일 인증·비밀번호 재설정은 실기기에서 별도 확인한다.
 
+## 구현 과정 및 기술 검증
+
+### 검증을 나눈 이유와 연주의 역할
+
+앱에서 Google 로그인 버튼을 눌러 Firebase 자격증명이 생기는 흐름과 서버가 개인 기록 접근을 허용·차단하는 흐름을 나눠 확인했다. 화면 시연만으로 다른 UID 접근 차단을 증명할 수 없고, 서버 시험의 대체 토큰만으로 실제 Firebase 로그인을 증명할 수 없기 때문이다.
+
+- 앱 확인: [PR #111](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/111)의 에뮬레이터 시연에서 Google 인증 뒤 회원 확인까지 실행했다. 비회원 마이페이지의 로그인 이동과 팝업 닫기는 로그인 안내 카드에서 확인했다.
+- 서버 확인: 실제 Firebase 공급자 대신 테스트 인증을 주입해 회원·북마크·도감·탈퇴 API 44건을 실행한 기존 기록을 확인했다. 인가 시험에서는 현재 UID, 타인 UID와 삭제 대기 상태의 응답 차이를 비교했다.
+- 개인 기록 검증은 목록·상세·쓰기에서 서버가 인증한 UID를 사용하는지 기준으로 삼았다. 타인 도감 상세, 타인 저장 데이터 변경과 탈퇴 대기 계정에 대한 보호 동작은 별도 소유권 카드에 증거가 있다.
+- 후속 확인: 당시 ADB 목록에서 연결된 기기를 확인하지 못했다. 릴리스 서명 빌드의 Google 로그인과 이메일 인증·재설정, 운영 인증 요청은 실제 계정과 환경으로 재현할 범위다.
+
 ---
 
 ## [계정·마이페이지] 개인정보·탈퇴 정책과 구현 대조
@@ -7461,7 +7785,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "작업 유형": "문서 관리",
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[계정·마이페이지\\] 개인정보·탈퇴 정책과 구현 대조",
   "url": "https://app.notion.com/p/4161e85ee44d811dbe40df97036b8815"
 }
@@ -7675,7 +7999,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 화면 한글 IME 및 Mac 물리 키보드의 한글 입력·검색·결과 선택을 확인했다.
 
 <p>
-Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이터 입력기에서 언어를 전환한 뒤 물리 키보드로 한글 입력이 가능했다.
+Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이터 입력기에서 언어를 전환한 뒤 물리 키보드로 한글 입력이 가능했다. 
 </p>
 
 ## 관련 작업
@@ -7873,7 +8197,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "조사",
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[AI 대화\\] 의릉 예상 질문 10개 작성·교차 검토 (예림)",
   "url": "https://app.notion.com/p/4161e85ee44d8184b3fcfcb4fd31fff9"
 }
@@ -7895,7 +8219,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 - [의릉 질문 작성·교차 검토 (지훈)](https://app.notion.com/p/4161e85ee44d811d944adcfce1325cb9)
 
-##
+## 
 
 ## 의릉 예상 질문 10개 (예림 초안 · 11월 14일)
 
@@ -8014,6 +8338,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 본문
 
+<image source="notion-file-block://41a1e85e-e44d-806c-8d59-f298f2958df0/f612caea-4292-4ce4-836f-781837789cac?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
 ## 완료 기준
 
 - [x] 심우장 예상 질문 10개를 작성하고 기대 답변·근거 구절·답변 가능 여부를 기록한다. 연주의 질문 10개를 교차 검토해 근거 부족이나 수정 사항을 남긴다.
@@ -8094,7 +8420,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "조사",
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[AI 대화\\] 의릉 예상 질문 10개 작성·교차 검토 (지훈)",
   "url": "https://app.notion.com/p/4161e85ee44d811d944adcfce1325cb9"
 }
@@ -8104,7 +8430,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 완료 기준
 
-- [ ] 의릉 예상 질문 10개를 작성하고 기대 답변·근거 구절·답변 가능 여부를 기록한다. 예림의 질문 10개를 교차 검토해 근거 부족이나 수정 사항을 남긴다.
+- [x] 의릉 예상 질문 10개를 작성하고 기대 답변·근거 구절·답변 가능 여부를 기록한다. 예림의 질문 10개를 교차 검토해 근거 부족이나 수정 사항을 남긴다.
 
 ## 관련 작업
 
@@ -8189,7 +8515,12 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ### 교차 검토
 
-- 예림 질문 10개: 아직 공유된 파일이 없어 받으면 같은 형식으로 근거 부족·수정 사항을 남길게요.
+- 예림 질문 10개 교차 검토 (11/16 지훈): 근거와 금지 추론이 잘 정리돼 있음. 내 질문(인물·역사·석물·중앙정보부)과 예림 질문(위치·지정·능역 시설)이 겹치지 않아 20문항 세트로 함께 쓰기 좋음
+  - 사실 확인: Q1 소재지(화랑로32길 146-20)·Q2 1970.5.26 사적 지정은 한국학중앙연구원 문화유산 위키, Q8 8칸 정자각(숭릉·익릉·휘릉·의릉)은 한국민족문화대백과 「정자각」 원문과 일치함
+  - Q2 수정 제안: 2021년부터 국가유산 지정번호를 공식 표기에서 빼므로 ‘사적(옛 지정번호 제204호)’처럼 쓰는 게 안전함
+  - Q8 수정 제안: 비교 대상인 일반 정자각이 ‘정전 3칸 + 배위청 2칸’이라는 점을 필수 사실에 함께 적으면 답이 더 정확해짐
+  - Q5·Q6·Q7·Q9: 조선왕릉 공통 시설 설명이라 근거가 의릉 고유 자료가 아님. 운영 11문서(uireung-production-v1)에 같은 구절이 없으면 자료 밖 일반 답변이 되므로 민섭 대조 필요
+  - 기대 상태 갱신: 예림 Q10과 내 Q4·Q7·Q9의 PARTIAL은 11/15 정책(#143·#144)으로 더 쓰지 않으므로 ANSWERED(근거 있는 부분 + 단정 없는 일반 답변)로 바꿔 평가해야 함
 - 민섭 확인 요청: 운영 11문서에 Q4 날짜, Q8 표범가죽 무석인, Q9 개방 연도 구절이 있는지
 
 ### 출처
@@ -8198,6 +8529,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 - 서울시 미디어허브 「의릉, 비밀의 숲 거닐며 현대사를 만나다」
 - 서울시 미디어허브 「비운의 왕을 닮은 조선왕릉 의릉을 찾아서」
 - 한국관광공사 정보 「서울 의릉(경종, 선의왕후)」
+- 한국민족문화대백과 「정자각」 (교차 검토 Q8 확인)
+- 한국학중앙연구원 문화유산 위키 「서울 의릉」 (교차 검토 Q1·Q2 확인)
 
 <p />
 
@@ -8276,6 +8609,15 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 | Q10 마지막 말 | 보류 유지 | 초안의 근거표에 발언을 확인할 자료가 없다. 별세 사실을 마지막 발언의 근거로 쓰지 않는다. |
 
 연주 문항 10개 작성과 원섭 문항 10개에 대한 근거 대조를 완료했다. 운영 색인 대조 및 모델 실행은 별도로 진행한다.
+
+## 평가 설계·교차 검토 기록
+
+### 연주가 평가 기준을 만든 과정
+
+- 관광객의 구어체 질문으로 문항을 만들고, 답변의 필수 사실·허용 근거·금지 추론을 따로 적었다. 단순 사실 정답률과 근거 부족 시 보류하는 능력을 함께 평가하기 위해 ANSWERED 7개, PARTIAL 2개, INSUFFICIENT\_EVIDENCE 1개로 구성했다.
+- 방문객이 실제로 혼동할 포인트를 회귀 항목으로 골랐다. 『님의 침묵』의 집필 장소와 『흑풍』의 심우장 집필을 분리했고, 3·1운동과 심우장 건립 순서를 대조해 질문의 잘못된 전제를 바로잡을 수 있는지 확인하도록 설계했다.
+- 원섭 문항을 검토할 때 근거표의 사실 ID를 문항별 필수 사실에 붙였다. 북향 여부와 실제 동기를 분리하고, 연재 연도가 엇갈리는 항목은 연도를 필수 근거에서 뺐다. 편액 필자처럼 질문의 핵심에 근거가 없으면 INSUFFICIENT\_EVIDENCE를 제안했다. 확인 가능한 부분까지 별도로 묻는 문항에 PARTIAL을 사용한다는 판단이다.
+- 산출물은 위의 연주 작성 10개와 원섭 교차 검토 10개 표다. 공개 자료 근거를 검토한 결과이며 운영 승인 색인에 대한 검색·실모델 실행 수치는 확인 대기다. 평가 문항이 답변 검색에 노출되지 않도록 운영 색인과 분리했다.
 
 ---
 
@@ -8378,7 +8720,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "기능 개발",
   "기능 영역": "도감",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[도감·배포\\] 도감 저장·재조회 잔여 흐름 검수",
   "url": "https://app.notion.com/p/4161e85ee44d81218f64ce090cbca3e9"
 }
@@ -8388,7 +8730,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 완료 기준
 
-- [ ] 원본에 기록된 80% 기준의 실재생 저장·재조회 증거를 참고한다. 앱 로그인 후 저장 초안 복귀 및 요약 없는 상세의 출처 표시를 검수하고 연주와 저장 권한·API를 확인한다.
+- [x] 원본에 기록된 80% 기준의 실재생 저장·재조회 증거를 참고한다. 앱 로그인 후 저장 초안 복귀 및 요약 없는 상세의 출처 표시를 검수하고 연주와 저장 권한·API를 확인한다.
 
 ## 기준과 담당
 
@@ -8426,6 +8768,15 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 - 취소 버튼 영어 문제: PR #131로 한국어로 고쳐짐
 - 심우장 80% 저장: 심우장 해설 7편은 PR #130으로 들어왔지만 도감 청취 묶음은 아직 정릉만 있음. 앱 ListeningBundle과 서버 CollectionListeningPolicy가 정릉 묶음만 읽음. 출시 블로커로 따로 진행 필요(원섭·지훈·연주)
 - 한계: 실제 OpenAI 답변과 실제 현장 GPS가 아닌 합성 환경 결과
+
+## 2026-11-16 완료 정리 (지훈)
+
+- 완료 기준 확인: 80% 실재생 저장·재조회(11/12·11/14), 로그인 후 저장 초안 복귀(11/14), 요약 없는 상세의 출처 표시(11/14) 모두 위 기록으로 확인함
+- 저장 권한·API: 11/12 서버 검증에서 로그인 회원만 저장되고 자기 도감만 조회되는 것(소유권)을 확인함. 연주 담당 저장 API는 바꾸지 않고 그대로 사용. 연주 최종 확인은 11/16 회의에서 받음
+- 심우장 80% 저장은 이 카드 범위 밖. 원섭 음원 ID·길이 확정 → 지훈 도감 반영 → 연주 서버 반영으로 따로 진행
+- 실제 현장 GPS·운영 서버 확인은 12주차 실기기·현장 검수에서 진행
+
+<p />
 
 ---
 
@@ -8484,6 +8835,22 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 <image source="notion-file-block://4181e85e-e44d-808f-81b9-f0c2e34eb459/50e5f31d-3663-475b-af3b-638835a50727?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=image.png" />
 
+## 구현 과정 및 기술 검증
+
+### 구현자와 설계 선택
+
+연주가 <code>fix/front/bottom-tabs-yeon</code>에서 구현했다. 공통화 커밋 [도감·지도·마이페이지 공통화](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/ed85fe3)과 선택 표시 보완 [선택된 탭의 네온 효과](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/5db7910)은 [PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133)에 포함됐다. 로컬 Git 이력에서 병합 커밋 <code>a4cee15</code>를 확인했다.
+
+- 초기에는 각 화면이 제공하는 내비게이션과 상단 마이페이지 진입이 겹쳤다. 같은 하단 탭을 화면마다 복제하면 탭 순서·선택 표시·뒤로 가기 동작을 여러 곳에서 맞춰야 한다. 하나의 홈 호스트가 탭과 선택 상태를 소유하게 하고 지도 상단의 중복 계정 진입점을 정리했다.
+- 공통 탭은 도감·지도·마이페이지 순으로 배치했다. 지도는 기존 <code>HeritageMapFragment</code>를 보존하고, 도감과 마이페이지는 <code>CollectionFragment</code>·<code>MyPageFragment</code>로 몸통 영역에 붙인다. 상세·계정 관리 화면은 별도로 연다.
+- <code>NarrationActivity</code>가 탭 인덱스와 Fragment 표시를 관리한다. 선택 탭은 RESUMED, 다른 탭은 STARTED로 제한하고, 지도 밖에서 뒤로 가면 홈 지도에 복귀한다. 지도 아이콘의 네온은 선택 상태에서만 표시한다. 도깨비불 디자인과 위치 조정은 이후 탭 문구 수정과 별개로 관리했다.
+
+### 기술 검증
+
+- 디버그 빌드·lint 통과 기록을 확인했다. 에뮬레이터에서 세 탭의 본문과 선택 표시, 비회원 마이페이지의 안내 닫기, 지도 복귀를 확인했다.
+- 탭을 전환한 뒤 Android 화면 스택에 <code>HomeActivity</code> 한 개가 남는 것을 확인했다. 탭 전환마다 새 Activity가 중첩되지 않는 구조를 검증하는 근거다.
+- 실제 단말에서 재확인할 범위는 탭 전환·선택 효과·플레이어가 표시된 상태에서의 탭 배치다. 기존 화면 캡처를 아래의 보드 기록에서 확인할 수 있다.
+
 ---
 
 ## [공통·운영] 배포용 앱의 운영 API·인증 설정 점검
@@ -8505,7 +8872,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "조사",
   "기능 영역": "공통",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[공통·운영\\] 배포용 앱의 운영 API·인증 설정 점검",
   "url": "https://app.notion.com/p/4161e85ee44d8139bd81fca6559410a6"
 }
@@ -8526,6 +8893,28 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ## 11월 14일 진행 기록
 
 릴리스 빌드는 doggabiApiBaseUrl로 공통 API 주소를 주입하며 장소·음성의 별도 주소가 없으면 이를 사용한다. 운영 호스트 결정 후 실제 HTTPS 주소, Firebase 릴리스 설정, AI 제한과 앱 연결을 대조한다.
+
+## 11월 17일 운영 API 연결 결과
+
+- 배포용 앱의 공통 API 주소는 <code>https://doggabimasil-api.duckdns.org</code>로 주입하도록 확인했다.
+- 운영 주소는 HTTPS로 동작하며 <code>/api/v1/sites</code> 공개 요청이 HTTP 200으로 확인됐다.
+- 서버의 Firebase Admin 서비스 계정 프로젝트와 앱의 <code>google-services.json</code> 프로젝트가 일치하는 것을 확인했다.
+- AI RAG 런타임과 승인된 장소 범위 설정을 서버에 적용했고, 사전 점검은 PASS했다.
+- 운영 서비스는 Caddy가 HTTPS를 받고 백엔드의 로컬 포트로 전달한다. 앱에서 포트 8080을 외부로 직접 호출하지 않는다.
+
+## 남은 검증과 이슈
+
+- 일부 팀원 기기에서 Google 로그인 뒤 회원 정보 확인이 실패했다는 보고가 있다. 인증된 <code>/api/v1/members/me</code> 요청의 상태와 서버 로그를 함께 확인해야 하므로, 이 항목은 공개 API 연결 완료와 별개로 후속 확인이 필요하다.
+- 위치 기반 AI 질문은 실제 Google 로그인 사용자로 1건을 송수신해 최종 확인한다.
+
+## 구현 과정 및 기술 검증
+
+### 앱과 서버의 설정을 맞춘 과정
+
+- 연주는 배포 앱의 공통 API URL과 서버의 Firebase 프로젝트를 대조했다. Gradle은 <code>doggabiApiBaseUrl</code>을 공통 값으로 읽어 <code>BuildConfig.API_BASE_URL</code>에 넣는다. 장소·음성용 URL을 따로 받지 않으면 공통 값을 사용한다. 환경 변수나 로컬 설정으로 주입되는 경로도 <code>app/build.gradle</code>에서 확인했다.
+- 앱에서 호출할 주소는 <code>https://doggabimasil-api.duckdns.org</code>로 지정했다. Caddy가 공개 HTTPS를 받고 백엔드 로컬 포트에 전달하는 구조다. 운영의 Firebase Admin 프로젝트와 앱의 <code>google-services.json</code> 프로젝트가 일치하는지 비교했다. AI 런타임 및 승인된 장소 범위 설정은 서버 사전 점검 결과와 대조했다.
+- 확인 순서는 공개 HTTPS → 장소 API → Firebase 프로젝트 → 인증된 회원 API다. 공개 장소 API가 HTTP 200이어도 Firebase 토큰, 출시 앱 서명 설정과 회원 판정은 별도 확인이 필요하다.
+- 검증 결과: 공개 장소 목록 응답과 AI 런타임 PASS를 확인했다. 일부 기기의 Google 로그인 후 회원 정보 확인 실패는 <code>GET /api/v1/members/me</code> 요청과 서버 응답으로 좁혀야 한다. 운영 사용자로 AI 질문을 송수신하는 종단 시연은 확인 대기다.
 
 ---
 
@@ -8548,7 +8937,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "작업 유형": "조사",
   "기능 영역": "공통",
   "PRD 작업 ID": "",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[공통·운영\\] 운영 서버·DB·백업 준비 점검",
   "url": "https://app.notion.com/p/4161e85ee44d818c8049ea7e5676518c"
 }
@@ -8558,7 +8947,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 완료 기준
 
-- [ ] 서버·도메인·HTTPS·운영 DB·비밀값 관리·접근 권한과 백업·복구 준비 상태를 기록한다. 민섭과 AI 환경을 대조한다.
+- [x] 서버·도메인·HTTPS·운영 DB·비밀값 관리·접근 권한과 백업·복구 준비 상태를 기록한다. 민섭과 AI 환경을 대조한다.
 
 ## 기준과 담당
 
@@ -8569,6 +8958,41 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 ## 11월 14일 진행 기록
 
 운영 방식은 추후 결정하기로 했다. 기획안 후보는 Lightsail 2GB이며, 운영 호스트·도메인·HTTPS·DB 접근 권한과 일일 백업 스케줄은 확인 대기 중이다. 로컬 복원 테스트의 SQL 적용 순서를 수정해 삭제 요청 재적용과 오래된 백업 정리 테스트를 통과했다. [백업 테스트 PR #132](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/132).
+
+## 11월 17일 AWS 운영 설정 결과
+
+- AWS Lightsail 서울 리전의 Ubuntu 24.04 인스턴스를 구성했다. 사양은 4GB RAM, 2 vCPU, 80GB SSD다.
+- 고정 IPv4를 연결하고 Duck DNS 운영 주소 <code>doggabimasil-api.duckdns.org</code>를 연결했다.
+- Caddy를 앞단 프록시로 설정해 HTTPS 인증서를 발급했고, 백엔드는 외부에 직접 열지 않고 <code>127.0.0.1:8080</code>에서만 수신한다.
+- 공개 확인: <code>https://doggabimasil-api.duckdns.org/api/v1/sites</code>가 HTTP 200으로 장소 목록을 반환한다.
+- 운영 SQLite DB는 서버 전용 경로에 두고, 서비스 전용 계정만 접근하도록 설정했다.
+- Firebase 서비스 계정과 OpenAI 키 파일은 서버의 제한 권한 파일로 분리해 두었다. 값과 키 파일은 작업 보드에 기록하지 않는다.
+- systemd 일일 백업 타이머와 서버 서비스가 활성 상태임을 확인했다.
+- 승인된 <code>presence.json</code> 및 AI RAG 런타임을 적용했고, 런타임 사전 점검은 PASS했다.
+
+## 남은 운영 검증
+
+- 릴리스 APK에서 Google 로그인 후 회원 조회, 위치 기반 AI 질문 1건의 실제 사용자 흐름을 점검한다. 이는 인프라 구성 완료 후의 최종 기능 검증이다.
+
+## 구현 과정 및 기술 검증
+
+### 연주의 운영 구성 과정
+
+- 검토안은 Lightsail 2GB였고 실제 구성 기록은 서울 리전 Ubuntu 24.04, 4GB RAM·2 vCPU·80GB SSD다. 고정 IPv4를 먼저 연결하고 Duck DNS 주소가 그 서버를 가리키도록 설정했다.
+- 공개 앱 요청 경로는 앱 → Duck DNS HTTPS → Caddy → <code>127.0.0.1:8080</code>의 Spring Boot다. HTTPS와 인증서는 Caddy가 맡고 백엔드는 루프백에 바인딩해 운영 포트를 직접 공개하지 않았다.
+- 운영 SQLite는 서버 전용 경로에 두고 서비스 계정의 파일 접근으로 제한했다. Firebase Admin과 OpenAI 설정은 애플리케이션과 별도의 제한 권한 파일로 전달했다. AI 런타임에는 승인된 <code>presence.json</code>을 적용하고 사전 점검을 실행했다.
+- 백업은 서버 구동과 별도의 systemd 일일 타이머로 실행한다. 로컬 복원 테스트에서는 SQL 파일 이름을 문자열 순서로 적용하면 V10이 V2보다 앞서는 문제를 발견했다. Flyway와 같은 숫자 버전 순서로 적용하도록 수정해 신규 DB에서 삭제 원장 재적용과 오래된 백업 정리를 검증했다. [PR #132](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/132).
+
+### 검증 증거와 운영 경계
+
+| 검증 | 관찰 결과 |
+| --- | --- |
+| 외부 HTTPS → 백엔드 | 운영 주소의 <code>GET /api/v1/sites</code>가 200과 장소 목록 반환 |
+| 운영 프로세스 | 서버 서비스와 일일 백업 타이머 활성 확인 |
+| AI 런타임 | 사전 점검 PASS |
+| SQLite 복원 | 격리된 로컬 DB에서 삭제 요청 재적용과 백업 정리 테스트 통과 |
+
+타이머 활성은 운영 복원이 성공했다는 증거와 별개다. 운영 백업 파일로 복구 훈련을 한 결과와 인증·AI의 릴리스 앱 종단 검증은 확인 대기다.
 
 ---
 
@@ -8685,6 +9109,16 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 
 <image source="notion-file-block://4191e85e-e44d-80b1-87c8-d738afb8f9ab/d7898a9c-2db3-4f84-99c9-282b7c5c1508?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=onestore-console-1115.jpg" />
 
+## 출시 준비 진행 (11월 17일)
+
+- 배포 문서 초안 작성: 개인정보처리방침·서비스 이용약관·위치기반서비스 이용약관·계정 삭제 안내·AI 안내 문구·권한 안내·스토어 등록 문구·데이터 보안 답변. \[확인 필요\] 항목은 팀원 확인 후 공개 URL로 올림
+- 출시 빌드 점검: release 서명 설정이 없어 PR #157로 추가(키는 local.properties에서만 읽음, \*.jks 커밋 방지). 지훈 맥에서 assembleRelease 성공·서명 확인
+- 출시 키 SHA-1은 Firebase에 이미 등록돼 있음(google-services.json 해시와 일치). Google Play 업로드 후에는 Play 앱 서명 키 SHA-1도 추가 필요
+- 앱 약관 화면이 “약관 본문은 준비 중이에요” 문구뿐 → 약관 공개 URL 연결 필요
+- 출시 APK 약 206MB(해설 음원 82MB 포함, 원스토어 한도 2GB 안). Google Play는 AAB로 업로드
+- 남은 일: 운영 서버 주소·HTTPS(연주) 반영한 최종 빌드, 약관 공개 URL, 스크린샷·소개 이미지, 원스토어 심사 제출(11/22 목표)
+- 11/17 코드·법 점검 결과와 날짜별 할 일·팀원 요청은 <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">[공통·운영] 배포 준비 체크리스트 · 팀원 요청</mention>  카드에 정리
+
 ---
 
 ## [공통·운영] 원스토어 앱 심사 제출
@@ -8705,9 +9139,10 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "작업 유형": "문서 관리",
   "기능 영역": "공통",
   "PRD 작업 ID": "",
-  "상태": "할 일",
+  "상태": "진행 중",
   "작업명": "\\[공통·운영\\] 원스토어 앱 심사 제출",
-  "url": "https://app.notion.com/p/4161e85ee44d811dbf49f90f2a1ab9d1"
+  "url": "https://app.notion.com/p/4161e85ee44d811dbf49f90f2a1ab9d1",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -8734,7 +9169,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 ```json
 {
   "요구사항 ID": "",
-  "기능 설명": "Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·등록 정보를 확인하고 테스트 시작에 필요한 준비를 마친다.",
+  "기능 설명": "Play Console 계정·앱·비공개 테스트 트랙, 서명 AAB, 테스터, 등록 정보와 접수 상태를 관리한다.",
   "개발 영역": "[\"공통/운영\"]",
   "관련 PR/링크": "",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
@@ -8743,7 +9178,8 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "PRD 작업 ID": "",
   "상태": "할 일",
   "작업명": "\\[공통·운영\\] Google Play 테스트 준비",
-  "url": "https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128"
+  "url": "https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -8756,6 +9192,10 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
 ## 관련 작업
 
 <mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+
+## 현재 작업 범위 및 이관 기록
+
+기존 출시 준비(S1-REL)에서 Google Play 범위를 이관했다. 콘솔 본인 확인, 서명 AAB, 테스트 트랙, 테스터 참여 및 유지, Play 앱 서명 SHA-1 Firebase 등록, 제출·심사 상태와 확인 시각을 기록한다. 지훈은 제출을 맡고 연주는 계정·정책 확인, 민섭은 조율을 지원한다. 공통 요건은 [배포 체크리스트](https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f)를 참조한다. 디버그 APK 빌드는 확인했으며 출시 서명·콘솔 상태는 확인 대기다.
 
 ---
 
@@ -8936,7 +9376,8 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "할 일",
-  "작업명": "\\[AI 대화\\] 출처 없는 일반 답변의 사실 오류 모니터링"
+  "작업명": "\\[AI 대화\\] 출처 없는 일반 답변의 사실 오류 모니터링",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
@@ -8963,3 +9404,757 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
 ## 검증 결과
 
 아직 시작하지 않았다.
+
+---
+
+## [지도·탐색] 장소 정보 출처·목록 보기·길찾기·팝업 정리
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d814e8e87d58eae850218 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d814e8e87d58eae850218)
+
+### 속성
+
+```json
+{
+  "기능 설명": "운영시간·입장료·주소의 출처를 상세 화면 하단 「더보기」에 표시한다. 상단 유적지 바에서 「목록으로 보기」를 열어 검색 결과 목록을 제공한다. 길찾기는 앱 안에서 먼저 시도하고, 어려우면 네이버 지도로 연결한다. 팝업 디자인을 통일한다.",
+  "개발 영역": "[\"프론트\",\"콘텐츠\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "지도·탐색",
+  "우선순위": "보통",
+  "상태": "완료",
+  "작업명": "\\[지도·탐색\\] 장소 정보 출처·목록 보기·길찾기·팝업 정리"
+}
+```
+
+### 본문
+
+## 작업 내용
+
+- 운영시간·관람료의 공식 출처와 확인일을 각 ⓘ 안내창에 표시한다.
+- 지도 왼쪽 상단의 목록 보기에서 검색·필터 결과를 제공하고, 지도 보기로 전환할 수 있도록 한다.
+- 길찾기는 네이버 지도 앱으로 연결한다. 실행 실패 시 목적지 이름·주소를 유지하고 웹 검색을 제공한다.
+
+→ 내부 길찾기 기능은 일단 보류
+
+- 운영시간·관람료 안내창을 앱 색상에 맞춘 표·카드 형식으로 정리한다.
+
+## 구현·확인된 내용
+
+- [x] 운영시간·관람료 안내창에 공식 출처·확인일 표시
+- [x] 종류·주변·지역 재검색 조건을 반영한 목록 보기
+- [x] 목록이 비었을 때 결과 없음 안내
+- [x] 네이버 지도 연결 및 앱 실행 실패 시 웹 검색 대체 처리
+- [x] 운영시간·관람료 안내창의 색상·표·강조 방식 정리
+
+상세 하단의 별도 「더보기」 대신, 정보별 ⓘ 안내창에서 출처를 확인하는 구성으로 변경했다. 앱 내부 길찾기는 제공하지 않는다.
+
+## 검증 결과
+
+- Pixel\_2 에뮬레이터에서 목록·지도 전환, 빈 결과 안내, 운영시간·관람료 안내창 확인
+- 최근 앱 전체 테스트 229개, 빌드·린트 통과
+- 길찾기 연결·실행 실패 대체 코드는 구현됨.
+
+## 관련 코드·기록
+
+- [PR #178 — 지도 재검색·필터 및 공개 운영정보 연동](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/178)
+- 운영정보 화면·출처 기록: <code>frontend/docs/site-visiting-info.md</code>
+- 지도·목록 검증 기록: <code>frontend/docs/map-area-search.md</code>
+
+---
+
+## [지도·탐색] 앱 진입 시 자동 위치 확인
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8152a308c0bb66ce213e -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d8152a308c0bb66ce213e)
+
+### 속성
+
+```json
+{
+  "기능 설명": "앱 진입 시 위치를 자동 확인하고 지도 화면의 「수동 시작」 버튼을 제거한다. 권한이 없거나 GPS 조회에 실패해도 공개 탐색과 장소 직접 선택은 가능해야 한다.",
+  "개발 영역": "[\"프론트\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "지도·탐색",
+  "우선순위": "높음",
+  "상태": "완료",
+  "작업명": "\\[지도·탐색\\] 앱 진입 시 자동 위치 확인"
+}
+```
+
+### 본문
+
+## 처리 내용
+
+앱의 지도 화면 진입 시 기존 위치 권한이 있으면 현재 위치를 한 번 자동 확인한다. 조회에 성공하면 지도에 내 위치와 유적지까지의 거리를 표시한다.
+
+- 권한이 없으면 권한 요청 팝업 없이 공개 탐색을 제공한다.
+- 위치 기능이 꺼져 있거나 조회에 실패해도 검색·목록·장소 직접 선택을 유지한다.
+- 사용자가 지도 이동·검색·장소 선택을 했다면 늦게 도착한 위치 결과로 화면을 바꾸지 않는다.
+- 화면 회전·탭 복귀 시 자동 조회를 반복하지 않는다.
+- 필요하면 ‘내 위치’ 버튼으로 다시 조회할 수 있다.
+- 지도 화면의 ‘수동 시작’ 표시는 제거된 상태이며, 상세 화면의 ‘해설 시작하기’ 버튼은 유지한다.
+
+## 진행 상태
+
+구현·에뮬레이터 검증 완료.
+
+- [x] 위치 권한이 있는 경우 진입 시 자동 조회
+- [x] 권한이 없는 경우 자동 권한 팝업 없이 탐색 유지
+- [x] 기기 위치 기능이 꺼져 있어도 장소 직접 선택 가능
+- [x] 직접 위치 조회 시 기존 오류·설정 안내 유지
+- [x] 테스트·빌드·검증 결과 기록
+
+## 검증 결과
+
+Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
+
+- 위치 버튼을 누르지 않고 정릉까지 거리 195m 표시
+- 위치 권한 미허용 상태에서 팝업 없이 장소 직접 선택 가능
+- 위치 기능이 꺼진 상태에서 자동 오류 팝업 없이 탐색 가능
+- ‘내 위치’를 직접 누르면 위치 기능 꺼짐 안내 표시
+- 앱 단위 테스트 229개, 빌드·린트 통과
+
+---
+
+## [지도·탐색] 현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153)
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8160bd3cea815452e3f4 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d8160bd3cea815452e3f4)
+
+### 속성
+
+```json
+{
+  "기능 설명": "정릉·의릉·심우장에 동일한 현장 허용 범위(유적지 부지 +1km)를 적용한다. 질문 시 GPS 재확인 불일치를 수정하고 PR #152·#153을 검토해 main에 통합한다.",
+  "개발 영역": "[\"프론트\",\"백엔드\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\",\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
+  "작업 유형": "버그",
+  "기능 영역": "지도·탐색",
+  "우선순위": "높음",
+  "상태": "완료",
+  "작업명": "\\[지도·탐색\\] 현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153)"
+}
+```
+
+### 본문
+
+## 처리 내용
+
+정릉·의릉·심우장 모두 기존 유적지 부지 근사 영역에 1km를 추가한 현장 허용 범위를 적용했다.
+
+- 정릉: 반경 1,200m인 원 3개의 합집합
+- 의릉: 반경 1,110\~1,280m인 원 4개의 합집합
+- 심우장: 대표점 기준 반경 1,060m
+
+정확한 필지 경계에서 1km를 확장한 방식은 아니며, 기존 부지를 여러 원으로 근사한 영역에 같은 확장 기준을 적용했다.
+
+새 질문·재시도 시 GPS를 다시 수집하고, 해설과 동일한 장소별 현장 판정 기준을 사용하도록 수정했다. 후속 변경에 따라 현재는 기기에서 현장 여부를 판정하며 좌표를 서버로 보내지 않는다.
+
+## 진행 상태
+
+구현·main 병합 완료. 실제 현장 검증은 남아 있음.
+
+- [x] 세 장소에 동일한 부지 +1km 확장 기준 적용
+- [x] 질문·재시도 시 GPS 수집 및 현장 판정 연결
+- [x] 현장 밖과 위치 확인 실패 상태 구분
+- [x] 취소·화면 이탈 시 대기 중 위치 결과 무효화
+- [x] PR #152·#153 병합 및 main 통합
+
+## 검증 결과
+
+- 허용 범위·정확도·측정 시각·잘못된 정책에 대한 단위 테스트 통과 기록 있음
+- 모의 GPS로 정릉 현장 판정, 의릉 범위 밖 판정, 취소 결과 확인
+- 에뮬레이터에서 정릉 해설 재생 확인
+- PR #152·#153은 2026년 11월 16일 병합 완료
+
+관련 PR: [#152](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/152) · [#153](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/153)
+
+---
+
+## 3곳 음성 재생성(인물 설계도기반)
+
+<!-- notion-page-id: https://app.notion.com/p/41c1e85ee44d80c590dbec827fc3a867 -->
+
+[노션 원문](https://app.notion.com/p/41c1e85ee44d80c590dbec827fc3a867)
+
+### 속성
+
+```json
+{
+  "기능 설명": "",
+  "개발 영역": "[\"콘텐츠\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
+  "기능 영역": "해설·음성",
+  "상태": "완료",
+  "작업명": "3곳 음성 재생성(인물 설계도기반)"
+}
+```
+
+### 본문
+
+<image source="notion-file-block://41c1e85e-e44d-80d7-afef-fe16149e4071/08f45b08-0e2d-4120-a5ff-ef2d892e6db2?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=12%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
+인물 설계도 기반 3곳<br />음성 재생성
+
+민섭이가 보내준 파일을 바탕으로 말투, 성격을 고려해서 현재 만들어놓은 장소별 음성을 재생성
+
+## 작업 요약
+
+민섭의 인물 설계서(2026-11-18)를 바탕으로 세 장소 해설·추천 답변·질문 화면 인사말의 말투를 AI 답변과 같은 인물 말투로 맞추고, 음성 41개를 다시 만들었다.
+
+## 인물별 말투·목소리
+
+- 정릉 신덕왕후(자칭 저): 사극체 \~이옵니다/\~사옵니다/\~옵소서 · coral
+- 의릉 경종(자칭 나): 하오체 \~이오/\~소/\~시오 · cedar
+- 심우장 한용운(자칭 나): \~입니다/\~습니다/\~십시오 · onyx
+- 세 인물 모두 해요체를 쓰지 않는다(이전 대본 42문장 → 0).
+
+## 변경 내용
+
+- 대본 21편(기본 해설 3 + 주제 해설 18), 의릉·심우장 추천 답변 문장 수정(정릉은 이미 사극체)
+- 음성 41개 재생성: OpenAI gpt-4o-mini-tts, 말투 지시문을 서버 doggabi.voice.instructions와 같은 문장으로 통일
+- 질문 화면 인사말도 인물 말투로(기존 '\~물어보게나'·'\~물어보세요' 제거)
+- 정릉 해설이 길어져 청취 기록 기준표를 953.0초 → 1128.7초로 다시 만들고, 앱과 서버에 같은 파일 반영
+- 해요체 검사(check\_endings.py --no-haeyo)와 인물 말투 테스트(PersonaSpeechStyleTest) 추가
+
+## 검증 결과
+
+- 해요체 문장 0, 앱 단위 테스트 210건 통과, 서버 청취 기록 테스트 26건 통과
+- 받아쓰기 검수 41개 일치도 0.92\~1.00(차이는 숫자 표기·릉/능 오인식, 빠진 말은 '그러니까' 1곳)
+- 에뮬레이터: 정릉 기본 해설 3:14 재생(해설 음성+배경음), 사극체 자막, 추천 답변 음성, 새 인사말 확인
+
+## 관련 PR
+
+- #168 세 장소 해설·추천 답변 인물 말투 재작성·음성 재생성 — front-develop 머지(11/18)
+- #169 서버 인물 말투 지시문, 정릉 청취 기록 기준표 — back-develop 머지(11/18)
+- 앱과 서버는 함께 배포해야 한다(청취 기록 기준표 길이 일치).
+
+---
+
+## [해설·재생] 장소 변경 터치 동작 및 설명 문구 정리
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81aa8ec5c02c52f77234 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d81aa8ec5c02c52f77234)
+
+### 속성
+
+```json
+{
+  "기능 설명": "장소 변경을 팝업 없이 터치 동작으로 바꾸고 회색 설명 글씨를 삭제한다.",
+  "개발 영역": "[\"프론트\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "해설·음성",
+  "우선순위": "보통",
+  "상태": "완료",
+  "작업명": "\\[해설·재생\\] 장소 변경 터치 동작 및 설명 문구 정리"
+}
+```
+
+### 본문
+
+<image source="notion-file-block://41c1e85e-e44d-80bd-8d40-ebc905061ec2/24cf47c1-72f0-4059-80bb-f4b50ef1360b?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=12%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
+
+## 작업 요약
+
+지도에서 장소를 고를 때 뜨던 '○○ 선택으로 바꿀까요?' 확인 창을 없애고, 터치 한 번으로 바로 장소가 바뀌게 했다. 상세 화면의 '수동 시작' 안내 카드(회색 설명 글씨)도 삭제했다.
+
+## 변경 내용
+
+- 장소 선택: 확인 창 없이 바로 바뀌고, 해설은 자동으로 시작하지 않는다(HeritageMapFragment).
+- 해설 이어 듣기: 위치 확인을 마치고 듣던 해설을 멈췄다가 다시 누르면, 위치를 다시 확인하지 않고 이어서 재생한다(NarrationViewModel·NarrationActivity). 처음 시작할 때만 위치를 확인한다.
+- 상세 화면: '수동 시작' 안내 카드와 회색 설명 글씨를 삭제했다(view\_site\_detail.xml).
+- 쓰지 않게 된 확인 창 문구 4개(site\_change\_\*)를 삭제했다.
+
+## 검증 결과
+
+- 에뮬레이터: 정릉을 보다가 의릉을 고르면 확인 창 없이 바로 바뀌는 것을 확인했다.
+- 해설을 멈췄다 다시 누르면 위치 확인 없이 같은 위치에서 이어서 재생된다.
+- 앱 단위 테스트 206건 통과.
+
+## 관련 PR
+
+- #155 해설 5초 이동·진행 막대 드래그, '수동 시작' 안내 카드 제거 — 머지(11/17)
+- #163 장소 변경 확인 창 제거, 해설 재개 때 위치 재확인 생략 — 통합 PR #167로 main에 반영(11/18)
+
+---
+
+## [AI 대화] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81c3a795c95cf7754232 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d81c3a795c95cf7754232)
+
+### 속성
+
+```json
+{
+  "기능 설명": "일반 질문은 인물 말투와 출처 기준을 유지하고, 인물이 남의 이야기를 할 때 본인 시점으로 표현되도록 프롬프트를 수정한다. 변경은 한 번에 정리해 연주에게 전달하고 서버에 반영한다. 작업 전 main을 pull한다.",
+  "개발 영역": "[\"AI\",\"백엔드\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "AI·RAG",
+  "우선순위": "높음",
+  "상태": "할 일",
+  "작업명": "\\[AI 대화\\] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영"
+}
+```
+
+### 본문
+
+(본문 없음)
+
+---
+
+## [AI 대화·마이페이지] 원스토어 일일 한도·이용권 표시 제거
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5)
+
+### 속성
+
+```json
+{
+  "기능 설명": "원스토어 배포판에서 일일 20회 제한과 마이페이지 이용권·잔여 횟수를 제거하고 출시 APK의 질문·오류 안내를 검증한다.",
+  "개발 영역": "[\"프론트\",\"백엔드\",\"AI\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "AI·RAG",
+  "우선순위": "높음",
+  "상태": "진행 중",
+  "작업명": "\\[AI 대화·마이페이지\\] 원스토어 일일 한도·이용권 표시 제거"
+}
+```
+
+### 본문
+
+## 실제 진행·검증 결과
+
+- 구현자: 연주. 백엔드 [일일 질문 한도 제거](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/7d8c6784e74e31d4a22683d61c862c94f03e3fb3), 프론트 [마이페이지 이용권·잔여 횟수 제거](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/01ad6e1e14ae8d03b8073e42b6466fae7dfef2ff).
+- 처리 내용: 질문 접수에서 회원별 무료 질문 하루 20회 검사를 제거했다. 마이페이지의 이용권·잔여 횟수 카드와 화면에서 쓰던 잔여 횟수 조회를 제거했다.
+- 통합 정책: 민섭의 [PR #174](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/174)에서 회원별 분당 제한과 서비스 전체 월간 제한을 환경 변수로 설정하도록 정리했다. 약관 안내도 실제 한도 구조에 맞췄다.
+- 검증: 로컬 통합본의 서버 설정과 마이페이지 코드에서 위 변경을 확인했다. 기존 AI API 테스트 기록 41건 통과를 확인했다.
+- 남은 작업: 출시 대상 APK와 서버를 연결해 질문 전송, 실패·혼잡 안내, 마이페이지 표시를 확인한다. Google Play 버전의 일일 제한 도입은 해당 배포 범위에서 추적한다.
+
+## 11월 20일 추가 검증
+
+로컬 통합본에서 AI API 테스트 41건 통과. 디버그 APK를 생성했다. 출시 빌드의 질문 전송·오류 안내와 마이페이지 표시 검증이 남아 있다.
+
+## 현재 작업 범위 및 이관 기록
+
+Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6)에서 관리한다. 이 카드는 원스토어의 질문 전송, 실패·혼잡 안내, 마이페이지 표시 회귀 검증을 마치면 닫는다.
+
+---
+
+## [AI 대화] Google Play 배포판 일일 질문 한도 적용
+
+<!-- notion-page-id: https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6 -->
+
+[노션 원문](https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6)
+
+### 속성
+
+```json
+{
+  "기능 설명": "Google Play 배포판의 일일 20회 질문 한도를 적용하고 서버 설정과 앱 안내를 검증한다.",
+  "개발 영역": "[\"프론트\",\"백엔드\",\"AI\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "AI·RAG",
+  "상태": "할 일",
+  "작업명": "\\[AI 대화\\] Google Play 배포판 일일 질문 한도 적용"
+}
+```
+
+### 본문
+
+## 범위
+
+원스토어의 한도 제거 작업 <mention url="https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5">[AI 대화·마이페이지] 원스토어 일일 한도·이용권 표시 제거</mention>에서 Google Play 배포판에만 적용할 후속 작업을 이동했다. 기존 담당을 이어받으며 스프린트는 배포 일정이 확정되면 연결한다.
+
+## 완료 기준
+
+- [ ] Google Play 배포 환경에서 회원별 하루 20회 제한을 적용하고 20번째·21번째 요청 및 일일 초기화를 확인한다.
+- [ ] 원스토어 배포 환경의 일일 제한 정책과 기존 분당·서비스 전체 한도 동작을 확인한다.
+- [ ] 출시 빌드에서 한도 도달 오류 안내와 약관 문구가 서버 동작과 일치하는지 확인한다.
+
+관련 출시 준비는 <mention url="https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128">[공통·운영] Google Play 테스트 준비</mention>에서 관리한다.
+
+---
+
+## [콘텐츠·도감] 의릉 해설 수령 후 도감 청취 기준 추가
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81e9ae04d9c053b7b595 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d81e9ae04d9c053b7b595)
+
+### 속성
+
+```json
+{
+  "기능 설명": "원섭이 의릉 해설 최종본(음원 ID·길이)을 전달하면 지훈이 도감 청취 기준에 의릉을 추가한다. 해설 최종본이 오기 전에는 기준을 확정하지 않는다.",
+  "개발 영역": "[\"콘텐츠\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "도감",
+  "우선순위": "높음",
+  "상태": "완료",
+  "작업명": "\\[콘텐츠·도감\\] 의릉 해설 수령 후 도감 청취 기준 추가"
+}
+```
+
+### 본문
+
+(본문 없음)
+
+---
+
+## [공통·운영] main 최신화 및 front-develop 통합
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d816286d8fa92fd65a8e6 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d816286d8fa92fd65a8e6)
+
+### 속성
+
+```json
+{
+  "기능 설명": "작업 전 main을 pull한다. front-develop 변경분을 main에 수시 통합하며, 통합·충돌 조정과 팀 PR 검토를 맡는다.",
+  "개발 영역": "[\"공통/운영\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "공통",
+  "우선순위": "높음",
+  "상태": "할 일",
+  "작업명": "\\[공통·운영\\] main 최신화 및 front-develop 통합"
+}
+```
+
+### 본문
+
+(본문 없음)
+
+---
+
+## [공통·운영] AWS 최신 main 재배포 및 도메인 연결
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8102a29bee54ce17a590 -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d8102a29bee54ce17a590)
+
+### 속성
+
+```json
+{
+  "기능 설명": "AWS 서버에 최신 main을 재배포하고 도메인을 구매·연결한다. 운영 주소와 HTTPS를 확인해 최종 앱 빌드에 전달한다.",
+  "개발 영역": "[\"백엔드\",\"공통/운영\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "공통",
+  "우선순위": "높음",
+  "상태": "할 일",
+  "작업명": "\\[공통·운영\\] AWS 최신 main 재배포 및 도메인 연결"
+}
+```
+
+### 본문
+
+## 실제 진행·검증 결과
+
+- 담당: 연주. 백엔드 배포, 앱 API 주소 전달, 도메인·HTTPS 확인.
+- 앱 연결 설정: <code>frontend/gradle.properties</code>의 <code>doggabiApiBaseUrl</code>에 <code>https://doggabimasil-api.duckdns.org</code>가 등록돼 있다.
+- 배포 기준: 확인 가능한 로컬 main 스냅샷은 <code>56f3b8f</code>다. 계정·질문 통합 [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167), 위치 기록 정리 [PR #173](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/173), 질문 한도 설정 [PR #174](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/174)를 포함한다.
+- 실제 확인: 운영 주소로 HTTPS 헬스 체크를 시도했으나 실행 환경에서 DNS 조회가 실패했다. 운영 응답과 현재 구동 중인 버전은 확인 대기다.
+- 남은 작업: AWS 배포 환경에서 실제 실행 커밋과 서버 상태를 확인한 뒤 최신 main을 반영한다. 사용자 지정 도메인 연결과 인증서 확인 후 앱 배포 빌드가 같은 주소를 사용하는지 검증한다.
+
+## 11월 20일 추가 검증
+
+운영 도메인 <code>https://doggabimasil-api.duckdns.org</code>에서 <code>GET /api/v1/sites</code> 200과 공개 장소 JSON을 확인했다. <code>POST /api/v1/signup/email-verification/send</code>의 빈 입력은 400 <code>REQUEST_FAILED</code>를 반환했다. 운영 실행 커밋, AWS 재배포, 운영 백업 스케줄은 확인 대기다.
+
+---
+
+## [공통·운영] 배포 준비 체크리스트 · 팀원 요청
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f)
+
+### 속성
+
+```json
+{
+  "기능 설명": "스토어 배포(원스토어 11/22 제출, 구글 12월 초)까지 지훈이 할 일과 팀원별로 지훈이 필요한 것을 모은 체크리스트.",
+  "개발 영역": "[\"공통/운영\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
+  "작업 유형": "문서 관리",
+  "기능 영역": "공통",
+  "상태": "진행 중",
+  "작업명": "\\[공통·운영\\] 배포 준비 체크리스트 · 팀원 요청"
+}
+```
+
+### 본문
+
+## 기준과 작업 범위
+
+저장소 PRD v0.9의 작업 후보를 옮겼습니다. 기준 경로: <code>docs/prd/development-workflow.md</code> · 작업 ID: <code>S1-REL</code>.
+
+이 카드는 공통 연결·조율·검증 작업입니다. 기능별 구현을 중복 수행하는 카드가 아닙니다.
+
+## PRD의 주도와 협업
+
+지훈 배포·연주 계정/정책·민섭 조율
+
+## 지훈이 필요한 것 (팀원별)
+
+### 연주
+
+- [x] 운영 서버 주소 + HTTPS 알려주기 — 11/20(금)까지 (최종 서명 빌드에 넣어야 함)
+- [ ] 계정 삭제 웹페이지 운영 설정: 서버에 이미 있는 /account-deletion.html 이 동작하도록 FIREBASE\_WEB\_\* 환경 변수 + Firebase 승인 도메인 등록 → URL 알려주기 (구글 플레이 필수)
+- [ ] AWS 리전 · 백업 주기 알려주기 (개인정보처리방침에 들어감)
+- [x] 지훈 PR 리뷰: 가입 동의 약관 문구 교체, 위치약관 동의 확인
+
+### 민섭
+
+- [x] 지훈 PR 리뷰·머지: 앱 약관 문구 교체 / AI 답변에 “AI 답변” 표시 + 첫 질문 안내 / AI 질문 전 위치약관 동의 확인
+- [ ] AI 답변 표시 문구 괜찮은지 확인
+
+### 원섭
+
+- [x] 의릉 해설 최종본(음원 ID·길이) 전달 → 지훈이 도감 청취 기준에 의릉 추가
+
+### 예림
+
+- [ ] 지도 화면 최종본 나오면 알려주기 (스토어 스크린샷용)
+
+### 전원
+
+- [x] 개인정보 보호책임자 · 위치정보 관리책임자 = 지훈으로 해도 되는지 OK 한마디
+- [ ] 구글 테스터 모으기 도와주기: 지인 구글 계정 이메일을 지훈에게 (12명 이상, 14일 동안 유지해야 정식 출시 가능)
+
+## 지훈 일정
+
+### 11/17 (화)
+
+- [ ] Play Console 앱 만들기 (도깨비마실 · 무료 · 광고 없음)
+- [ ] 서명된 AAB 만들어 비공개 테스트 트랙에 업로드
+- [ ] 테스터 12명 이상 모집 시작 (14일 → 12/1부터 구글 정식 출시 신청 가능)
+- [ ] 위치정보 맞춤형 컨설팅 신청 (korealbs.or.kr · 02-3786-0546 · 무료 · 11/30 마감) — 위치기반서비스 신고 대상인지 문의
+
+### 11/18 (수)
+
+- [x] 개인정보처리방침 · 서비스 이용약관 · 위치기반서비스 약관 · 계정 삭제 안내 확정 — 4개 초안 완료(지훈 노션), 책임자 이름·AWS 리전·운영 도메인만 남음
+- [x] 노션 공개 페이지로 게시 → 공개 URL 4개
+- [ ] 교수님 리뷰 회의록 작성
+
+### 11/19 (목) 자정 — 앱 코드 (PR, 머지는 담당 리뷰 후 민섭)
+
+- [x] 앱 약관 「검토용 초안」 → 확정 문구 + 공개 URL 링크 — 문구는 PR #161, URL 링크는 약관 공개 후
+- [x] AI 답변에 “AI 답변” 표시 + 첫 질문 전 안내 1회 — PR #161
+- [x] AI 질문 보내기 전 위치약관 동의 확인 (미동의면 그 자리에서 동의 받기) — PR #161 (서버·앱, 둘러보기 포함)
+- [x] 의릉 도감 반영 — 의릉·심우장 함께, 브랜치 feature/collection-three-sites-jihun 커밋 (테스트·PR 대기)
+
+### 11/20\~21 (금·토)
+
+- [ ] 스크린샷 · 아이콘(512) · 피처 그래픽(1024×500) — 아이콘·피처 그래픽 완료(지훈 맥 store-assets), 스크린샷만 남음
+- [ ] 백그라운드 재생 시연 영상 (구글 포그라운드 서비스 신고용)
+- [ ] 심사용 테스트 계정 만들기
+- [ ] 운영 서버 주소로 최종 서명 빌드 (원스토어 APK + 구글 AAB)
+- [ ] 실기기 최종 확인: 로그인 · 해설 · 질문 · 도감 · 탈퇴
+
+### 11/22 (일) — 제출
+
+- [ ] 원스토어 심사 제출 (APK · 소개 글 · 스크린샷 · 처리방침 URL · 접근권한 안내 · 등급 · 심사용 계정)
+- [ ] Play Console 앱 콘텐츠 작성 (처리방침 URL · 데이터 보안 · 계정 삭제 URL · 콘텐츠 등급 · 타겟 연령 · 포그라운드 서비스)
+
+### 그 이후
+
+- [ ] 원스토어 보완 요청 대응 → 승인 후 설치·업데이트 확인 (11/25쯤)
+- [ ] 12/1\~ 구글 정식 출시 신청
+- [ ] 구글 첫 업로드 후 Play 앱 서명 SHA-1을 Firebase에 등록 (안 하면 스토어판 구글 로그인 실패)
+- [ ] 위치기반서비스 신고 대상이면 출시 후 1개월 안에 신고
+- [ ] 11/23 교수님 리뷰 회의록 · 11/28 전 AWS · GitHub 2단계 인증
+
+## 11/17 점검에서 나온 것 (위 작업을 하는 이유)
+
+지훈이 main #153 코드(앱·서버·AI)를 법 해설·스토어 안내와 맞춰 봄. 법률 자문은 아니고 공개 자료 기준.
+
+- 위치약관 동의가 \[선택\]인데, 동의 안 해도 AI 질문 때 좌표가 서버로 감 → 질문 전 동의 확인 필요 (위치정보법 제18조)
+- 서버가 좌표를 받아 현장 판정 → 저장은 안 해도 위치기반서비스사업 신고 대상일 가능성 높음 (제9조) → 컨설팅으로 확인
+- 신고 대상이면 위치 이용 기록(좌표 없이 계정·시각·목적)도 남겨야 함 (제16조)
+- AI 답변에 ‘AI가 만든 답변’ 표시 없음 → AI기본법 제31조 (과태료는 최소 1년 계도기간)
+- 앱 안 약관이 아직 「검토용 초안」
+
+### 이미 괜찮은 것
+
+- OpenAI에는 질문 글·최근 대화 3개만 보냄 (계정·이메일·위치 안 보냄, 학습에 안 쓰임)
+- 서버에 질문·답변 원문, 위치, 음성 저장 안 함 (신고한 답변만 90일 후 자동 삭제)
+- 탈퇴 7일 후 DB + Firebase 계정 삭제 구현됨, 계정 삭제 웹페이지도 이미 있음
+- 질문 한도(하루 20회 · 분당 3회)가 약관과 같음
+- 백그라운드 위치 권한 안 씀, 개발용 표시는 출시 빌드에서 안 보임
+
+<p />
+
+<p />
+
+## 현재 작업 범위 및 이관 기록
+
+기존 출시 준비(S1-REL)의 계정·정책 및 공통 제출 선행 조건을 통합했다. 개인정보·Data safety·계정 삭제 URL·AI 신고·심사 접근 정보를 제출 전에 대조하고, 출시 서명 빌드에서 Google·이메일 로그인은 [인증 검증](https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871), 앱·웹 계정 삭제는 [삭제 운영 검증](https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685), 복원과 보관은 [SQLite 운영 검증](https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617)에서 확인한다. 연주가 계정·정책을 확인하고 민섭이 조율한다. 트랙·테스터·콘솔 접수 시각은 [Google Play 준비](https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128)와 [원스토어 심사 제출](https://app.notion.com/p/4161e85ee44d811dbf49f90f2a1ab9d1)에 기록한다. 제출 전 실제 확인 및 관련 근거는 [PR #161](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/161), [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167)을 참조한다.
+
+<p />
+
+## 적용할 PRD 정책
+
+- 첫 통합 목표는 정릉 이야기 1개로 장소 선택→수동 해설→로그인·텍스트 질문·출처→이야기·요약 저장→도감 재조회다. 질문 없는 이야기 저장도 확인한다.
+- 정식 출시는 3곳·17개 필수 기능·Q01\~Q08 검증을 포함한다. 첫 스프린트에 전체 MVP를 모두 끝낸다고 가정하지 않는다.
+- 기능 주담당·실제 구현자·검토자를 구분한다. 첫 2\~3일 실제 연결 결과를 성공·차단·미확인으로 기록해 계획을 조정한다.
+- 첫 테스트 제출 전 계정 삭제 경로·AI 신고·개인정보·Data safety·심사 접근 정보를 준비한다. 테스트·심사·공개는 실제 상태로 판정한다.
+- 정식 공개 목표와 비공개 테스트 일정은 PRD 개발 운영 계획을 기준으로 관리하되, 외부 승인을 확정일이나 완료로 표시하지 않는다.
+
+## 개발 착수 시 정할 상세 계약
+
+공통 식별자·최소 입출력 초안으로 실제 연결을 실험한 뒤 API 경로·요청/응답·오류 코드·세부 DB 필드·테스트 조건을 관련 주담당과 확정합니다. PRD에 정해진 권한·한도·저장·재생 정책은 다시 미정으로 돌리지 않습니다.
+
+## 검증 결과
+
+- 실행 환경·빌드:
+- 실제 결과와 실패·미확인 조건:
+- 코드 PR·검토·병합·시연 증거:
+- 남은 작업·차단 원인·다음 확인:
+
+## 계획과 참고
+
+이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
+
+<mention url="https://app.notion.com/p/40b1e85ee44d815d9635ea9196df7911">공통 정책 및 완료 기준</mention>
+
+정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
+
+<p>
+전체 배포 체크리스트·팀원 요청(11/17\~): <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">[공통·운영] 배포 준비 체크리스트 · 팀원 요청</mention> 
+</p>
+
+<p />
+
+## 실제 진행·검증 결과
+
+### 진행 현황
+
+| 항목 | 연주 담당 범위 | 확인 결과 |
+| --- | --- | --- |
+| Firebase·앱 인증 | Google·이메일 로그인, Android 앱 등록, 서버 토큰 판정 | Firebase 프로젝트와 패키지 <code>kr.doggabi.masil</code>을 사용하며 실제 출시 서명 빌드의 로그인은 확인 대기 |
+| 계정 삭제·개인정보 | 앱·웹 삭제 요청과 백업 복원 시 삭제 재적용 | 삭제 경로와 로컬 복원 테스트 확인. 운영 계정 삭제 및 보관 정책 검증 필요 |
+| Play Console·첫 제출 | 계정·정책 확인은 연주, 제출 운영은 지훈, 조율은 민섭 | 콘솔의 본인 확인·테스터·제출·심사 상태는 공동 확인 필요 |
+
+- 관련 근거: 출시 준수 [PR #161](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/161), 계정·질문 통합 [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167).
+
+## 11월 20일 추가 검증
+
+Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명 빌드 로그인, 운영 삭제 및 보관 정책, 콘솔·심사 상태는 확인 대기다.
+
+---
+
+## [공통·운영] Google Play 등록비 25달러, 1인 5달러 정산
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81e184e5f0d7dda95b5c -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d81e184e5f0d7dda95b5c)
+
+### 속성
+
+```json
+{
+  "기능 설명": "Google Play 등록비 25달러를 팀원 1인당 5달러로 정산하고 납부 내역을 기록한다.",
+  "개발 영역": "[\"공통/운영\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\"]",
+  "작업 유형": "문서 관리",
+  "기능 영역": "공통",
+  "우선순위": "보통",
+  "상태": "완료",
+  "작업명": "\\[공통·운영\\] Google Play 등록비 25달러, 1인 5달러 정산"
+}
+```
+
+### 본문
+
+납부 기록: 지훈이 Google Play 개발자 등록비 25달러 결제 → 11/16 카카오페이 정산 요청(총 33,351원, 5명) → 11/20 정산 완료 확인
+
+---
+
+## [공통·운영] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경
+
+<!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81ad93c2f9983d7d97da -->
+
+[노션 원문](https://app.notion.com/p/41b1e85ee44d81ad93c2f9983d7d97da)
+
+### 속성
+
+```json
+{
+  "기능 설명": "하단 탭 이름을 ‘도깨비불’에서 ‘지도’로 변경한다. 상단 마이페이지 버튼 제거는 기존 완료 카드의 결과를 유지한다.",
+  "개발 영역": "[\"프론트\"]",
+  "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "작업 유형": "기능 개발",
+  "기능 영역": "공통",
+  "우선순위": "보통",
+  "상태": "완료",
+  "작업명": "\\[공통·운영\\] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경"
+}
+```
+
+### 본문
+
+## 화면·컴포넌트 동작
+
+하단 내비게이션은 왼쪽부터 도감·지도·마이페이지 순서다. 가운데 탭은 도깨비불 아이콘을 사용하고, 글자와 접근성 이름은 목적지인 ‘지도’로 표시한다. 설정의 ‘도깨비마실 이용 방법’에서도 같은 이름을 쓴다.
+
+## 실제 구현 및 검증 기록
+
+- 구현자: 연주. 프론트 <code>fix/front/week12-email-and-map-yeon</code>의 [지도 탭·이용 안내 변경 커밋](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/1b16dbdeb01c0aef4cba8b4c540bb9bc2ec10290).
+- 선행 작업: 연주가 [PR #133](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/133)에서 도감·지도·마이페이지를 <code>NarrationActivity</code> 안의 공통 하단 탭으로 통합했다. 지도는 기존 지도 Fragment를 보존하고 도감·마이페이지는 탭을 처음 열 때 Fragment를 붙인다. 선택 여부에 따라 지도 아이콘의 네온 효과를 표시한다. 이 카드에서는 그 구조의 명칭을 정리했다.
+
+### 문제를 좁힌 과정
+
+- ‘도깨비불’은 지도 탭 아이콘의 테마이면서 도감 획득에도 쓰는 표현이다. 탭을 ‘도깨비불’로 표기하면 이동 목적지가 글자만으로 드러나지 않고, 문자열을 일괄 치환하면 도감에서 수집 상태를 설명하는 문구까지 바뀔 수 있었다.
+- 연주와 Codex가 검증하면서 표시 문구·접근성 이름·설정 안내를 각각 추적했다. 이미 값이 ‘지도’인 <code>map_tab</code>과 이름이 비슷한 <code>collection_nav_fire</code>가 있었지만, 실제 하단 버튼이 읽는 값은 <code>map_fire_tab</code>이었다. <code>activity_narration.xml</code>에서 <code>mapTab</code>의 <code>contentDescription</code>과 자식 <code>fireLabel</code>의 <code>android:text</code>가 동일한 리소스를 참조하는 것으로 확인했다.
+- ‘지도’라는 기능명을 공통 문자열에서 한 번 바꾸고, 설정 안내에서 탭을 가리키는 문장도 함께 수정하는 범위를 선택했다. 이 방식은 화면 글자와 보조기기용 이름이 같은 값을 읽게 하고, 기존 도깨비불 아이콘과 수집 용어를 재사용한다.
+
+### 구현 방식과 영향 범위
+
+1. <code>res/values/map_strings.xml</code>의 <code>map_fire_tab</code> 값을 ‘도깨비불’에서 ‘지도’로 바꿨다. 클릭 가능한 부모 탭에는 접근성 이름이 있고, 그 안의 글자와 장식 아이콘은 별도 탐색 대상에서 제외돼 있다. 같은 리소스 수정으로 화면 표기와 접근성 이름을 맞췄다.
+2. <code>res/values/mypage_settings_strings.xml</code>의 <code>settings_guide_body</code> 첫 문장을 ‘지도 탭을 열고 문화유산을 선택하세요’로 수정했다. <code>MyPageSettingsActivity</code>가 ‘도깨비마실 이용 방법’을 열 때 이 리소스를 읽는다.
+3. 기존 <code>mapTab</code>의 클릭 리스너는 <code>selectHomeTab(TAB_MAP)</code>으로 연결돼 있다. 탭 전환은 <code>NarrationActivity</code>가 관리하고, 도깨비불의 네온·크기·배치는 기존 선택 상태와 플레이어 위치에서 계산한다. 변경 커밋은 문자열 리소스 두 곳에 한정했다. 마이페이지 진입은 기존 하단 탭을 사용한다.
+
+### 기술 검증
+
+| 검증 | 방법 | 확인 결과 |
+| --- | --- | --- |
+| 변경 범위 | 구현 커밋의 diff 및 <code>git diff --check</code> | 문자열 파일 2개에서 값과 안내 문장 변경. 공백 오류 없음 |
+| 사용 경로 | 레이아웃과 Java에서 리소스 및 클릭 리스너 참조 추적 | 지도 탭 텍스트·접근성 이름이 <code>map_fire_tab</code>을 공유하고, 클릭 시 <code>TAB_MAP</code>으로 이동하는 코드 확인 |
+| 빌드 산출물 | 통합 프리뷰 <code>bd452f2</code>의 기존 디버그 APK에 <code>aapt2 dump resources</code> 실행 | <code>map_fire_tab</code> 값 ‘지도’, <code>settings_guide_body</code> 새 문구 확인. 도감의 <code>collection_nav_fire</code> 리소스 값 ‘도깨비불’도 확인 |
+| 컴파일된 참조 | 같은 APK의 <code>activity_narration.xml</code>에 <code>aapt2 dump xmltree</code> 실행 | 컴파일된 탭의 <code>contentDescription</code>과 자식 라벨의 <code>text</code>가 리소스 ID <code>0x7f12018f</code>를 함께 참조. 이 APK에서 해당 ID의 값은 ‘지도’ |
+
+## 통합 확인 및 남은 범위
+
+- 탭 표기 변경은 통합 디버그 APK에서 확인했다. 로컬 main 스냅샷 <code>56f3b8f</code>에도 탭 값 ‘지도’가 있었고, 설정 안내에는 이전 명칭이 남아 있었다. 안내 문구를 로컬 main 검증본에도 맞췄다.
+- 검증 범위는 소스·컴파일된 리소스·기존 APK다. 이번 점검에서는 기기에서 탭을 눌러 보는 시연, TalkBack 발화, 출시 서명 APK 반영을 별도로 확인하지 못했다. 출시 앱 확인은 배포 작업에 연결한다.
