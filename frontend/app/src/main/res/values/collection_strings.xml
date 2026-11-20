@@ -15,7 +15,7 @@
     <string name="collection_card_meta">%1$s · %2$s</string>
     <string name="collection_card_meta_summary">%1$s · %2$s · 대화 요약 있음</string>
     <string name="collection_empty_title">%1$s 이야기가 남았어</string>
-    <string name="collection_empty_body">가서 해설을 들으면 불이 켜져</string>
+    <string name="collection_empty_body">가서 들으면 불이 켜져요</string>
     <string name="collection_empty_action">지도에서 찾기</string>
     <string name="collection_empty_ready_title">%1$s 이야기를 다 들었어요</string>
     <string name="collection_empty_ready_body">눌러서 도감에 담아 봐</string>
