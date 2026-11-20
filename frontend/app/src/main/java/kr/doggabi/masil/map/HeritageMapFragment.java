@@ -43,7 +43,6 @@ import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.NaverMapSdk;
 
-import kr.doggabi.masil.HomeActivity;
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AuthSession;
@@ -283,8 +282,8 @@ public class HeritageMapFragment extends Fragment {
             }
             data = state; renderData();
         });
-        getParentFragmentManager().setFragmentResultListener(HomeActivity.MAP_FOCUS_RESULT,
-                getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(HomeActivity.EXTRA_MAP_SITE_ID)));
+        getParentFragmentManager().setFragmentResultListener(MapFocusRequest.RESULT_KEY,
+                getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(MapFocusRequest.SITE_ID_KEY)));
         kr.doggabi.masil.ui.PhotoAppBar.bindQuickReturn(binding.detail.detailScroll, binding.detail.detailPhoto,
                 binding.detail.detailAppBarSurface, binding.detail.detailAppBar, binding.detail.detailAppBarTitle);
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());

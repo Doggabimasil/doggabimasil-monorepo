@@ -5,6 +5,9 @@ import kr.doggabi.masil.site.Site;
 
 /** Retained one-shot browsing destination; never an active story or a presence check. */
 public final class MapFocusRequest {
+    public static final String SITE_ID_KEY = "map.find.siteId";
+    public static final String RESULT_KEY = "map.find.request";
+
     private String siteId;
     private long ticket;
 
