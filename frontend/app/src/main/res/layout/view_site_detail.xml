@@ -53,7 +53,7 @@
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-    <FrameLayout android:layout_width="0dp" android:layout_height="56dp"
+    <FrameLayout android:id="@+id/detailAppBar" android:layout_width="0dp" android:layout_height="56dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <View android:id="@+id/detailAppBarSurface" android:layout_width="match_parent"

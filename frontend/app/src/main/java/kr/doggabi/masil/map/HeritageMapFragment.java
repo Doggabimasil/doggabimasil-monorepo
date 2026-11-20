@@ -278,8 +278,8 @@ public class HeritageMapFragment extends Fragment {
         });
         getParentFragmentManager().setFragmentResultListener(HomeActivity.MAP_FOCUS_RESULT,
                 getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(HomeActivity.EXTRA_MAP_SITE_ID)));
-        kr.doggabi.masil.ui.PhotoAppBar.bind(binding.detail.detailScroll, binding.detail.detailPhoto,
-                binding.detail.detailAppBarSurface, binding.detail.detailAppBarTitle);
+        kr.doggabi.masil.ui.PhotoAppBar.bindQuickReturn(binding.detail.detailScroll, binding.detail.detailPhoto,
+                binding.detail.detailAppBarSurface, binding.detail.detailAppBar, binding.detail.detailAppBarTitle);
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.myLocation.setOnClickListener(v -> mapLocation.request());
         binding.zoomIn.setOnClickListener(v -> moveMapForAreaSearch(CameraUpdate.zoomIn()));
