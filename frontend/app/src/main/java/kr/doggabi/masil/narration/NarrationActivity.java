@@ -180,7 +180,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         player = model.player;
         bindViews();
-        bindExpandedAppBar();
+        kr.doggabi.masil.ui.PhotoAppBar.bind(findViewById(R.id.expanded_content),
+                findViewById(R.id.expanded_photo), findViewById(R.id.expanded_app_bar_surface));
         bindStory();
         voiceQuestion = new VoiceQuestionUi(this, new VoiceQuestionUi.Host() {
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
@@ -406,22 +407,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         questionInput = findViewById(R.id.question_input);
         sendButton = findViewById(R.id.send_button);
         questionError = findViewById(R.id.question_error);
-    }
-
-    private void bindExpandedAppBar() {
-        NestedScrollView content = findViewById(R.id.expanded_content);
-        View photo = findViewById(R.id.expanded_photo);
-        View surface = findViewById(R.id.expanded_app_bar_surface);
-        Runnable updateSurface = () -> {
-            int barHeight = surface.getHeight();
-            if (barHeight == 0) return;
-            // Reveal the scrolling photo until its bottom gradient approaches the fixed bar.
-            int photoBottom = photo.getMeasuredHeight() - content.getScrollY();
-            float opacity = 2f - (float) photoBottom / barHeight;
-            surface.setAlpha(Math.max(0f, Math.min(1f, opacity)));
-        };
-        content.setOnScrollChangeListener((NestedScrollView v, int x, int y, int oldX, int oldY) -> updateSurface.run());
-        surface.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> updateSurface.run());
     }
 
     private void bindStory() {

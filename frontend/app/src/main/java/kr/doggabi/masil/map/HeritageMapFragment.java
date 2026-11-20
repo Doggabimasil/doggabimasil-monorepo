@@ -278,6 +278,8 @@ public class HeritageMapFragment extends Fragment {
         });
         getParentFragmentManager().setFragmentResultListener(HomeActivity.MAP_FOCUS_RESULT,
                 getViewLifecycleOwner(), (key, request) -> browseFromCollection(request.getString(HomeActivity.EXTRA_MAP_SITE_ID)));
+        kr.doggabi.masil.ui.PhotoAppBar.bind(binding.detail.detailScroll, binding.detail.detailPhoto,
+                binding.detail.detailAppBarSurface, binding.detail.detailAppBarTitle);
         binding.detail.detailBack.setOnClickListener(v -> closeDetail());
         binding.myLocation.setOnClickListener(v -> mapLocation.request());
         binding.zoomIn.setOnClickListener(v -> moveMapForAreaSearch(CameraUpdate.zoomIn()));
@@ -1127,6 +1129,7 @@ public class HeritageMapFragment extends Fragment {
         detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
         binding.detail.detailName.setText(site.name);
+        binding.detail.detailAppBarTitle.setText(site.name);
         binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(site));
         SiteVisitingInfo info = site.visitingInfo != null ? site.visitingInfo : visitingInfo.get(site.siteId);
         binding.detail.detailHours.setEnabled(info != null);
