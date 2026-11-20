@@ -16,6 +16,9 @@ public final class SiteArtwork {
         if ("SIMWOOJANG".equals(site.siteId)) return "만해 한용운이 살던 집 · 서울 성북구";
         return site.categoryLabel();
     }
+    static String detailSubtitle(kr.doggabi.masil.site.Site site) {
+        return subtitle(site).replace(" · 서울 성북구", "") + " · " + address(site.siteId);
+    }
     static String address(String id) {
         if ("JEONGNEUNG".equals(id)) return "서울 성북구 아리랑로19길 116";
         if ("UIREUNG".equals(id)) return "서울 성북구 화랑로32길 146-20";

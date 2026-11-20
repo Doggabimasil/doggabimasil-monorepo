@@ -147,3 +147,12 @@ def syncPresencePolicy = tasks.register('syncPresencePolicy', Copy) {
     into(presenceAssets)
 }
 tasks.named('preBuild').configure { dependsOn(syncPresencePolicy) }
+
+// Same reviewed visitor snapshot as the backend; fallback for older API deployments.
+def visitingAssets = layout.buildDirectory.dir('generated/visitingAssets')
+android.sourceSets.main.assets.srcDir(visitingAssets.get().asFile)
+def syncVisitingInfo = tasks.register('syncVisitingInfo', Copy) {
+    from(rootProject.file('../docs/content/site-visiting-info-v1.json'))
+    into(visitingAssets)
+}
+tasks.named('preBuild').configure { dependsOn(syncVisitingInfo) }

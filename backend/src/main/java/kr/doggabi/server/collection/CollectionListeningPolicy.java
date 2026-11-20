@@ -61,7 +61,7 @@ final class CollectionListeningPolicy {
     void requireSupportedDuration(String requestedStoryId, Long durationMs) {
         Long current = totalDurationsByStory.get(requestedStoryId);
         if (current != null && !current.equals(durationMs)
-                && !PRE_PERSONA_DURATIONS.get(requestedStoryId).equals(durationMs)) {
+                && !java.util.Objects.equals(PRE_PERSONA_DURATIONS.get(requestedStoryId), durationMs)) {
             throw CollectionErrors.notEligible();
         }
     }

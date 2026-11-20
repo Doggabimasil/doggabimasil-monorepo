@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-20",
+  "tests": {
+    "backend": {
+      "tests": 164,
+      "failures": 0,
+      "errors": 0
+    },
+    "frontend": {
+      "tests": 229,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "builds": [
+    "backend bootJar",
+    "frontend assembleDebug",
+    "frontend lintDebug"
+  ],
+  "httpSmoke": {
+    "environment": "isolated temporary DB; loopback ai-demo; no external AI or Firebase calls",
+    "GET /api/v1/sites": 200,
+    "visitingInfoCount": 3,
+    "GET /api/v1/members/me without token": 401
+  },
+  "productionDeployed": false,
+  "githubPrPublished": false
+}

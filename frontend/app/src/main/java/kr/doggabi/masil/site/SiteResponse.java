@@ -41,8 +41,14 @@ public final class SiteResponse {
                 JSONObject metadata = row.getJSONObject("story");
                 story = new SiteStory(string(metadata, "storyId"), string(metadata, "title"));
             }
+            kr.doggabi.masil.map.SiteVisitingInfo visiting = null;
+            if (row.has("visitingInfo") && !row.isNull("visitingInfo")) {
+                try { visiting = kr.doggabi.masil.map.SiteVisitingInfo.parseItem(row.getJSONObject("visitingInfo")); }
+                catch (RuntimeException e) { throw invalid("visitingInfo"); }
+                if (!id.equals(visiting.siteId) || !string(row, "name").equals(visiting.name)) throw invalid("visitingInfo.siteId");
+            }
             sites.add(new Site(id, string(row, "name"), number(row, "lat", 90),
-                    number(row, "lng", 180), category, string(row, "persona"), status, story));
+                    number(row, "lng", 180), category, string(row, "persona"), status, story, visiting));
         }
         return new SiteResponse(version, sites, json);
     }
