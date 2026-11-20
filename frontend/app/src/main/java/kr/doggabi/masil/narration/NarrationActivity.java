@@ -195,8 +195,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
-        findViewById(R.id.back_15_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
-        findViewById(R.id.forward_15_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
+        findViewById(R.id.back_5_button).setOnClickListener(v -> player.seekBy(-SEEK_STEP_MS));
+        findViewById(R.id.forward_5_button).setOnClickListener(v -> player.seekBy(SEEK_STEP_MS));
         expandedProgress.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser) expandedPosition.setText(formatTime(progress)); // 끄는 동안 이동할 시각을 미리 보여 준다
