@@ -53,15 +53,11 @@
     </androidx.core.widget.NestedScrollView>
     <FrameLayout android:id="@+id/expanded_app_bar"
         android:layout_width="0dp" android:layout_height="56dp"
-        android:background="@color/narration_bg_base"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <!-- Match the hero crop and gradient so the fixed strip joins the scrolling photo at the top. -->
-        <ImageView android:id="@+id/expanded_app_bar_photo"
-            android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height"
-            android:layout_gravity="top" android:scaleType="centerCrop" android:importantForAccessibility="no" />
-        <View android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height"
-            android:layout_gravity="top" android:background="@drawable/narration_hero_fade"
+        <View android:id="@+id/expanded_app_bar_surface"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:alpha="0" android:background="@color/narration_bg_base"
             android:importantForAccessibility="no" />
         <TextView android:id="@+id/expanded_site" style="@style/Doggabi.Text.Label12Medium"
             android:layout_width="match_parent" android:layout_height="match_parent"

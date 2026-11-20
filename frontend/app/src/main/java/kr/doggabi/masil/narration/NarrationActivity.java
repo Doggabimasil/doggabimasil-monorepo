@@ -180,6 +180,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         player = model.player;
         bindViews();
+        bindExpandedAppBar();
         bindStory();
         voiceQuestion = new VoiceQuestionUi(this, new VoiceQuestionUi.Host() {
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
@@ -407,10 +408,25 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         questionError = findViewById(R.id.question_error);
     }
 
+    private void bindExpandedAppBar() {
+        NestedScrollView content = findViewById(R.id.expanded_content);
+        View photo = findViewById(R.id.expanded_photo);
+        View surface = findViewById(R.id.expanded_app_bar_surface);
+        Runnable updateSurface = () -> {
+            int barHeight = surface.getHeight();
+            if (barHeight == 0) return;
+            // Reveal the scrolling photo until its bottom gradient approaches the fixed bar.
+            int photoBottom = photo.getMeasuredHeight() - content.getScrollY();
+            float opacity = 2f - (float) photoBottom / barHeight;
+            surface.setAlpha(Math.max(0f, Math.min(1f, opacity)));
+        };
+        content.setOnScrollChangeListener((NestedScrollView v, int x, int y, int oldX, int oldY) -> updateSurface.run());
+        surface.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> updateSurface.run());
+    }
+
     private void bindStory() {
         String ask = getString(R.string.ask_persona, story.persona);
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
-        ((ImageView) findViewById(R.id.expanded_app_bar_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
         ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));
@@ -1167,6 +1183,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 다른 장소 이야기로 바뀌면 인물·사진·인사말·추천 질문을 새로 그리고 이전 장소의 대화 화면을 비운다. */
     @Override public void onStoryChanged() {
+        ((NestedScrollView) findViewById(R.id.expanded_content)).scrollTo(0, 0);
         story = model.story;
         bindStory();
         voiceQuestion.setSuggestions(model.getSuggestions().items);
