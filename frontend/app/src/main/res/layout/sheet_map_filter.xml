@@ -7,6 +7,29 @@
         android:orientation="vertical" android:padding="24dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/map_filter" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/text_primary" />
+        <LinearLayout android:id="@+id/listFilters" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+                android:text="@string/site_sort_title" android:textSize="16sp" android:textColor="@color/text_primary" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/filterSort" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.chip.Chip android:id="@+id/filterSortAccuracy" style="@style/MapFilterChip.Pill"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/site_sort_accuracy" />
+                <com.google.android.material.chip.Chip android:id="@+id/filterSortDistance" style="@style/MapFilterChip.Pill"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/site_sort_distance" />
+            </com.google.android.material.chip.ChipGroup>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:text="@string/site_sort_center_title" android:textSize="16sp" android:textColor="@color/text_primary" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/filterCenter" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.chip.Chip android:id="@+id/filterCenterMap" style="@style/MapFilterChip.Pill"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/site_sort_map_center" />
+                <com.google.android.material.chip.Chip android:id="@+id/filterCenterUser" style="@style/MapFilterChip.Pill"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/site_sort_user_location" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
             android:text="@string/map_filter_type" android:textSize="16sp" android:textColor="@color/text_primary" />
         <com.google.android.material.chip.ChipGroup android:id="@+id/filterTypes" android:layout_width="match_parent"

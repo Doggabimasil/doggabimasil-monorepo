@@ -10,12 +10,10 @@ import android.os.Bundle;
 public class HomeActivity extends NarrationActivity {
     public static final String EXTRA_GUEST = "guest";
     public static final String EXTRA_NICKNAME = "nickname";
-    public static final String EXTRA_MAP_SITE_ID = "map.find.siteId";
-    public static final String MAP_FOCUS_RESULT = "map.find.request";
 
     public static Intent findOnMap(Context context, String siteId) {
         return new Intent(context, HomeActivity.class)
-                .putExtra(EXTRA_MAP_SITE_ID, siteId)
+                .putExtra(MapFocusRequest.SITE_ID_KEY, siteId)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
@@ -44,13 +42,9 @@ public class HomeActivity extends NarrationActivity {
             selectHomeTab(TAB_COLLECTION);
             return;
         }
-        String siteId = intent.getStringExtra(EXTRA_MAP_SITE_ID);
-        intent.removeExtra(EXTRA_MAP_SITE_ID);
-        if (!MapFocusRequest.isKnownSite(siteId)) return;
-        selectHomeTab(TAB_MAP);
-        Bundle request = new Bundle();
-        request.putString(EXTRA_MAP_SITE_ID, siteId);
-        getSupportFragmentManager().setFragmentResult(MAP_FOCUS_RESULT, request);
+        String siteId = intent.getStringExtra(MapFocusRequest.SITE_ID_KEY);
+        intent.removeExtra(MapFocusRequest.SITE_ID_KEY);
+        showSiteOnMap(siteId);
     }
 
     @Override protected boolean opensNarrationOnEntry() { return false; }
