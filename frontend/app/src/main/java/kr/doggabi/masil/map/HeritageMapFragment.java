@@ -592,6 +592,7 @@ public class HeritageMapFragment extends Fragment {
     private void renderData() {
         if (binding == null || model == null) return;
         List<Site> all = data == null || data.response == null ? Collections.emptyList() : data.response.items;
+        model.selection.select(all, model.mapFocus.pendingSiteId());
         if (data != null && data.response != null) model.selection.reconcile(all);
         // Base markers stay discoverable when returning from a search in another region.
         mapSites = model.selection.nearby.filter(model.selection.filter(all), heritagePoints);
@@ -704,7 +705,13 @@ public class HeritageMapFragment extends Fragment {
         cancelPlaceChange();
         cancelLocationStart();
         detailSiteId = null;
-        previewSuppressed = true;
+        if (!siteId.equals(model.selection.candidateSiteId)) {
+            model.selection.candidateSiteId = null;
+            selectedStorySiteId = null;
+            selectedStoryId = null;
+        }
+        previewSuppressed = false;
+        setTopChromeHidden(false);
         model.selection.listMode = false;
         model.selection.searchMode = false;
         model.selection.areaSearch.clear();
@@ -719,6 +726,7 @@ public class HeritageMapFragment extends Fragment {
         if (getActivity() instanceof NarrationActivity) ((NarrationActivity) getActivity()).onMapCandidateSelected();
         hideKeyboard();
         renderData();
+        binding.previewScroll.scrollTo(0, 0);
     }
 
     private void scheduleMapFocus(List<Site> all) {
