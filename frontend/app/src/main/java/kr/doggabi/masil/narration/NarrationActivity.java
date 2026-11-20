@@ -410,6 +410,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void bindStory() {
         String ask = getString(R.string.ask_persona, story.persona);
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
+        ((ImageView) findViewById(R.id.expanded_app_bar_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
         ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));

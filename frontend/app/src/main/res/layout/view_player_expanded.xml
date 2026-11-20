@@ -6,16 +6,16 @@
     android:background="@color/narration_bg_base" android:clickable="true" android:focusable="true">
     <androidx.core.widget.NestedScrollView android:id="@+id/expanded_content"
         android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="false"
-        app:layout_constraintTop_toBottomOf="@id/expanded_app_bar" app:layout_constraintBottom_toTopOf="@id/expanded_controls"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/expanded_controls"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <FrameLayout android:layout_width="match_parent" android:layout_height="232dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height">
                 <ImageView android:id="@+id/expanded_photo" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:scaleType="centerCrop" android:importantForAccessibility="no" />
                 <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/narration_hero_fade" />
                 <TextView android:id="@+id/narration_photo_credit" style="@style/Yeon.PhotoCredit"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|end" android:layout_marginTop="12dp" android:layout_marginEnd="16dp"
+                    android:layout_gravity="top|end" android:layout_marginTop="60dp" android:layout_marginEnd="16dp"
                     android:text="@string/site_photo_credit" />
             </FrameLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
@@ -56,6 +56,13 @@
         android:background="@color/narration_bg_base"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <!-- Match the hero crop and gradient so the fixed strip joins the scrolling photo at the top. -->
+        <ImageView android:id="@+id/expanded_app_bar_photo"
+            android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height"
+            android:layout_gravity="top" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+        <View android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height"
+            android:layout_gravity="top" android:background="@drawable/narration_hero_fade"
+            android:importantForAccessibility="no" />
         <TextView android:id="@+id/expanded_site" style="@style/Doggabi.Text.Label12Medium"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:layout_marginHorizontal="72dp" android:gravity="center"
