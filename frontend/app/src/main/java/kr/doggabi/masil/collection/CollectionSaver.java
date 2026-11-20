@@ -109,13 +109,22 @@ public final class CollectionSaver {
         cancelPendingLeave(activity);
         ListeningTracker tracker = ListeningTracker.current(CollectionHooks.memberUid(activity), storyId);
         boolean conversation = hasConversation(activity);
-        boolean hasDraft = conversation || (tracker != null && tracker.coveredMs() > 0 && !tracker.saved());
+        boolean hasDraft = conversation || hasUnsavedListening(activity, storyId);
         if (!hasDraft) { leave.run(); return; }
         StoryRef story = new StoryRef(storyId, siteId, siteName, persona, storyTitle);
         LeaveRequest request = new LeaveRequest(activity, story, tracker == null ? Listen.empty() : Listen.of(tracker),
                 leave, backToListening, cancelled);
         pendingLeaves.put(activity, request);
         verifyLeaveEligibility(request);
+    }
+
+    /**
+     * 저장하지 않은 청취 기록이 남아 있는지. 해설을 끝낼 때 「도감에 담기 / 버리기 / 취소」를 물어야 하는 조건과 같다.
+     * 지도에서 상세·다른 탭을 보고 돌아왔을 때 미니 플레이어를 다시 보여 줄지 정하는 데도 쓴다.
+     */
+    public static boolean hasUnsavedListening(Context context, String storyId) {
+        ListeningTracker tracker = ListeningTracker.current(CollectionHooks.memberUid(context), storyId);
+        return tracker != null && tracker.coveredMs() > 0 && !tracker.saved();
     }
 
     /** Cancel an asynchronous lookup/dialog when the map abandons its staged destination. */

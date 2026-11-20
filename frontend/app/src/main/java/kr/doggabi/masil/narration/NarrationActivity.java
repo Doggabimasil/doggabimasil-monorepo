@@ -299,7 +299,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             cancelLocationStart();
             // 해설은 다른 탭에서도 계속 재생한다(PRD AUDIO02·D04). 돌아오면 미니 플레이어로 다시 보여 준다.
             // 답변 음성은 아래 setForeground(false)에서 멈추고, 불러오는 중 예약된 재생만 취소한다.
-            restoreMiniPlayer = model.mode != Mode.HIDDEN;
+            restoreMiniPlayer = model.mode != Mode.HIDDEN || hasUnsavedSession();
             model.cancelPendingPlay();
             hideKeyboard();
             setMode(Mode.HIDDEN);
@@ -693,13 +693,20 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(Mode.HIDDEN);
     }
 
-    /** 상세를 닫고 지도로 돌아오면, 듣던 해설이 있으면 미니 플레이어를 다시 보여준다. */
+    /**
+     * 상세를 닫고 지도로 돌아오면, 듣던 해설이나 저장하지 않은 청취 기록·대화가 있으면 미니 플레이어를 다시 보여준다.
+     * 미니 플레이어가 있어야 뒤로가기로 해설을 끝낼 때 도감 저장·버리기·취소를 다시 물을 수 있다.
+     */
     public void onPlaceDetailClosed() {
-        NarrationPlayer.State state = player.getState();
-        if (model.mode == Mode.HIDDEN
-                && (state == NarrationPlayer.State.PLAYING || state == NarrationPlayer.State.PAUSED)) {
+        if (model.mode == Mode.HIDDEN && MiniPlayerPolicy.shouldRestore(player.getState(), hasUnsavedSession())) {
             setMode(Mode.MINI);
         }
+    }
+
+    /** 해설을 끝낼 때 물어봐야 할 것이 남았는지: 저장하지 않은 청취 기록, 질문 대화, 입력 중인 질문. */
+    private boolean hasUnsavedSession() {
+        return model.myQuestion != null || hasUnsentQuestion()
+                || CollectionSaver.hasUnsavedListening(this, story.storyId);
     }
 
     /** Browsing another candidate never changes the playing story or AI context. */
