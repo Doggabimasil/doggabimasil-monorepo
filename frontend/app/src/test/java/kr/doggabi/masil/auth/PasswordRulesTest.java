@@ -8,8 +8,8 @@ import static org.junit.Assert.assertTrue;
 public class PasswordRulesTest {
     @Test
     public void enforcesInclusiveLengthBoundaries() {
-        assertFalse(PasswordRules.hasValidLength("x".repeat(14)));
-        assertTrue(PasswordRules.hasValidLength("x".repeat(15)));
+        assertFalse(PasswordRules.hasValidLength("x".repeat(7)));
+        assertTrue(PasswordRules.hasValidLength("x".repeat(8)));
         assertTrue(PasswordRules.hasValidLength("x".repeat(64)));
         assertFalse(PasswordRules.hasValidLength("x".repeat(65)));
     }
@@ -23,8 +23,9 @@ public class PasswordRulesTest {
 
     @Test
     public void countsSupplementaryCharactersAsOneCharacter() {
-        String characters = new String(Character.toChars(0x1F315)).repeat(8);
-        assertFalse(PasswordRules.hasValidLength(characters));
+        String moon = new String(Character.toChars(0x1F315));
+        assertFalse(PasswordRules.hasValidLength(moon.repeat(7)));
+        assertTrue(PasswordRules.hasValidLength(moon.repeat(8)));
     }
 
     @Test
@@ -32,5 +33,8 @@ public class PasswordRulesTest {
         assertFalse(PasswordRules.isValid(" PASSWORDPASSWORD "));
         assertFalse(PasswordRules.isValid("123456789012345"));
         assertFalse(PasswordRules.isValid("x".repeat(15)));
+        assertFalse(PasswordRules.isValid("12345678"));
+        assertFalse(PasswordRules.isValid("Password"));
+        assertTrue(PasswordRules.isValid("maple7road"));
     }
 }

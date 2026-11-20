@@ -5,10 +5,13 @@ import java.util.Set;
 
 /** Client-side feedback for new passwords. Firebase enforces the configured length policy. */
 public final class PasswordRules {
-    public static final int MIN_LENGTH = 15;
+    public static final int MIN_LENGTH = 8; // Firebase 비밀번호 정책(최소 8자)과 같게 둔다
     public static final int MAX_LENGTH = 64;
 
     private static final Set<String> COMMON_PASSWORDS = Set.of(
+            "12345678", "123456789", "1234567890", "87654321", "password", "password1",
+            "qwerty12", "qwerty123", "1q2w3e4r", "1q2w3e4r5t", "qwer1234", "asdf1234",
+            "abcd1234", "abc12345", "iloveyou", "sunshine", "doggabimasil",
             "123456789012345", "1234567890123456", "12345678901234567890",
             "passwordpassword", "password123456789", "password1234567890",
             "qwertyuiopasdfghjkl", "qwertyuiopasdfghjklzxcvbnm",
