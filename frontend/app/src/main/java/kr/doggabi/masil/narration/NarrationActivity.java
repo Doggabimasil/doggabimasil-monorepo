@@ -137,16 +137,28 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
     };
 
-    private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(false) {
+    /**
+     * 지도 탭의 뒤로가기를 한 곳에서 같은 순서로 처리한다. 콜백 등록 순서는 화면을 다시 만들거나
+     * 앱을 다시 열 때 바뀌므로, 지도 화면의 검색·상세·미리보기를 먼저 닫고 그다음 해설 나가기 확인을 띄운다.
+     * 듣던 기록·대화가 남아 있으면 확인 없이 앱을 닫지 않는다.
+     */
+    private final OnBackPressedCallback closeQuestionOnBack = new OnBackPressedCallback(true) {
         @Override
         public void handleOnBackPressed() {
-            if (model.mode == Mode.QUESTION) closeQuestion();
-            else if (model.mode == Mode.EXPANDED) leaveExpandedPlayer();
-            else { // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
+            if (model.mode == Mode.QUESTION) { closeQuestion(); return; }
+            if (model.mode == Mode.EXPANDED) { leaveExpandedPlayer(); return; }
+            androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.homeMapHost);
+            if (homeTab == TAB_MAP && fragment instanceof HeritageMapFragment map && map.handleBack()) return;
+            if (story != null && (model.mode == Mode.MINI || model.hasSessionData() || hasUnsentQuestion())) {
+                // 해설을 끝내기 전에 들은 이야기를 도감에 담을지 묻는다 (지훈 · collection/CollectionSaver)
                 kr.doggabi.masil.collection.CollectionSaver.confirmLeave(NarrationActivity.this, story.storyId, story.siteId,
                         story.siteName, story.persona, story.title,
                         NarrationActivity.this::finishNarrationSession, () -> setMode(Mode.EXPANDED));
+                return;
             }
+            setEnabled(false);
+            getOnBackPressedDispatcher().onBackPressed();
+            setEnabled(true);
         }
     };
 
@@ -695,11 +707,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 상세를 닫고 지도로 돌아오면, 듣던 해설이 있으면 미니 플레이어를 다시 보여준다. */
     public void onPlaceDetailClosed() {
-        NarrationPlayer.State state = player.getState();
-        if (model.mode == Mode.HIDDEN
-                && (state == NarrationPlayer.State.PLAYING || state == NarrationPlayer.State.PAUSED)) {
-            setMode(Mode.MINI);
-        }
+        // 끝까지 들은 해설(COMPLETED)도 아직 담지 않은 기록·대화가 있으므로 미니 플레이어로 다시 보여 준다.
+        if (model.mode == Mode.HIDDEN && model.hasSessionData()) setMode(Mode.MINI);
     }
 
     /** Browsing another candidate never changes the playing story or AI context. */
@@ -733,7 +742,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
         miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
         questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
-        closeQuestionOnBack.setEnabled(newMode != Mode.HIDDEN);
         findViewById(R.id.narration_root).post(this::syncMapOverlay);
     }
 

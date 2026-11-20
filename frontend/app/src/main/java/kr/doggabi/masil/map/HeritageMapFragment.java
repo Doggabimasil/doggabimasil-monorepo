@@ -441,6 +441,13 @@ public class HeritageMapFragment extends Fragment {
         });
     }
 
+    /** 해설 화면이 뒤로가기를 받을 때 지도 위의 검색·상세·미리보기를 먼저 닫는다. 닫은 것이 있으면 true. */
+    public boolean handleBack() {
+        if (previewBack == null || !previewBack.isEnabled()) return false;
+        previewBack.handleOnBackPressed();
+        return true;
+    }
+
     private void closeSearch() {
         cancelPlaceChange();
         model.selection.searchMode = false;
