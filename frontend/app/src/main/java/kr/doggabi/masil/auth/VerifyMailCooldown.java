@@ -21,6 +21,10 @@ public final class VerifyMailCooldown {
 				.apply();
 	}
 
+	static boolean hasSent(Context context, String uid) {
+		return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(uid);
+	}
+
 	/** 다시 보낼 수 있을 때까지 남은 시간. 0이면 바로 보낼 수 있다. */
 	public static long remainingMillis(Context context, String uid) {
 		long availableAt = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(uid, 0);

@@ -61,7 +61,10 @@ public final class MemberApi {
 		/** 서버 오류·알 수 없는 응답 */
 		SERVER_ERROR,
 		/** 서버 주소가 설정되지 않은 빌드 */
-		NOT_CONFIGURED
+		NOT_CONFIGURED,
+		OTP_UNAVAILABLE,
+		OTP_INVALID,
+		OTP_RATE_LIMITED
 	}
 
 	public static final class Member {
@@ -87,10 +90,16 @@ public final class MemberApi {
 		public final Outcome outcome;
 		@Nullable
 		public final Member member;
+		@Nullable final String actionCode;
 
 		Result(Outcome outcome, @Nullable Member member) {
+			this(outcome, member, null);
+		}
+
+		Result(Outcome outcome, @Nullable Member member, @Nullable String actionCode) {
 			this.outcome = outcome;
 			this.member = member;
+			this.actionCode = actionCode;
 		}
 
 		public boolean isMember() {
@@ -124,6 +133,30 @@ public final class MemberApi {
 			return;
 		}
 		withToken(user, callback, token -> request("POST", PATH, token, body));
+	}
+
+	private static final String EMAIL_VERIFICATION = PATH + "/me/email-verification/";
+
+	static void claimSignupEmail(FirebaseUser user, String challenge, String proof, Callback callback) {
+		withToken(user, callback, token -> request("POST", SignupEmailApi.PATH + "claim", token,
+				SignupEmailApi.json("challengeId", challenge, "proof", proof)));
+	}
+
+	static void emailCodeAvailability(FirebaseUser user, Callback callback) {
+		withToken(user, callback, token -> request("GET", EMAIL_VERIFICATION + "availability", token, null));
+	}
+
+	static void sendEmailCode(FirebaseUser user, Callback callback) {
+		withToken(user, callback, token -> request("POST", EMAIL_VERIFICATION + "send", token, "{}"));
+	}
+
+	static void confirmEmailCode(FirebaseUser user, String code, Callback callback) {
+		if (!code.matches("[0-9]{6}")) {
+			callback.onResult(new Result(Outcome.OTP_INVALID, null));
+			return;
+		}
+		withToken(user, callback, token -> request("POST", EMAIL_VERIFICATION + "confirm",
+				token, "{\"code\":\"" + code + "\"}"));
 	}
 
 	public static void requestDeletion(FirebaseUser user, Callback callback) {
@@ -193,6 +226,22 @@ public final class MemberApi {
 			int code = connection.getResponseCode();
 			InputStream stream = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
 			String body = stream == null ? "" : readAll(stream);
+			if (path.startsWith(EMAIL_VERIFICATION) || path.equals(SignupEmailApi.PATH + "claim")) {
+				if (code == 204) return new Result(Outcome.OK, null);
+				if (code == 404 || code == 501) return new Result(Outcome.OTP_UNAVAILABLE, null);
+				if (code == 400) return new Result(Outcome.OTP_INVALID, null);
+				if (code == 429) return new Result(Outcome.OTP_RATE_LIMITED, null);
+				if (code == 200) {
+					try {
+						String action = new org.json.JSONObject(body).getString("actionCode");
+						if (!action.isBlank()) return new Result(Outcome.OK, null, action);
+					} catch (JSONException ignored) {
+						return new Result(Outcome.SERVER_ERROR, null);
+					}
+				}
+				return new Result(MemberJson.outcomeOf(code, body), null);
+			}
+
 			if (code == 202 && path.endsWith("/deletion-requests")) {
                 try {
                     if (!"accepted".equals(new org.json.JSONObject(body).getString("status"))) return new Result(Outcome.SERVER_ERROR,null);
@@ -213,7 +262,8 @@ public final class MemberApi {
 		}
 	}
 
-	private static String readAll(InputStream in) throws IOException {
+	/** minSdk 29: InputStream.readAllBytes()는 API 33부터라 직접 읽는다. */
+	static String readAll(InputStream in) throws IOException {
 		try (InputStream input = in) {
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 			byte[] buffer = new byte[4096];

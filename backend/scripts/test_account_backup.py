@@ -8,6 +8,12 @@ from account_backup import backup, snapshot
 
 class BackupTest(unittest.TestCase):
     def test_backup_restore_replays_requests_and_expires_old_copies(self):
+        self.check_backup_restore(drop_legacy_visits=False)
+
+    def test_backup_restore_without_legacy_visits_table(self):
+        self.check_backup_restore(drop_legacy_visits=True)
+
+    def check_backup_restore(self, drop_legacy_visits):
         build = pathlib.Path(__file__).parents[1] / "build"
         build.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=build) as temp:
@@ -18,6 +24,8 @@ class BackupTest(unittest.TestCase):
                 # Apply the fixtures in Flyway version order (V2 before V10).
                 for migration in sorted(migrations.glob("V*.sql"), key=lambda path: int(path.name.split("__", 1)[0][1:])):
                     db.executescript(migration.read_text(encoding="utf-8"))
+                if drop_legacy_visits:
+                    db.execute("DROP TABLE IF EXISTS visits")
                 db.execute("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at) VALUES ('a','A','email','v1','now'),('b','B','email','v1','now')")
             now = dt.datetime(2026,11,6,tzinfo=dt.timezone.utc)
             old = backup(source, root / "backups", now)

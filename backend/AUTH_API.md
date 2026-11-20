@@ -66,3 +66,18 @@ POST 예시:
 - 통합 DB는 V1~V9 마이그레이션을 사용한다. 회원 동의 V3·AI 요청 V4와 이후 신고·탈퇴·도감·요약 관계를 보존한다. 기존 DB·Flyway 이력을 자동 삭제/repair하지 않는다.
 - 일반 Firebase 인증과 guarded `ai-demo` 개발 인증은 [통합 실행 안내](../docs/guides/04-integration.md)를 따라 구분한다. 비회원 AI 질문·신고는 익명 주체 어댑터와 별도 한도를 사용한다.
 - SDK/토큰 대역과 격리 SQLite 검증, 실제 Firebase 계정·앱 검증, 운영 배포 검증은 각각 구분해 기록한다.
+
+## 이메일 인증번호
+
+가입 인증 메일은 Gmail API와 OAuth 2.0을 사용한다.
+Google Cloud에서 Gmail API를 활성화하고 팀 Gmail 계정이
+`https://www.googleapis.com/auth/gmail.send` 범위만 오프라인 접근으로 승인한다.
+운영에서 사용할 갱신 토큰은 테스트 모드의 7일 만료를 피하도록 운영 OAuth 설정에서 발급한다.
+
+- `GMAIL_OAUTH_CLIENT_ID`, `GMAIL_OAUTH_CLIENT_SECRET`, `GMAIL_OAUTH_REFRESH_TOKEN`
+- `EMAIL_VERIFICATION_FROM`: Gmail 계정 주소 또는 Gmail에서 확인된 발신 별칭
+- `EMAIL_VERIFICATION_HMAC_KEY`: 32바이트 이상의 독립적인 랜덤 비밀값
+
+서버의 비밀 환경 파일에 설정한다. 발송 설정을 완료한 서버에서 가입 화면의 사전 인증을 사용한다. 기존 미인증 계정의 인증 화면에서는 Gmail 발송을 사용할 수 없을 때 Firebase 링크 인증을 제공한다.
+가입 인증번호는 6자리이며 10분간 유효하다. 같은 이메일로 3분 후에 다시 발송할 수 있으며 새 번호가 발송되면 이전 번호는 무효가 된다. 5번 틀리면 새 번호가 필요하다.
+발송 실패와 인증번호 또는 Firebase 액션 코드는 서버 로그에 남기지 않는다.

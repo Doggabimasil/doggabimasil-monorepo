@@ -3,13 +3,14 @@ package kr.doggabi.masil.auth;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
@@ -82,6 +83,10 @@ public class SignUpConsentActivity extends AppCompatActivity {
 			toast.show(R.string.firebase_missing);
 			return;
 		}
+		if (draft.proofDeadline <= SystemClock.elapsedRealtime()) {
+			toast.show(R.string.signup_proof_expired);
+			return;
+		}
 		Consents consents = consentGroup.result();
 		// 화면 회전 등으로 이 화면이 사라져도 가입 마무리(동의 저장·인증 메일·이동)는 끝까지 실행되도록
 		// 결과 처리를 화면이 아닌 앱 컨텍스트에 묶는다.
@@ -90,8 +95,12 @@ public class SignUpConsentActivity extends AppCompatActivity {
 
 		// 앞선 시도에서 계정은 만들었지만 서버 등록이 실패했다면, 계정을 다시 만들지 않고 등록만 다시 한다.
 		FirebaseUser existing = AuthSession.currentUser(this);
-		if (existing != null && draft.email.equalsIgnoreCase(existing.getEmail())) {
-			registerMember(app, existing, draft, consents);
+		if (existing != null && existing.getUid().equals(draft.createdUid)) {
+			claimVerifiedEmail(app, existing, draft, consents);
+			return;
+		}
+		if (draft.password == null || !PasswordRules.isValid(draft.password)) {
+			finish();
 			return;
 		}
 		FirebaseAuth.getInstance().createUserWithEmailAndPassword(draft.email, draft.password)
@@ -101,10 +110,42 @@ public class SignUpConsentActivity extends AppCompatActivity {
 						showFailure(task.getException());
 						return;
 					}
+					draft.createdUid = user.getUid();
+					draft.forgetPassword();
 					// 닉네임은 Firebase 표시 이름에도 남겨, 서버 등록이 끊겼을 때 동의 시트에서 다시 쓴다.
 					user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(draft.nickname).build());
-					registerMember(app, user, draft, consents);
+					claimVerifiedEmail(app, user, draft, consents);
 				});
+	}
+
+	private void claimVerifiedEmail(Context app, FirebaseUser user, SignUpDraft draft, Consents consents) {
+		MemberApi.claimSignupEmail(user, draft.challenge, draft.proof, result -> {
+			if (!result.isMember()) {
+				showFailure(null);
+				return;
+			}
+			if (result.actionCode == null) {
+				refreshVerifiedUser(app, user, draft, consents);
+				return;
+			}
+			FirebaseAuth.getInstance().applyActionCode(result.actionCode).addOnCompleteListener(applied -> {
+				if (applied.isSuccessful()) refreshVerifiedUser(app, user, draft, consents);
+				else showFailure(applied.getException());
+			});
+		});
+	}
+
+	private void refreshVerifiedUser(Context app, FirebaseUser user, SignUpDraft draft, Consents consents) {
+		user.reload().addOnCompleteListener(reloaded -> {
+			if (!reloaded.isSuccessful() || !user.isEmailVerified()) {
+				showFailure(reloaded.getException());
+				return;
+			}
+			user.getIdToken(true).addOnCompleteListener(token -> {
+				if (token.isSuccessful()) registerMember(app, user, draft, consents);
+				else showFailure(token.getException());
+			});
+		});
 	}
 
 	/** 서버 회원 등록(동의 저장) → 인증 메일 발송 → 12 메일 인증 대기. */
@@ -114,15 +155,9 @@ public class SignUpConsentActivity extends AppCompatActivity {
 				showRegisterFailure(result.outcome);
 				return;
 			}
-			// 인증 메일 발송은 실패해도 가입은 끝났으므로 다음 화면으로 간다. 12 화면에서 다시 보낼 수 있다.
-			user.sendEmailVerification().addOnCompleteListener(sent -> {
-				if (sent.isSuccessful()) {
-					VerifyMailCooldown.markSent(app, user.getUid());
-				}
-				SignUpDraft.clear();
-				(SaveLoginActivity.isPending() ? SignUpConsentActivity.this : app).startActivity(new Intent(app, EmailVerifyActivity.class)
-						.addFlags(SaveLoginActivity.isPending() ? 0 : Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-			});
+			SignUpDraft.clear();
+			AuthSession.routeSignedIn(this, user, result.member.nickname);
+			finish();
 		});
 	}
 
@@ -140,8 +175,8 @@ public class SignUpConsentActivity extends AppCompatActivity {
 			return;
 		}
 		setLoading(false);
-		if (e instanceof FirebaseAuthUserCollisionException) {
-			toast.show(R.string.sign_up_email_in_use);
+		if (e instanceof FirebaseTooManyRequestsException) {
+			toast.show(R.string.login_too_many);
 		} else if (e instanceof FirebaseNetworkException) {
 			toast.show(R.string.network_error);
 		} else {

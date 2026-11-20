@@ -11,23 +11,35 @@ public final class SignUpDraft {
 
 	public final String nickname;
 	public final String email;
-	public final String password;
+	String password;
+	String createdUid;
+	final String challenge;
+	final String proof;
+	final long proofDeadline;
 
-	private SignUpDraft(String nickname, String email, String password) {
+	private SignUpDraft(String nickname, String email, String password, String challenge, String proof, long proofDeadline) {
 		this.nickname = nickname;
 		this.email = email;
 		this.password = password;
+		this.challenge = challenge;
+		this.proof = proof;
+		this.proofDeadline = proofDeadline;
 	}
 
-	public static void set(String nickname, String email, String password) {
-		current = new SignUpDraft(nickname, email, password);
+	public static void set(String nickname, String email, String password, String challenge, String proof, long proofDeadline) {
+		current = new SignUpDraft(nickname, email, password, challenge, proof, proofDeadline);
 	}
 
 	public static SignUpDraft get() {
 		return current;
 	}
 
+	void forgetPassword() {
+		password = null;
+	}
+
 	public static void clear() {
+		if (current != null) current.forgetPassword();
 		current = null;
 	}
 }

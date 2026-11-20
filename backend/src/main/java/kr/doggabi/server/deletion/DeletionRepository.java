@@ -50,6 +50,8 @@ public class DeletionRepository {
  }
  @Transactional public void complete(String uid, Instant now) {
   for(String table: List.of("reports","chat_summaries","collection")) jdbc.update("DELETE FROM "+table+" WHERE uid = ?",uid);
+  // 가입 이메일 인증 기록은 uid가 아니라 claimed_uid로 회원과 연결된다(email_verification_codes는 users FK로 함께 삭제).
+  jdbc.update("DELETE FROM signup_email_challenges WHERE claimed_uid = ?",uid);
   jdbc.update("DELETE FROM users WHERE uid = ?",uid);
   jdbc.update("UPDATE account_deletions SET completed_at = ? WHERE uid = ?",now.toString(),uid);
  }

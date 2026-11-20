@@ -86,7 +86,8 @@ public class EmailLoginActivity extends AppCompatActivity {
 	}
 
 	private void updateButton() {
-		binding.loginButton.setEnabled(binding.emailInput.length() > 0 && binding.passwordInput.length() > 0);
+		binding.loginButton.setEnabled(!loading && binding.emailInput.length() > 0
+				&& binding.passwordInput.length() > 0);
 	}
 
 	private void submit() {
@@ -150,7 +151,7 @@ public class EmailLoginActivity extends AppCompatActivity {
 		}
 
 		setLoading(true);
-		FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(this, task -> {
+		FirebaseAuth.getInstance().sendPasswordResetEmail(email).addOnCompleteListener(task -> {
 			if (isFinishing() || isDestroyed()) return;
 			setLoading(false);
 			if (task.isSuccessful() || task.getException() instanceof FirebaseAuthInvalidUserException
@@ -229,6 +230,8 @@ public class EmailLoginActivity extends AppCompatActivity {
 		}
 		binding.findPasswordLink.setEnabled(!loading);
 		binding.findPasswordLink.setAlpha(alpha);
+		binding.signUpLink.setEnabled(!loading);
+		if (!loading) updateButton();
 	}
 
 	private void hideKeyboard() {

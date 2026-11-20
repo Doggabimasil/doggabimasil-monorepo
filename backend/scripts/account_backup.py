@@ -5,7 +5,7 @@ import datetime as dt
 import pathlib
 import sqlite3
 
-PERSONAL_TABLES = ("reports", "chat_summaries", "collection", "visits", "users")
+PERSONAL_TABLES = ("reports", "chat_summaries", "collection", "users")
 
 
 def connect_readonly(path):
@@ -22,11 +22,22 @@ def snapshot(source, target, ledger=None):
         with closing(connect_readonly(ledger or source)) as current:
             deletions = current.execute("SELECT uid, requested_at, active_deadline, backup_deadline, completed_at, attempts FROM account_deletions").fetchall()
         out.execute("PRAGMA foreign_keys=ON")
+        # Backups created before V14 can still contain identifiable visits.
+        has_legacy_visits = out.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='visits'"
+        ).fetchone() is not None
+        has_signup_challenges = out.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='signup_email_challenges'"
+        ).fetchone() is not None
         with out:
             for job in deletions:
                 if job[4] is None:
                     continue  # Grace-period records must remain recoverable.
                 uid = job[0]
+                if has_legacy_visits:
+                    out.execute("DELETE FROM visits WHERE uid=?", (uid,))
+                if has_signup_challenges:
+                    out.execute("DELETE FROM signup_email_challenges WHERE claimed_uid=?", (uid,))
                 for table in PERSONAL_TABLES:
                     out.execute(f"DELETE FROM {table} WHERE uid=?", (uid,))
             # Request ledger is operational state; backups must not prolong its UID retention.

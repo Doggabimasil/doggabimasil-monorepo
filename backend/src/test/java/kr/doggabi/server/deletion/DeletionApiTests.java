@@ -69,6 +69,7 @@ class DeletionApiTests {
    jdbc.update("INSERT INTO collection(uid,story_id) VALUES (?,'deletion-test')",uid);
    jdbc.update("INSERT INTO chat_summaries(uid,story_id,summary) VALUES (?,'deletion-test','summary')",uid);
    jdbc.update("INSERT INTO reports(uid,site_id,answer_text,reason) VALUES (?,'JEONGNEUNG','answer','etc')",uid);
+   jdbc.update("INSERT INTO signup_email_challenges(id,address_key,code_digest,issued_at,attempts_left,claimed_uid) VALUES (?,X'01',X'02',0,0,?)","challenge-"+uid,uid);
   }
   request();
   given(clock.instant()).willReturn(now.plus(Duration.ofDays(7)));
@@ -80,6 +81,8 @@ class DeletionApiTests {
    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE uid='a'",Integer.class)).isZero();
    assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM "+table+" WHERE uid='b'",Integer.class)).isEqualTo(1);
   }
+  assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM signup_email_challenges WHERE claimed_uid='a'",Integer.class)).isZero();
+  assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM signup_email_challenges WHERE claimed_uid='b'",Integer.class)).isEqualTo(1);
   assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM stories WHERE story_id='deletion-test'",Integer.class)).isEqualTo(1);
   mvc.perform(post("/api/v1/members").header("Authorization","Bearer fresh").contentType("application/json").content("{}"))
    .andExpect(status().isForbidden());
