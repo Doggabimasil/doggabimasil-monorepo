@@ -9,10 +9,8 @@
     <string name="map_location_loading">내 위치 확인 중</string>
     <string name="site_distance_m">%1$dm</string>
     <string name="site_distance_km">%1$.1fkm</string>
-    <string name="site_sort_title">장소 목록 정렬</string>
-    <string name="site_sort_button">정렬 · %1$s</string>
+    <string name="site_sort_title">정렬</string>
     <string name="site_sort_center_title">거리 기준점</string>
-    <string name="site_sort_center_button">기준 · %1$s</string>
     <string name="site_sort_accuracy">정확도순</string>
     <string name="site_sort_distance">거리순</string>
     <string name="site_sort_map_center">지도 중심</string>

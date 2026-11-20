@@ -30,7 +30,6 @@ import kr.doggabi.masil.databinding.ItemSiteFallbackBinding;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -268,8 +267,6 @@ public class HeritageMapFragment extends Fragment {
         binding.mapFilter.setOnClickListener(v -> showMapFilters());
         binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
         binding.toggleList.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
-        binding.sortSites.setOnClickListener(v -> openSiteSort());
-        binding.siteSortCenter.setOnClickListener(v -> openSiteSortCenter());
         binding.searchThisArea.setOnClickListener(v -> searchThisArea());
         previewBack = new OnBackPressedCallback(false) {
             @Override public void handleOnBackPressed() {
@@ -480,6 +477,12 @@ public class HeritageMapFragment extends Fragment {
         int[] types = {R.id.filterAll, R.id.filterTombs, R.id.filterHistoric};
         sheet.filterTypes.check(types[model.selection.category]);
         sheet.filterNearby.setChecked(model.selection.nearby.isActive());
+        boolean listMode = model.selection.listMode;
+        sheet.listFilters.setVisibility(listMode ? View.VISIBLE : View.GONE);
+        sheet.filterSort.check(model.selection.listSort == SiteListSort.DISTANCE
+                ? R.id.filterSortDistance : R.id.filterSortAccuracy);
+        sheet.filterCenter.check(model.selection.listCenter == SiteListSort.Center.USER
+                ? R.id.filterCenterUser : R.id.filterCenterMap);
         com.google.android.material.bottomsheet.BottomSheetDialog dialog =
                 new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
         filterDialog = dialog;
@@ -488,18 +491,39 @@ public class HeritageMapFragment extends Fragment {
         sheet.filterReset.setOnClickListener(v -> {
             sheet.filterTypes.check(R.id.filterAll);
             sheet.filterNearby.setChecked(false);
+            sheet.filterSort.check(R.id.filterSortAccuracy);
+            sheet.filterCenter.check(R.id.filterCenterMap);
         });
         sheet.filterApply.setOnClickListener(v -> {
             int checked = sheet.filterTypes.getCheckedChipId();
             int category = checked == R.id.filterTombs ? 1 : checked == R.id.filterHistoric ? 2 : 0;
             boolean nearby = sheet.filterNearby.isChecked();
             dialog.dismiss();
-            pendingNearbyCategory = null;
-            mapLocation.cancel();
+            if (listMode) {
+                model.selection.listSort = sheet.filterSort.getCheckedChipId() == R.id.filterSortDistance
+                        ? SiteListSort.DISTANCE : SiteListSort.ACCURACY;
+                model.selection.listCenter = sheet.filterCenter.getCheckedChipId() == R.id.filterCenterUser
+                        ? SiteListSort.Center.USER : SiteListSort.Center.MAP;
+                binding.siteListScroll.scrollTo(0, 0);
+            }
+            boolean filtersChanged = category != model.selection.category || nearby != model.selection.nearby.isActive();
+            if (pendingNearbyCategory != null) {
+                pendingNearbyCategory = null;
+                mapLocation.cancel();
+            }
+            if (!filtersChanged) {
+                renderData();
+                if (listMode && listNeedsLocation()) mapLocation.request();
+                return;
+            }
             if (nearby) {
                 pendingNearbyCategory = category;
+                renderData();
                 mapLocation.request();
-            } else applyMapFilters(category, null);
+            } else {
+                applyMapFilters(category, null);
+                if (listMode && listNeedsLocation()) mapLocation.request();
+            }
         });
         dialog.show();
         dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
@@ -610,7 +634,9 @@ public class HeritageMapFragment extends Fragment {
         // Base markers stay discoverable when returning from a search in another region.
         mapSites = model.selection.nearby.filter(model.selection.filter(all), heritagePoints);
         visibleSites = model.selection.areaSearch.filter(mapSites, heritagePoints);
-        boolean filtered = model.selection.category != 0 || model.selection.nearby.isActive();
+        boolean filtered = model.selection.category != 0 || model.selection.nearby.isActive()
+                || (model.selection.listMode && (model.selection.listSort != SiteListSort.ACCURACY
+                || model.selection.listCenter != SiteListSort.Center.MAP));
         binding.mapFilter.setImageTintList(android.content.res.ColorStateList.valueOf(
                 androidx.core.content.ContextCompat.getColor(requireContext(), filtered ? R.color.accent_dokkaebi : R.color.text_primary)));
         binding.mapFilter.setContentDescription(getString(filtered ? R.string.map_filter_active : R.string.map_filter));
@@ -621,6 +647,8 @@ public class HeritageMapFragment extends Fragment {
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
         binding.resultBar.setVisibility(data != null && (!data.loading || data.response != null) ? View.VISIBLE : View.GONE);
         List<String> notices = new ArrayList<>();
+        if (model.selection.listMode && listNeedsLocation()) notices.add(getString(
+                locating ? R.string.map_location_loading : R.string.site_sort_user_location_needed));
         if (data != null && data.stale && data.fetchedAt != null) notices.add(getString(R.string.site_stale, dateFormat.format(data.fetchedAt)));
         if (data != null && data.error != null) notices.add(errorMessage(data));
         if (data != null && !data.loading && data.error != null && data.response == null)
@@ -635,16 +663,10 @@ public class HeritageMapFragment extends Fragment {
         if (model.selection.listMode) binding.mapStatus.setVisibility(View.GONE);
         else if (mapProblem) binding.mapStatus.setVisibility(View.VISIBLE);
         else if (map != null && map.isLoaded()) binding.mapStatus.setVisibility(View.GONE);
-        binding.sortSites.setVisibility(model.selection.listMode ? View.VISIBLE : View.GONE);
-        binding.siteSortCenter.setVisibility(model.selection.listMode ? View.VISIBLE : View.GONE);
         binding.siteList.removeAllViews();
         if (model.selection.listMode) {
             SiteListSort sort = model.selection.listSort;
             SiteListSort.Center center = model.selection.listCenter;
-            binding.sortSites.setText(getString(R.string.site_sort_button, getString(sort.label)));
-            @StringRes int centerLabel = center == SiteListSort.Center.USER && locationFix == null
-                    && sort == SiteListSort.DISTANCE ? R.string.site_sort_user_location_needed : center.label;
-            binding.siteSortCenter.setText(getString(R.string.site_sort_center_button, getString(centerLabel)));
             boolean searchEmpty = !model.selection.areaSearch.isActive() && !model.selection.nearby.isActive() && !model.selection.query.isEmpty() && visibleSites.isEmpty()
                     && data != null && !data.loading && data.response != null && !all.isEmpty();
             if (searchEmpty) {
@@ -725,43 +747,9 @@ public class HeritageMapFragment extends Fragment {
         }
     }
 
-    private void openSiteSort() {
-        SiteListSort[] options = SiteListSort.values();
-        String[] labels = new String[options.length];
-        for (int i = 0; i < options.length; i++) labels[i] = getString(options[i].label);
-        hideKeyboard();
-        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog)
-                .setTitle(R.string.site_sort_title)
-                .setSingleChoiceItems(labels, model.selection.listSort.ordinal(), (dialog, index) -> {
-                    dialog.dismiss();
-                    model.selection.listSort = options[index];
-                    applySiteListPreferences();
-                })
-                .setNegativeButton(R.string.map_close, null)
-                .show();
-    }
-
-    private void openSiteSortCenter() {
-        SiteListSort.Center[] options = SiteListSort.Center.values();
-        String[] labels = new String[options.length];
-        for (int i = 0; i < options.length; i++) labels[i] = getString(options[i].label);
-        hideKeyboard();
-        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog)
-                .setTitle(R.string.site_sort_center_title)
-                .setSingleChoiceItems(labels, model.selection.listCenter.ordinal(), (dialog, index) -> {
-                    dialog.dismiss();
-                    model.selection.listCenter = options[index];
-                    applySiteListPreferences();
-                })
-                .setNegativeButton(R.string.map_close, null)
-                .show();
-    }
-
-    private void applySiteListPreferences() {
-        renderData();
-        binding.siteListScroll.scrollTo(0, 0);
-        if (model.selection.listSort == SiteListSort.DISTANCE
-                && model.selection.listCenter == SiteListSort.Center.USER && locationFix == null) mapLocation.request();
+    private boolean listNeedsLocation() {
+        return model.selection.listSort == SiteListSort.DISTANCE
+                && model.selection.listCenter == SiteListSort.Center.USER && locationFix == null;
     }
 
     @Nullable

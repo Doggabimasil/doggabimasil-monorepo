@@ -1,7 +1,6 @@
 package kr.doggabi.masil.map;
 
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -9,28 +8,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-import kr.doggabi.masil.R;
 import kr.doggabi.masil.site.Site;
 
 enum SiteListSort {
-    ACCURACY(R.string.site_sort_accuracy),
-    DISTANCE(R.string.site_sort_distance);
-
-    @StringRes final int label;
-
-    SiteListSort(@StringRes int label) {
-        this.label = label;
-    }
+    ACCURACY, DISTANCE;
 
     enum Center {
-        MAP(R.string.site_sort_map_center),
-        USER(R.string.site_sort_user_location);
-
-        @StringRes final int label;
-
-        Center(@StringRes int label) {
-            this.label = label;
-        }
+        MAP, USER;
 
         @Nullable Origin origin(Origin mapCenter, @Nullable Origin userLocation) {
             return this == MAP ? mapCenter : userLocation;

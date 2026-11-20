@@ -67,6 +67,13 @@
         <item name="checkedIconTint">@color/bg_base</item>
         <item name="chipStrokeColor">@color/border_default</item>
     </style>
+    <style name="MapFilterChip.Pill">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MapFilterPill</item>
+    </style>
+    <style name="ShapeAppearanceOverlay.MapFilterPill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
     <style name="MapListButton" parent="MapAreaSearchButton">
         <item name="android:textColor">@color/text_primary</item>
         <item name="strokeColor">@color/border_default</item>
