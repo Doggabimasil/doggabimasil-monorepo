@@ -1254,6 +1254,7 @@ public class HeritageMapFragment extends Fragment {
     private void renderBasicStory(@Nullable NarrationViewModel.TopicPlayback playback) {
         if (detailBasicStoryId == null) {
             binding.detail.detailChapterMeta.setText(R.string.map_narration_not_ready);
+            binding.detail.detailChapterPlaybackMeta.setVisibility(View.GONE);
             binding.detail.detailChapterProgress.setVisibility(View.GONE);
             binding.detail.detailChapter.setBackgroundResource(R.drawable.site_story_background);
             binding.detail.detailChapterIcon.setImageResource(R.drawable.ic_play_small);
@@ -1269,12 +1270,12 @@ public class HeritageMapFragment extends Fragment {
         long duration = current && playback.durationMs > 0 ? playback.durationMs : track == null ? 0 : track.durationMs;
         String status = trackStatus(state, playback != null && playback.completed.contains(detailBasicStoryId),
                 playback != null && playback.started.contains(detailBasicStoryId));
-        if (selected) {
-            String selection = getString(R.string.topic_state_selected);
-            status = status.isEmpty() ? selection : selection + " · " + status;
-        }
-        binding.detail.detailChapterMeta.setText(duration == 0 ? status
-                : status.isEmpty() ? trackLength(duration) : trackLength(duration) + " · " + status);
+        binding.detail.detailChapterMeta.setText(selected
+                ? R.string.location_story_selected : R.string.location_story_tap_to_start);
+        String playbackMeta = duration == 0 ? status
+                : status.isEmpty() ? trackLength(duration) : trackLength(duration) + " · " + status;
+        binding.detail.detailChapterPlaybackMeta.setText(playbackMeta);
+        binding.detail.detailChapterPlaybackMeta.setVisibility(playbackMeta.isEmpty() ? View.GONE : View.VISIBLE);
         binding.detail.detailChapter.setBackgroundResource(selected ? R.drawable.topic_card_selected : R.drawable.site_story_background);
         binding.detail.detailChapter.setSelected(selected);
         binding.detail.detailChapterIcon.setImageResource(state == NarrationPlayer.State.PLAYING
