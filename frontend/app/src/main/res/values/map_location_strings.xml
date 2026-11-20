@@ -9,6 +9,16 @@
     <string name="map_location_loading">내 위치 확인 중</string>
     <string name="site_distance_m">%1$dm</string>
     <string name="site_distance_km">%1$.1fkm</string>
+    <string name="site_sort_title">장소 목록 정렬</string>
+    <string name="site_sort_button">정렬 · %1$s</string>
+    <string name="site_sort_accuracy">정확도순</string>
+    <string name="site_sort_distance">거리순</string>
+    <string name="site_sort_map_center">지도 중심</string>
+    <string name="site_sort_user_location">내 위치 중심</string>
+    <string name="site_sort_user_location_needed">내 위치 확인 필요</string>
+    <string name="site_sort_distance_user">거리순 · 내 위치 기준</string>
+    <string name="site_sort_distance_map">거리순 · 지도 중심 기준</string>
+    <string name="site_list_address_distance">%1$s · %2$s</string>
     <string name="site_distance_straight">\u0020· 직선거리</string>
     <string name="site_distance_provisional">\u0020· 직선거리, 장소 위치 확인 중</string>
     <string name="site_directions_app_unavailable">네이버 지도 앱을 열지 못했어요</string>

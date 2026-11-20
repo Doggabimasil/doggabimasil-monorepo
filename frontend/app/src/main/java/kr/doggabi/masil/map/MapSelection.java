@@ -3,8 +3,6 @@ package kr.doggabi.masil.map;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
-import java.text.Normalizer;
 import kr.doggabi.masil.site.Site;
 
 /** Deliberately contains no active story, playback, auth, visit or collection state. */
@@ -12,6 +10,7 @@ public final class MapSelection {
     public String query = "", candidateSiteId;
     public int category;
     public boolean listMode, searchMode, cameraFitted;
+    SiteListSort listSort = SiteListSort.ACCURACY;
     public final MapAreaSearch areaSearch = new MapAreaSearch();
     public final MapSearchMovement searchMovement = new MapSearchMovement();
     public final MapNearbyFilter nearby = new MapNearbyFilter();
@@ -39,11 +38,11 @@ public final class MapSelection {
     public void cancelStaged() { pendingTicket++; pendingSiteId = null; pendingOrigin = null; }
     public List<Site> filter(List<Site> sites) {
         List<Site> result = new ArrayList<>();
-        String needle = Normalizer.normalize(query.trim(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        String needle = SiteListSort.normalize(query);
         for (Site site : sites) {
             boolean categoryMatches = category == 0 || (category == 1 && "ROYAL_TOMB".equals(site.categoryCode))
                     || (category == 2 && "HISTORIC_SPACE".equals(site.categoryCode));
-            if (categoryMatches && Normalizer.normalize(site.name, Normalizer.Form.NFC).toLowerCase(Locale.ROOT).contains(needle)) result.add(site);
+            if (categoryMatches && SiteListSort.normalize(site.name).contains(needle)) result.add(site);
         }
         result.sort(Comparator.comparing(site -> site.name));
         return result;

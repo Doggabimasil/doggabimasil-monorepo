@@ -30,6 +30,7 @@ import kr.doggabi.masil.databinding.ItemSiteFallbackBinding;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
@@ -124,9 +125,10 @@ public class HeritageMapFragment extends Fragment {
                 if (fix != null) {
                     LatLng position = new LatLng(fix.getLatitude(), fix.getLongitude());
                     map.getLocationOverlay().setPosition(position);
-                    if (detailSiteId == null && (!automatic || (model.mapFocus.ticket() == automaticLocationFocusTicket
+                    if (detailSiteId == null && !model.selection.listMode
+                            && (!automatic || (model.mapFocus.ticket() == automaticLocationFocusTicket
                             && model.mapFocus.pendingSiteId() == null && model.selection.candidateSiteId == null
-                            && detailSiteId == null && !model.selection.listMode && !model.selection.searchMode
+                            && !model.selection.searchMode
                             && overlayAllowsPreview && filterDialog == null && !isHidden()))) {
                         model.mapFocus.cancel();
                         model.selection.cameraFitted = true;
@@ -221,6 +223,8 @@ public class HeritageMapFragment extends Fragment {
             model.selection.query = savedInstanceState.getString("query", "");
             model.selection.candidateSiteId = savedInstanceState.getString("candidate");
             model.selection.listMode = savedInstanceState.getBoolean("listMode");
+            model.selection.listSort = SiteListSort.valueOf(
+                    savedInstanceState.getString("listSort", SiteListSort.ACCURACY.name()));
             model.selection.searchMode = savedInstanceState.getBoolean("searchMode");
             model.selection.cameraFitted = savedInstanceState.getBoolean("cameraFitted");
             model.selection.areaSearch.restore(savedInstanceState.getDoubleArray("searchArea"),
@@ -260,6 +264,7 @@ public class HeritageMapFragment extends Fragment {
         binding.mapFilter.setOnClickListener(v -> showMapFilters());
         binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
         binding.toggleList.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
+        binding.sortSites.setOnClickListener(v -> openSiteSort());
         binding.searchThisArea.setOnClickListener(v -> searchThisArea());
         previewBack = new OnBackPressedCallback(false) {
             @Override public void handleOnBackPressed() {
@@ -364,6 +369,7 @@ public class HeritageMapFragment extends Fragment {
                 cameraMoving = false;
                 updateAreaSearchMovement();
                 updateAreaSearchButton();
+                if (model.selection.listMode && model.selection.listSort != SiteListSort.ACCURACY) renderData();
             };
             ready.addOnCameraIdleListener(areaCameraIdleListener);
             ready.setLocale(java.util.Locale.KOREAN);
@@ -624,8 +630,13 @@ public class HeritageMapFragment extends Fragment {
         if (model.selection.listMode) binding.mapStatus.setVisibility(View.GONE);
         else if (mapProblem) binding.mapStatus.setVisibility(View.VISIBLE);
         else if (map != null && map.isLoaded()) binding.mapStatus.setVisibility(View.GONE);
+        binding.sortSites.setVisibility(model.selection.listMode ? View.VISIBLE : View.GONE);
         binding.siteList.removeAllViews();
         if (model.selection.listMode) {
+            SiteListSort sort = model.selection.listSort;
+            @StringRes int sortLabel = sort == SiteListSort.USER_LOCATION && locationFix == null
+                    ? R.string.site_sort_user_location_needed : sort.label;
+            binding.sortSites.setText(getString(R.string.site_sort_button, getString(sortLabel)));
             boolean searchEmpty = !model.selection.areaSearch.isActive() && !model.selection.nearby.isActive() && !model.selection.query.isEmpty() && visibleSites.isEmpty()
                     && data != null && !data.loading && data.response != null && !all.isEmpty();
             if (searchEmpty) {
@@ -634,11 +645,16 @@ public class HeritageMapFragment extends Fragment {
                 header.setText(getString(R.string.site_search_no_results, model.selection.query));
                 binding.siteList.addView(header);
             }
-            for (Site site : (searchEmpty ? all : visibleSites)) {
+            SiteListSort.Origin origin = listSortOrigin(sort);
+            for (Site site : SiteListSort.ordered(searchEmpty ? all : visibleSites, model.selection.query, origin)) {
                 ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
                 row.name.setText(site.name); row.persona.setText(SiteArtwork.subtitle(site));
-                row.category.setText(SiteArtwork.address(site.siteId)); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
-                row.getRoot().setContentDescription(site.name + ", " + SiteArtwork.subtitle(site));
+                String address = SiteArtwork.address(site.siteId);
+                if (origin != null) {
+                    address = getString(R.string.site_list_address_distance, address, formatDistance(origin.distanceTo(site)));
+                }
+                row.category.setText(address); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
+                row.getRoot().setContentDescription(site.name + ", " + SiteArtwork.subtitle(site) + ", " + address);
                 row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
                 binding.siteList.addView(row.getRoot());
             }
@@ -699,6 +715,35 @@ public class HeritageMapFragment extends Fragment {
             }
             scheduleMapFocus(all);
         }
+    }
+
+    private void openSiteSort() {
+        SiteListSort[] options = SiteListSort.values();
+        String[] labels = new String[options.length];
+        for (int i = 0; i < options.length; i++) labels[i] = getString(options[i].label);
+        labels[SiteListSort.DISTANCE.ordinal()] = getString(locationFix == null
+                ? R.string.site_sort_distance_map : R.string.site_sort_distance_user);
+        hideKeyboard();
+        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog)
+                .setTitle(R.string.site_sort_title)
+                .setSingleChoiceItems(labels, model.selection.listSort.ordinal(), (dialog, index) -> {
+                    dialog.dismiss();
+                    model.selection.listSort = options[index];
+                    renderData();
+                    binding.siteListScroll.scrollTo(0, 0);
+                    if (options[index] == SiteListSort.USER_LOCATION && locationFix == null) mapLocation.request();
+                })
+                .setNegativeButton(R.string.map_close, null)
+                .show();
+    }
+
+    @Nullable
+    private SiteListSort.Origin listSortOrigin(SiteListSort sort) {
+        CameraPosition camera = map == null ? restoredCamera : map.getCameraPosition();
+        LatLng center = (camera == null ? INITIAL_CAMERA : camera).target;
+        SiteListSort.Origin user = locationFix == null ? null
+                : new SiteListSort.Origin(locationFix.getLatitude(), locationFix.getLongitude());
+        return sort.origin(new SiteListSort.Origin(center.latitude, center.longitude), user);
     }
 
     private void browseFromCollection(String siteId) {
@@ -1354,7 +1399,10 @@ public class HeritageMapFragment extends Fragment {
     private String distanceLabel(Site site) {
         if (locating) return getString(R.string.map_location_loading);
         if (locationFix == null) return getString(R.string.site_distance_unconfirmed);
-        float meters = distanceMeters(site);
+        return formatDistance(distanceMeters(site));
+    }
+
+    private String formatDistance(double meters) {
         return meters < 1000 ? getString(R.string.site_distance_m, Math.round(meters))
                 : getString(R.string.site_distance_km, meters / 1000);
     }
@@ -1453,6 +1501,7 @@ public class HeritageMapFragment extends Fragment {
         outState.putString("query", model.selection.query);
         outState.putString("candidate", model.selection.candidateSiteId);
         outState.putBoolean("listMode", model.selection.listMode);
+        outState.putString("listSort", model.selection.listSort.name());
         outState.putBoolean("searchMode", model.selection.searchMode);
         outState.putBoolean("cameraFitted", model.selection.cameraFitted);
         outState.putDoubleArray("searchArea", model.selection.areaSearch.savedBounds());

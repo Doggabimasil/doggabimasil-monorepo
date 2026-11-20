@@ -94,6 +94,16 @@
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/searchThisArea"
         app:layout_constraintHorizontal_bias="0" app:layout_constrainedWidth="true" />
 
+    <com.google.android.material.button.MaterialButton android:id="@+id/sortSites"
+        style="@style/MapListButton" android:text="@string/site_sort_accuracy"
+        android:layout_marginEnd="20dp" android:visibility="gone" android:saveEnabled="false"
+        android:maxLines="1" android:ellipsize="end"
+        app:layout_constraintTop_toTopOf="@id/toggleList"
+        app:layout_constraintBottom_toBottomOf="@id/toggleList"
+        app:layout_constraintStart_toEndOf="@id/toggleList"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1" app:layout_constrainedWidth="true" />
+
     <include android:id="@+id/detail" layout="@layout/view_site_detail" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/bottomNav" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
