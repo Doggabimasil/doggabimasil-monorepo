@@ -6,16 +6,16 @@
     android:background="@color/narration_bg_base" android:clickable="true" android:focusable="true">
     <androidx.core.widget.NestedScrollView android:id="@+id/expanded_content"
         android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="false"
-        app:layout_constraintTop_toBottomOf="@id/expanded_app_bar" app:layout_constraintBottom_toTopOf="@id/expanded_controls"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/expanded_controls"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-            <FrameLayout android:layout_width="match_parent" android:layout_height="232dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="@dimen/narration_hero_height">
                 <ImageView android:id="@+id/expanded_photo" android:layout_width="match_parent" android:layout_height="match_parent"
                     android:scaleType="centerCrop" android:importantForAccessibility="no" />
                 <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/narration_hero_fade" />
                 <TextView android:id="@+id/narration_photo_credit" style="@style/Yeon.PhotoCredit"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_gravity="top|end" android:layout_marginTop="12dp" android:layout_marginEnd="16dp"
+                    android:layout_gravity="top|end" android:layout_marginTop="60dp" android:layout_marginEnd="16dp"
                     android:text="@string/site_photo_credit" />
             </FrameLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
@@ -53,9 +53,12 @@
     </androidx.core.widget.NestedScrollView>
     <FrameLayout android:id="@+id/expanded_app_bar"
         android:layout_width="0dp" android:layout_height="56dp"
-        android:background="@color/narration_bg_base"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <View android:id="@+id/expanded_app_bar_surface"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:alpha="0" android:background="@color/narration_bg_base"
+            android:importantForAccessibility="no" />
         <TextView android:id="@+id/expanded_site" style="@style/Doggabi.Text.Label12Medium"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:layout_marginHorizontal="72dp" android:gravity="center"
@@ -63,7 +66,7 @@
         <ImageButton android:id="@+id/minimize_button"
             android:layout_width="48dp" android:layout_height="48dp"
             android:layout_gravity="start|center_vertical" android:layout_marginStart="16dp" android:padding="12dp"
-            android:background="@drawable/bg_chip_surface" android:src="@drawable/ic_chevron_down"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_chevron_down"
             android:contentDescription="@string/narration_minimize" />
     </FrameLayout>
     <LinearLayout android:id="@+id/expanded_controls" android:layout_width="0dp" android:layout_height="wrap_content"
@@ -94,14 +97,16 @@
             <TextView android:id="@+id/expanded_duration" style="@style/Doggabi.Text.Caption11" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="72dp" android:gravity="center" android:orientation="horizontal">
-            <ImageButton android:id="@+id/back_15_button" android:layout_width="44dp" android:layout_height="44dp"
-                android:padding="8dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_back" android:contentDescription="@string/narration_back_15" />
+            <ImageButton android:id="@+id/back_5_button" android:layout_width="44dp" android:layout_height="44dp"
+                android:scaleType="center" android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_replay_5" android:contentDescription="@string/narration_back_5" />
             <com.google.android.material.button.MaterialButton android:id="@+id/play_button" style="@style/Doggabi.Button.Circle"
                 android:layout_width="64dp" android:layout_height="64dp" android:layout_marginHorizontal="20dp"
                 android:contentDescription="@string/narration_play" android:enabled="false" app:cornerRadius="32dp"
                 app:icon="@drawable/ic_play_small" app:iconSize="28dp" />
-            <ImageButton android:id="@+id/forward_15_button" android:layout_width="44dp" android:layout_height="44dp"
-                android:padding="8dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_chevron_right" app:tint="@color/text_primary" android:contentDescription="@string/narration_forward_15" />
+            <ImageButton android:id="@+id/forward_5_button" android:layout_width="44dp" android:layout_height="44dp"
+                android:scaleType="center" android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_forward_5" android:contentDescription="@string/narration_forward_5" />
 
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/expanded_ask_button" style="@style/Doggabi.Button"

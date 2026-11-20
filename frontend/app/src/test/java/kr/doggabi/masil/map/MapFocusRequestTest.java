@@ -62,6 +62,26 @@ public class MapFocusRequestTest {
         assertNull(request.pendingSiteId());
     }
 
+    @Test public void previewWaitsForDataAndAppliesOnlyOnceWhileCameraRequestIsPending() throws Exception {
+        MapFocusRequest request = new MapFocusRequest();
+        request.requestPreview("JEONGNEUNG");
+        assertNull(request.takePreviewSite(Collections.emptyList()));
+        assertTrue(request.hasPendingPreview());
+        assertEquals("JEONGNEUNG", request.takePreviewSite(sites()).siteId);
+        assertNull(request.takePreviewSite(sites()));
+        assertEquals("JEONGNEUNG", request.resolve(sites()).siteId);
+    }
+
+    @Test public void newerSelectionCannotReapplyAnOlderPreview() throws Exception {
+        MapFocusRequest request = new MapFocusRequest();
+        request.requestPreview("JEONGNEUNG");
+        request.cancel();
+        request.request("UIREUNG");
+        assertFalse(request.hasPendingPreview());
+        assertNull(request.takePreviewSite(sites()));
+        assertEquals("UIREUNG", request.resolve(sites()).siteId);
+    }
+
     @Test public void unknownOrMissingDestinationsDoNotReplaceAValidRequest() {
         MapFocusRequest request = new MapFocusRequest();
         request.request("JEONGNEUNG");

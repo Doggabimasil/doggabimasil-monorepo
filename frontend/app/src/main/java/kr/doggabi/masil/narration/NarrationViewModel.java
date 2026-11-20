@@ -15,7 +15,9 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import kr.doggabi.masil.chat.AiDevConfig;
@@ -67,21 +69,23 @@ public class NarrationViewModel extends AndroidViewModel
         default void onReportFailed(boolean retryable) { }
     }
 
-    /** 장소 상세의 주제 카드가 그리는 재생 상태. currentId가 null이면 기본 해설. */
+    /** 장소 상세의 기본 해설과 주제 카드가 공유하는 재생 상태. */
     public static final class TopicPlayback {
         public final String currentId;
         public final NarrationPlayer.State state;
         public final long positionMs;
         public final long durationMs;
         public final Set<String> completed;
+        public final Set<String> started;
 
         TopicPlayback(String currentId, NarrationPlayer.State state, long positionMs, long durationMs,
-                      Set<String> completed) {
+                      Set<String> completed, Set<String> started) {
             this.currentId = currentId;
             this.state = state;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.completed = completed;
+            this.started = started;
         }
     }
 
@@ -138,6 +142,7 @@ public class NarrationViewModel extends AndroidViewModel
     private final AmbientMixer mixer;
     private final MutableLiveData<TopicPlayback> topicPlayback = new MutableLiveData<>();
     private final Set<String> completedTopics = new HashSet<>();
+    private final Map<String, Long> resumePositions = new HashMap<>();
     /** 지금 플레이어에 올린 주제. null이면 기본 해설. */
     private NarrationTopic currentTopic;
     /** One record per story playback session; pause/resume does not create another start. */
@@ -330,13 +335,18 @@ public class NarrationViewModel extends AndroidViewModel
     }
 
     private void publishTopic() {
-        topicPlayback.setValue(new TopicPlayback(currentTopic == null ? null : currentTopic.narrationId,
+        topicPlayback.setValue(new TopicPlayback(currentTrackId(),
                 player == null ? NarrationPlayer.State.IDLE : player.getState(), positionMs, durationMs,
-                new HashSet<>(completedTopics)));
+                new HashSet<>(completedTopics), new HashSet<>(resumePositions.keySet())));
     }
 
-    private void markCompleted(NarrationTopic topic) {
-        if (topic == null || !completedTopics.add(topic.narrationId)) return;
+    private String currentTrackId() {
+        return currentTopic == null ? story.storyId : currentTopic.narrationId;
+    }
+
+    private void markCompleted(String trackId) {
+        resumePositions.remove(trackId);
+        if (!completedTopics.add(trackId)) return;
         getApplication().getSharedPreferences(TOPIC_PREFS, 0).edit()
                 .putStringSet("completed", new HashSet<>(completedTopics)).apply();
     }
@@ -606,7 +616,7 @@ public class NarrationViewModel extends AndroidViewModel
                     break;
                 case COMPLETED:
                     mixer.onNarrationCompleted();
-                    markCompleted(currentTopic);
+                    markCompleted(currentTrackId());
                     break;
                 case ERROR:
                     mixer.setTopic(null);
@@ -617,9 +627,10 @@ public class NarrationViewModel extends AndroidViewModel
         }
         if (host != null) host.onStateChanged(state);
         publishTopic();
-        if (state == NarrationPlayer.State.READY && pendingPlay.consumeOnReady()) {
-            // 카드·시작 버튼으로 요청한 재생. 현장 확인은 요청 시점에 이미 통과했다.
-            player.play();
+        if (state == NarrationPlayer.State.READY) {
+            Long resumePosition = resumePositions.get(currentTrackId());
+            if (resumePosition != null) player.seekTo(resumePosition);
+            if (pendingPlay.consumeOnReady()) player.play();
         }
     }
 
@@ -627,8 +638,12 @@ public class NarrationViewModel extends AndroidViewModel
     public void onProgress(long positionMs, long durationMs) {
         this.positionMs = positionMs;
         this.durationMs = durationMs;
+        if ((player.getState() == NarrationPlayer.State.PLAYING
+                || player.getState() == NarrationPlayer.State.PAUSED) && positionMs > 0 && positionMs < durationMs) {
+            resumePositions.put(currentTrackId(), positionMs);
+        }
         kr.doggabi.masil.collection.CollectionHooks.onBundleProgress(getApplication(), this, story.storyId,
-                collectionBundle, currentTopic == null ? story.storyId : currentTopic.narrationId,
+                collectionBundle, currentTrackId(),
                 positionMs, durationMs);
         if (host != null) host.onProgress(positionMs, durationMs);
         publishTopic();
