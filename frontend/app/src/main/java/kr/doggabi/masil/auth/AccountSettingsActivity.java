@@ -90,12 +90,7 @@ public class AccountSettingsActivity extends AppCompatActivity {
 
  private void showMember() {
   if (managing) {
-   delete = page.manage(member, user.getEmail(), () -> {
-    if (!busy) {
-     AuthSession.signOutToStart(this);
-     finish();
-    }
-   }, this::confirmDeletion);
+   delete = page.manage(member, user.getEmail(), this::confirmLogout, this::confirmDeletion);
   } else {
    delete = null;
    page.member(member, user, () -> {
@@ -113,6 +108,19 @@ public class AccountSettingsActivity extends AppCompatActivity {
   } else {
    finish();
   }
+ }
+
+ /** 로그아웃하면 저장하지 않은 청취 기록·대화가 사라지므로(AUTH03) 한 번 확인한다. */
+ private void confirmLogout() {
+  if (busy) return;
+  new MaterialAlertDialogBuilder(this)
+      .setTitle(R.string.logout_confirm_title).setMessage(R.string.logout_confirm_info)
+      .setNegativeButton(R.string.cancel, null)
+      .setPositiveButton(R.string.logout, (dialog, which) -> {
+       if (busy || isFinishing() || isDestroyed()) return;
+       AuthSession.signOutToStart(this);
+       finish();
+      }).show();
  }
 
  private void confirmDeletion() {
