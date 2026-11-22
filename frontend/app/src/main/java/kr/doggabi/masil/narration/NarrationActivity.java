@@ -68,6 +68,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private kr.doggabi.masil.location.LocationPermissionController locationPermission;
     private volatile int playbackLocationTicket;
+    private com.google.android.material.snackbar.Snackbar locatingNotice;
     private boolean placeStartPending;
     private NarrationViewModel model;
     private StoryContent story;
@@ -553,6 +554,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     protected void onPause() {
         super.onPause();
         playbackLocationTicket++;
+        hideLocatingNotice();
         if (voiceQuestion != null) voiceQuestion.cancel();
         model.setForeground(false);
     }
@@ -654,6 +656,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** Opening a different full screen pauses audio and never resumes it automatically. */
     public void cancelLocationStart() {
         playbackLocationTicket++;
+        hideLocatingNotice();
         if (locationPermission != null) locationPermission.cancel();
         if (placeStartPending) CollectionSaver.cancelPendingLeave(this);
     }
@@ -665,7 +668,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void startAtPlace(String siteId, Runnable start) {
         cancelLocationStart();
         withPlaybackLocation(siteId, () -> {
-            if (story.siteId.equals(siteId) || (!model.hasSessionData() && !hasUnsentQuestion())) {
+            if (!NarrationSessionPolicy.mustConfirmBeforeOtherPlace(story.siteId.equals(siteId),
+                    model.hasSessionData(), hasUnsavedSession())) {
                 start.run();
                 return;
             }
@@ -709,7 +713,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
      * 미니 플레이어가 있어야 뒤로가기로 해설을 끝낼 때 도감 저장·버리기·취소를 다시 물을 수 있다.
      */
     public void onPlaceDetailClosed() {
-        if (model.mode == Mode.HIDDEN && MiniPlayerPolicy.shouldRestore(player.getState(), hasUnsavedSession())) {
+        if (model.mode == Mode.HIDDEN && NarrationSessionPolicy.shouldRestoreMiniPlayer(player.getState(), hasUnsavedSession())) {
             setMode(Mode.MINI);
         }
     }
@@ -857,10 +861,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void withPlaybackLocation(String siteId, Runnable action) {
         locationPermission.run(() -> {
             final int ticket = ++playbackLocationTicket;
-            Toast.makeText(this, R.string.narration_locating, Toast.LENGTH_SHORT).show();
+            // 위치 확인은 최대 12초 걸릴 수 있어, 짧은 토스트 대신 결과가 나올 때까지 안내를 유지한다.
+            showLocatingNotice();
             java.util.concurrent.CompletableFuture.runAsync(() -> {
                 model.presenceGate.currentPresence(siteId, () -> ticket != playbackLocationTicket);
                 runOnUiThread(() -> {
+                    if (ticket == playbackLocationTicket) hideLocatingNotice();
                     if (ticket != playbackLocationTicket || isFinishing() || isDestroyed()
                             || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
                     PresenceGate.Verdict verdict = model.presenceGate.check(siteId);
@@ -874,6 +880,24 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 });
             });
         });
+    }
+
+    private void showLocatingNotice() {
+        hideLocatingNotice();
+        View root = findViewById(android.R.id.content);
+        if (root == null) return;
+        locatingNotice = com.google.android.material.snackbar.Snackbar.make(root, R.string.narration_locating,
+                        com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE)
+                .setBackgroundTint(getColor(R.color.bg_surface))
+                .setTextColor(getColor(R.color.text_primary));
+        View nav = findViewById(R.id.homeBottomNav);
+        if (nav != null && nav.getVisibility() == View.VISIBLE) locatingNotice.setAnchorView(nav);
+        locatingNotice.show();
+    }
+
+    private void hideLocatingNotice() {
+        if (locatingNotice != null) locatingNotice.dismiss();
+        locatingNotice = null;
     }
 
     /** 화면 밖 재생 알림을 보여주기 위해 Android 13 이상에서 처음 한 번 묻는다. */
