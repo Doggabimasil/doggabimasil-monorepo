@@ -86,6 +86,14 @@ public final class MemberProfileActivity extends AppCompatActivity {
         SystemInsets.applyToContent(this, binding.getRoot(), null);
         binding.profileBack.setOnClickListener(view -> finish());
         nickname = binding.profileName;
+        // 오류 말풍선이 저장 버튼을 가리므로 이름을 고치면 바로 지운다.
+        nickname.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (nickname.getError() != null) nickname.setError(null);
+            }
+            @Override public void afterTextChanged(android.text.Editable s) { }
+        });
         preview = binding.profileImage;
         status = binding.profileStatus;
         choose = binding.profileChoose;
