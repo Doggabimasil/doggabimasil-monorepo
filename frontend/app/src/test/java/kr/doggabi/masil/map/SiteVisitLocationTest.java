@@ -14,7 +14,7 @@ public class SiteVisitLocationTest {
                 java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    @Test public void provisionalRoyalTombsUseDistinctOfficialVisitorPointsWithoutMutatingSites() throws Exception {
+    @Test public void provisionalSitesUseDistinctOfficialVisitorPointsWithoutMutatingSites() throws Exception {
         for (Site site : SiteResponse.parse(snapshot().toString(), true).items) {
             SiteVisitLocation target = SiteVisitLocation.resolve(site);
             if ("JEONGNEUNG".equals(site.siteId)) {
@@ -26,9 +26,10 @@ public class SiteVisitLocationTest {
                 assertEquals(37.603579631619034, target.lat, 1e-10);
                 assertEquals(127.05702513975632, target.lng, 1e-10);
             } else {
-                assertFalse(target.officialGuidePoint);
-                assertEquals(site.lat, target.lat, 0);
-                assertEquals(site.lng, target.lng, 0);
+                assertEquals("SIMWOOJANG", site.siteId);
+                assertTrue(target.officialGuidePoint);
+                assertEquals(37.5936232, target.lat, 1e-10);
+                assertEquals(126.9916978923, target.lng, 1e-10);
             }
             assertTrue(site.provisional());
         }

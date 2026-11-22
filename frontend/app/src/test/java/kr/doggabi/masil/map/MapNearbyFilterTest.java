@@ -22,9 +22,9 @@ public class MapNearbyFilterTest {
         Site target = sites.get(0);
         filter.setCenter(target.lat, target.lng);
         List<Site> nearby = filter.filter(sites, Collections.emptyList());
-        assertEquals(2, nearby.size());
+        assertEquals(1, nearby.size());
         assertTrue(nearby.contains(target));
-        assertTrue(nearby.contains(sites.get(2)));
+        assertFalse(nearby.contains(sites.get(2)));
         assertFalse(nearby.contains(sites.get(1)));
         filter.clear();
         assertFalse(filter.isActive());
@@ -35,8 +35,13 @@ public class MapNearbyFilterTest {
         MapSelection selection = new MapSelection();
         selection.nearby.setCenter(sites.get(0).lat, sites.get(0).lng);
         selection.category = 2;
+        assertTrue(selection.nearby.filter(selection.filter(sites), Collections.emptyList()).isEmpty());
+        SiteMapCoordinates.Position simwoojang = SiteMapCoordinates.resolve(sites.get(2), Collections.emptyList());
+        selection.nearby.setCenter(simwoojang.lat, simwoojang.lng);
         assertEquals(Collections.singletonList(sites.get(2)), selection.nearby.filter(selection.filter(sites), Collections.emptyList()));
         selection.category = 1;
+        assertTrue(selection.nearby.filter(selection.filter(sites), Collections.emptyList()).isEmpty());
+        selection.nearby.setCenter(sites.get(0).lat, sites.get(0).lng);
         assertEquals(Collections.singletonList(sites.get(0)), selection.nearby.filter(selection.filter(sites), Collections.emptyList()));
         selection.query = "없는 장소";
         assertTrue(selection.nearby.filter(selection.filter(sites), Collections.emptyList()).isEmpty());

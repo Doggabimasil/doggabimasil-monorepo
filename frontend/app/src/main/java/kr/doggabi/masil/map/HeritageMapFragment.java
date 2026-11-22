@@ -73,6 +73,8 @@ public class HeritageMapFragment extends Fragment {
     private NaverMap.OnCameraChangeListener heritageCameraListener;
     private NaverMap.OnCameraIdleListener areaCameraIdleListener;
     private boolean cameraMoving;
+    private static final long SEARCH_DEBOUNCE_MS = 300;
+    private final Runnable applySearchInput = this::applySearchInput;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int generation;
     private MapViewModel model;
@@ -189,16 +191,23 @@ public class HeritageMapFragment extends Fragment {
             narration.topicPlayback().observe(getViewLifecycleOwner(), this::renderTopics);
         }
         markers = new SiteMarkerRenderer(requireContext());
-        try (java.io.InputStream stream = requireContext().getAssets().open("map/jeongneung-map-points-v2.json")) {
-            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int count;
-            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
-            heritagePoints = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
-        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
-            heritagePoints = Collections.emptyList();
-            android.util.Log.w("HeritageMap", "Internal landmark data unavailable");
+        List<HeritagePoint> loadedPoints = new ArrayList<>();
+        for (String asset : new String[]{"map/site-map-points-v3.json", "map/uireung-naver-points-v1.json"}) {
+            try (java.io.InputStream stream = requireContext().getAssets().open(asset)) {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+                List<HeritagePoint> catalog = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+                for (HeritagePoint point : catalog)
+                    if (loadedPoints.stream().anyMatch(existing -> existing.id.equals(point.id)))
+                        throw new IllegalArgumentException("Duplicate landmark across catalogs");
+                loadedPoints.addAll(catalog);
+            } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
+                android.util.Log.w("HeritageMap", "Landmark catalog unavailable: " + asset);
+            }
         }
+        heritagePoints = Collections.unmodifiableList(loadedPoints);
         try (java.io.InputStream stream = requireContext().getAssets().open("site-visiting-info-v1.json")) {
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
@@ -246,7 +255,10 @@ public class HeritageMapFragment extends Fragment {
                     model.selection.searchMode = true;
                     model.selection.listMode = true;
                 }
-                model.selection.query = s.toString(); renderData();
+                handler.removeCallbacks(applySearchInput);
+                binding.clearSearch.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+                if (s.toString().trim().isEmpty()) applySearchInput();
+                else handler.postDelayed(applySearchInput, SEARCH_DEBOUNCE_MS);
             }
             public void afterTextChanged(Editable text) { }
         });
@@ -262,11 +274,11 @@ public class HeritageMapFragment extends Fragment {
                 renderData();
             }
         });
-        binding.searchInput.setOnEditorActionListener((v, action, event) -> { hideKeyboard(); return true; });
+        binding.searchInput.setOnEditorActionListener((v, action, event) -> { applySearchInput(); hideKeyboard(); return true; });
         binding.searchBack.setOnClickListener(v -> closeSearch());
         binding.mapFilter.setOnClickListener(v -> showMapFilters());
         binding.clearSearch.setOnClickListener(v -> binding.searchInput.setText(""));
-        binding.toggleList.setOnClickListener(v -> { model.mapFocus.cancel(); model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
+        binding.toggleList.setOnClickListener(v -> { applySearchInput(); model.mapFocus.cancel(); model.selection.listMode = !model.selection.listMode; model.selection.searchMode = false; hideKeyboard(); renderData(); });
         binding.searchThisArea.setOnClickListener(v -> searchThisArea());
         previewBack = new OnBackPressedCallback(false) {
             @Override public void handleOnBackPressed() {
@@ -460,6 +472,16 @@ public class HeritageMapFragment extends Fragment {
         });
     }
 
+    private void applySearchInput() {
+        handler.removeCallbacks(applySearchInput);
+        if (binding == null) return;
+        String query = binding.searchInput.getText().toString();
+        if (query.equals(model.selection.query)) return;
+        model.selection.setQuery(query);
+        updateAreaSearchMovement();
+        renderData();
+    }
+
     private void closeSearch() {
         cancelPlaceChange();
         model.selection.searchMode = false;
@@ -470,6 +492,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void showMapFilters() {
+        applySearchInput();
         hideKeyboard();
         if (filterDialog != null) filterDialog.dismiss();
         kr.doggabi.masil.databinding.SheetMapFilterBinding sheet =
@@ -580,6 +603,11 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void updateAreaSearchMovement() {
+        if (!model.selection.hasSearchQuery()) {
+            model.selection.areaSearch.setPending(false);
+            model.selection.searchMovement.reset();
+            return;
+        }
         if (map == null) return;
         CameraPosition camera = map.getCameraPosition();
         LatLngBounds bounds = map.getContentBounds();
@@ -599,7 +627,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void searchThisArea() {
-        if (map == null || cameraMoving || mapProblem || authFailed || !map.isLoaded()) return;
+        if (!model.selection.hasSearchQuery() || map == null || cameraMoving || mapProblem || authFailed || !map.isLoaded()) return;
         cancelPlaceChange();
         model.mapFocus.cancel();
         hideKeyboard();
@@ -616,7 +644,7 @@ public class HeritageMapFragment extends Fragment {
 
     private void updateAreaSearchButton() {
         if (binding == null || model == null) return;
-        boolean available = map != null && map.isLoaded() && !authFailed && !mapProblem
+        boolean available = model.selection.hasSearchQuery() && map != null && map.isLoaded() && !authFailed && !mapProblem
                 && !isHidden() && !cameraMoving && !model.selection.listMode && detailSiteId == null
                 && overlayAllowsPreview && data != null && data.response != null;
         int bottom = binding.getRoot().getHeight() - Math.max(binding.bottomNav.getHeight(), narrationOverlayInset);
@@ -644,7 +672,7 @@ public class HeritageMapFragment extends Fragment {
         boolean searching = model.selection.searchMode || !model.selection.query.isEmpty();
         binding.searchBack.setVisibility(searching ? View.VISIBLE : View.GONE);
         binding.searchIcon.setVisibility(searching ? View.GONE : View.VISIBLE);
-        binding.clearSearch.setVisibility(model.selection.query.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.clearSearch.setVisibility(binding.searchInput.getText().length() == 0 ? View.GONE : View.VISIBLE);
         binding.toggleList.setText(model.selection.listMode ? R.string.site_map_mode : R.string.site_list_mode);
         binding.resultBar.setVisibility(data != null && (!data.loading || data.response != null) ? View.VISIBLE : View.GONE);
         List<String> notices = new ArrayList<>();
@@ -873,12 +901,14 @@ public class HeritageMapFragment extends Fragment {
     private boolean showHeritagePoints() {
         return binding != null && model != null && map != null && !authFailed && !mapProblem
                 && !model.selection.listMode && overlayAllowsPreview && detailSiteId == null
-                && MapSelection.find(mapSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+                && canReadHeritagePoints();
     }
 
     private boolean canReadHeritagePoints() {
-        return binding != null && model != null
-                && MapSelection.find(mapSites, "JEONGNEUNG") != null && !heritagePoints.isEmpty();
+        if (binding == null || model == null) return false;
+        for (HeritagePoint point : heritagePoints)
+            if (MapSelection.find(mapSites, point.siteId) != null) return true;
+        return false;
     }
 
     private void updateHeritageAttribution() {
@@ -911,9 +941,13 @@ public class HeritageMapFragment extends Fragment {
 
     private void showHeritageSources() {
         String links = "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors · ODbL</a>";
-        for (HeritagePoint point : heritagePoints)
-            links += "<br><br><a href=\"" + point.coordinateSourceUrl + "\">"
-                    + android.text.TextUtils.htmlEncode(point.name) + " · 지도 위치</a>";
+        for (HeritagePoint point : heritagePoints) {
+            Site site = MapSelection.find(mapSites, point.siteId);
+            if (site == null) continue;
+            links += "<br><br>" + android.text.TextUtils.htmlEncode(site.name + " · " + point.name)
+                    + " · <a href=\"" + point.coordinateSourceUrl + "\">지도 위치</a>"
+                    + " · <a href=\"" + point.descriptionSourceUrl + "\">안내 출처</a>";
+        }
         links += "<br><br><a href=\"https://mediahub.seoul.go.kr/archives/1278554\">서울시 내 손안에 서울 · 관람 지점 설명</a>"
                 + "<br><br>홍살문 " + HeritagePointArtwork.credit("JEONGNEUNG-HONGSALMUN")
                 + "<br><br>정자각 " + HeritagePointArtwork.credit("JEONGNEUNG-JEONGJAGAK")
@@ -1515,7 +1549,7 @@ public class HeritageMapFragment extends Fragment {
         outState.putBoolean("previewSuppressed", previewSuppressed);
         outState.putString("detailSiteId", detailSiteId);
         outState.putInt(STATE_CATEGORY, model.selection.category);
-        outState.putString("query", model.selection.query);
+        outState.putString("query", binding == null ? model.selection.query : binding.searchInput.getText().toString());
         outState.putString("candidate", model.selection.candidateSiteId);
         outState.putBoolean("listMode", model.selection.listMode);
         outState.putString("listSort", model.selection.listSort.name());
@@ -1555,6 +1589,8 @@ public class HeritageMapFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        handler.removeCallbacks(applySearchInput);
+        if (binding != null) model.selection.setQuery(binding.searchInput.getText().toString());
         bookmarks.clearViews();
         if (visitingDialog != null) visitingDialog.dismiss();
         visitingDialog = null;
