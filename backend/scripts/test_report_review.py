@@ -16,7 +16,7 @@ class ReportReviewTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = pathlib.Path(self.temp.name) / 'test.db'
         with closing(sqlite3.connect(self.path)) as conn, conn:
-            for migration in sorted((pathlib.Path(__file__).parents[1] / 'src/main/resources/db/migration').glob('V*.sql')):
+            for migration in sorted((pathlib.Path(__file__).parents[1] / 'src/main/resources/db/migration').glob('V*.sql'), key=lambda path: int(path.name.split('__', 1)[0][1:])):
                 conn.executescript(migration.read_text())
             conn.execute("INSERT INTO users(uid,nickname,provider,terms_version,agreed_at) VALUES('owner','test','email','v1','2026-11-01T00:00:00Z')")
             for report_id, created, expiry in [(1,'2026-11-06T00:00:00Z','2027-02-04T00:00:00Z'),
