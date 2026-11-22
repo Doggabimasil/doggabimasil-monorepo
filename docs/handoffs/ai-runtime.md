@@ -39,15 +39,15 @@
 
 ## 콘텐츠와 버전
 
-사용자가 운영 사용을 승인한 77문서를 별도 비공개 묶음으로 제공한다. 각 디렉터리는 `content-info.json`, `index.sqlite3`, `corpus.json`, `catalog.json`, `manifest.json`을 가진다. 본문·출처·anchor·벡터·승인값의 정합성을 검사하며 내부 override 없이 읽는다.
+사용자가 운영 사용을 승인한 192문서(정릉 56·의릉 70·심우장 66, 2026-11-22 v3 묶음)를 별도 비공개 묶음으로 제공한다. 각 디렉터리는 `content-info.json`, `index.sqlite3`, `corpus.json`, `catalog.json`, `manifest.json`을 가진다. 본문·출처·anchor·벡터·승인값의 정합성을 검사하며 내부 override 없이 읽는다.
 
 | 장소 | 이야기 | 문서 수 | 콘텐츠 버전 |
 |---|---|---:|---|
 | `JEONGNEUNG` | `JEONGNEUNG-01` | 56 | `jeongneung-production-v2-1c3cb2a1eb172d2c` (v1 + G-J5 강남 정릉(靖陵)·성북구 정릉(貞陵) 구분, 2026-11-15 승인 `operator-production-use-20261115-v2`) |
-| `UIREUNG` | `UIREUNG-01` | 11 | `uireung-production-v1-f27fac8f661bd6e8` |
-| `SIMWOOJANG` | `SIMWOOJANG-01` | 11 | `simwoojang-production-v1-77e7fe18e7761c0a` |
+| `UIREUNG` | `UIREUNG-01` | 70 | `uireung-production-v2-7330a20b34600649` (v1 11문서 + 공개 출처 대조 검수 59문서, 2026-11-22 승인 `operator-production-use-20261122-v3`) |
+| `SIMWOOJANG` | `SIMWOOJANG-01` | 66 | `simwoojang-production-v2-755b8857ff7f8503` (v1 11문서 + 공개 출처 대조 검수 55문서, 2026-11-22 승인 `operator-production-use-20261122-v3`) |
 
-저장소의 선별 37문서·전체 수집 원본·개인 평가 풀을 운영 77문서와 혼용하지 않는다. 실제 데이터 묶음은 필요한 사용 범위로 별도 전달하며 Git에 일괄 추가하지 않는다. 모델 변경 시 재색인은 필요하지만 재색인이 자료 사용 승인을 부여하지 않는다.
+저장소의 선별 37문서·전체 수집 원본·개인 평가 풀을 운영 192문서와 혼용하지 않는다. v3의 신규 문서는 문장마다 출처·위치를 붙였고 자료 간 차이(연도·표기 등)는 각 묶음 `corpus.json`의 `provenance.conflicts`에 기록했다. 사람 교차 검수와 제3자 권리 독립 검토는 아니다. 실제 데이터 묶음은 필요한 사용 범위로 별도 전달하며 Git에 일괄 추가하지 않는다. 모델 변경 시 재색인은 필요하지만 재색인이 자료 사용 승인을 부여하지 않는다.
 
 ## 답변과 문맥
 
