@@ -58,8 +58,8 @@ android {
 		applicationId 'kr.doggabi.masil'
 		minSdk 29
 		targetSdk 36
-		versionCode 1
-		versionName '0.1.0'
+		versionCode 2
+		versionName '0.1.1'
 
 		// 인증·질문·장소·인물 목소리에 사용할 공통 서버 주소.
 		buildConfigField 'String', 'API_BASE_URL', groovy.json.JsonOutput.toJson(apiBaseUrl)
