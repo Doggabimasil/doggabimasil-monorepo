@@ -35,6 +35,8 @@ RULES
 </column>
 </columns>
 
+<p />
+
 <database url="https://app.notion.com/p/6e47379201bd427ba268e27880076632" data-source-url="collection://2f3c84c1-00ea-4ba7-8014-7a1022d28578" inline="true">
 주간 회고록
 </database>
