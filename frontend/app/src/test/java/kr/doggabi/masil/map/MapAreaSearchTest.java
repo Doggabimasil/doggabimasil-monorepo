@@ -55,19 +55,22 @@ public class MapAreaSearchTest {
         data.getJSONArray("items").getJSONObject(0).put("lat", 37.6026).put("lng", 127.0104);
         List<Site> sites = SiteResponse.parse(data.toString(), true).items;
         List<HeritagePoint> points = HeritagePoint.parse(new String(Files.readAllBytes(Paths.get(
-                "src/main/assets/map/jeongneung-map-points-v2.json")), StandardCharsets.UTF_8));
+                "src/main/assets/map/site-map-points-v3.json")), StandardCharsets.UTF_8));
         Site target = sites.get(0);
         SiteMapCoordinates.Position marker = SiteMapCoordinates.resolve(target, points);
         MapAreaSearch area = new MapAreaSearch();
         area.search(marker.lat - .00001, marker.lng - .00001, marker.lat + .00001, marker.lng + .00001);
         assertEquals(Collections.singletonList(target), area.filter(sites, points));
-        assertTrue(area.filter(sites, Collections.emptyList()).isEmpty());
+        assertEquals(Collections.singletonList(target), area.filter(sites, Collections.emptyList()));
+        area.search(target.lat - .00001, target.lng - .00001, target.lat + .00001, target.lng + .00001);
+        assertTrue(area.filter(sites, points).isEmpty());
     }
 
     @Test public void restoresRegionAndPendingMovementWithoutSharingMutableArrays() throws Exception {
         MapAreaSearch original = new MapAreaSearch();
         Site target = sites().get(0);
-        original.search(target.lat, target.lng, target.lat, target.lng);
+        SiteMapCoordinates.Position marker = SiteMapCoordinates.resolve(target, Collections.emptyList());
+        original.search(marker.lat, marker.lng, marker.lat, marker.lng);
         original.onMapMoved();
         double[] saved = original.savedBounds();
         MapAreaSearch restored = new MapAreaSearch();

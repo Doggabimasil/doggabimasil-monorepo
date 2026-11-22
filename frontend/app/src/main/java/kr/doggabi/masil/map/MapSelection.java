@@ -17,6 +17,13 @@ public final class MapSelection {
     public final MapNearbyFilter nearby = new MapNearbyFilter();
     private String pendingSiteId, pendingOrigin;
     private long pendingTicket;
+    public boolean hasSearchQuery() { return !query.trim().isEmpty(); }
+    public void setQuery(String next) {
+        if (query.equals(next)) return;
+        query = next;
+        areaSearch.clear();
+        searchMovement.reset();
+    }
     public boolean stage(List<Site> sites, String id) {
         if (find(sites, id) == null) return false;
         pendingTicket++;

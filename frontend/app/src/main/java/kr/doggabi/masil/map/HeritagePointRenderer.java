@@ -29,7 +29,8 @@ final class HeritagePointRenderer {
             int size = Math.round((point.isFacility() ? 22 : 24) * density);
             icon.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
             icon.setImageResource(!point.isFacility() ? R.drawable.map_landmark_point
-                    : "TOILET".equals(point.kind) ? R.drawable.map_facility_toilet : R.drawable.map_facility_ticket);
+                    : "TOILET".equals(point.kind) ? R.drawable.map_facility_toilet
+                    : "REST_AREA".equals(point.kind) ? R.drawable.map_facility_rest : R.drawable.map_facility_ticket);
             marker.setIcon(com.naver.maps.map.overlay.OverlayImage.fromView(icon));
             marker.setWidth(size);
             marker.setHeight(size);
@@ -38,7 +39,15 @@ final class HeritagePointRenderer {
             marker.setCaptionText(point.name);
             marker.setCaptionTextSize(11);
             marker.setCaptionOffset(Math.round(2 * density));
-            if ("JEONGNEUNG-GEUMCHEONGYO".equals(point.id))
+            if ("UIREUNG-KING-TOMB".equals(point.id)) {
+                marker.setCaptionAligns(Align.Left);
+                marker.setCaptionOffset(Math.round(12 * density));
+            } else if ("UIREUNG-QUEEN-TOMB".equals(point.id)) {
+                marker.setCaptionAligns(Align.Right);
+                marker.setCaptionOffset(Math.round(12 * density));
+            } else if ("UIREUNG-TOILET".equals(point.id))
+                marker.setCaptionAligns(Align.Left, Align.Top, Align.Bottom);
+            else if ("JEONGNEUNG-GEUMCHEONGYO".equals(point.id))
                 marker.setCaptionAligns(Align.Left, Align.Top, Align.Bottom, Align.Right);
             else if (point.isFacility())
                 marker.setCaptionAligns(Align.Right, Align.Bottom, Align.Top, Align.Left);
@@ -47,7 +56,10 @@ final class HeritagePointRenderer {
             marker.setHideCollidedCaptions(true);
             marker.setCaptionColor(ContextCompat.getColor(context, point.isFacility() ? R.color.accent_dokkaebi : R.color.text_primary));
             marker.setCaptionHaloColor(ContextCompat.getColor(context, R.color.bg_base));
-            marker.setMinZoom(MIN_ZOOM);
+            // At Uireung, zoom 17 is the 20m scale-bar view; keep only the two tombs detailed.
+            boolean detailedTomb = "UIREUNG-KING-TOMB".equals(point.id)
+                    || "UIREUNG-QUEEN-TOMB".equals(point.id);
+            marker.setMinZoom(detailedTomb ? 17 : MIN_ZOOM);
             marker.setHideCollidedSymbols(true);
             marker.setZIndex(2);
             marker.setOnClickListener(overlay -> { select.accept(point); return true; });
@@ -60,7 +72,7 @@ final class HeritagePointRenderer {
             HeritagePoint point = entry.getKey();
             Site site = MapSelection.find(sites, point.siteId);
             boolean duplicate = site != null && SiteMapCoordinates.sharesRepresentativeMarker(site, point, points);
-            entry.getValue().setMap(visible && !duplicate ? map : null);
+            entry.getValue().setMap(visible && site != null && !duplicate ? map : null);
         }
     }
 

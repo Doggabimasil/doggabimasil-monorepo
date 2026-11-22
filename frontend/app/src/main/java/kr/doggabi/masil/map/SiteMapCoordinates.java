@@ -11,12 +11,12 @@ final class SiteMapCoordinates {
     }
 
     static Position resolve(Site site, List<HeritagePoint> points) {
-        if (site.provisional() && "JEONGNEUNG".equals(site.siteId)) {
-            for (HeritagePoint point : points) {
-                if (site.siteId.equals(point.siteId) && "JEONGNEUNG-TOMB".equals(point.id)) {
-                    return new Position(point.lat, point.lng);
-                }
-            }
+        if (site.provisional() && ("JEONGNEUNG".equals(site.siteId)
+                || "UIREUNG".equals(site.siteId) || "SIMWOOJANG".equals(site.siteId))) {
+            // Official address guide points shared by marker, area search, nearby filter and distance.
+            // Rechecked 2026-11-21: Royal Palaces and Tombs Center / Visit Seoul KOP001399.
+            SiteVisitLocation guide = SiteVisitLocation.resolve(site);
+            return new Position(guide.lat, guide.lng);
         }
         return new Position(site.lat, site.lng);
     }
@@ -24,7 +24,7 @@ final class SiteMapCoordinates {
     static boolean sharesRepresentativeMarker(Site site, HeritagePoint point, List<HeritagePoint> points) {
         if (!site.siteId.equals(point.siteId) || !"JEONGNEUNG-TOMB".equals(point.id)) return false;
         Position position = resolve(site, points);
-        return Math.abs(position.lat - point.lat) < 0.000001
-                && Math.abs(position.lng - point.lng) < 0.000001;
+        // The official guide point and mapped tomb differ by 5.3m: show one representative.
+        return MapNearbyFilter.distanceMeters(position.lat, position.lng, point.lat, point.lng) <= 10;
     }
 }
