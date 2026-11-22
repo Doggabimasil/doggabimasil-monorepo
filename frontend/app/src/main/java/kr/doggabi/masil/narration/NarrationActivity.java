@@ -665,7 +665,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void startAtPlace(String siteId, Runnable start) {
         cancelLocationStart();
         withPlaybackLocation(siteId, () -> {
-            if (story.siteId.equals(siteId) || (!model.hasSessionData() && !hasUnsentQuestion())) {
+            if (!NarrationSessionPolicy.mustConfirmBeforeOtherPlace(story.siteId.equals(siteId),
+                    model.hasSessionData(), hasUnsavedSession())) {
                 start.run();
                 return;
             }
@@ -709,7 +710,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
      * 미니 플레이어가 있어야 뒤로가기로 해설을 끝낼 때 도감 저장·버리기·취소를 다시 물을 수 있다.
      */
     public void onPlaceDetailClosed() {
-        if (model.mode == Mode.HIDDEN && MiniPlayerPolicy.shouldRestore(player.getState(), hasUnsavedSession())) {
+        if (model.mode == Mode.HIDDEN && NarrationSessionPolicy.shouldRestoreMiniPlayer(player.getState(), hasUnsavedSession())) {
             setMode(Mode.MINI);
         }
     }
