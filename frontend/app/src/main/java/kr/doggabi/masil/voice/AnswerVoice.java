@@ -45,7 +45,7 @@ public final class AnswerVoice {
         }
 
         /** @return 진행 중인 요청을 취소하는 동작 */
-        Runnable fetch(String siteId, String text, long timeoutMs, Callback callback);
+        Runnable fetch(String siteId, String text, String language, long timeoutMs, Callback callback);
     }
 
     private static final AudioAttributes SPEECH = new AudioAttributes.Builder()
@@ -63,6 +63,8 @@ public final class AnswerVoice {
     private float speed = 1f;
     private boolean ready;
     private boolean unavailable;
+    /** 지금 읽을 답변의 언어. 답변마다 정하며 기기에 그 언어 목소리가 없으면 그 답변만 글자로 남긴다. */
+    private Locale speechLocale = Locale.KOREAN;
     /** 기기 TTS 초기화를 기다리는 문장. */
     private String pendingText;
     private String currentId;
@@ -109,10 +111,8 @@ public final class AnswerVoice {
     }
 
     private void onInit(int status) {
-        if (status == TextToSpeech.SUCCESS) {
-            int lang = tts.setLanguage(Locale.KOREAN);
-            ready = lang != TextToSpeech.LANG_MISSING_DATA && lang != TextToSpeech.LANG_NOT_SUPPORTED;
-        }
+        // 언어 지원 여부는 답변마다 speakNow에서 확인한다. 여기서는 엔진이 켜졌는지만 본다.
+        ready = status == TextToSpeech.SUCCESS;
         unavailable = !ready;
         String text = pendingText;
         pendingText = null;
@@ -140,13 +140,19 @@ public final class AnswerVoice {
      * @param personaTimeoutMs 인물 목소리를 기다릴 시간. 0 이하면 바로 기기 TTS로 읽는다.
      */
     public void speak(String siteId, String text, String utteranceId, long personaTimeoutMs) {
+        speak(siteId, text, utteranceId, personaTimeoutMs, null);
+    }
+
+    /** language는 답변 언어(en·zh-CN, 한국어는 null). 인물 목소리 요청과 기기 목소리의 언어를 함께 정한다. */
+    public void speak(String siteId, String text, String utteranceId, long personaTimeoutMs, String language) {
         stop();
         currentId = utteranceId;
+        speechLocale = kr.doggabi.masil.auth.AppLanguage.ofAnswer(language).speechLocale();
         if (persona == null || personaTimeoutMs <= 0) {
             speakDevice(text, utteranceId);
             return;
         }
-        cancelFetch = persona.fetch(siteId, text, personaTimeoutMs, new PersonaSource.Callback() {
+        cancelFetch = persona.fetch(siteId, text, language, personaTimeoutMs, new PersonaSource.Callback() {
             @Override
             public void onAudio(byte[] wav) {
                 if (!utteranceId.equals(currentId)) return;
@@ -229,6 +235,11 @@ public final class AnswerVoice {
     }
 
     private void speakNow(String text, String id) {
+        int lang = tts.setLanguage(speechLocale);
+        if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+            fail(id);
+            return;
+        }
         tts.setSpeechRate(speed);
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) {
             fail(id);

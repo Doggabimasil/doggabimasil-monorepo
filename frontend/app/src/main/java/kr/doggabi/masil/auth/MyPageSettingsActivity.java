@@ -117,7 +117,8 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
         AudioSettings.Levels current = audio.get();
         LinearLayout general = card(R.color.mypage_card);
         row(general, R.string.settings_theme, getString(R.string.settings_theme_hint), getString(R.string.settings_dark), null);
-        link(general, R.string.settings_language, getString(AppLanguage.current(this).label), this::chooseLanguage);
+        link(general, R.string.settings_language, getString(AppLanguage.followsDevice()
+                ? R.string.settings_language_system : AppLanguage.current(this).label), this::chooseLanguage);
         toggle(general, R.string.settings_narration, R.string.settings_narration_hint, current.narrationEnabled,
                 () -> audio.setNarrationEnabled(!current.narrationEnabled));
         toggle(general, R.string.settings_sound, R.string.settings_sound_hint, current.sfxEnabled,
@@ -194,17 +195,20 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
                 : R.string.consent_service_draft);
     }
 
-    /** 한국어·English·简体中文 중에서 고른다. 고르면 열린 화면이 그 언어로 다시 그려진다. */
+    /** 기기 언어 따르기·한국어·English·简体中文 중에서 고른다. 고르면 열린 화면이 그 언어로 다시 그려진다. */
     private void chooseLanguage() {
         AppLanguage[] languages = AppLanguage.values();
-        String[] labels = new String[languages.length];
-        for (int i = 0; i < languages.length; i++) labels[i] = getString(languages[i].label);
-        int checked = AppLanguage.current(this).ordinal();
+        String[] labels = new String[languages.length + 1];
+        labels[0] = getString(R.string.settings_language_system);
+        for (int i = 0; i < languages.length; i++) labels[i + 1] = getString(languages[i].label);
+        int checked = AppLanguage.followsDevice() ? 0 : AppLanguage.current(this).ordinal() + 1;
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.settings_language_choose)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
-                    if (which != checked) languages[which].apply();
+                    if (which == checked) return;
+                    if (which == 0) AppLanguage.followDevice();
+                    else languages[which - 1].apply();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

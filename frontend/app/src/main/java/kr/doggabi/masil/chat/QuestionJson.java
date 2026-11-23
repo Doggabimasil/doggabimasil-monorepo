@@ -33,6 +33,10 @@ public final class QuestionJson {
         if (request.retryOfRequestId != null) {
             body.put("retryOfRequestId", request.retryOfRequestId);
         }
+        // 한국어는 칸을 보내지 않는다. 서버는 없는 값을 ko로 본다.
+        if (request.language != null) {
+            body.put("language", request.language);
+        }
         return body.toString();
     }
 
@@ -65,7 +69,7 @@ public final class QuestionJson {
             return new QuestionResult(request.clientRequestId, requestId, nullableString(result, "answerId"), status,
                     nullableString(result, "text"), sources(result.optJSONArray("sources")),
                     deliveryId, status.hasAnswer() && result.optBoolean("voiceEligible", false),
-                    errorCode, false);
+                    errorCode, false).inLanguage(nullableString(result, "language"));
         }
         AnswerStatus status;
         switch (state) {

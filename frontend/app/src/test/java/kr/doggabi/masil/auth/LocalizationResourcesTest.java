@@ -86,4 +86,19 @@ public class LocalizationResourcesTest {
         assertEquals(AppLanguage.CHINESE, AppLanguage.of(Locale.SIMPLIFIED_CHINESE));
         assertEquals(AppLanguage.KOREAN, AppLanguage.of(Locale.JAPAN));
     }
+
+    /** 답변·음성 요청의 언어 값: 한국어는 보내지 않고(null), 영어·중국어만 태그를 보낸다. */
+    @Test
+    public void answerLanguageIsOmittedForKorean() {
+        assertEquals(null, AppLanguage.KOREAN.answerLanguage());
+        assertEquals("en", AppLanguage.ENGLISH.answerLanguage());
+        assertEquals("zh-CN", AppLanguage.CHINESE.answerLanguage());
+        assertEquals(AppLanguage.CHINESE, AppLanguage.ofAnswer("zh-CN"));
+        assertEquals(AppLanguage.KOREAN, AppLanguage.ofAnswer(null));
+        assertEquals(AppLanguage.KOREAN, AppLanguage.ofAnswer("ja"));
+        assertEquals("en-US", AppLanguage.ENGLISH.speechTag());
+        assertEquals(Locale.SIMPLIFIED_CHINESE, AppLanguage.CHINESE.speechLocale());
+        // 번체 중국어 기기도 중국어로 보고 간체 화면을 보여 준다.
+        assertEquals(AppLanguage.CHINESE, AppLanguage.of(Locale.TRADITIONAL_CHINESE));
+    }
 }

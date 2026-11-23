@@ -2,5 +2,6 @@
 <!-- 자동 생성: values/language_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
     <string name="settings_language_choose">Choose language</string>
-    <string name="settings_language_note">Only the on-screen text changes. Narration audio and scripts, character answers and some place information are provided in Korean.</string>
+    <string name="settings_language_system">Use device language</string>
+    <string name="settings_language_note">The on-screen text and the characters\' answers switch to this language. Questions typed in Korean are answered in Korean. Narration audio and scripts and some place information are provided in Korean.</string>
 </resources>

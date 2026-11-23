@@ -167,7 +167,7 @@ public class NarrationViewModel extends AndroidViewModel
                 : new UnavailableQuestionApi(scheduler);
         questionSiteId = story.siteId;
         questionStoryId = story.storyId;
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         catalog = NarrationCatalog.load(application);
@@ -200,6 +200,11 @@ public class NarrationViewModel extends AndroidViewModel
 
     private static String uid(FirebaseUser user) { return user == null ? null : user.getUid(); }
 
+    /** 지금 앱 언어로 답변을 받는다(한국어는 null). 대화 도중 언어를 바꾸면 다음 질문부터 새 언어다. */
+    private String answerLanguage() {
+        return kr.doggabi.masil.auth.AppLanguage.current(getApplication()).answerLanguage();
+    }
+
     private QuestionApi firebaseApi() {
         return new HttpQuestionApi(endpoint, presenceGate, new FirebaseQuestionTokenProvider(getApplication()));
     }
@@ -212,7 +217,7 @@ public class NarrationViewModel extends AndroidViewModel
         reports.reset();
         voice.stop(); pausePlayback();
         questionApi = firebaseApi();
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         if (host != null) {
             host.onSendingChanged(false);
             host.onIdentityChanged();
@@ -249,7 +254,7 @@ public class NarrationViewModel extends AndroidViewModel
         questionSiteId = next.siteId;
         questionStoryId = next.storyId;
         presenceGate.selectSite(next.siteId);
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         positionMs = 0;
         durationMs = 0;
         player.load(next.audioAsset, next.siteName + " · " + next.title);
@@ -461,7 +466,7 @@ public class NarrationViewModel extends AndroidViewModel
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
         voice.stop(); voiceNote = VoiceNote.NONE;
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         positionMs = 0; durationMs = 0;
         player.load(story.audioAsset, story.siteName + " · " + story.title);
         notifyVoice();
@@ -576,7 +581,7 @@ public class NarrationViewModel extends AndroidViewModel
     private void expireConversationIfIdle() {
         if (!questions.isSending() && conversation.expireIfIdle()) {
             questions.close();
-            questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+            questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
             myQuestion = null; lastResult = null; lastCanRetry = false; slow = false;
             voice.stop();
             if (host != null) host.onConversationCleared();
@@ -712,7 +717,7 @@ public class NarrationViewModel extends AndroidViewModel
         voiceNote = VoiceNote.NONE;
         pausePlayback();
         if (result.isSuggested()) playSuggested(result);
-        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
+        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait, result.language);
         notifyVoice();
     }
 
@@ -721,7 +726,7 @@ public class NarrationViewModel extends AndroidViewModel
         try (java.io.InputStream in = getApplication().getAssets().open(result.suggestedAudioAsset)) {
             wav = kr.doggabi.masil.chat.SuggestedAnswers.readAll(in);
         } catch (java.io.IOException e) {
-            voice.speak(story.siteId, result.text, result.clientRequestId, 0);
+            voice.speak(story.siteId, result.text, result.clientRequestId, 0, result.language);
             return;
         }
         voice.playRecorded(wav, result.text, result.clientRequestId);

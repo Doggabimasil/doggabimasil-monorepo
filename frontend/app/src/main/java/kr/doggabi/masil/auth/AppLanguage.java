@@ -46,6 +46,48 @@ public enum AppLanguage {
         }
     }
 
+    /**
+     * 인물 답변을 받을 언어. 서버 질문·음성 요청의 language 값이다.
+     * 한국어는 null을 돌려주고 요청에 이 칸을 넣지 않는다(언어 칸을 모르는 이전 서버에서도 한국어 질문이 그대로 동작).
+     */
+    public String answerLanguage() {
+        return this == KOREAN ? null : tag;
+    }
+
+    /** 서버가 알려 준 답변 언어(ko·en·zh-CN). 없거나 모르는 값은 한국어로 본다. */
+    public static AppLanguage ofAnswer(String language) {
+        for (AppLanguage value : values()) if (value.tag.equals(language)) return value;
+        return KOREAN;
+    }
+
+    /** 말로 묻기(음성 인식)에 쓰는 언어 태그. */
+    public String speechTag() {
+        switch (this) {
+            case ENGLISH: return "en-US";
+            case CHINESE: return "zh-CN";
+            default: return "ko-KR";
+        }
+    }
+
+    /** 기기 목소리(TTS)로 읽을 때의 언어. */
+    public Locale speechLocale() {
+        switch (this) {
+            case ENGLISH: return Locale.US;
+            case CHINESE: return Locale.SIMPLIFIED_CHINESE;
+            default: return Locale.KOREAN;
+        }
+    }
+
+    /** 앱 언어를 따로 고르지 않아 기기 언어를 따르는 중인지. */
+    public static boolean followsDevice() {
+        return AppCompatDelegate.getApplicationLocales().isEmpty();
+    }
+
+    /** 고른 언어를 지우고 기기 언어를 따른다. 지원하지 않는 기기 언어는 한국어로 보인다. */
+    public static void followDevice() {
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
+    }
+
     /** 고른 언어를 적용한다. 열린 AppCompat 화면은 자동으로 다시 그려진다. */
     public void apply() {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag));
