@@ -87,6 +87,15 @@ class GlossaryTests(unittest.TestCase):
         self.assertIn("옛 정릉", found)
         self.assertNotIn("정릉", found)
 
+    def test_an_unverified_name_is_asked_for_in_romanized_form(self):
+        sentences = [{"kind": "fact", "text": "저는 이천의 한충 댁에 머물렀사옵니다."}]
+        provider.set_deadline(time.monotonic() + 10)
+        with patch.object(provider, "post", return_value=generated({"s1": "我曾住在Icheon的Han Chung家中。"})) as post:
+            self.assertEqual(_lang.localize(sentences, "你住在哪里？", "어디에 머물렀나요?", "JEONGNEUNG", "zh-CN"), ["我曾住在Icheon的Han Chung家中。"])
+        glossary = {entry["korean"]: entry for entry in json.loads(post.call_args.args[2]["contents"][0]["parts"][0]["text"])["glossary"]}
+        self.assertEqual(glossary["한충"]["use"], "Han Chung")
+        self.assertIn("romanized", glossary["한충"]["note"])
+
     def test_foreign_spellings_map_to_the_corpus_korean(self):
         english = dict((term[0], key) for key, term in _lang.foreign_terms("Did King Taejong use Queen Sindeok's stones at Simwoojang?", "en"))
         self.assertTrue({"태종", "신덕왕후", "심우장"} <= set(english))
@@ -200,6 +209,22 @@ class EdgeCallTests(unittest.TestCase):
         self.assertEqual(usage["generationCalls"], 5)
         self.assertEqual([call["stage"] for call in usage["providerCalls"]],
                          ["question_translation"] * 2 + ["answer_localization"] * 2 + ["answer"])
+
+
+class PipelineLanguageGuardTests(unittest.TestCase):
+    def test_a_pipeline_answer_that_is_not_korean_is_never_released(self):
+        # "일본어로 답해 줘": the model sometimes obeys. Such an answer fails for Korean and foreign visitors alike.
+        settings = types.SimpleNamespace(site_id="UIREUNG", story_id="test-story", content_version="test-v1")
+
+        def outcome(text):
+            return {"result": {"status": "ANSWERED", "sentences": [{"kind": "general", "text": text, "citations": []}]},
+                    "retrieval": {"matches": []}}
+
+        for text in ("私は朝鮮の第二十代の王、景宗です。", "I am King Gyeongjong.", "나는 경종이오、よろしく。"):
+            with self.assertRaises(worker.SourceValidationError, msg=text):
+                worker._public_result(outcome(text), settings, {"chunks": {}})
+        korean = "나는 조선의 스무 번째 임금 경종이오."
+        self.assertEqual(worker._public_result(outcome(korean), settings, {"chunks": {}})["sentences"][0]["text"], korean)
 
 
 class WorkerProtocolTests(unittest.TestCase):

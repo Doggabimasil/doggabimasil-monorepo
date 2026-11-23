@@ -53,11 +53,15 @@ _TITLE_WORDS = re.compile(r"\b(?:king|queen|prince|princess|lady|royal|noble|con
                           r"house|mountain|stream|hermitage|pavilion|gate|faction|dynasty|district)\b")
 
 
-def korean_terms(text, language):
-    """Glossary entries a Korean text uses, longest first; a longer term hides the shorter one inside it."""
+def korean_terms(text, language, verified_only=True):
+    """Glossary entries a Korean text uses, longest first; a longer term hides the shorter one inside it.
+
+    With verified_only=False, a name whose rendering in this language is empty (Chinese characters
+    not verified) is returned too, so the caller can ask for its romanized form instead of a guess.
+    """
     found, masked = [], text
     for term in TERMS:
-        if term[0] in masked and term[_COLUMN[language]]:
+        if term[0] in masked and (term[_COLUMN[language]] or not verified_only):
             found.append(term)
             masked = masked.replace(term[0], "\x00")
     return found
@@ -339,7 +343,8 @@ def check_sentence(text, language, source=""):
         raise EdgeError("each item must be exactly one sentence; join clauses with a conjunction, semicolon or dash")
     han = re.findall("[\u4e00-\u9fff]", text)
     if language == "zh-CN":
-        if len(han) < 2 or len(han) * 2 < len(re.findall("[A-Za-z\u4e00-\u9fff]", text)):
+        # A romanized name or two is fine (unverified characters are written in Latin letters); an English sentence is not.
+        if len(han) < 2 or len(han) < 2 * len(re.findall("[A-Za-z]+", text)):
             raise EdgeError("write in Simplified Chinese")
         if "\u3002" in text[:-1]:
             raise EdgeError("each item must be exactly one sentence; do not put a full stop before the end")
@@ -426,6 +431,9 @@ SCRIPT = {
     "en": "- For a Korean name that is not in the glossary, romanize it by Revised Romanization. Do not use abbreviations that end in a period.",
     "zh-CN": "- 用简体中文和中文全角标点，每句以“。”“？”或“！”结尾。词汇表里没有的韩国人名、地名，只有在确知其通行汉字写法时才写汉字，否则用罗马字拼写。韩文在括号里写出汉字来区分同音的名称时（如 정릉(靖陵)与정릉(貞陵)），全句都直接用各自汉字的简体作为名称（靖陵、贞陵），不再加括号重复，也不要把其中一个写成另一个。",
 }
+
+
+UNVERIFIED = "Its Chinese characters are not verified: write exactly this romanized form, never guessed characters."
 
 
 def _payload(system, user, keys, max_tokens):
@@ -522,8 +530,9 @@ def localize(sentences, question, korean_question, site_id, language, references
     keys = tuple("s" + str(i + 1) for i in todo)
     answer = " ".join(korean)
     pool_text = " ".join([answer, korean_question, site, persona])
-    glossary = [{"korean": term[0], "use": term[column], **({"note": term[4]} if term[4] else {})}
-                for term in korean_terms(answer + " " + korean_question, language)][:24]
+    glossary = [{"korean": term[0], "use": term[column] or term[1],
+                 **({"note": (term[4] + " " if term[4] else "") + ("" if term[column] else UNVERIFIED)} if term[4] or not term[column] else {})}
+                for term in korean_terms(answer + " " + korean_question, language, verified_only=False)][:24]
     user = {"visitor_question": question, "korean_question": korean_question,
             "sentences": {"s" + str(i + 1): {"kind": sentences[i]["kind"], "korean": korean[i]} for i in todo},
             "glossary": glossary, "register_examples": _lang_voice.examples(site_id, language)}

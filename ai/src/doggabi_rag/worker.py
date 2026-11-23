@@ -135,6 +135,10 @@ def _public_result(outcome, settings, manifest):
                 or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in text)
                 or re.search(r"[.!?。！？]\s+\S", text)):
             raise SourceValidationError("Invalid sentence text")
+        # The persona answers in Korean whatever language a visitor asks it to use ("일본어로 답해 줘");
+        # other languages are produced only by the language edge, from a validated Korean sentence.
+        if not re.search("[가-힣]", text) or re.search("[\u3040-\u30ff]", text):
+            raise SourceValidationError("The pipeline answer is not Korean")
         text.encode("utf-8")
         sentence = {"kind": kind, "text": text}
         citations = item.get("citations", [])
