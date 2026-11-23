@@ -1,4 +1,8 @@
-"""One protocol-v1 request per process; no HTTP server, replay, or diagnostic output."""
+"""One protocol request per process; no HTTP server, replay, or diagnostic output.
+
+Protocol 1 is the Korean request. Protocol 2 adds `language`: a Korean question (or language "ko") runs
+exactly as protocol 1, and any other question passes through the language edge around the same pipeline.
+"""
 
 import contextlib
 from datetime import datetime, timezone
@@ -16,6 +20,7 @@ from .settings import IDENTITY, _invalid_constant, _unique_object, load_settings
 MAX_INPUT_BYTES = 65536
 MAX_OUTPUT_BYTES = 131072
 REQUEST_FIELDS = {"protocolVersion", "requestId", "siteId", "storyId", "question", "recentTurns", "deadlineAt"}
+LANGUAGES = ("ko", "en", "zh-CN")
 ERRORS = {"AI_TIMEOUT", "AI_PROVIDER_FAILED", "AI_PROVIDER_UNAVAILABLE", "AI_PROVIDER_RATE_LIMITED", "AI_SOURCE_VALIDATION_FAILED", "AI_CONTEXT_UNAVAILABLE"}
 STATUSES = {"ANSWERED", "PARTIAL", "INSUFFICIENT_EVIDENCE", "REFUSED", "NEEDS_CLARIFICATION"}
 UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z\Z")
@@ -32,10 +37,16 @@ def _identity(value):
 
 
 def _request_deadline(request):
-    if not isinstance(request, dict) or set(request) != REQUEST_FIELDS or type(request["protocolVersion"]) is not int:
+    if not isinstance(request, dict) or type(request.get("protocolVersion")) is not int:
         raise ValueError("Invalid protocol object")
-    if request["protocolVersion"] != 1:
+    version = request["protocolVersion"]
+    if version not in (1, 2):
         raise ValueError("Unsupported protocol version")
+    if set(request) != (REQUEST_FIELDS | {"language"} if version == 2 else REQUEST_FIELDS):
+        raise ValueError("Invalid protocol object")
+    language = request["language"] if version == 2 else "ko"
+    if language not in LANGUAGES:
+        raise ValueError("Unsupported answer language")
     for field in ("requestId", "siteId", "storyId"):
         _identity(request[field])
     if str(UUID(request["requestId"])) != request["requestId"].lower():
@@ -58,7 +69,7 @@ def _request_deadline(request):
     remaining = (deadline - datetime.now(timezone.utc)).total_seconds()
     if remaining <= 0:
         raise TimeoutError("The protocol deadline has expired")
-    return time.monotonic() + min(15, remaining), normalized
+    return time.monotonic() + min(15, remaining), normalized, language
 
 
 def _usage(engine):
@@ -67,10 +78,31 @@ def _usage(engine):
     return usage_snapshot()
 
 
-def response(result=None, error=None, engine=None):
+def response(result=None, error=None, engine=None, version=1):
     if error is not None and error not in ERRORS:
         error = "AI_PROVIDER_FAILED"
-    return {"protocolVersion": 1, "result": None if error else result, "error": error, "usage": _usage(engine)}
+    return {"protocolVersion": version, "result": None if error else result, "error": error, "usage": _usage(engine)}
+
+
+def _version(request):
+    """The envelope answers in the caller's protocol, even when the request itself is rejected."""
+    return 2 if isinstance(request, dict) and request.get("protocolVersion") == 2 else 1
+
+
+def _localized(result, question, korean_question, language, settings, manifest):
+    """Re-voice the validated Korean result; kinds, order and evidence stay exactly as validated."""
+    from . import _lang
+    references = []
+    for sentence in result["sentences"]:
+        for ref in sentence.get("evidence", []):
+            text = manifest["chunks"][ref["chunkId"]]["anchors"][ref["anchorId"]].get("text")
+            if isinstance(text, str) and text not in references:
+                references.append(text)
+    texts = _lang.localize(result["sentences"], question, korean_question, settings.site_id, language, references)
+    korean = " ".join(sentence["text"] for sentence in result["sentences"])
+    sentences = [{**sentence, "text": text} for sentence, text in zip(result["sentences"], texts)]
+    return {**result, "sentences": sentences, "language": language,
+            "sourceQuestion": korean_question, "sourceAnswer": korean}
 
 
 def _public_result(outcome, settings, manifest):
@@ -143,9 +175,9 @@ def _public_result(outcome, settings, manifest):
 
 
 def _run(request):
-    engine, deadline = None, None
+    engine, deadline, version = None, None, _version(request)
     try:
-        deadline, question = _request_deadline(request)
+        deadline, question, language = _request_deadline(request)
         settings = load_settings()
         if request["siteId"] != settings.site_id or request["storyId"] != settings.story_id:
             raise ValueError("Request site or story differs from runtime configuration")
@@ -158,18 +190,32 @@ def _run(request):
         from ._planner import create_engine
         engine = create_engine()
         if request["recentTurns"] and not getattr(engine, "supports_context", False):
-            return response(error="AI_CONTEXT_UNAVAILABLE")
+            return response(error="AI_CONTEXT_UNAVAILABLE", version=version)
         if time.monotonic() >= deadline:
             raise TimeoutError("Engine initialization exceeded the protocol deadline")
+        turns = None
         if getattr(engine, "supports_context", False):
             from ._grounded import validate_turns
             try:
                 turns = validate_turns(request["recentTurns"])
             except ValueError:
-                return response(error="AI_CONTEXT_UNAVAILABLE")
-            outcome = engine.answer(question, recent_turns=turns)
-        else:
-            outcome = engine.answer(question)
+                return response(error="AI_CONTEXT_UNAVAILABLE", version=version)
+        korean_question = question
+        if version == 2:
+            from . import _lang
+            language = _lang.answer_language(language, question)
+            if language != "ko":
+                fixed = _lang.fixed_reply(question, settings.site_id, language)
+                if fixed is not None:
+                    return response(result={
+                        "status": "ANSWERED", "sentences": [{"kind": "general", "text": text} for text in fixed],
+                        "retrievedChunkIds": [], "contentVersion": settings.content_version, "language": language,
+                        "sourceQuestion": question, "sourceAnswer": " ".join(fixed)}, engine=engine, version=version)
+                korean_question = _lang.translate_question(question, settings.site_id, language)
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Question translation exceeded the protocol deadline")
+        outcome = (engine.answer(korean_question, recent_turns=turns) if turns is not None
+                   else engine.answer(korean_question))
         if time.monotonic() >= deadline:
             raise TimeoutError("Late result discarded")
         if not isinstance(outcome, dict):
@@ -178,18 +224,25 @@ def _run(request):
             error = outcome.get("error")
             if error == "AI_OUTPUT_VALIDATION_FAILED":
                 error = "AI_SOURCE_VALIDATION_FAILED"
-            return response(error=error if error in ERRORS else provider_error(), engine=engine)
+            return response(error=error if error in ERRORS else provider_error(), engine=engine, version=version)
         result = _public_result(outcome, settings, manifest)
+        if version == 2:
+            result = (_localized(result, question, korean_question, language, settings, manifest)
+                      if language != "ko" else {**result, "language": "ko"})
         if time.monotonic() >= deadline:
             raise TimeoutError("Late result discarded")
-        return response(result=result, engine=engine)
+        return response(result=result, engine=engine, version=version)
     except TimeoutError:
-        return response(error="AI_TIMEOUT", engine=engine)
+        return response(error="AI_TIMEOUT", engine=engine, version=version)
     except SourceValidationError:
-        return response(error="AI_SOURCE_VALIDATION_FAILED", engine=engine)
-    except Exception:
-        error = "AI_TIMEOUT" if deadline is not None and time.monotonic() >= deadline else provider_error() if engine is not None else "AI_PROVIDER_FAILED"
-        return response(error=error, engine=engine)
+        return response(error="AI_SOURCE_VALIDATION_FAILED", engine=engine, version=version)
+    except Exception as failure:
+        # A rendering the edge could not trust is a validation failure, never a provider outage.
+        untrusted = type(failure).__name__ == "EdgeError"
+        error = ("AI_TIMEOUT" if deadline is not None and time.monotonic() >= deadline
+                 else "AI_SOURCE_VALIDATION_FAILED" if untrusted
+                 else provider_error() if engine is not None else "AI_PROVIDER_FAILED")
+        return response(error=error, engine=engine, version=version)
 
 
 def run(request):
@@ -215,7 +268,7 @@ def main():
             envelope = {**envelope, "result": None, "error": "AI_TIMEOUT"}
             encoded = json.dumps(envelope, separators=(",", ":")).encode("utf-8") + b"\n"
         if len(encoded) > MAX_OUTPUT_BYTES:
-            envelope = response(error="AI_SOURCE_VALIDATION_FAILED")
+            envelope = response(error="AI_SOURCE_VALIDATION_FAILED", version=_version(request))
             encoded = json.dumps(envelope, separators=(",", ":")).encode("utf-8") + b"\n"
     except Exception:
         encoded = json.dumps(response(error="AI_PROVIDER_FAILED"), separators=(",", ":")).encode("utf-8") + b"\n"

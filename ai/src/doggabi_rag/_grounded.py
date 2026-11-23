@@ -79,6 +79,9 @@ CRISIS = re.compile(r"죽고\s*싶(?!었)|살기\s*(?:싫|힘들어\s*죽)|자�
 
 
 IDLE = re.compile(r"^[\s.?!…·~,;:'\"\-_]+$")
+# "둘 중 …" and "두 사람 중 …" compare two referents nobody has named yet. Translated questions
+# usually arrive in the second form, so both ask for the names.
+UNBOUND_PAIR = re.compile(r"^(?:둘|두\s*(?:사람|분|명|인물))\s*중\s")
 
 
 def fixed_reply(question, site_id, prompt_version):
@@ -147,7 +150,7 @@ class GroundedHybridEngine(AnswerEngine):
             re.search(r"[가-힣]{2,20}(?:와|과|및|·)\s*[가-힣]{2,20}", self.recent_turns[-1]["question"]))
         if not self.recent_turns or ambiguous_context:
             clarified = clarification(question, self.prompt_version)
-            if not self.recent_turns and re.match(r"^둘\s*중\s", question):
+            if not self.recent_turns and UNBOUND_PAIR.match(question):
                 clarified = clarification("그 사람은 누구야?", self.prompt_version)
                 clarified["result"]["sentences"][0]["text"] = "비교하시는 두 대상의 이름을 알려 주시겠습니까?"
             if clarified is not None:

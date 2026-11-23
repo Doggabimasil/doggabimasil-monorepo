@@ -37,6 +37,16 @@ class GroundedPipelineTests(unittest.TestCase):
             'decision': {'status': 'ANSWERED', 'facts': [{'requirement_ids': ['R1'],
                 'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-one'}], 'text': text}]}}
 
+    def test_an_unnamed_pair_is_asked_for_names_without_generation(self):
+        for question in ('둘 중 누가 먼저 세상을 떠났어?', '두 사람 중 누가 먼저 세상을 떠났나요?', '두 분 중 누가 먼저 태어났나요?'):
+            engine = self.engine()
+            engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+            engine.provider = lambda *a: self.fail('no generation expected')
+            result = engine.answer(question)['result']
+            self.assertEqual(result['status'], 'NEEDS_CLARIFICATION', question)
+            self.assertEqual(result['sentences'][0]['text'], '비교하시는 두 대상의 이름을 알려 주시겠습니까?')
+        self.assertIsNone(self.module.UNBOUND_PAIR.match('두 능은 같은 해에 만들어졌어?'))
+
     def test_original_question_is_bound_and_foreign_evidence_rejected(self):
         engine = self.engine()
         result = engine._validate(self.candidate(), self.matches(), '원 질문?')
