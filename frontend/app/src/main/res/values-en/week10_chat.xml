@@ -23,7 +23,7 @@
     <string name="chat_unavailable">Couldn\'t recover the answer. Try again or edit your question.</string>
     <string name="source_details_title">Evidence for the answer</string>
     <string name="source_details_publisher">Publisher</string>
-    <string name="source_details_excerpt">Evidence linked to this answer</string>
+    <string name="source_details_excerpt">Evidence linked to this answer (original Korean)</string>
     <string name="source_details_missing">No description of the evidence was provided.</string>
     <string name="source_open_original">Open original</string>
     <string name="source_invalid_link">There\'s no link to open. Please check the title and publisher.</string>

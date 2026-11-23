@@ -23,7 +23,7 @@
     <string name="chat_unavailable">无法恢复回答结果。请重试或修改问题。</string>
     <string name="source_details_title">回答的依据</string>
     <string name="source_details_publisher">发布机构</string>
-    <string name="source_details_excerpt">与该回答相关的依据</string>
+    <string name="source_details_excerpt">与该回答相关的依据（韩文原文）</string>
     <string name="source_details_missing">没有提供依据说明。</string>
     <string name="source_open_original">打开原文</string>
     <string name="source_invalid_link">没有可打开的原文链接。请确认标题和发布机构。</string>
