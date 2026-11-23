@@ -2,8 +2,10 @@
 from contextlib import closing
 import argparse
 import datetime as dt
+import os
 import pathlib
 import sqlite3
+import tempfile
 
 PERSONAL_TABLES = ("reports", "chat_summaries", "collection", "users")
 
@@ -13,6 +15,20 @@ def connect_readonly(path):
 
 
 def snapshot(source, target, ledger=None):
+    target = pathlib.Path(target).absolute()
+    if os.path.lexists(target):
+        raise ValueError("Target must be a new isolated path")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Same filesystem: publish only a closed, fully verified copy. link() also
+    # refuses to overwrite a target created while verification was running.
+    with tempfile.TemporaryDirectory(prefix=".account-backup-", dir=target.parent) as staging:
+        candidate = pathlib.Path(staging) / "verified.db"
+        _snapshot(source, candidate, ledger)
+        candidate.chmod(0o600)
+        os.link(candidate, target)
+
+
+def _snapshot(source, target, ledger=None):
     target = pathlib.Path(target).resolve()
     if target.exists():
         raise ValueError("Target must be a new isolated path")
@@ -93,3 +109,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
