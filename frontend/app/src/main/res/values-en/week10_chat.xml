@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/week10_chat.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="question_count">%1$d / %2$d</string>
+    <string name="question_invalid">Some characters can\'t be used. Please check your question.</string>
+    <string name="chat_status_loading">Preparing answer</string>
+    <string name="chat_status_slow">Checking the evidence</string>
+    <string name="chat_status_answer">AI answer · With sources</string>
+    <string name="chat_status_answer_general">AI answer</string>
+    <string name="chat_status_suggested">Prepared answer</string>
+    <string name="chat_status_partial">AI answer · Partly confirmed</string>
+    <string name="chat_status_insufficient">Not enough evidence</string>
+    <string name="chat_status_refused">Answer restricted</string>
+    <string name="chat_status_clarify">More detail needed</string>
+    <string name="chat_status_location">On-site check needed</string>
+    <string name="chat_status_timeout">Response timed out</string>
+    <string name="chat_status_limit">Usage limit</string>
+    <string name="chat_status_auth">User check needed</string>
+    <string name="chat_status_cancelled">Question cancelled</string>
+    <string name="chat_status_failed">Failed</string>
+    <string name="chat_failed">Didn\'t receive an answer. Edit your question and send it again later.</string>
+    <string name="chat_source_failed">There was a problem checking the answer\'s sources. Unverified answers aren\'t shown.</string>
+    <string name="chat_unavailable">Couldn\'t recover the answer. Try again or edit your question.</string>
+    <string name="source_details_title">Evidence for the answer</string>
+    <string name="source_details_publisher">Publisher</string>
+    <string name="source_details_excerpt">Evidence linked to this answer</string>
+    <string name="source_details_missing">No description of the evidence was provided.</string>
+    <string name="source_open_original">Open original</string>
+    <string name="source_invalid_link">There\'s no link to open. Please check the title and publisher.</string>
+    <string name="source_retry_open">Open original again</string>
+    <string name="chat_session_expired">The previous chat ended after 30 minutes of inactivity. Please ask a new question.</string>
+    <string name="chat_timeout_finished">No answer arrived within 15 seconds. Edit your question and send it again.</string>
+    <string name="connection_unavailable">Check question server and auth settings</string>
+    <string name="connection_firebase_test">Internal test · Firebase auth &amp; synthetic location</string>
+    <string name="chat_identity_changed">The signed-in account changed, so the previous chat ended. Please ask a new question.</string>
+    <string name="chat_status_provider_busy">AI service busy</string>
+    <string name="chat_status_provider_limit">AI service limit</string>
+    <string name="chat_provider_busy">Too many requests right now, so we couldn\'t answer. Your question count wasn\'t used.</string>
+    <string name="chat_provider_limit">The AI service\'s usage limit kept us from answering. Your question count wasn\'t used.</string>
+    <string name="ai_notice_title">AI answers here</string>
+    <string name="ai_notice_body">The answers and voices of the figures you meet here are made by AI. They are not the words of real historical figures and may be wrong.\n\nAnswers based on reviewed sources show those sources, so please check important details there. You can report wrong answers.</string>
+    <string name="ai_notice_ok">Got it, ask a question</string>
+    <string name="ai_notice_later">Later</string>
+</resources>

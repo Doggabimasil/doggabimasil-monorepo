@@ -117,14 +117,14 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
         AudioSettings.Levels current = audio.get();
         LinearLayout general = card(R.color.mypage_card);
         row(general, R.string.settings_theme, getString(R.string.settings_theme_hint), getString(R.string.settings_dark), null);
-        link(general, R.string.settings_language, getString(R.string.settings_korean),
-                () -> document(R.string.settings_language, R.string.settings_korean));
+        link(general, R.string.settings_language, getString(AppLanguage.current(this).label), this::chooseLanguage);
         toggle(general, R.string.settings_narration, R.string.settings_narration_hint, current.narrationEnabled,
                 () -> audio.setNarrationEnabled(!current.narrationEnabled));
         toggle(general, R.string.settings_sound, R.string.settings_sound_hint, current.sfxEnabled,
                 () -> audio.set(new AudioSettings.Levels(current.bgmEnabled, !current.sfxEnabled, current.master,
                         current.narration, current.bgm, current.sfx, current.narrationEnabled)));
         note(getString(R.string.settings_theme_note));
+        note(getString(R.string.settings_language_note));
     }
 
     private void accessibility() {
@@ -192,6 +192,22 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     private void openLegal(int title) {
         document(title, title == R.string.settings_policy ? R.string.consent_privacy_draft
                 : R.string.consent_service_draft);
+    }
+
+    /** 한국어·English·简体中文 중에서 고른다. 고르면 열린 화면이 그 언어로 다시 그려진다. */
+    private void chooseLanguage() {
+        AppLanguage[] languages = AppLanguage.values();
+        String[] labels = new String[languages.length];
+        for (int i = 0; i < languages.length; i++) labels[i] = getString(languages[i].label);
+        int checked = AppLanguage.current(this).ordinal();
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_language_choose)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which != checked) languages[which].apply();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void document(int title, int body) {

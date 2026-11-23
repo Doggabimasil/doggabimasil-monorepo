@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/bookmark_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="bookmark_title">收藏的遗址</string>
+    <string name="bookmark_subtitle">想再去一次的地方都在这里</string>
+    <string name="bookmark_empty">还没有收藏的遗址</string>
+    <string name="bookmark_empty_body">点击喜欢地点上的书签即可收藏。</string>
+    <string name="bookmark_browse">浏览遗址</string>
+    <string name="bookmark_save">收藏%1$s</string>
+    <string name="bookmark_remove">取消收藏%1$s</string>
+    <string name="bookmark_saved">已收藏该地点。</string>
+    <string name="bookmark_removed">已取消收藏。</string>
+    <string name="bookmark_loading">正在确认收藏的地点。</string>
+    <string name="bookmark_failed">无法确认收藏状态。请再次确认。</string>
+    <string name="bookmark_unknown_result">无法确认处理结果。请再点一次以确认当前状态。</string>
+    <string name="bookmark_retry">再次确认</string>
+    <string name="bookmark_login_title">需要登录</string>
+    <string name="bookmark_login_body">只有会员才能收藏地点。登录后可在同一地点收藏。</string>
+    <string name="bookmark_email_required">完成邮箱验证后即可收藏地点。</string>
+    <string name="bookmark_account_deleting">已申请注销的账号无法使用收藏功能。</string>
+    <string name="bookmark_open_site">在地图上查看%1$s</string>
+    <string name="bookmark_remove_confirm">要从收藏的遗址中移除%1$s吗？</string>
+    <string name="bookmark_remove_action">取消收藏</string>
+    <string name="bookmark_check_site">重新确认%1$s的收藏状态</string>
+    <string name="bookmark_photo_credits">图片来源</string>
+</resources>

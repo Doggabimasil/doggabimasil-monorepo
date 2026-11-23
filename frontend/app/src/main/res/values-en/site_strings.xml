@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/site_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="site_narrate">Start narration</string>
+    <string name="site_save">Save</string>
+    <string name="site_details">View details</string>
+    <string name="site_directions">Directions</string>
+    <string name="site_action_pending">%2$s for %1$s is being connected.</string>
+    <string name="site_count">%1$d heritage sites</string>
+    <string name="site_list_mode">List view</string>
+    <string name="site_map_mode">Map view</string>
+    <string name="site_loading">Loading places…</string>
+    <string name="site_empty">No places to show.</string>
+    <string name="site_no_results">No matching heritage sites.\nTry a different search or category.</string>
+    <string name="site_search_no_results">No results for \'%1$s\'</string>
+    <string name="site_retry">Refresh list</string>
+    <string name="site_error">Couldn\'t load places. Check your connection and try again.</string>
+    <string name="site_invalid">Couldn\'t read the place information. Please try again.</string>
+    <string name="site_not_ready">Place information is being connected.</string>
+    <string name="site_dev">Dev data · Temporary location</string>
+    <string name="site_provisional">Temporary dev location</string>
+    <string name="site_stale">Earlier info · Checked %1$s</string>
+    <string name="site_cache_failed">Showing the latest info, but it couldn\'t be saved on your device.</string>
+    <string name="site_rate_limited">Too many requests. Try again after %1$s.</string>
+    <string name="site_refresh_pending">Checking places or waiting to retry.</string>
+    <string name="site_storyteller">Storyteller · %1$s</string>
+    <string name="site_photo_credit">Photo credit</string>
+    <string name="site_clear_search">Clear search</string>
+    <string name="site_photo_credit_dialog">Photo credit · Terms of use</string>
+    <string name="site_count_unavailable">Couldn\'t load places</string>
+    <string name="site_no_cache">No place information is stored on your device. Connect to the internet and tap Refresh list to download it.</string>
+    <string name="site_change_discard_body">Changing the place will erase the current chat and unsaved listening record. They aren\'t saved automatically, so cancel if you want to keep them.</string>
+    <string name="site_change_discard">Discard and change</string>
+    <string name="site_change_return">Back to current narration</string>
+</resources>

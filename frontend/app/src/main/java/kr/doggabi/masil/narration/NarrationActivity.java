@@ -414,7 +414,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
         ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, withParticle(story.persona, "과", "와")));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
         questionInput.setHint(getString(R.string.question_hint, story.persona));
@@ -455,7 +455,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
         ((TextView) findViewById(R.id.mini_title)).setText(title);
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "이", "가")));
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(story.persona, "이", "가")));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
                 getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
             StringBuilder text = new StringBuilder();
@@ -1331,5 +1331,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private static String formatTime(long ms) {
         long seconds = Math.max(0, ms) / 1000;
         return String.format(Locale.KOREA, "%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    /** 한국어 화면이면 인물 이름에 조사(와/과, 이/가)를 붙이고, 다른 언어면 이름만 돌려준다. */
+    private String withParticle(String name, String afterConsonant, String afterVowel) {
+        return kr.doggabi.masil.auth.AppLanguage.current(this) == kr.doggabi.masil.auth.AppLanguage.KOREAN
+                ? name + kr.doggabi.masil.site.Josa.pick(name, afterConsonant, afterVowel) : name;
     }
 }

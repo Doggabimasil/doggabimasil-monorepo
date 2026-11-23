@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/yeon_detail.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="question_site_context">%1$s · %2$s</string>
+    <string name="site_directions_unavailable">No app can open the map.</string>
+    <string name="site_distance_unconfirmed">Distance shown after location check</string>
+    <string name="site_on_site_commentary">On-site narration</string>
+    <string name="site_detail_back">Back to the map</string>
+    <string name="site_basic_story">Main narration</string>
+    <string name="site_first_story">1</string>
+    <string name="site_story_ready">Character narration · Manual play</string>
+    <string name="site_story_pending">Narration for this place is coming soon.</string>
+    <string name="site_story_hint">Choose a story</string>
+    <string name="site_detail_dev">Internal check · Dev place info · Not a real on-site check</string>
+    <string name="site_detail_notice">Starting or resuming narration requires an on-site check.</string>
+</resources>

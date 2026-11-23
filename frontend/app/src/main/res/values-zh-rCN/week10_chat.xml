@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/week10_chat.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="question_count">%1$d / %2$d</string>
+    <string name="question_invalid">包含无法使用的字符。请检查问题。</string>
+    <string name="chat_status_loading">正在准备回答</string>
+    <string name="chat_status_slow">正在核实依据</string>
+    <string name="chat_status_answer">AI回答 · 有来源</string>
+    <string name="chat_status_answer_general">AI回答</string>
+    <string name="chat_status_suggested">预先准备的回答</string>
+    <string name="chat_status_partial">AI回答 · 部分确认</string>
+    <string name="chat_status_insufficient">依据不足</string>
+    <string name="chat_status_refused">回答受限</string>
+    <string name="chat_status_clarify">需要补充说明</string>
+    <string name="chat_status_location">需要现场确认</string>
+    <string name="chat_status_timeout">回答超时</string>
+    <string name="chat_status_limit">使用上限</string>
+    <string name="chat_status_auth">需要确认用户</string>
+    <string name="chat_status_cancelled">已取消提问</string>
+    <string name="chat_status_failed">处理失败</string>
+    <string name="chat_failed">未收到回答。请稍后修改问题再发送。</string>
+    <string name="chat_source_failed">核实回答来源时出现问题。未经确认的回答不会提供。</string>
+    <string name="chat_unavailable">无法恢复回答结果。请重试或修改问题。</string>
+    <string name="source_details_title">回答的依据</string>
+    <string name="source_details_publisher">发布机构</string>
+    <string name="source_details_excerpt">与该回答相关的依据</string>
+    <string name="source_details_missing">没有提供依据说明。</string>
+    <string name="source_open_original">打开原文</string>
+    <string name="source_invalid_link">没有可打开的原文链接。请确认标题和发布机构。</string>
+    <string name="source_retry_open">重新打开原文</string>
+    <string name="chat_session_expired">由于30分钟未使用，之前的对话已结束。请重新提问。</string>
+    <string name="chat_timeout_finished">15秒内未收到回答。请修改问题后重新发送。</string>
+    <string name="connection_unavailable">需要检查提问服务器和认证设置</string>
+    <string name="connection_firebase_test">内部测试 · Firebase认证·模拟位置</string>
+    <string name="chat_identity_changed">认证账号已更改，之前的对话已结束。请重新提问。</string>
+    <string name="chat_status_provider_busy">AI服务繁忙</string>
+    <string name="chat_status_provider_limit">AI服务使用受限</string>
+    <string name="chat_provider_busy">当前回答请求过多，未能处理。未扣除提问次数。</string>
+    <string name="chat_provider_limit">由于AI服务的使用上限，未能准备回答。未扣除提问次数。</string>
+    <string name="ai_notice_title">由AI回答</string>
+    <string name="ai_notice_body">在这里遇到的人物的回答和声音都是AI生成的，并非真实历史人物所说，可能有误。\n\n基于审核资料的回答会显示来源，重要内容请通过来源确认。错误的回答可以举报。</string>
+    <string name="ai_notice_ok">知道了，去提问</string>
+    <string name="ai_notice_later">以后再说</string>
+</resources>

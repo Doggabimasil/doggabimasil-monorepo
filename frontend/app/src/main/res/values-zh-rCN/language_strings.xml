@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/language_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="settings_language_choose">选择语言</string>
+    <string name="settings_language_note">只会更改界面文字。讲解语音和文稿、人物回答以及部分地点信息仍以韩语提供。</string>
+</resources>

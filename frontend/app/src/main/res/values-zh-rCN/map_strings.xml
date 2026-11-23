@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/map_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="map_search_back">关闭搜索并返回地图</string>
+    <string name="map_filter">搜索筛选</string>
+    <string name="map_filter_type">类型</string>
+    <string name="map_filter_region">地区</string>
+    <string name="map_filter_seongbuk">城北区</string>
+    <string name="map_filter_region_hint">目前提供首尔城北区的遗址。</string>
+    <string name="map_filter_nearby">仅显示附近1公里</string>
+    <string name="map_filter_nearby_hint">以应用时确认的我的位置为准进行查找。无法确认位置时将保留原有筛选。</string>
+    <string name="map_filter_reset">重置</string>
+    <string name="map_filter_apply">应用</string>
+    <string name="map_filter_active">搜索筛选，已应用</string>
+    <string name="map_filter_nearby_active">附近1公里 · 以应用时的位置为准</string>
+    <string name="map_filter_nearby_empty">附近1公里内没有符合条件的遗址。请在筛选中更改类型或关闭“附近”。</string>
+    <string name="map_search_hint">搜索贞陵·懿陵·寻牛庄</string>
+    <string name="map_all">全部</string>
+    <string name="map_tombs">王陵</string>
+    <string name="map_historic">历史空间</string>
+    <string name="map_tab">地图</string>
+    <string name="map_fire_tab">地图</string>
+    <string name="map_collection_tab">图鉴</string>
+    <string name="map_account_label">我的</string>
+    <string name="map_zoom_in">放大地图</string>
+    <string name="map_zoom_out">缩小地图</string>
+    <string name="map_my_location">我的位置</string>
+    <string name="map_north">朝北对齐</string>
+    <string name="map_search_area">重新搜索此区域</string>
+    <string name="map_search_area_empty">此区域没有符合条件的地点。请移动或缩小地图后重新搜索。</string>
+    <string name="map_area_list_empty">此区域没有遗址。\n请返回地图更换搜索区域。</string>
+    <string name="map_search_area_count">在此区域找到%1$d个地点。</string>
+    <string name="map_setup_title">正在准备地图</string>
+    <string name="map_setup_body">请稍候。</string>
+    <string name="map_loading_title">正在加载地图</string>
+    <string name="map_loading_body">请稍候。</string>
+    <string name="map_error_title">无法加载地图</string>
+    <string name="map_error_body">请检查网络连接后重试。</string>
+    <string name="map_slow_title">地图连接较慢</string>
+    <string name="map_retry">重试</string>
+    <string name="map_search_pending">遗址搜索正在接入中。</string>
+    <string name="map_category_pending">已选择分类。遗址列表正在接入中。</string>
+    <string name="map_location_pending">我的位置功能将在下一步接入。</string>
+    <string name="map_fire_pending">讲解页面正在接入中。</string>
+    <string name="map_collection_pending">图鉴页面正在接入中。</string>
+    <string name="map_account_pending">我的页面正在接入中。</string>
+    <string name="map_close">关闭</string>
+    <string name="map_region_labels_failed">无法加载地图形状，以默认地图显示。</string>
+    <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
+    <string name="map_heritage_sources">地图·图片信息</string>
+</resources>
