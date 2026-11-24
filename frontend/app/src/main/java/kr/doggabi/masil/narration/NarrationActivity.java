@@ -84,7 +84,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private TextView expandedMeta;
     private boolean imeVisible;
     private TextView transcript;
-    private com.google.android.material.button.MaterialButton audioSettingsButton;
+    private com.google.android.material.button.MaterialButton audioSettingsButton; // 재생 속도 버튼
     private android.widget.SeekBar expandedProgress;
     /** 사용자가 진행 막대를 끄는 중이면 재생 위치 갱신으로 막대가 튀지 않게 한다. */
     private boolean draggingProgress;
@@ -212,14 +212,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 player.seekTo(bar.getProgress()); // 손을 뗀 위치로 한 번만 이동(재생·일시정지 상태는 그대로)
             }
         });
-        // 재생 속도는 오디오 설정 안에서 고른다(2026-11-24 민섭 결정).
-        findViewById(R.id.audio_settings_button).setOnClickListener(v ->
-                AudioSettingsSheet.show(this, model.audioSettings, SPEEDS, model.speedIndex,
-                        speed -> getString(R.string.narration_speed, speedFormat.format(speed)), index -> {
-                            model.speedIndex = index;
-                            player.setSpeed(SPEEDS[index]);
-                            showSpeed();
-                        }));
+        // 재생 속도: 누르면 속도 목록이 아래로 펼쳐진다(느린 것부터, 지금 속도에 표시).
+        audioSettingsButton.setOnClickListener(this::showSpeedMenu);
         findViewById(R.id.minimize_button).setOnClickListener(v -> leaveExpandedPlayer());
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
@@ -395,7 +389,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
         expandedMeta = findViewById(R.id.expanded_meta);
         transcript = findViewById(R.id.expanded_transcript);
-        audioSettingsButton = findViewById(R.id.audio_settings_button);
+        audioSettingsButton = findViewById(R.id.speed_button);
         expandedProgress = findViewById(R.id.expanded_progress);
         expandedPosition = findViewById(R.id.expanded_position);
         expandedDuration = findViewById(R.id.expanded_duration);
@@ -941,11 +935,29 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private void showSpeed() {
-        // 보통 속도가 아니면 오디오 설정 버튼에 지금 속도를 함께 보여 준다.
         String speed = speedFormat.format(SPEEDS[model.speedIndex]);
-        String title = getString(R.string.audio_settings_title);
-        audioSettingsButton.setText(SPEEDS[model.speedIndex] == 1f ? "" : getString(R.string.narration_speed, speed));
-        audioSettingsButton.setContentDescription(title + ", " + getString(R.string.narration_speed_description, speed));
+        audioSettingsButton.setText(getString(R.string.narration_speed, speed));
+        audioSettingsButton.setContentDescription(getString(R.string.narration_speed_description, speed));
+    }
+
+    private void showSpeedMenu(View anchor) {
+        androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor, android.view.Gravity.END);
+        float[] order = SPEEDS.clone();
+        java.util.Arrays.sort(order);
+        for (int i = 0; i < order.length; i++) {
+            int index = 0;
+            while (SPEEDS[index] != order[i]) index++;
+            android.view.MenuItem item = menu.getMenu().add(0, index, i, getString(R.string.narration_speed, speedFormat.format(order[i])));
+            item.setCheckable(true).setChecked(index == model.speedIndex);
+        }
+        menu.getMenu().setGroupCheckable(0, true, true);
+        menu.setOnMenuItemClickListener(item -> {
+            model.speedIndex = item.getItemId();
+            player.setSpeed(SPEEDS[model.speedIndex]);
+            showSpeed();
+            return true;
+        });
+        menu.show();
     }
 
     @Override

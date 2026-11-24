@@ -15,11 +15,4 @@
     <string name="topic_play">Play %1$s</string>
     <string name="topic_pause">Pause %1$s</string>
     <string name="topic_sound_note">Background music and sound effects are original sound design made for atmosphere.</string>
-    <string name="audio_settings_title">Audio settings</string>
-    <string name="audio_settings_note">Background music and sound effects are original sound design made for atmosphere, not real sounds from the period.</string>
-    <string name="audio_settings_bgm">Background music</string>
-    <string name="audio_settings_sfx">Sound effects</string>
-    <string name="audio_settings_speed">Playback speed</string>
-    <string name="audio_settings_percent">%1$d%%</string>
-    <string name="audio_settings_master">Master volume</string>
 </resources>
