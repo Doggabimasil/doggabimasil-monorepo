@@ -2,7 +2,6 @@ package kr.doggabi.masil.auth;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,7 +15,6 @@ import androidx.core.content.res.ResourcesCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
-import org.json.JSONException;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.bookmark.BookmarkApi;
@@ -29,10 +27,12 @@ final class MyPageView {
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     private final FragmentActivity activity;
     private final ActivityAccountSettingsBinding binding;
+    private final kr.doggabi.masil.ui.SettingsRows rows;
 
     MyPageView(FragmentActivity activity, ActivityAccountSettingsBinding binding) {
         this.activity = activity;
         this.binding = binding;
+        this.rows = new kr.doggabi.masil.ui.SettingsRows(activity);
     }
 
     /** 계정 관리 화면에 로그인 없이 들어온 경우의 안내(MVP Figma 161:3012). 설정 탭은 settingsForGuest를 쓴다. */
@@ -178,41 +178,19 @@ final class MyPageView {
 
     private TextView row(LinearLayout parent, @StringRes int title, TextView subtitle,
                          @ColorRes int color, int height, Runnable action) {
-        LinearLayout row = new LinearLayout(activity);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(height));
-        row.setPadding(0, dp(6), 0, dp(6));
-        android.util.TypedValue selectable = new android.util.TypedValue();
-        activity.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, selectable, true);
-        row.setBackgroundResource(selectable.resourceId);
-        row.setFocusable(true);
-        row.setOnClickListener(view -> action.run());
-
-        LinearLayout column = new LinearLayout(activity);
-        column.setOrientation(LinearLayout.VERTICAL);
-        row.addView(column, new LinearLayout.LayoutParams(0, WRAP, 1));
+        TextView chevron = heading("›", 17);
+        chevron.setTextColor(activity.getColor(R.color.mypage_caption));
+        LinearLayout column = rows.row(parent, height, 6, chevron, action);
         TextView name = label(activity.getString(title), 14, color);
         append(column, name, 0);
         if (subtitle != null) {
             append(column, subtitle, 2);
         }
-        TextView chevron = heading("›", 17);
-        chevron.setTextColor(activity.getColor(R.color.mypage_caption));
-        row.addView(chevron, new LinearLayout.LayoutParams(WRAP, WRAP));
-        append(parent, row, 0);
         return name;
     }
 
     private LinearLayout card(@ColorRes int color, int vertical) {
-        LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(vertical), dp(16), dp(vertical));
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(activity.getColor(color));
-        background.setCornerRadius(dp(18));
-        card.setBackground(background);
-        append(binding.accountBody, card, 13);
-        return card;
+        return rows.card(binding.accountBody, color, vertical, 13);
     }
 
     private MaterialButton primary(@StringRes int label, @ColorRes int color, Runnable action) {
@@ -233,17 +211,11 @@ final class MyPageView {
     }
 
     private TextView label(String text, int size, @ColorRes int color) {
-        TextView label = new TextView(activity);
-        label.setText(text);
-        label.setTextSize(size);
-        label.setTextColor(activity.getColor(color));
-        return label;
+        return rows.label(text, size, color);
     }
 
     private void append(LinearLayout parent, View child, int top) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(MATCH, WRAP);
-        params.topMargin = dp(top);
-        parent.addView(child, params);
+        rows.add(parent, child, top);
     }
 
     private void pending(@StringRes int title) {
@@ -252,6 +224,6 @@ final class MyPageView {
     }
 
     private int dp(int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+        return rows.dp(value);
     }
 }
