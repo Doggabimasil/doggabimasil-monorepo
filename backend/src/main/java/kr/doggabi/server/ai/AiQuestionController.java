@@ -64,9 +64,9 @@ class AiQuestionController {
     AiSummaryBridge.Preview summary(HttpServletRequest request,
             @kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member) {
         JsonNode n=body(request);
-        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","language"));
+        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId"));
         return service.summarize(member.uid(),AiJson.uuid(n,"clientRequestId"),AiJson.uuid(n,"contextId"),
-                AiJson.uuid(n,"chatSessionId"),AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128),AiJson.language(n));
+                AiJson.uuid(n,"chatSessionId"),AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128));
     }
     @GetMapping("/summary-previews/{previewId}")
     AiSummaryBridge.Preview preview(@kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member,

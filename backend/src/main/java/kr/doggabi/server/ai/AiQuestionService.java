@@ -154,11 +154,8 @@ final class AiQuestionService {
         }
     }
     synchronized AiSummaryBridge.Preview summarize(String uid,String clientId,String context,String sessionId,String site,String story) {
-        return summarize(uid,clientId,context,sessionId,site,story,"ko");
-    }
-    synchronized AiSummaryBridge.Preview summarize(String uid,String clientId,String context,String sessionId,String site,String story,String language) {
         sweep();requireSummaryMember(uid);
-        String fingerprint=summaryFingerprint(context,sessionId,site,story,language);
+        String fingerprint=summaryFingerprint(context,sessionId,site,story);
         var old=repo.jdbc().queryForList("SELECT fingerprint,preview_id FROM ai_summary_requests WHERE uid=? AND client_request_id=?",uid,clientId);
         if(!old.isEmpty()) {
             if(!fingerprint.equals(old.get(0).get("fingerprint")))throw new AiException(409,"AI_REQUEST_ID_REUSED");
@@ -173,10 +170,13 @@ final class AiQuestionService {
         List<String> texts=new ArrayList<>(),answerIds=new ArrayList<>();
         LinkedHashMap<String,Source> sources=new LinkedHashMap<>();
         String version=null;
+        // The summary speaks the language of the newest answer it uses and takes only answers in that
+        // language, whatever the app language is: a summary never mixes languages.
+        String language=null;
         for(var e:entries) {
             Memory m=e.getValue();Row r=repo.find(uid,e.getKey());
             if(r==null || r.state()!=State.COMPLETED || !m.uid.equals(uid) || m.reported || m.result==null
-                    || !m.result.summaryEligible() || !language.equals(m.result.language())
+                    || !m.result.summaryEligible() || (language!=null && !language.equals(m.result.language()))
                     || !m.question.chatSessionId().equals(sessionId)
                     || !m.question.contextId().equals(context) || !m.question.siteId().equals(site)
                     || !m.question.storyId().equals(story))continue;
@@ -194,7 +194,7 @@ final class AiQuestionService {
                 });
                 if(texts.size()==3)break;
             }
-            if(used)answerIds.add(m.result.answerId());
+            if(used){answerIds.add(m.result.answerId());language=m.result.language();}
             if(texts.size()==3)break;
         }
         if(texts.isEmpty())throw new AiException(409,"AI_SUMMARY_NO_VALID_ANSWERS");
@@ -213,13 +213,11 @@ final class AiQuestionService {
         for(String answerId:answerIds){Memory m=memory.get(answerIndex.get(answerId));if(m!=null)m.touched=now;}
         return p;
     }
-    private String summaryFingerprint(String context,String session,String site,String story,String language) {
+    private String summaryFingerprint(String context,String session,String site,String story) {
         try {
             if(settings.fingerprintKey().length==0)throw new IllegalStateException();
             Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(settings.fingerprintKey(),"HmacSHA256"));
-            // Korean keeps the earlier canonical form, so requests from installed apps hash as before.
-            return HexFormat.of().formatHex(mac.doFinal(mapper.writeValueAsBytes(
-                    "ko".equals(language)?List.of(context,session,site,story):List.of(context,session,site,story,language))));
+            return HexFormat.of().formatHex(mac.doFinal(mapper.writeValueAsBytes(List.of(context,session,site,story))));
         }catch(Exception invalid){throw new AiException(503,"AI_NOT_CONFIGURED");}
     }
     private void requireSummaryMember(String uid) {
