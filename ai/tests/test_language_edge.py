@@ -9,7 +9,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-from doggabi_rag import _lang, _lang_voice, _persona_bible, _site_profile, provider, worker
+from doggabi_rag import _lang, _lang_glossary, _lang_voice, _languages, _persona_bible, _site_profile, provider, worker
 
 
 def generated(value):
@@ -35,14 +35,14 @@ class AnswerLanguageTests(unittest.TestCase):
 
 
 class FixedLineTests(unittest.TestCase):
-    def test_every_persona_line_has_a_valid_rendering_in_both_languages(self):
+    def test_every_persona_line_has_a_valid_rendering_in_every_language(self):
         for site_id in _lang.SITE_NAMES:
             profile = _site_profile.profile(site_id)
             korean = [line for _, line in _persona_bible.INTERPRETATIONS[site_id]]
             korean += [profile.idle, profile.open_unknown, profile.unknown, profile.no_match, profile.out_of_scope,
                        profile.partial_none, *profile.crisis]
             for text in korean:
-                for language in ("en", "zh-CN"):
+                for language in _languages.CODES:
                     rendering = _lang_voice.line(site_id, text, language)
                     self.assertIsInstance(rendering, str, (site_id, text))
                     _lang.check_sentence(rendering, language)
@@ -50,7 +50,7 @@ class FixedLineTests(unittest.TestCase):
 
     def test_crisis_lines_keep_the_korean_help_numbers_in_every_language(self):
         for site_id in _lang.SITE_NAMES:
-            for language in ("en", "zh-CN"):
+            for language in _languages.CODES:
                 lines = _lang_voice.crisis_lines(site_id, language)
                 self.assertEqual(len(lines), 3)
                 self.assertIn("109", lines[1])
@@ -71,16 +71,63 @@ class FixedLineTests(unittest.TestCase):
         self.assertEqual(_lang.fixed_reply("...", "JEONGNEUNG", "en"), [_lang_voice.idle_line("JEONGNEUNG", "en")])
 
 
+class LanguagePackTests(unittest.TestCase):
+    """What every registered answer language must provide; a new pack is checked by adding it to PACKS."""
+
+    def test_the_answer_languages_are_korean_and_the_registered_packs(self):
+        self.assertEqual(_lang.LANGUAGES, ("ko",) + _languages.CODES)
+        self.assertEqual(_languages.CODES, ("en", "zh-CN"))
+        with self.assertRaises(ValueError):
+            _languages.get("ja")
+
+    def test_every_pack_is_complete_for_every_site(self):
+        heads = {group[0] for group in _lang.ENTITIES}
+        for code, pack in _languages.PACKS.items():
+            with self.subTest(language=code):
+                self.assertEqual(pack.code, code)
+                self.assertTrue(pack.name and pack.script_rule and pack.unverified_note)
+                for site_id in _site_profile.PROFILES:
+                    self.assertTrue(pack.voice[site_id] and pack.self_names[site_id], site_id)
+                    self.assertEqual(len(pack.interpretations[site_id]), len(_persona_bible.INTERPRETATIONS[site_id]))
+                    self.assertEqual(len(pack.profile_lines[site_id]), len(_lang_voice.PROFILE_LINES) + 3)
+                # A key names an entity the edge knows, and an alias never carries Korean script.
+                self.assertLessEqual(set(pack.entity_keys), heads)
+                for alias, korean in pack.aliases:
+                    self.assertIsNone(re.search("[가-힣]", alias), alias)
+                    self.assertIsNotNone(re.search("[가-힣]", korean), korean)
+                # The pack's own writing rules accept its own reviewed lines.
+                for rendering in pack.shared_lines.values():
+                    _lang.check_sentence(rendering, code)
+                    self.assertEqual(_lang._tidy(rendering, code), rendering)
+
+    def test_a_pack_without_its_own_rules_fails_loudly(self):
+        bare = _languages.LanguagePack()
+        for call in (lambda: bare.tidy("x"), lambda: bare.check_script("x", ""), lambda: bare.question_text("x"),
+                     lambda: bare.term_keys("x", ""), lambda: bare.discloses_crisis("x")):
+            with self.assertRaises(NotImplementedError):
+                call()
+        self.assertEqual(bare.number_words("three"), set())
+
+
 class GlossaryTests(unittest.TestCase):
     def test_terms_are_well_formed_and_longest_first(self):
-        lengths = [len(term[0]) for term in _lang.TERMS]
+        lengths = [len(korean) for korean, hanja, note in _lang_glossary.TERMS]
         self.assertEqual(lengths, sorted(lengths, reverse=True))
-        for korean, english, chinese, hanja, note in _lang.TERMS:
-            self.assertTrue(len(korean) >= 2 and english, korean)
-            self.assertIsNone(re.search("[가-힣]", english + chinese), korean)
-            if not re.search(r"\d", korean):
-                # A rendering never smuggles in a date the Korean term does not state.
-                self.assertIsNone(re.search(r"\d{3,}", english + chinese), korean)
+        known = {korean for korean, hanja, note in _lang_glossary.TERMS}
+        self.assertEqual(len(known), len(_lang_glossary.TERMS))
+        for code, pack in _languages.PACKS.items():
+            # A language renders only terms the glossary lists, and never leaves Korean script in a rendering.
+            self.assertLessEqual(set(pack.glossary), known, code)
+            for korean, rendering in pack.glossary.items():
+                self.assertTrue(len(korean) >= 2 and rendering, korean)
+                self.assertIsNone(re.search("[가-힣]", rendering), korean)
+                if not re.search(r"\d", korean):
+                    # A rendering never smuggles in a date the Korean term does not state.
+                    self.assertIsNone(re.search(r"\d{3,}", rendering), korean)
+        # Every term has a romanized form to fall back on.
+        self.assertEqual(set(_languages.ROMANIZED.glossary), known)
+        term = next(t for t in _lang.terms("zh-CN") if t.korean == "한충")
+        self.assertEqual((term.rendering, term.fallback), ("", "Han Chung"))
 
     def test_a_longer_term_hides_the_shorter_one_inside_it(self):
         found = [term[0] for term in _lang.korean_terms("옛 정릉 터의 돌로 광통교를 고쳤사옵니다", "en")]

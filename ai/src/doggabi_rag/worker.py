@@ -20,7 +20,6 @@ from .settings import IDENTITY, _invalid_constant, _unique_object, load_settings
 MAX_INPUT_BYTES = 65536
 MAX_OUTPUT_BYTES = 131072
 REQUEST_FIELDS = {"protocolVersion", "requestId", "siteId", "storyId", "question", "recentTurns", "deadlineAt"}
-LANGUAGES = ("ko", "en", "zh-CN")
 ERRORS = {"AI_TIMEOUT", "AI_PROVIDER_FAILED", "AI_PROVIDER_UNAVAILABLE", "AI_PROVIDER_RATE_LIMITED", "AI_SOURCE_VALIDATION_FAILED", "AI_CONTEXT_UNAVAILABLE"}
 STATUSES = {"ANSWERED", "PARTIAL", "INSUFFICIENT_EVIDENCE", "REFUSED", "NEEDS_CLARIFICATION"}
 UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z\Z")
@@ -45,8 +44,11 @@ def _request_deadline(request):
     if set(request) != (REQUEST_FIELDS | {"language"} if version == 2 else REQUEST_FIELDS):
         raise ValueError("Invalid protocol object")
     language = request["language"] if version == 2 else "ko"
-    if language not in LANGUAGES:
-        raise ValueError("Unsupported answer language")
+    if language != "ko":
+        # The answer languages are the registered packs; a Korean request never loads them.
+        from ._languages import CODES
+        if language not in CODES:
+            raise ValueError("Unsupported answer language")
     for field in ("requestId", "siteId", "storyId"):
         _identity(request[field])
     if str(UUID(request["requestId"])) != request["requestId"].lower():
