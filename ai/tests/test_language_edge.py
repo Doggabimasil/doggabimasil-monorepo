@@ -126,8 +126,11 @@ class GlossaryTests(unittest.TestCase):
                     self.assertIsNone(re.search(r"\d{3,}", rendering), korean)
         # Every term has a romanized form to fall back on.
         self.assertEqual(set(_languages.ROMANIZED.glossary), known)
+        term = next(t for t in _lang.terms("zh-CN") if t.korean == "북적골")
+        self.assertEqual((term.rendering, term.fallback), ("", "Bukjeokgol"))
+        # 경성부 관내도의 彌阿里처럼 원문이 한자를 적은 지명은 그 한자로 쓴다.
         term = next(t for t in _lang.terms("zh-CN") if t.korean == "미아리")
-        self.assertEqual((term.rendering, term.fallback), ("", "Miari"))
+        self.assertEqual((term.rendering, term.hanja), ("弥阿里", "彌阿里"))
         # A name whose characters a source prints is written with them (태조실록 총서: 伊川 韓忠家).
         term = next(t for t in _lang.terms("zh-CN") if t.korean == "한충")
         self.assertEqual((term.rendering, term.hanja), ("韩忠", "韓忠"))
@@ -138,13 +141,13 @@ class GlossaryTests(unittest.TestCase):
         self.assertNotIn("정릉", found)
 
     def test_an_unverified_name_is_asked_for_in_romanized_form(self):
-        sentences = [{"kind": "fact", "text": "동지들이 미아리에서 저를 화장하였습니다."}]
+        sentences = [{"kind": "fact", "text": "옛날에는 이 근처를 북적골이라고 불렀습니다."}]
         provider.set_deadline(time.monotonic() + 10)
-        with patch.object(provider, "post", return_value=generated({"s1": "同志们在Miari将我火化。"})) as post:
-            self.assertEqual(_lang.localize(sentences, "您在哪里火化？", "어디에서 화장되었나요?", "SIMWOOJANG", "zh-CN"), ["同志们在Miari将我火化。"])
+        with patch.object(provider, "post", return_value=generated({"s1": "从前这一带叫作Bukjeokgol。"})) as post:
+            self.assertEqual(_lang.localize(sentences, "这里以前叫什么？", "여기는 예전에 뭐라고 불렸나요?", "SIMWOOJANG", "zh-CN"), ["从前这一带叫作Bukjeokgol。"])
         glossary = {entry["korean"]: entry for entry in json.loads(post.call_args.args[2]["contents"][0]["parts"][0]["text"])["glossary"]}
-        self.assertEqual(glossary["미아리"]["use"], "Miari")
-        self.assertIn("romanized", glossary["미아리"]["note"])
+        self.assertEqual(glossary["북적골"]["use"], "Bukjeokgol")
+        self.assertIn("romanized", glossary["북적골"]["note"])
 
     def test_foreign_spellings_map_to_the_corpus_korean(self):
         english = dict((term[0], key) for key, term in _lang.foreign_terms("Did King Taejong use Queen Sindeok's stones at Simwoojang?", "en"))
