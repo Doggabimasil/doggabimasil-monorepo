@@ -14,10 +14,10 @@
     <string name="collection_card_chip">Story of %1$s</string>
     <string name="collection_card_meta">%1$s · %2$s</string>
     <string name="collection_card_meta_summary">%1$s · %2$s · Chat summary</string>
-    <string name="collection_empty_title">A story awaits at %1$s</string>
+    <string name="collection_empty_title">%1$s\nA story is waiting</string>
     <string name="collection_empty_body">Go and listen to light the fire</string>
     <string name="collection_empty_action">Find on map</string>
-    <string name="collection_empty_ready_title">You\'ve heard the whole story of %1$s</string>
+    <string name="collection_empty_ready_title">%1$s\nYou\'ve heard the whole story</string>
     <string name="collection_empty_ready_body">Tap to add it to your collection</string>
     <string name="collection_empty_ready_action">Add to collection</string>
     <string name="collection_none_yet">No stories collected yet. Listen to at least 80% of Jeongneung\'s main narration and topic stories combined, then add it to your collection to light your first dokkaebi fire.</string>
