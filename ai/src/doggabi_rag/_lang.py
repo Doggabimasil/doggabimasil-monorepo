@@ -116,7 +116,7 @@ ENTITIES = (
     ("태종", "이방원", "방원"),
     ("이방번", "방번"),
     ("이방석", "방석"),
-    ("경순공주",),
+    ("경순공주", "경순왕대비"),
     ("신의왕후",),
     ("선정릉", "선릉"),
     ("정릉동",),
@@ -158,7 +158,7 @@ ENTITIES = (
     ("조선총독부", "총독부"),
     ("신간회",),
     ("님의 침묵",),
-    ("3·1운동", "삼일운동"),
+    ("3·1운동", "3·1 운동", "삼일운동", "삼일 운동", "3월 1일"),
 )
 
 
@@ -209,6 +209,29 @@ def _digits(text):
     return {int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", text) if n.replace(",", "").isdigit()}
 
 
+# 29만 7,798 and 이십구만 칠천칠백구십팔 are one number, 297,798; 1만 2천 is 12,000 and 3천 is 3,000.
+_KO_SINO_RUN = "[일이삼사오육칠팔구십백천]+"
+_KO_MYRIAD = re.compile(r"(\d[\d,]*|" + _KO_SINO_RUN + r")\s?만(?:\s?(\d[\d,]*|" + _KO_SINO_RUN + r")(천|백)?)?")
+_KO_SCALED = re.compile(r"(\d[\d,]*)\s?(천|백)")
+_KO_SCALE = {"천": 1000, "백": 100, "": 1}
+
+
+def _korean_amount(word):
+    return int(word.replace(",", "")) if word[0].isdigit() else _sino_value(word)
+
+
+def _myriad(head, tail, unit):
+    return _korean_amount(head) * 10000 + (_korean_amount(tail) * _KO_SCALE[unit] if tail else 0)
+
+
+def _korean_digits(text):
+    """Numbers a Korean text writes in digits, with 만·천·백 joined to their number: 29만 7,798 is 297798, not 29 and 7798."""
+    joined = {_myriad(head, tail, unit) for head, tail, unit in _KO_MYRIAD.findall(text) if head[0].isdigit()}
+    rest = _KO_MYRIAD.sub(lambda m: " " if m.group(1)[0].isdigit() else m.group(0), text)
+    joined |= {_korean_amount(head) * _KO_SCALE[unit] for head, unit in _KO_SCALED.findall(rest)}
+    return joined | _digits(_KO_SCALED.sub(" ", rest))
+
+
 def _korean_pool(text):
     """Every number a Korean text may be read to contain; generous, so it only widens what a rendering may say."""
     pool = _digits(text) | {value for word, value in _KO_ORDINAL.items() if word in text}
@@ -220,6 +243,12 @@ def _korean_pool(text):
     for word in _KO_SINO_NUMBER.findall(text):  # 오백 년, 삼 년: generous on purpose, 이/사/오 are also plain syllables
         pool.add(_sino_value(word))
         pool.update(_KO_SINO[c] for c in word if c in _KO_SINO)
+        if word.endswith("일") and len(word) > 1:  # 백일 is a hundred days
+            pool.add(_sino_value(word[:-1]))
+    for head, tail, unit in _KO_MYRIAD.findall(text):
+        pool.add(_korean_amount(head) * 10000)
+        pool.add(_myriad(head, tail, unit))
+    pool |= _korean_digits(text)
     return pool
 
 
@@ -273,7 +302,7 @@ def check_answer(korean, rendered, language, pool_text, own_name=""):
             stripped_out = re.sub(re.escape(form.strip()), " ", stripped_out, flags=re.IGNORECASE) if form.strip() else stripped_out
     # 태종 10년 may be "the tenth year", 11월 "November".
     present = _digits(rendered) | _foreign_numbers(rendered, language) | pack.calendar_numbers(rendered)
-    for number in sorted(n for n in _digits(stripped_ko) if n >= 10):
+    for number in sorted(n for n in _korean_digits(stripped_ko) if n >= 10):
         if number not in present:
             raise EdgeError("the number " + str(number) + " is missing; keep every number as digits")
     pool = _korean_pool(pool_text)

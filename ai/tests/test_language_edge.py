@@ -192,6 +192,33 @@ class RenderingCheckTests(unittest.TestCase):
         self.assertEqual(_lang._tidy("I heard it was moved here", "en"), "I heard it was moved here.")
 
 
+class SpelledOutNumberTests(unittest.TestCase):
+    """Numbers and names the Korean writes in words, so a faithful rendering is not rejected."""
+
+    def ok(self, korean, rendered, language="en"):
+        _lang.check_answer(korean, rendered, language, korean)
+
+    def test_a_hundred_days_and_ten_thousands_are_read_as_numbers(self):
+        self.ok("백일도 되기 전에 원자로 정해졌소.", "Before I was a hundred days old, I was named the heir.")
+        self.ok("백일도 되기 전에 원자로 정해졌소.", "我未满100天，便被定为元子。", "zh-CN")
+        self.ok("사적 지정 면적은 이십구만 칠천칠백구십팔 제곱미터나 되옵니다.", "The designated area is 297,798 square metres.")
+        self.ok("면적은 29만 7,798제곱미터이옵니다.", "The area is 297,798 square metres.")
+        self.assertEqual(_lang._korean_digits("1만 2천 명과 3천 석, 5백 년, 1409년"), {12000, 3000, 500, 1409})
+        with self.assertRaises(_lang.EdgeError):
+            self.ok("면적은 29만 7,798제곱미터이옵니다.", "The area is 29 square metres.")
+
+    def test_an_idiom_with_a_numeral_is_not_a_count(self):
+        self.ok("능 둘레에는 소나무 숲이 있사옵니다.", "陵墓四周有一片松林。", "zh-CN")
+        with self.assertRaises(_lang.EdgeError):
+            self.ok("능 둘레에는 소나무 숲이 있사옵니다.", "陵墓周围有四座松林。", "zh-CN")
+
+    def test_a_title_romanized_like_another_name_and_a_date_that_names_a_movement(self):
+        self.ok("1726년에는 경순왕대비라는 존호를 받았소.", "In 1726 she received the honorary title Queen Dowager Gyeongsun.")
+        self.ok("1726년에는 경순왕대비라는 존호를 받았소.", "1726年，她获上尊号敬纯王大妃。", "zh-CN")
+        self.ok("1919년 3월 1일, 서울 곳곳에서 독립 만세 소리가 울렸습니다.", "On March 1, 1919, cries for independence rang out across Seoul.")
+        self.ok("1919년 3월 1일, 서울 곳곳에서 독립 만세 소리가 울렸습니다.", "1919年3月1日，首尔各处响起了独立万岁的呼声。", "zh-CN")
+
+
 class EdgeCallTests(unittest.TestCase):
     def setUp(self):
         env = patch.dict(os.environ, {"RAG_GENERATION_PROVIDER": "openai", "RAG_GENERATION_FALLBACK": "none"})

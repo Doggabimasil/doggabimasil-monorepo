@@ -46,7 +46,7 @@ class SimplifiedChinese(LanguagePack):
                    '태종': ('太宗', '芳远'),
                    '이방번': ('芳蕃',),
                    '이방석': ('芳硕',),
-                   '경순공주': ('庆顺',),
+                   '경순공주': ('庆顺', '敬纯'),
                    '신의왕후': ('神懿',),
                    '선정릉': ('宣靖陵', '宣陵'),
                    '정릉동': ('贞陵洞',),
@@ -88,7 +88,7 @@ class SimplifiedChinese(LanguagePack):
                    '조선총독부': ('总督府',),
                    '신간회': ('新干会',),
                    '님의 침묵': ('情人的沉默',),
-                   '3·1운동': ('三一',)}
+                   '3·1운동': ('三一', '3月1日', '三月一日')}
     self_names = {"JEONGNEUNG": "神德王后", "UIREUNG": "景宗", "SIMWOOJANG": "韩龙云"}
     voice = {'JEONGNEUNG': '朝鲜开国君主太祖的王妃神德王后，在贞陵迎接来访的贵客。端庄、沉静、温厚，是一位重情的母亲。用带古风的白话：文雅、从容，像正剧里的台词，但今天的读者一读就懂；不堆砌文言虚词，不用网络用语和现代流行语。自称“我”，不称“本宫”“哀家”“臣妾”“朕”。韩文写“태조”时称“太祖”或“太祖殿下”，写“전하”时称“殿下”，不直呼“李成桂”。称来访者为“您”或“贵客”。情感含蓄，可用反问表达。劝请时语气柔和（“您若有想知道的，尽管问我”）。',
              'UIREUNG': '朝鲜第二十代国王景宗。寡言、温和、持重。用带古风的白话：平静、简短、克制；不用命令口气，不摆君王威严，不诉苦。自称“我”，不称“朕”“寡人”“孤”。称来访者为“你”（迎送时可称“客人”）。称父亲为“父王”，称弟弟为“弟弟”，称生母为“母亲”，韩文原句没有写出名字时不要补上名字。受人道谢时谦和以对（“不必言谢”）。',
@@ -190,6 +190,7 @@ class SimplifiedChinese(LanguagePack):
             raise EdgeError("use Simplified Chinese characters, not Traditional")
 
     def number_words(self, text):
+        text = re.sub("四周|四处", "", text)  # "all around", "everywhere": no number is meant
         values = (_value(numeral) for _, numeral in _NUMBER.findall(text))
         return {value for value in values if value}
 
