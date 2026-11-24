@@ -120,6 +120,7 @@ public final class CollectionFragment extends Fragment {
             TextView name = item.findViewById(R.id.flame_name);
             TextView meta = item.findViewById(R.id.flame_meta);
             name.setText(kr.doggabi.masil.site.PlaceNames.stacked(requireContext(), slot.siteName));
+            name.setLineSpacing(0, 0.95f);
             if (slot.collected) {
                 glow.setVisibility(View.VISIBLE);
                 circle.setBackgroundResource(R.drawable.collection_flame_lit);

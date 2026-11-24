@@ -14,10 +14,10 @@
     <string name="collection_card_chip">%1$s的故事</string>
     <string name="collection_card_meta">%1$s · %2$s</string>
     <string name="collection_card_meta_summary">%1$s · %2$s · 含对话摘要</string>
-    <string name="collection_empty_title">%1$s的故事还在等你</string>
+    <string name="collection_empty_title">%1$s\n有故事在等你</string>
     <string name="collection_empty_body">去现场聆听即可点亮</string>
     <string name="collection_empty_action">在地图上查找</string>
-    <string name="collection_empty_ready_title">你已听完%1$s的故事</string>
+    <string name="collection_empty_ready_title">%1$s\n的故事已全部听完</string>
     <string name="collection_empty_ready_body">点击收入图鉴</string>
     <string name="collection_empty_ready_action">收入图鉴</string>
     <string name="collection_none_yet">还没有收集到故事。在贞陵把基本讲解和选听故事合计听完80%以上并收入图鉴，就能点亮第一盏鬼火。</string>

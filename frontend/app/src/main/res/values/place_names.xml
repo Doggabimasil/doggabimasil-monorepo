@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 장소·시설 이름 표시용(PlaceNames). 한국어 화면은 원래 이름, 다른 언어는 "번역 (한국어)" 형식. -->
+    <!-- 장소·시설 이름 표시용(PlaceNames). 다른 언어에서 정릉·의릉·심우장은 "번역 (한국어)", 시설은 번역만. -->
     <string name="place_jeongneung">정릉</string>
     <string name="place_uireung">의릉</string>
     <string name="place_simwoojang">심우장</string>

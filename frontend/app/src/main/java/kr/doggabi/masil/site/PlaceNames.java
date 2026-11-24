@@ -9,7 +9,8 @@ import kr.doggabi.masil.R;
 
 /**
  * 서버·데이터가 주는 한국어 장소·시설 이름을 화면 언어에 맞춰 보여 준다.
- * 한국어 화면은 그대로, 영어·중국어 화면은 "Jeongneung (정릉)"·"贞陵（정릉）"처럼 번역 뒤에 한국어를 붙인다
+ * 한국어 화면은 그대로 둔다. 영어·중국어 화면에서 정릉·의릉·심우장은 "Jeongneung (정릉)"·"贞陵 (정릉)"처럼
+ * 번역 뒤에 한국어를 괄호로 붙이고, 지도 안 시설 이름은 번역만 보여 준다
  * (values-en·values-zh-rCN/place_names.xml). 표에 없는 이름은 그대로 둔다.
  */
 public final class PlaceNames {
