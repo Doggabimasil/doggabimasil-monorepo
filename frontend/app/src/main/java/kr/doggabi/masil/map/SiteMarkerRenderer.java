@@ -72,9 +72,13 @@ final class SiteMarkerRenderer {
     }
     private MarkerIcon icon(String siteId, String name, boolean selected) {
         float dp = context.getResources().getDisplayMetrics().density;
-        // Flame portion: 44×40dp. Capsule label: 52×20dp below, with 4dp gap.
+        // Flame portion: 44×40dp. Capsule label: at least 52×20dp below, with 4dp gap.
         int flameW = Math.round(44 * dp), flameH = Math.round(40 * dp);
-        int capsuleW = Math.round(52 * dp), capsuleH = Math.round(20 * dp);
+        // 긴 영어·중국어 이름("Jeongneung")이 잘리지 않도록 이름표 폭을 글자 폭에 맞춰 늘린다(최소 52dp).
+        android.graphics.Paint measure = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        measure.setTextSize(11 * context.getResources().getDisplayMetrics().scaledDensity);
+        int labelW = (int) Math.ceil(measure.measureText(name != null ? name : "")) + Math.round(16 * dp);
+        int capsuleW = Math.max(Math.round(52 * dp), labelW), capsuleH = Math.round(20 * dp);
         int gap = Math.round(4 * dp);
         int outerW = Math.max(flameW, capsuleW);
         int outerH = flameH + gap + capsuleH;
