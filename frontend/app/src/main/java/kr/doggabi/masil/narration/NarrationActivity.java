@@ -134,6 +134,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public static final int TAB_ACCOUNT = 2;
     private static final String TAB_STATE = "home.selectedTab";
     private int homeTab = TAB_MAP;
+    private final Runnable hideHomeTabBody = () -> {
+        if (homeTab == TAB_MAP) findViewById(R.id.homeTabBody).setVisibility(View.GONE);
+    };
     private boolean restoreMiniPlayer;
     private final OnBackPressedCallback returnToMapOnBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
@@ -357,10 +360,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         }
         findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
         View tabBody = findViewById(R.id.homeTabBody);
+        tabBody.removeCallbacks(hideHomeTabBody);
         if (mapSelected) {
             // 떠나는 탭이 흐려지는 동안은 그 위에 남겨 두고, 다 사라진 뒤에 치운다.
-            tabBody.postDelayed(() -> { if (homeTab == TAB_MAP) tabBody.setVisibility(View.GONE); },
-                    kr.doggabi.masil.ui.Motion.EXIT_MS);
+            tabBody.postDelayed(hideHomeTabBody, kr.doggabi.masil.ui.Motion.EXIT_MS);
         } else {
             tabBody.setVisibility(View.VISIBLE);
         }
@@ -661,6 +664,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     protected void onDestroy() {
+        findViewById(R.id.homeTabBody).removeCallbacks(hideHomeTabBody);
         CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
@@ -1037,7 +1041,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         int dot = asset.lastIndexOf('.');
         String path = (dot < 0 ? asset : asset.substring(0, dot)) + ".sentences.json";
         long[] starts = kr.doggabi.masil.core.AppAssets.parsed(path, () -> {
-            org.json.JSONArray array = new org.json.JSONObject(kr.doggabi.masil.core.AppAssets.text(this, path)).getJSONArray("startsMs");
+            org.json.JSONObject timing = new org.json.JSONObject(kr.doggabi.masil.core.AppAssets.text(this, path));
+            if (!timing.optString("audioSha256").equals(audioSha256(asset))) return new long[0];
+            org.json.JSONArray array = timing.getJSONArray("startsMs");
             long[] out = new long[array.length()];
             for (int i = 0; i < out.length; i++) out[i] = array.getLong(i);
             return out;
@@ -1046,6 +1052,22 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (transcriptSync == null) transcriptSync = TranscriptSync.build(transcriptScript, model.currentSpeech());
         readingSentence = -1;
     }
+
+    private String audioSha256(String asset) throws java.io.IOException, java.security.NoSuchAlgorithmException {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream input = getAssets().open(asset)) {
+            byte[] buffer = new byte[8192];
+            int size;
+            while ((size = input.read(buffer)) != -1) digest.update(buffer, 0, size);
+        }
+        StringBuilder hex = new StringBuilder(64);
+        for (byte value : digest.digest()) {
+            hex.append(Character.forDigit((value & 0xff) >>> 4, 16));
+            hex.append(Character.forDigit(value & 0x0f, 16));
+        }
+        return hex.toString();
+    }
+
     private long userScrolledAt;
     private android.animation.ValueAnimator readingFade;
 
