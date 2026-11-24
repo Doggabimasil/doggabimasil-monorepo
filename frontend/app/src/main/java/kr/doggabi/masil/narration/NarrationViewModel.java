@@ -334,6 +334,12 @@ public class NarrationViewModel extends AndroidViewModel
         return currentTopic;
     }
 
+    /** 지금 해설 음원의 말소리 구간(ms). 대본의 읽는 문장 표시에 쓴다. 없으면 null. */
+    public long[][] currentSpeech() {
+        NarrationTopic track = currentTopic != null ? currentTopic : basicAmbience;
+        return track == null ? null : track.speech;
+    }
+
     public LiveData<TopicPlayback> topicPlayback() {
         return topicPlayback;
     }

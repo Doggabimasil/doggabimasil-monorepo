@@ -181,6 +181,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         player = model.player;
         bindViews();
+        watchTranscriptScroll();
         View expandedContent = findViewById(R.id.expanded_content);
         expandedContent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (b - t != ob - ot) v.post(this::fitTranscript);
@@ -471,9 +472,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
         ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(personaName(), "이", "가")));
         try {
-            transcript.setText(kr.doggabi.masil.core.AppAssets.text(this,
-                    kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())).replace("\r\n", "\n").trim());
-        } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
+            String script = kr.doggabi.masil.core.AppAssets.text(this,
+                    kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())).replace("\r\n", "\n").trim();
+            transcript.setText(script, TextView.BufferType.SPANNABLE);
+            transcriptSync = TranscriptSync.build(script, model.currentSpeech());
+        } catch (java.io.IOException e) {
+            transcript.setText(R.string.narration_transcript_unavailable);
+            transcriptSync = null;
+        }
+        readingSentence = -1;
         ((NestedScrollView) findViewById(R.id.transcript_scroll)).scrollTo(0, 0);
         showProgress();
     }
@@ -988,7 +995,77 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         showProgress();
     }
 
+    // --- 읽는 문장 표시(가사 화면처럼) ---
+
+    private TranscriptSync transcriptSync;
+    private int readingSentence = -1;
+    private long userScrolledAt;
+    private android.animation.ValueAnimator readingFade;
+
+    /** 대본 칸을 손으로 움직이면 잠시 자동 스크롤을 멈춘다. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private void watchTranscriptScroll() {
+        findViewById(R.id.transcript_scroll).setOnTouchListener((v, event) -> {
+            userScrolledAt = android.os.SystemClock.uptimeMillis();
+            return false;
+        });
+    }
+
+    /** 재생 위치에 맞춰 읽는 문장은 밝게, 나머지는 흐리게 하고 그 문장이 보이게 스크롤한다. */
+    private void showReadingSentence() {
+        if (transcriptSync == null || player == null || !(transcript.getText() instanceof android.text.Spannable)) return;
+        NarrationPlayer.State state = player.getState();
+        boolean started = state == NarrationPlayer.State.PLAYING
+                || (state == NarrationPlayer.State.PAUSED && positionMs > 0);
+        int index = started ? transcriptSync.indexAt(positionMs) : -1;
+        if (index == readingSentence) return;
+        int previous = readingSentence;
+        readingSentence = index;
+        android.text.Spannable text = (android.text.Spannable) transcript.getText();
+        for (ReadingSpan span : text.getSpans(0, text.length(), ReadingSpan.class)) text.removeSpan(span);
+        if (readingFade != null) readingFade.cancel();
+        if (index < 0) return;
+        int bright = getColor(R.color.narration_text_primary), dim = getColor(R.color.narration_text_muted);
+        ReadingSpan[] spans = new ReadingSpan[transcriptSync.ranges.length];
+        for (int i = 0; i < spans.length; i++) {
+            spans[i] = new ReadingSpan(i == previous ? bright : dim);
+            text.setSpan(spans[i], transcriptSync.ranges[i][0], transcriptSync.ranges[i][1], android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        // 앞 문장은 흐려지고 지금 문장은 밝아지며 바뀐다.
+        android.animation.ArgbEvaluator argb = new android.animation.ArgbEvaluator();
+        readingFade = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(250);
+        readingFade.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            spans[index].color = (int) argb.evaluate(f, dim, bright);
+            if (previous >= 0 && previous < spans.length && previous != index)
+                spans[previous].color = (int) argb.evaluate(f, bright, dim);
+            transcript.invalidate();
+        });
+        readingFade.start();
+        if (android.os.SystemClock.uptimeMillis() - userScrolledAt < 3000) return;
+        android.text.Layout layout = transcript.getLayout();
+        NestedScrollView box = findViewById(R.id.transcript_scroll);
+        if (layout == null || box.getHeight() == 0) return;
+        int line = layout.getLineForOffset(transcriptSync.ranges[index][0]);
+        int y = layout.getLineTop(line) + transcript.getPaddingTop() - box.getHeight() / 4;
+        box.smoothScrollTo(0, Math.max(0, y));
+    }
+
+    /** 색을 바꿀 수 있는 글자 색 표시. 다른 글자 색과 섞이지 않게 따로 둔다. */
+    private static final class ReadingSpan extends android.text.style.CharacterStyle {
+        int color;
+
+        ReadingSpan(int color) {
+            this.color = color;
+        }
+
+        @Override public void updateDrawState(android.text.TextPaint paint) {
+            paint.setColor(color);
+        }
+    }
+
     private void showProgress() {
+        showReadingSentence();
         int max = (int) Math.max(1, durationMs);
         if (!draggingProgress) {
             expandedProgress.setMax(max);
