@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import java.util.Arrays;
 
 /**
- * 인물 목소리 음원(16비트 PCM WAV)의 시간별 크기. 화면의 파형이 지금 나오는 소리에 맞춰 움직이게 한다.
+ * 인물 목소리 음원(16비트 PCM WAV, 또는 기기 디코더로 푼 OGG/Opus)의 시간별 크기. 화면의 파형이 지금 나오는 소리에 맞춰 움직이게 한다.
  * 음원은 이미 메모리에 있으므로 마이크 권한이나 재생 중 측정 없이 한 번 계산해 두고 재생 위치로 찾는다.
  */
 public final class VoiceEnvelope {
@@ -45,6 +45,83 @@ public final class VoiceEnvelope {
             at = (int) next;
         }
         if (data < 0 || format != 1 || bits != 16 || channels < 1 || rate < 8000) return null;
+        return fromPcm(wav, data, dataEnd, channels, rate);
+    }
+
+    /**
+     * 압축 음원(OGG/Opus 등)을 기기 디코더로 16비트 PCM으로 풀어 크기를 구한다. 시간이 걸리므로 화면 스레드에서 부르지 않는다.
+     * @return 풀 수 없거나 소리가 없으면 null
+     */
+    @Nullable
+    public static VoiceEnvelope decode(java.io.File file) {
+        android.media.MediaExtractor extractor = new android.media.MediaExtractor();
+        android.media.MediaCodec codec = null;
+        try {
+            extractor.setDataSource(file.getPath());
+            int track = -1;
+            for (int i = 0; i < extractor.getTrackCount(); i++) {
+                String mime = extractor.getTrackFormat(i).getString(android.media.MediaFormat.KEY_MIME);
+                if (mime != null && mime.startsWith("audio/")) { track = i; break; }
+            }
+            if (track < 0) return null;
+            extractor.selectTrack(track);
+            android.media.MediaFormat format = extractor.getTrackFormat(track);
+            int rate = format.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE);
+            int channels = format.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
+            codec = android.media.MediaCodec.createDecoderByType(format.getString(android.media.MediaFormat.KEY_MIME));
+            codec.configure(format, null, null, 0);
+            codec.start();
+            java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+            android.media.MediaCodec.BufferInfo info = new android.media.MediaCodec.BufferInfo();
+            boolean inputDone = false;
+            for (int guard = 0; guard < 200000; guard++) {
+                if (!inputDone) {
+                    int in = codec.dequeueInputBuffer(10_000);
+                    if (in >= 0) {
+                        java.nio.ByteBuffer buffer = codec.getInputBuffer(in);
+                        int size = buffer == null ? -1 : extractor.readSampleData(buffer, 0);
+                        if (size < 0) {
+                            codec.queueInputBuffer(in, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                            inputDone = true;
+                        } else {
+                            codec.queueInputBuffer(in, 0, size, extractor.getSampleTime(), 0);
+                            extractor.advance();
+                        }
+                    }
+                }
+                int out = codec.dequeueOutputBuffer(info, 10_000);
+                if (out == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    android.media.MediaFormat now = codec.getOutputFormat();
+                    rate = now.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE);
+                    channels = now.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT);
+                } else if (out >= 0) {
+                    java.nio.ByteBuffer buffer = codec.getOutputBuffer(out);
+                    if (buffer != null && info.size > 0) {
+                        byte[] chunk = new byte[info.size];
+                        buffer.position(info.offset);
+                        buffer.get(chunk);
+                        pcm.write(chunk, 0, chunk.length);
+                    }
+                    codec.releaseOutputBuffer(out, false);
+                    if ((info.flags & android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break;
+                }
+            }
+            byte[] bytes = pcm.toByteArray();
+            return channels < 1 || rate < 8000 ? null : fromPcm(bytes, 0, bytes.length, channels, rate);
+        } catch (Exception unavailable) {
+            return null;
+        } finally {
+            if (codec != null) {
+                try { codec.stop(); } catch (Exception ignored) { }
+                codec.release();
+            }
+            extractor.release();
+        }
+    }
+
+    /** 16비트 PCM(little-endian) 구간 [data, dataEnd)의 시간별 크기. */
+    @Nullable
+    static VoiceEnvelope fromPcm(byte[] wav, int data, int dataEnd, int channels, int rate) {
         int frame = 2 * channels;
         int window = Math.max(1, rate * STEP_MS / 1000);
         int frames = (dataEnd - data) / frame;

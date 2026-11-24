@@ -103,7 +103,7 @@ public final class SuggestedAnswers {
             JSONObject item = array.getJSONObject(i);
             String id = item.getString("id"), audio = item.getString("audio");
             if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)
-                    || !audio.equals(audioPrefix + id + ".wav")) {
+                    || !audio.equals(audioPrefix + id + ".ogg")) {
                 throw new IllegalArgumentException("Invalid suggested answer identity");
             }
             ids.add(id);

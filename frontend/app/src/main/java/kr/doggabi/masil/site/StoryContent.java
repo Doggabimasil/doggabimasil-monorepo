@@ -42,7 +42,7 @@ public final class StoryContent {
                 site.story.title, bundled.audioAsset, bundled.photoRes, bundled.personaAvatarRes);
     }
 
-    public String transcriptAsset() { return audioAsset.replaceFirst("\\.wav$", ".txt"); }
+    public String transcriptAsset() { return audioAsset.replaceFirst("\\.(wav|ogg)$", ".txt"); }
 
     /** 앱에 음원이 들어 있는 장소의 기본 이야기. 없으면 null. */
     public static StoryContent forSite(String siteId) {
@@ -58,7 +58,7 @@ public final class StoryContent {
      */
     public static StoryContent simwoojang() {
         return new StoryContent("SIMWOOJANG", SiteStory.SIMWOOJANG_STORY_ID, "심우장", "한용운",
-                "북쪽을 향한 집", "narration/simwoojang_01.wav",
+                "북쪽을 향한 집", "narration/simwoojang_01.ogg",
                 // 인물 자리는 한용운 캐릭터 그림(2026-11-24 고해상도로 새로 그림, 도감의 persona_han과 같은 인물·화풍).
                 R.drawable.site_simwoojang, R.drawable.persona_han_portrait);
     }
@@ -69,14 +69,14 @@ public final class StoryContent {
      */
     public static StoryContent uireung() {
         return new StoryContent("UIREUNG", SiteStory.UIREUNG_STORY_ID, "의릉", "경종",
-                "위아래로 놓인 두 봉분", "narration/uireung_01.wav",
+                "위아래로 놓인 두 봉분", "narration/uireung_01.ogg",
                 R.drawable.site_uireung, R.drawable.persona_gyeongjong);
     }
 
     /** site_id·인물은 back-develop V2__seed_sites.sql 기준. story_id는 JEONGNEUNG-01, 제목은 Figma 정릉 해설 기준. */
     public static StoryContent jeongneung() {
         return new StoryContent("JEONGNEUNG", SiteStory.JEONGNEUNG_STORY_ID, "정릉", "신덕왕후",
-                "도성 밖으로 옮겨진 능", "narration/jeongneung_01.wav",
+                "도성 밖으로 옮겨진 능", "narration/jeongneung_01.ogg",
                 R.drawable.site_jeongneung, R.drawable.yeon_avatar_sindeok);
     }
 }

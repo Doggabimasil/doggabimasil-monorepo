@@ -18,7 +18,7 @@ final class BasicAmbience {
     private BasicAmbience() {}
 
     static String assetFor(String audioAsset) {
-        if (audioAsset == null || !audioAsset.endsWith(".wav")) return null;
+        if (audioAsset == null || !(audioAsset.endsWith(".ogg") || audioAsset.endsWith(".wav"))) return null;
         return audioAsset.substring(0, audioAsset.length() - 4) + ".ambience.json";
     }
 

@@ -71,9 +71,9 @@ def norm(ch):
 def tracks(language):
     """(음원, 대본) 쌍. 기본 해설 3편과 주제별 해설."""
     if language == "ko":
-        for audio in sorted((ASSETS / "narration").glob("*_01.wav")):
+        for audio in sorted((ASSETS / "narration").glob("*_01.ogg")):
             yield audio, HERE / (audio.stem + ".txt")
-        for audio in sorted((ASSETS / "narration/topics").glob("*.wav")):
+        for audio in sorted((ASSETS / "narration/topics").glob("*.ogg")):
             yield audio, audio.with_suffix(".txt")
     else:
         root = ASSETS / "i18n" / language / "narration"
