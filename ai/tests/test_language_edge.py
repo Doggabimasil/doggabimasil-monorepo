@@ -126,8 +126,11 @@ class GlossaryTests(unittest.TestCase):
                     self.assertIsNone(re.search(r"\d{3,}", rendering), korean)
         # Every term has a romanized form to fall back on.
         self.assertEqual(set(_languages.ROMANIZED.glossary), known)
+        term = next(t for t in _lang.terms("zh-CN") if t.korean == "미아리")
+        self.assertEqual((term.rendering, term.fallback), ("", "Miari"))
+        # A name whose characters a source prints is written with them (태조실록 총서: 伊川 韓忠家).
         term = next(t for t in _lang.terms("zh-CN") if t.korean == "한충")
-        self.assertEqual((term.rendering, term.fallback), ("", "Han Chung"))
+        self.assertEqual((term.rendering, term.hanja), ("韩忠", "韓忠"))
 
     def test_a_longer_term_hides_the_shorter_one_inside_it(self):
         found = [term[0] for term in _lang.korean_terms("옛 정릉 터의 돌로 광통교를 고쳤사옵니다", "en")]
@@ -135,13 +138,13 @@ class GlossaryTests(unittest.TestCase):
         self.assertNotIn("정릉", found)
 
     def test_an_unverified_name_is_asked_for_in_romanized_form(self):
-        sentences = [{"kind": "fact", "text": "저는 이천의 한충 댁에 머물렀사옵니다."}]
+        sentences = [{"kind": "fact", "text": "동지들이 미아리에서 저를 화장하였습니다."}]
         provider.set_deadline(time.monotonic() + 10)
-        with patch.object(provider, "post", return_value=generated({"s1": "我曾住在Icheon的Han Chung家中。"})) as post:
-            self.assertEqual(_lang.localize(sentences, "你住在哪里？", "어디에 머물렀나요?", "JEONGNEUNG", "zh-CN"), ["我曾住在Icheon的Han Chung家中。"])
+        with patch.object(provider, "post", return_value=generated({"s1": "同志们在Miari将我火化。"})) as post:
+            self.assertEqual(_lang.localize(sentences, "您在哪里火化？", "어디에서 화장되었나요?", "SIMWOOJANG", "zh-CN"), ["同志们在Miari将我火化。"])
         glossary = {entry["korean"]: entry for entry in json.loads(post.call_args.args[2]["contents"][0]["parts"][0]["text"])["glossary"]}
-        self.assertEqual(glossary["한충"]["use"], "Han Chung")
-        self.assertIn("romanized", glossary["한충"]["note"])
+        self.assertEqual(glossary["미아리"]["use"], "Miari")
+        self.assertIn("romanized", glossary["미아리"]["note"])
 
     def test_foreign_spellings_map_to_the_corpus_korean(self):
         english = dict((term[0], key) for key, term in _lang.foreign_terms("Did King Taejong use Queen Sindeok's stones at Simwoojang?", "en"))
@@ -217,6 +220,43 @@ class SpelledOutNumberTests(unittest.TestCase):
         self.ok("1726년에는 경순왕대비라는 존호를 받았소.", "1726年，她获上尊号敬纯王大妃。", "zh-CN")
         self.ok("1919년 3월 1일, 서울 곳곳에서 독립 만세 소리가 울렸습니다.", "On March 1, 1919, cries for independence rang out across Seoul.")
         self.ok("1919년 3월 1일, 서울 곳곳에서 독립 만세 소리가 울렸습니다.", "1919年3月1日，首尔各处响起了独立万岁的呼声。", "zh-CN")
+
+
+class NameInsideALongerTermTests(unittest.TestCase):
+    """A glossary term that merely contains a name (현정릉, 영조척) does not make the rendering owe that name."""
+
+    def ok(self, korean, rendered, language="en"):
+        _lang.check_answer(korean, rendered, language, korean)
+
+    def test_another_tomb_or_a_unit_of_length_is_not_the_person_or_place_inside_it(self):
+        lantern = "이 장명등은 고려 공민왕과 노국대장공주의 현정릉 형식을 따른 사각 석등이옵니다."
+        self.ok(lantern, "This stone lantern is a square one modeled on the Hyeonjeongneung Royal Tombs of King Gongmin "
+                         "of Goryeo and Princess Noguk.")
+        self.ok(lantern, "这座长明灯是仿照高丽恭愍王与鲁国大长公主玄正陵形制的方形石灯。", "zh-CN")
+        self.ok("능의 석물은 영조척으로 재었소.", "The stonework of the tomb was measured in yeongjo-cheok.")
+        self.ok("정릉천은 북한산에서 흘러내리옵니다.", "Jeongneungcheon Stream flows down from Bukhansan.")
+
+    def test_the_name_itself_is_still_owed(self):
+        both = "이 장명등은 현정릉 형식을 따랐고 옛 정릉에서 옮겨 온 부재이기도 하옵니다."
+        self.ok(both, "This lantern follows the form of the Hyeonjeongneung Royal Tombs and is also a piece brought from "
+                      "the old Jeongneung.")
+        for korean, rendered, language in (
+                (both, "This lantern follows the form of the Hyeonjeongneung Royal Tombs and is also a piece brought from "
+                       "the old tomb.", "en"),
+                (both, "这座长明灯仿照玄正陵的形制，也是从旧陵迁来的构件。", "zh-CN"),
+                ("영조가 그 점을 고려하여 택하였소.", "The king weighed that and chose it.", "en")):
+            with self.assertRaises(_lang.EdgeError, msg=rendered):
+                self.ok(korean, rendered, language)
+
+    def test_a_longer_term_whose_rendering_keeps_the_name_still_owes_it(self):
+        self.ok("정릉역에서 걸어오시면 되옵니다.", "You may walk from Jeongneung Station.")
+        with self.assertRaises(_lang.EdgeError):
+            self.ok("정릉역에서 걸어오시면 되옵니다.", "You may walk from the station.")
+        # What hides a name is decided by the pack's own renderings, not by a list kept here.
+        for pack in _languages.PACKS.values():
+            for index, hidden in _lang._hiding_terms(pack).items():
+                for korean in hidden:
+                    self.assertTrue(any(form in korean and form != korean for form in _lang.ENTITIES[index]), korean)
 
 
 class EdgeCallTests(unittest.TestCase):

@@ -162,13 +162,47 @@ ENTITIES = (
 )
 
 
-def _korean_entities(text):
-    """Indexes of the entities a Korean text names: longest form first, a longer name hiding the one inside it."""
+_HIDING = {}
+
+
+def _hiding_terms(pack):
+    """For each entity, the glossary terms that merely contain its name: 현정릉 is another tomb, 영조척 a unit of length.
+
+    A longer term still names the entity when its own rendering in this language does (정릉역 is
+    Jeongneung Station). When it does not (현정릉 is Hyeonjeongneung), a faithful rendering never
+    shows the shorter name, so the term hides it instead of demanding it.
+    """
+    if pack.code not in _HIDING:
+        hiding = {}
+        forms = {form for group in ENTITIES for form in group}
+        for term in terms(pack.code):
+            if term.korean in forms:
+                continue
+            hay = pack.rendering_text(term.rendering or term.fallback)
+            for index, group in enumerate(ENTITIES):
+                if any(form in term.korean for form in group) and not any(
+                        pack.rendering_names(key, hay) for key in pack.entity_keys.get(group[0], ())):
+                    hiding.setdefault(index, []).append(term.korean)
+        _HIDING[pack.code] = {index: tuple(found) for index, found in hiding.items()}
+    return _HIDING[pack.code]
+
+
+def _korean_entities(text, pack=None):
+    """Indexes of the entities a Korean text names: longest form first, a longer name hiding the one inside it.
+
+    With a pack, a name that only appears inside a glossary term which does not name it in that
+    language is not counted (see _hiding_terms). Without one, every appearance counts.
+    """
     hits, masked = set(), text
+    hiding = _hiding_terms(pack) if pack else {}
     forms = sorted(((form, i) for i, group in enumerate(ENTITIES) for form in group), key=lambda pair: -len(pair[0]))
     for form, index in forms:
         if form in masked:
-            hits.add(index)
+            named = masked
+            for term in hiding.get(index, ()):
+                named = named.replace(term, "\x00")
+            if form in named:
+                hits.add(index)
             masked = masked.replace(form, "\x00")
     return hits
 
@@ -286,7 +320,7 @@ def check_answer(korean, rendered, language, pool_text, own_name=""):
     may become "I" or "my", so its absence is never an error.
     """
     pack = _languages.get(language)
-    wanted, given = _korean_entities(korean), _named_entities(rendered, pack)
+    wanted, given = _korean_entities(korean, pack), _named_entities(rendered, pack)
     for index in sorted(wanted - given):
         if pack.entity_keys.get(ENTITIES[index][0]) and own_name not in ENTITIES[index]:
             raise EdgeError("the rendering does not seem to name " + ENTITIES[index][0]
