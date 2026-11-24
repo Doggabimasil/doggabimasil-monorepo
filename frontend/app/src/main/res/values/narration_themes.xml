@@ -10,6 +10,7 @@
         <item name="android:colorBackground">@color/narration_bg_base</item>
         <item name="android:windowBackground">@color/narration_bg_base</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Masil.Activity</item>
     </style>
 
     <!-- 글꼴: Figma는 Noto Sans KR·Gowun Batang. 글꼴 파일을 넣기 전까지 시스템 sans·serif로 대신한다. -->

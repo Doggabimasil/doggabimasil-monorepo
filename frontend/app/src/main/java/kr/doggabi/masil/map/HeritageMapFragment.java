@@ -744,8 +744,11 @@ public class HeritageMapFragment extends Fragment {
         Site detailSite = MapSelection.find(all, detailSiteId);
         boolean detailVisible = detailSite != null && overlayAllowsPreview;
         boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible && !model.selection.listMode;
-        binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
-        binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
+        // 카드·상세는 올라오며 나타나고 내려가며 사라진다(ui/Motion). 밀어서 닫은 카드는 이미 내려갔으므로 바로 치운다.
+        if (!previewVisible && binding.previewScroll.getTranslationY() != 0f)
+            kr.doggabi.masil.ui.Motion.setVisibleNow(binding.previewScroll, false);
+        else kr.doggabi.masil.ui.Motion.setVisible(binding.previewScroll, previewVisible, kr.doggabi.masil.ui.Motion.Kind.RISE);
+        kr.doggabi.masil.ui.Motion.setVisible(binding.detail.getRoot(), detailVisible, kr.doggabi.masil.ui.Motion.Kind.SHEET);
         if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints(), mapSites);
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {

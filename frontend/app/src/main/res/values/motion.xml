@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면(액티비티) 전환. 두 테마(Theme.Doggabimasil·Theme.Narration)가 같이 쓴다. -->
+    <style name="Animation.Masil.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/masil_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/masil_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/masil_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/masil_close_exit</item>
+    </style>
+    <!-- ui/Motion이 보이기·숨기기 목표를 기억하는 태그 -->
+    <item name="motion_target" type="id" />
+</resources>
