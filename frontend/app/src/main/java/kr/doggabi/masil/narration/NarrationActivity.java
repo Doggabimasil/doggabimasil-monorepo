@@ -338,6 +338,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         transaction.setMaxLifecycle(map, mapSelected ? androidx.lifecycle.Lifecycle.State.RESUMED
                 : androidx.lifecycle.Lifecycle.State.STARTED);
 
+        // 도감·설정 탭은 바로 바뀌지 않고 겹쳐 흐려지며 넘어간다(fade through). 지도는 움직이지 않는다.
+        transaction.setCustomAnimations(R.animator.masil_tab_in, R.animator.masil_tab_out);
         for (int tab : new int[]{TAB_COLLECTION, TAB_ACCOUNT}) {
             String tag = "home.tab." + tab;
             var fragment = fragments.findFragmentByTag(tag);
@@ -353,7 +355,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
-        findViewById(R.id.homeTabBody).setVisibility(mapSelected ? View.GONE : View.VISIBLE);
+        View tabBody = findViewById(R.id.homeTabBody);
+        if (mapSelected) {
+            // 떠나는 탭이 흐려지는 동안은 그 위에 남겨 두고, 다 사라진 뒤에 치운다.
+            tabBody.postDelayed(() -> { if (homeTab == TAB_MAP) tabBody.setVisibility(View.GONE); },
+                    kr.doggabi.masil.ui.Motion.EXIT_MS);
+        } else {
+            tabBody.setVisibility(View.VISIBLE);
+        }
         returnToMapOnBack.setEnabled(!mapSelected);
         transaction.commitNow();
         if (!mapSelected) updateFireTabGeometry(false);
@@ -764,9 +773,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         // 미니 플레이어로 내려간 뒤에는 지도 흐름이므로, 다시 펼쳐도 뒤로가기는 미니 플레이어로 간다.
         if (newMode == Mode.MINI) model.returnSiteId = null;
         updateOverlayChrome();
-        expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
-        miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
-        questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
+        // 덮어쓰듯 바뀌지 않게 떠나는 창은 내려가며 사라지고, 새 창은 올라오며 나타난다(ui/Motion).
+        kr.doggabi.masil.ui.Motion.setVisible(expandedPlayer, newMode == Mode.EXPANDED, kr.doggabi.masil.ui.Motion.Kind.SHEET);
+        kr.doggabi.masil.ui.Motion.setVisible(miniPlayer, newMode == Mode.MINI, kr.doggabi.masil.ui.Motion.Kind.RISE);
+        kr.doggabi.masil.ui.Motion.setVisible(questionSheet, newMode == Mode.QUESTION, kr.doggabi.masil.ui.Motion.Kind.SHEET);
         closeQuestionOnBack.setEnabled(newMode != Mode.HIDDEN);
         findViewById(R.id.narration_root).post(this::syncMapOverlay);
     }

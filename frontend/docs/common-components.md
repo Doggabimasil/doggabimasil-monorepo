@@ -13,6 +13,9 @@
 | 화면 언어의 번역 자산·문구 | `site.LocalizedContent.asset / overlay / phrase` | |
 | 설정 형태 화면의 카드·줄 | `ui.SettingsRows` | 설정 탭(`MyPageView`)과 설정 하위 화면(`MyPageSettingsActivity`)이 쓴다 |
 | 지도 지점 아이콘 | `HeritagePointRenderer.icon(...)` | 종류·크기마다 한 번만 그린다 |
+| 화면 안의 부분 보이기·숨기기(창·카드·상세) | `ui.Motion.setVisible(view, visible, Kind)` | 같은 목표로 여러 번 불러도 다시 움직이지 않는다. 애니메이션을 끈 기기는 바로 바뀐다 |
+| 화면(액티비티) 전환 | 테마의 `Animation.Masil.Activity` | 두 테마에 들어 있어 새 화면은 따로 할 일이 없다 |
+| 하단 탭 전환 | `R.animator.masil_tab_in / masil_tab_out` | fade through |
 | 상태 표시줄·내비게이션 영역 여백 | `ui.SystemInsets` | |
 | 비밀번호 보기, 입력칸 상태, 진행 버튼, 상단 알림, 사진 앱바 | `ui.PasswordToggle`, `ui.TextFieldState`, `ui.LoadingButton`, `ui.TopToast`, `ui.PhotoAppBar` | |
 
