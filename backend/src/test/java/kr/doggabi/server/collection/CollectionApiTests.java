@@ -352,6 +352,27 @@ class CollectionApiTests {
         assertThat(count("SELECT COUNT(*) FROM collection")).isZero();
     }
 
+    /** 영어·중국어 해설은 음원 길이가 달라, 그 언어 묶음의 전체 길이로 보낸 청취 기록도 받는다. */
+    @Test void aListeningRecordOfAnotherLanguagesAudioIsAccepted() throws Exception {
+        member("t1", "u1", true);
+        for (String language : CollectionListeningPolicy.AUDIO_LANGUAGES) {
+            long total;
+            try (var in = getClass().getResourceAsStream("/collection/i18n/" + language + "/jeongneung-listening-bundle.json")) {
+                total = new tools.jackson.databind.json.JsonMapper().readTree(in).path("totalDurationMs").asLong();
+            }
+            assertThat(total).isNotEqualTo(1128720L);
+            save("t1", bundleSave(JN, total, total * 4 / 5 - 1)).andExpect(status().isForbidden());
+            save("t1", bundleSave(JN, total + 1, total + 1)).andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("COLL_NOT_ELIGIBLE"));
+        }
+        long english;
+        try (var in = getClass().getResourceAsStream("/collection/i18n/en/jeongneung-listening-bundle.json")) {
+            english = new tools.jackson.databind.json.JsonMapper().readTree(in).path("totalDurationMs").asLong();
+        }
+        save("t1", bundleSave(JN, english, (english * 4 + 4) / 5)).andExpect(status().isCreated());
+        assertThat(count("SELECT COUNT(*) FROM collection WHERE uid = 'u1'")).isEqualTo(1);
+    }
+
     @Test void exactBundleEightyPercentBoundaryIsEnforced() throws Exception {
         member("t1", "u1", true);
         for (long covered : new long[]{902975, 902976}) {
