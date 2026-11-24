@@ -39,6 +39,10 @@
     <string name="collection_detail_sources_title">来源</string>
     <string name="collection_detail_summary_sources_title">对话摘要来源</string>
     <string name="collection_detail_story_sources_title">故事来源</string>
+    <string name="collection_detail_sources_one">来源 · %1$s</string>
+    <string name="collection_detail_sources_more">来源 · %1$s及其他%2$d处</string>
+    <string name="collection_detail_sources_expand">点击查看全部%1$d处来源</string>
+    <string name="collection_detail_sources_collapse">点击收起来源</string>
     <string name="collection_detail_source_open">查看原文</string>
     <string name="collection_detail_source_missing">无原文链接</string>
     <string name="collection_detail_map">在地图上查看%1$s</string>

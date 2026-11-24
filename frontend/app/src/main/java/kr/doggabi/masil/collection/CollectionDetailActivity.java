@@ -44,7 +44,11 @@ public class CollectionDetailActivity extends AppCompatActivity {
                 .putExtra(EXTRA_STORY_ID, storyId);
     }
 
+    private static final String STATE_SOURCES_OPEN = "collection.detail.sourcesOpen";
+
     private String storyId;
+    /** 출처 목록을 펼쳤는지. 처음에는 한 줄로 접어 둔다. */
+    private boolean sourcesOpen;
     private View loading;
     private View card;
     private View retry;
@@ -55,6 +59,7 @@ public class CollectionDetailActivity extends AppCompatActivity {
         SystemInsets.enableDarkEdgeToEdge(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_collection_detail);
+        sourcesOpen = savedInstanceState != null && savedInstanceState.getBoolean(STATE_SOURCES_OPEN);
         View root = findViewById(R.id.detail_root);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -111,6 +116,12 @@ public class CollectionDetailActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_SOURCES_OPEN, sourcesOpen);
+    }
+
     private void openLink(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
@@ -148,23 +159,74 @@ public class CollectionDetailActivity extends AppCompatActivity {
         }
         card.setVisibility(View.VISIBLE);
 
-        renderSources(detail.sources, R.id.detail_sources, R.id.detail_source_list,
+        String first = renderSources(detail.sources, R.id.detail_sources, R.id.detail_source_list,
                 R.string.collection_detail_summary_sources_title);
-        renderSources(detail.storySources, R.id.detail_story_sources, R.id.detail_story_source_list,
+        String firstStory = renderSources(detail.storySources, R.id.detail_story_sources, R.id.detail_story_source_list,
                 R.string.collection_detail_story_sources_title);
+        int total = ((LinearLayout) findViewById(R.id.detail_source_list)).getChildCount()
+                + ((LinearLayout) findViewById(R.id.detail_story_source_list)).getChildCount();
+        showSourceSummary(first != null ? first : firstStory, total);
     }
 
-    private void renderSources(java.util.List<Source> sources, int titleId, int listId, @StringRes int heading) {
+    /**
+     * 출처는 한 줄("출처 · 첫 출처 외 N개")로 접어 보여 주고, 누르면 전체 목록을 아래로 펼친다.
+     * 이야기 출처가 20개가 넘는 장소에서 목록이 화면을 다 차지하지 않게 한다(2026-11-24 요청, Figma 541:4413은 한 줄).
+     */
+    private void showSourceSummary(@Nullable String first, int total) {
+        View toggle = findViewById(R.id.detail_sources_toggle);
+        View body = findViewById(R.id.detail_sources_body);
+        if (first == null || total == 0) {
+            toggle.setVisibility(View.GONE);
+            body.setVisibility(View.GONE);
+            return;
+        }
+        ((TextView) findViewById(R.id.detail_sources_summary)).setText(total == 1
+                ? getString(R.string.collection_detail_sources_one, first)
+                : getString(R.string.collection_detail_sources_more, first, total - 1));
+        toggle.setVisibility(View.VISIBLE);
+        toggle.setOnClickListener(v -> setSourcesOpen(!sourcesOpen, total, true));
+        setSourcesOpen(sourcesOpen, total, false);
+    }
+
+    private void setSourcesOpen(boolean open, int total, boolean animate) {
+        sourcesOpen = open;
+        View toggle = findViewById(R.id.detail_sources_toggle);
+        View body = findViewById(R.id.detail_sources_body);
+        View chevron = findViewById(R.id.detail_sources_chevron);
+        if (animate) {
+            android.transition.TransitionManager.beginDelayedTransition((android.view.ViewGroup) body.getParent(),
+                    new android.transition.AutoTransition().setDuration(180));
+            chevron.animate().rotation(open ? 180f : 0f).setDuration(180).start();
+        } else {
+            chevron.setRotation(open ? 180f : 0f);
+        }
+        body.setVisibility(open ? View.VISIBLE : View.GONE);
+        CharSequence summary = ((TextView) findViewById(R.id.detail_sources_summary)).getText();
+        toggle.setContentDescription(summary + ", " + (open ? getString(R.string.collection_detail_sources_collapse)
+                : getString(R.string.collection_detail_sources_expand, total)));
+        if (open && animate) {
+            // 펼친 목록의 첫 부분이 화면에 들어오게 한다(아래의 지도 버튼에 가리지 않게).
+            body.post(() -> body.requestRectangleOnScreen(new android.graphics.Rect(0, 0, body.getWidth(),
+                    Math.min(body.getHeight(), Math.round(260 * getResources().getDisplayMetrics().density))), false));
+        }
+    }
+
+    /** @return 처음 보여 준 출처의 제목(화면 언어, 따옴표 포함). 보여 줄 출처가 없으면 null */
+    @Nullable
+    private String renderSources(java.util.List<Source> sources, int titleId, int listId, @StringRes int heading) {
         // 출처: 제목과 원문 링크. 공개 웹 주소(SourceLink)만 열고, 없으면 「원문 링크 없음」.
         TextView sourcesTitle = findViewById(titleId);
         LinearLayout list = findViewById(listId);
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
+        String first = null;
         for (Source s : sources) {
             if (s.title == null || s.title.isEmpty()) continue;
             View row = inflater.inflate(R.layout.item_collection_source, list, false);
             String sourceTitle = kr.doggabi.masil.site.LocalizedContent.phrase(this, s.title);
-            ((TextView) row.findViewById(R.id.source_title)).setText(getString(R.string.source_title_quoted, sourceTitle));
+            String quoted = getString(R.string.source_title_quoted, sourceTitle);
+            if (first == null) first = quoted;
+            ((TextView) row.findViewById(R.id.source_title)).setText(quoted);
             TextView open = row.findViewById(R.id.source_open);
             if (SourceLink.canOpen(s.url)) {
                 row.setOnClickListener(v -> openLink(s.url));
@@ -181,5 +243,6 @@ public class CollectionDetailActivity extends AppCompatActivity {
         sourcesTitle.setText(heading);
         sourcesTitle.setVisibility(any ? View.VISIBLE : View.GONE);
         list.setVisibility(any ? View.VISIBLE : View.GONE);
+        return first;
     }
 }

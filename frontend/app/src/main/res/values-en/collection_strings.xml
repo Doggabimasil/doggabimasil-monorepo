@@ -39,6 +39,10 @@
     <string name="collection_detail_sources_title">Sources</string>
     <string name="collection_detail_summary_sources_title">Chat summary sources</string>
     <string name="collection_detail_story_sources_title">Story sources</string>
+    <string name="collection_detail_sources_one">Source · %1$s</string>
+    <string name="collection_detail_sources_more">Sources · %1$s and %2$d more</string>
+    <string name="collection_detail_sources_expand">Tap to show all %1$d sources</string>
+    <string name="collection_detail_sources_collapse">Tap to hide the sources</string>
     <string name="collection_detail_source_open">View original</string>
     <string name="collection_detail_source_missing">No link to the original</string>
     <string name="collection_detail_map">View %1$s on the map</string>

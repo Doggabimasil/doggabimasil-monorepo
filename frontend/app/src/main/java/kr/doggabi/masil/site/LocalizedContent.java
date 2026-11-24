@@ -26,6 +26,7 @@ import kr.doggabi.masil.auth.AppLanguage;
 public final class LocalizedContent {
 
     private static final String ROOT = "i18n/";
+    private static final String SEPARATOR = " · ";
     private static final Map<String, JSONObject> OVERLAYS = new HashMap<>();
     private static final Map<String, Boolean> EXISTS = new HashMap<>();
 
@@ -93,6 +94,13 @@ public final class LocalizedContent {
         JSONObject phrases = overlay(context, "phrases.json");
         if (phrases == null) return korean;
         String translated = phrases.optString(korean, "");
-        return translated.isEmpty() ? korean : translated;
+        if (!translated.isEmpty() || !korean.contains(SEPARATOR)) return translated.isEmpty() ? korean : translated;
+        // "기관 · 제목"처럼 가운뎃점으로 이은 문구(도감의 이야기 출처)는 부분마다 옮긴다.
+        StringBuilder joined = new StringBuilder();
+        for (String part : korean.split(SEPARATOR)) {
+            String found = phrases.optString(part, "");
+            joined.append(joined.length() == 0 ? "" : SEPARATOR).append(found.isEmpty() ? part : found);
+        }
+        return joined.toString();
     }
 }
