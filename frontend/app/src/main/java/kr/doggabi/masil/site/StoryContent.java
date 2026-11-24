@@ -59,7 +59,8 @@ public final class StoryContent {
     public static StoryContent simwoojang() {
         return new StoryContent("SIMWOOJANG", SiteStory.SIMWOOJANG_STORY_ID, "심우장", "한용운",
                 "북쪽을 향한 집", "narration/simwoojang_01.wav",
-                R.drawable.site_simwoojang, R.drawable.site_simwoojang);
+                // 인물 자리는 한용운 캐릭터 그림(2026-11-24 고해상도로 새로 그림, 도감의 persona_han과 같은 인물·화풍).
+                R.drawable.site_simwoojang, R.drawable.persona_han_portrait);
     }
 
     /**

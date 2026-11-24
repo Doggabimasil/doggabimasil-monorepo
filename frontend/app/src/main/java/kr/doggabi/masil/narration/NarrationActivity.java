@@ -435,7 +435,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         boolean uireung = "UIREUNG".equals(story.siteId);
         ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang
                 : uireung ? R.string.voice_greeting_uireung : R.string.voice_greeting);
-        // 심우장은 인물 초상 대신 장소 사진, 의릉은 경종 일러스트를 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        // 심우장은 한용운, 의릉은 경종 캐릭터 그림을 쓴다(실제 초상·복원 이미지로 오해되지 않게 사진 대신 캐릭터 그림).
         boolean ownAvatar = simwoojang || uireung;
         ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
         ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.avatar_sindeok);
