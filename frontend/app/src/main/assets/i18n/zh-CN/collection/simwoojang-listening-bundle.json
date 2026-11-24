@@ -1,7 +1,7 @@
 {
  "storyId": "SIMWOOJANG-01",
- "version": "simwoojang-listening-zh-CN-345ff103f586d08e",
- "totalDurationMs": 967980,
+ "version": "simwoojang-listening-zh-CN-7838e5032d5bdbb5",
+ "totalDurationMs": 963060,
  "tracks": [
   {
    "trackId": "SIMWOOJANG-01",
@@ -41,15 +41,15 @@
   {
    "trackId": "sj_topic_05",
    "audioAsset": "i18n/zh-CN/narration/topics/sj_topic_05_lastyears.ogg",
-   "durationMs": 119340,
+   "durationMs": 114420,
    "offsetMs": 714880,
-   "audioSha256": "b0c90e92259cc94b785eff075cae4166679da9fb39bc4fcba19db68420fcf883"
+   "audioSha256": "34a6fe2f0754f74e3a0be875669d35ca7225c139bf03e354562573acbec97453"
   },
   {
    "trackId": "sj_topic_06",
    "audioAsset": "i18n/zh-CN/narration/topics/sj_topic_06_legacy.ogg",
    "durationMs": 133760,
-   "offsetMs": 834220,
+   "offsetMs": 829300,
    "audioSha256": "92bb23bb19a6f4a89c19a1b484a26ebd631a777157639420cbb70dbfb228f2f6"
   }
  ]
