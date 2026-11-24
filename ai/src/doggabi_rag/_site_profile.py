@@ -46,7 +46,7 @@ class SiteProfile:
     # What a visitor calls this place while pointing at it instead of naming it ("이 능", "이 집").
     here: tuple = ()
     # (pattern, terms): the reviewed documents' own word for something visitors ask about in everyday
-    # words at this site. Terminology only, never a date, a name or an expected answer.
+    # words at this site. Terminology and the place's own name only, never a date, a person or an expected answer.
     search_terms: tuple = ()
 
     @property
@@ -94,8 +94,11 @@ PROFILES = {
                 "몸이 위급하면 바로 119를 부르시옵소서."),
         idle="어서 오시옵소서, 궁금한 것이 있으시면 편히 여쭈어 주시옵소서.",
         here=("능묘", "왕릉", "능", "릉", "무덤", "묘소", "묘"),
-        # The documents call moving the tomb 천장(遷葬)·이전; a visitor asks why it was "옮겨졌다".
-        search_terms=((re.compile(r"(?:왜|까닭|이유|어째서|때문).{0,20}옮|옮.{0,20}(?:까닭|이유|왜|때문)"), "천장 이전 이유"),)),
+        # The documents call moving this tomb 정릉 천장(遷葬)·이전; a visitor asks who "옮겼다" it, when, from
+        # where, or why. Without their word the passage on the 1409 move is not among the four read.
+        search_terms=((re.compile(r"옮(?:기|겨|긴|겼|길|김)|이사\s?(?:오|온|왔|와|가|간|갔|했|한|하)|자리를?\s?(?:바꾸|바꾼|바뀌|바뀐)"),
+                       "정릉 천장 이전"),
+                      (re.compile(r"(?:왜|까닭|이유|어째서|때문).{0,20}옮|옮.{0,20}(?:까닭|이유|왜|때문)"), "이유"))),
     "UIREUNG": SiteProfile(
         site_id="UIREUNG", slug="uireung", site="의릉", persona="경종",
         topics="의릉 역사·경종과 선의왕후의 생애·관람 요소",

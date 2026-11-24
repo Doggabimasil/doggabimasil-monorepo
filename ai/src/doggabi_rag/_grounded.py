@@ -168,11 +168,15 @@ class GroundedHybridEngine(AnswerEngine):
             if room <= 0:
                 break
             query += " " + turn["question"][:room]
+        asked = query
         for pattern, terms in SEARCH_TERMS + _site_profile.profile(site_id).search_terms:
             if pattern.search(query) and len(query) + len(terms) + 1 <= 500:
                 query += " " + terms
         # "이 능은 왜…", "여기 언제…" point at the place the visitor stands at: the search names it.
-        query = _site_profile.name_place(query, site_id)
+        # Only what the visitor said is looked at; the words added above may name the place themselves.
+        named = _site_profile.name_place(asked, site_id)
+        if len(named) + len(query) - len(asked) <= 500:
+            query = named + query[len(asked):]
         retrieved = search_hybrid(cache, site_id, query, db_path, timeout_fallback=True, scope_completion=True)
         retrieved["question"] = question
         return retrieved

@@ -490,10 +490,14 @@ class GroundedPipelineTests(unittest.TestCase):
             with patch.object(self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
                 engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
             return search.call_args.args[2]
-        # The reviewed documents call moving the tomb 천장; visitors ask why it was "옮겨졌다".
+        # The reviewed documents call moving this tomb 정릉 천장·이전; visitors ask who "옮겼다" it, when, or why.
         for question in ('왜 무덤이 여기로 옮겨졌어?', '능을 옮긴 까닭이 뭐야?', '태종은 왜 능을 옮기게 했어?'):
-            self.assertTrue(query(question).endswith(' 천장 이전 이유'), question)
-        for question in ('옮겨 온 장명등은 뭐야?', '정릉은 언제 옮겨졌어?', '왜 왕비가 되었어?'):
+            self.assertTrue(query(question).endswith(' 정릉 천장 이전 이유'), question)
+        for question in ('누가 옮기자고 했어?', '정릉은 언제 옮겨졌어?', '언제 여기로 이사 온 거예요?', '옮겨 온 장명등은 뭐야?'):
+            self.assertTrue(query(question).endswith(' 정릉 천장 이전'), question)
+        # The visitor's pointing word is still named, whatever the added words say.
+        self.assertEqual(query('누가 이 능을 옮겼어?'), '누가 정릉을 옮겼어? 정릉 천장 이전')
+        for question in ('왜 왕비가 되었어?', '이 능은 누구 능이야?', '옮은 병이 있었어?'):
             self.assertNotIn('천장', query(question), question)
         # 천장 is a ceiling at Simujang and a mountain at Uireung: the word belongs to this site alone.
         self.assertEqual(_site_profile.profile('SIMWOOJANG').search_terms, ())
