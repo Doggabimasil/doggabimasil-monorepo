@@ -290,8 +290,11 @@ final class AiQuestionService {
         var sourceIds=mapper.writeValueAsString(m.result.sources().stream().map(Source::sourceId).toList());
         tx.executeWithoutResult(s->{
             repo.member(uid);
-            repo.jdbc().update("INSERT INTO reports(uid,site_id,story_id,answer_text,source_ids,reason,detail,created_at,purge_at,principal_uid,client_report_id,answer_id,sources_json) VALUES((SELECT uid FROM users WHERE uid=?),?,?,?,?,?,?,?,?,?,?,?,?)",
-                    uid,row.siteId(),row.storyId(),m.result.text(),sourceIds,reason,detail,time(now),time(now.plus(Duration.ofDays(90))),uid,clientId,answerId,sources);
+            // 다른 언어로 옮긴 답이면 한국어 원문 답과 그 언어도 함께 남긴다(운영자 검토용, 2026-11-24 결정).
+            boolean translated=m.sourceAnswer!=null && !m.sourceAnswer.isBlank();
+            repo.jdbc().update("INSERT INTO reports(uid,site_id,story_id,answer_text,source_ids,reason,detail,created_at,purge_at,principal_uid,client_report_id,answer_id,sources_json,answer_language,source_answer_text) VALUES((SELECT uid FROM users WHERE uid=?),?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    uid,row.siteId(),row.storyId(),m.result.text(),sourceIds,reason,detail,time(now),time(now.plus(Duration.ofDays(90))),uid,clientId,answerId,sources,
+                    translated?m.result.language():null,translated?m.sourceAnswer:null);
         });
         // Exclusion happens only after the insert transaction commits; stored summaries are untouched.
         excludeReportedAnswer(uid,answerId);
