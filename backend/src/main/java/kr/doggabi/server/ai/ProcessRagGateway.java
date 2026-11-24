@@ -58,9 +58,12 @@ final class ProcessRagGateway implements RagGateway {
             return bytes;
         });
         try {
-            byte[] input = mapper.writeValueAsBytes(Map.of("protocolVersion",1,"requestId",in.requestId(),
+            int version = "ko".equals(in.language()) ? 1 : 2;
+            Map<String,Object> request = new java.util.LinkedHashMap<>(Map.of("protocolVersion",version,"requestId",in.requestId(),
                     "siteId",in.siteId(),"storyId",in.storyId(),"question",in.question(),
                     "recentTurns",in.recentTurns(),"deadlineAt",AiTypes.time(in.deadline())));
+            if (version == 2) request.put("language",in.language());
+            byte[] input = mapper.writeValueAsBytes(request);
             process.getOutputStream().write(input); process.getOutputStream().close();
             if (!process.waitFor(remaining,TimeUnit.MILLISECONDS)) throw new AiException(504,"AI_TIMEOUT");
             if (process.exitValue() != 0) throw new AiException(502,"AI_PROVIDER_FAILED");
@@ -70,7 +73,7 @@ final class ProcessRagGateway implements RagGateway {
                         .with(tools.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                         .readValue(output.get(500,TimeUnit.MILLISECONDS));
                 AiJson.fields(envelope,Set.of("protocolVersion","result","error","usage"));
-                if (envelope.path("protocolVersion").asInt(-1) != 1) throw new IllegalArgumentException();
+                if (envelope.path("protocolVersion").asInt(-1) != version) throw new IllegalArgumentException();
                 JsonNode usage = envelope.path("usage");
                 logTimings(usage);
                 if (guard != null) guard.record(usage.path("providerCalls"));
@@ -91,13 +94,13 @@ final class ProcessRagGateway implements RagGateway {
     private static void logTimings(JsonNode usage) {
         JsonNode calls=usage.path("providerCalls");
         if(calls.isMissingNode() || calls.isNull())return;
-        // Internal opt-in replacement experiment: two attempts per generation stage + one embedding.
-        if(!calls.isArray() || calls.size()>5)throw new IllegalArgumentException();
+        // Two attempts per generation stage + one embedding, plus two attempts for each language-edge stage.
+        if(!calls.isArray() || calls.size()>9)throw new IllegalArgumentException();
         for(JsonNode call:calls) {
             AiJson.fields(call,Set.of("stage","provider","elapsedMs","httpStatus","outcome","connectionReused","phaseTimings","failurePhase","failureKind"));
             if(!call.path("provider").isMissingNode() && !Set.of("gemini","openai").contains(call.path("provider").asString()))
                 throw new IllegalArgumentException();
-            if(!Set.of("planning","embedding","answer").contains(call.path("stage").asString())
+            if(!Set.of("planning","embedding","answer","question_translation","answer_localization").contains(call.path("stage").asString())
                     || !call.path("elapsedMs").isIntegralNumber() || call.path("elapsedMs").asLong()<0 || call.path("elapsedMs").asLong()>30000
                     || !Set.of("response_received","api_failed","invalid_response","transport_failed","timeout").contains(call.path("outcome").asString())
                     || !call.path("connectionReused").isBoolean())throw new IllegalArgumentException();

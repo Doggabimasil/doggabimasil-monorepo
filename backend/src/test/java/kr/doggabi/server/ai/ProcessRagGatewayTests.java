@@ -46,15 +46,15 @@ class ProcessRagGatewayTests {
         assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15))))
                 .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
     }
-    @Test void acceptsFiveBoundedAttemptTimingsButRejectsAnUnboundedTrace() throws Exception {
+    @Test void acceptsNineBoundedAttemptTimingsButRejectsAnUnboundedTrace() throws Exception {
         var call=Map.of("stage","answer","elapsedMs",10,"httpStatus",200,
                 "outcome","response_received","connectionReused",false);
-        for(int size:List.of(5,6)) {
+        for(int size:List.of(9,10)) {
             String json=mapper.writeValueAsString(Map.of("protocolVersion",1,
                     "error","AI_PROVIDER_FAILED","usage",Map.of("generationCalls",4,
                     "embeddingCalls",1,"providerCalls",Collections.nCopies(size,call))));
             var gateway=worker("System.out.print("+mapper.writeValueAsString(json)+");");
-            if(size==5)assertThat(gateway.execute(input(Instant.now().plusSeconds(15))).generationCalls()).isEqualTo(4);
+            if(size==9)assertThat(gateway.execute(input(Instant.now().plusSeconds(15))).generationCalls()).isEqualTo(4);
             else assertThatThrownBy(()->gateway.execute(input(Instant.now().plusSeconds(15))))
                     .isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_SOURCE_VALIDATION_FAILED"));
         }

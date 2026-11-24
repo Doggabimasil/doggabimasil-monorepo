@@ -26,6 +26,13 @@ final class AiJson {
             return value;
         } catch (RuntimeException e) { throw new AiException(400, "AI_INVALID_QUESTION"); }
     }
+    /** Absent means Korean; any other value must be a supported answer language. */
+    static String language(JsonNode n) {
+        if (!n.has("language")) return "ko";
+        String value = text(n, "language", 8);
+        if (!AiTypes.LANGUAGES.contains(value)) throw new AiException(400, "AI_INVALID_QUESTION");
+        return value;
+    }
     static String normalize(String question) {
         String value = question.replaceAll("(?U)\\s+", " ").strip();
         int count = value.codePointCount(0, value.length());

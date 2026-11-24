@@ -33,8 +33,17 @@ public class VoiceService {
 	public record Speech(byte[] wav, String voiceName, boolean cached) {
 	}
 
-	private record CacheKey(String siteId, String voiceName, String text) {
+	private record CacheKey(String siteId, String voiceName, String language, String text) {
 	}
+
+	/** 한국어 지시문은 설정값 그대로 쓰고, 영어·중국어 지시문은 여기에 둔다(로컬 다국어 시험용). */
+	private static final Map<String, String> FOREIGN_INSTRUCTIONS = Map.of(
+			"JEONGNEUNG/en", "A synthetic voice portraying Queen Sindeok, consort of King Taejo, the founder of Joseon. A woman of about forty with a dignified, calm, low voice, speaking slowly in English as if seated with one guest who has come to Jeongneung. Enunciate clearly and take a breath between sentences. Do not exaggerate emotion; let only a slight tremor in when she speaks of her children. No shouting or sobbing, no high girlish tone, no laughter, background sound or added lines; read only the given English sentences. Read the numbers 109 and 119 digit by digit, clearly and slowly.",
+			"JEONGNEUNG/zh-CN", "扮演朝鲜开国君主太祖的王妃神德王后的合成声音。四十岁上下的女性，声音端庄、沉静、偏低，像与一位来到贞陵的客人对坐交谈那样，用普通话慢慢地说。吐字清晰，句与句之间换一口气。情感不夸张，只在说到子女时略带一丝颤动。不要呵斥或哭腔，不要年轻女孩般的高音，不要笑声、背景音或额外台词，只朗读给定的中文句子。数字109和119要逐位读出，清楚而缓慢。",
+			"UIREUNG/en", "A synthetic voice portraying King Gyeongjong, the twentieth king of Joseon. A man in his mid-thirties with a low, soft voice; a quiet and gentle man speaking slowly in English to one guest at his side. Speak plainly and pause briefly between sentences. No commanding tone of majesty, no old man's voice, no groan of grievance or frailty; give weight only when he speaks of his mother. No laughter, background sound or added lines; read only the given English sentences. Read the numbers 109 and 119 digit by digit, clearly and slowly.",
+			"UIREUNG/zh-CN", "扮演朝鲜第二十代国王景宗的合成声音。三十五岁左右的男性，声音低而柔和，像一位寡言温和的人在客人身旁轻声说话那样，用普通话慢慢地说。吐字清楚，句与句之间稍作停顿。不要摆出君王威严的号令，不要老人的声音，不要流露委屈或病弱的呻吟，只在说到母亲时加重语气。不要笑声、背景音或额外台词，只朗读给定的中文句子。数字109和119要逐位读出，清楚而缓慢。",
+			"SIMWOOJANG/en", "A synthetic voice portraying Manhae Han Yong-un. A man of about sixty with a firm, clear, mid-low voice, speaking in English as if sharing his thoughts with a guest in a small study, upright and distinct. Put firm strength into words about independence and resolve, and soften warmly when encouraging the young. No sermon or oratory, no period-drama tone, no overly old or hoarse voice; breathe naturally and pause briefly after important words. No singing, background sound or added lines; read only the given English sentences. Read the numbers 109 and 119 digit by digit, clearly and slowly.",
+			"SIMWOOJANG/zh-CN", "扮演万海韩龙云的合成声音。六十岁上下的男性，声音坚实、清朗、中低音，像在小书房里向客人讲述自己的想法那样，用普通话端正、分明地说。说到独立与志向时坚定有力，勉励年轻人时温和下来。不要说教或演讲腔，不要古装剧腔，不要过于苍老或沙哑的声音；呼吸自然，重要的话之后稍作停顿。不要歌唱、背景音或额外台词，只朗读给定的中文句子。数字109和119要逐位读出，清楚而缓慢。");
 
 	private static final class Usage {
 		final Deque<Instant> lastMinute = new ArrayDeque<>();
@@ -95,6 +104,15 @@ public class VoiceService {
 	}
 
 	public Speech speak(String uid, String siteId, String rawText) {
+		return speak(uid, siteId, rawText, null);
+	}
+
+	/** language가 없으면 한국어(지금과 같다). 지원하지 않는 값은 400. */
+	public Speech speak(String uid, String siteId, String rawText, String requestedLanguage) {
+		String language = requestedLanguage == null ? "ko" : requestedLanguage;
+		if (!java.util.Set.of("ko", "en", "zh-CN").contains(language)) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "VOICE_TEXT_INVALID", "지원하지 않는 언어예요.");
+		}
 		String voiceName = siteId == null ? null : personaVoices.get(siteId);
 		if (voiceName == null || voiceName.isBlank()) {
 			throw new ApiException(HttpStatus.NOT_FOUND, "VOICE_PERSONA_NOT_FOUND", "이 장소 인물의 목소리가 아직 준비되지 않았어요.");
@@ -109,7 +127,7 @@ public class VoiceService {
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "VOICE_NOT_CONFIGURED", "음성 서비스가 아직 준비되지 않았어요.");
 		}
 
-		CacheKey key = new CacheKey(siteId, voiceName, text);
+		CacheKey key = new CacheKey(siteId, voiceName, language, text);
 		synchronized (cache) {
 			byte[] hit = cache.get(key);
 			if (hit != null) return new Speech(hit, voiceName, true);
@@ -118,7 +136,8 @@ public class VoiceService {
 
 		byte[] wav;
 		try {
-			wav = synthesizer.synthesize(text, voiceName, personaInstructions.get(siteId));
+			wav = synthesizer.synthesize(text, voiceName, "ko".equals(language)
+					? personaInstructions.get(siteId) : FOREIGN_INSTRUCTIONS.get(siteId + "/" + language));
 		} catch (SynthesisException e) {
 			throw switch (e.kind()) {
 				case TIMEOUT -> new ApiException(HttpStatus.GATEWAY_TIMEOUT, "VOICE_TIMEOUT",

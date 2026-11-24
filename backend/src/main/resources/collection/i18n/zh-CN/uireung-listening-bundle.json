@@ -1,0 +1,56 @@
+{
+ "storyId": "UIREUNG-01",
+ "version": "uireung-listening-zh-CN-f6ef0fc80a2ba5b1",
+ "totalDurationMs": 842400,
+ "tracks": [
+  {
+   "trackId": "UIREUNG-01",
+   "audioAsset": "i18n/zh-CN/narration/uireung_01.ogg",
+   "durationMs": 183600,
+   "offsetMs": 0,
+   "audioSha256": "31fa4a6d373c00cdd6601403ea1b19121d5e890f8316198456def8b73c426af2"
+  },
+  {
+   "trackId": "ur_topic_01",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_01_king.ogg",
+   "durationMs": 109720,
+   "offsetMs": 183600,
+   "audioSha256": "5110d6599bbb9961976222b31c887d7f726a2c8356f9223193650b3320a5d98a"
+  },
+  {
+   "trackId": "ur_topic_02",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_02_succession.ogg",
+   "durationMs": 115440,
+   "offsetMs": 293320,
+   "audioSha256": "16da32a48139c2068c319a6f2499fd2b50bbe38fcdd5f487dca5d8026d4f2d02"
+  },
+  {
+   "trackId": "ur_topic_03",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_03_tombs.ogg",
+   "durationMs": 122800,
+   "offsetMs": 408760,
+   "audioSha256": "15548a830ca2fda8ffbf92441d7f7c862567058a0762c008ccd60dbba8b524e8"
+  },
+  {
+   "trackId": "ur_topic_04",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_04_stones.ogg",
+   "durationMs": 103360,
+   "offsetMs": 531560,
+   "audioSha256": "0d4071a71c9df58fb9d0dadbb3e19076f954e4e0dbb987aab0595fa8ef1ba04d"
+  },
+  {
+   "trackId": "ur_topic_05",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_05_modern.ogg",
+   "durationMs": 114220,
+   "offsetMs": 634920,
+   "audioSha256": "c03502aaba5e545d6f240ad6a73b1a20809be3f38ac129eeb4435321a6e397d8"
+  },
+  {
+   "trackId": "ur_topic_06",
+   "audioAsset": "i18n/zh-CN/narration/topics/ur_topic_06_queen.ogg",
+   "durationMs": 93260,
+   "offsetMs": 749140,
+   "audioSha256": "b7c23a14ad251f7fc1e00a83854fcf6a5f2fc0e887b65daaeaa797c40b181e49"
+  }
+ ]
+}
