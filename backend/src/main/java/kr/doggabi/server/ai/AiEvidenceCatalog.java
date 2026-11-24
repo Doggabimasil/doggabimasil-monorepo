@@ -50,8 +50,17 @@ final class AiEvidenceCatalog {
         try {
             if (!available(site, story)) throw new IllegalArgumentException();
             JsonNode manifest = manifest(site, story);
-            AiSiteWording wording = AiSiteWording.of(site);
-            AiJson.fields(answer, Set.of("status","sentences","contentVersion","retrievedChunkIds"));
+            AiJson.fields(answer, Set.of("status","sentences","contentVersion","retrievedChunkIds","language","sourceQuestion","sourceAnswer"));
+            String language = answer.has("language") ? AiJson.text(answer, "language", 8) : "ko";
+            if (!LANGUAGES.contains(language)) throw new IllegalArgumentException();
+            // A rendered answer always carries its Korean source; a Korean answer never does.
+            if ("ko".equals(language)) {
+                if (answer.has("sourceQuestion") || answer.has("sourceAnswer")) throw new IllegalArgumentException();
+            } else {
+                AiJson.text(answer, "sourceQuestion", 6000);
+                AiJson.text(answer, "sourceAnswer", 6000);
+            }
+            AiSiteWording wording = AiSiteWording.of(site, language);
             String version = AiJson.text(answer, "contentVersion", 200);
             if (!version.equals(manifest.path("version").asString())) throw new IllegalArgumentException();
             Status status = Status.valueOf(AiJson.text(answer, "status", 40));
@@ -128,7 +137,9 @@ final class AiEvidenceCatalog {
             }
             boolean eligible = status == Status.ANSWERED || status == Status.PARTIAL;
             // Collection summaries quote only reviewed facts, so an all-general answer offers none.
-            return new Result(UUID.randomUUID().toString(), status, String.join(" ",texts), sources, eligible, eligible && facts > 0, version);
+            // Chinese sentences follow one another without a space.
+            return new Result(UUID.randomUUID().toString(), status, String.join("zh-CN".equals(language) ? "" : " ",texts),
+                    sources, eligible, eligible && facts > 0, version, language);
         } catch (RuntimeException invalid) {
             throw new AiException(502,"AI_SOURCE_VALIDATION_FAILED");
         }
