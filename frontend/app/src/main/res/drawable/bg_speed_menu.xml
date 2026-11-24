@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 재생 속도 펼침 목록: 재생 카드와 같은 계열의 둥근 카드 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bg_surface_2" />
+    <stroke android:width="1dp" android:color="@color/narration_border_default" />
+    <corners android:radius="18dp" />
+</shape>

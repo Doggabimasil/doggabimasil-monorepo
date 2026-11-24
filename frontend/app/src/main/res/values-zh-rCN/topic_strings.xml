@@ -15,13 +15,4 @@
     <string name="topic_play">收听%1$s</string>
     <string name="topic_pause">暂停%1$s</string>
     <string name="topic_sound_note">背景音乐和音效是为营造氛围而原创的音效设计。</string>
-    <string name="audio_settings_title">音频设置</string>
-    <string name="audio_settings_note">背景音乐和音效是为营造氛围而原创的音效设计，并非当时的真实声音。</string>
-    <string name="audio_settings_bgm">背景音乐</string>
-    <string name="audio_settings_sfx">音效</string>
-    <string name="audio_settings_master">总音量</string>
-    <string name="audio_settings_narration">讲解音量</string>
-    <string name="audio_settings_bgm_volume">背景音乐音量</string>
-    <string name="audio_settings_sfx_volume">音效音量</string>
-    <string name="audio_settings_level">%1$s %2$d%%</string>
 </resources>

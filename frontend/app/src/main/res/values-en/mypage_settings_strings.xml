@@ -28,8 +28,6 @@
     <string name="settings_korean">한국어</string>
     <string name="settings_narration">Narration voice</string>
     <string name="settings_narration_hint">Use voice when playing narration</string>
-    <string name="settings_sound">Sound effects</string>
-    <string name="settings_sound_hint">Dokkaebi entrance sound</string>
     <string name="settings_theme_note">A dark theme is the default so the screen isn\'t glaring on night walks.</string>
     <string name="settings_text_size">Text size</string>
     <string name="settings_normal">Normal</string>

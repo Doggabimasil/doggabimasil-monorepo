@@ -75,13 +75,11 @@
     <string name="source_chip">来源%1$d · %2$s「%3$s」</string>
     <string name="source_open_failed">无法打开链接。</string>
     <string name="narration_transcript_label">讲解文稿</string>
-    <string name="narration_transcript_source">审核过的讲解文稿 · AI合成声音</string>
     <string name="narration_larger_text">放大字体</string>
     <string name="narration_smaller_text">默认大小</string>
     <string name="narration_transcript_unavailable">无法加载文稿。讲解仍可继续收听。</string>
     <string name="narration_narrator">%1$s讲述的故事</string>
     <string name="persona_chat_title">与%1$s聊天</string>
     <string name="question_empty_hint">在这里问问你好奇的事吧。\n回答会附上来源。</string>
-    <string name="narration_normal_speed">1.0×</string>
     <string name="question_text_hint">用文字提问</string>
 </resources>
