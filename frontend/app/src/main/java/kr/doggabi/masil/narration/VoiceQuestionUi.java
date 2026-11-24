@@ -30,7 +30,6 @@ final class VoiceQuestionUi {
         void requestPermission();
         void pauseAudio();
         void stopAnswer();
-        void close();
         void speed(float speed);
         void askSuggested(String id);
         /** 지금 나오는 답변 목소리의 크기(0~1, 알 수 없으면 -1). */
@@ -72,7 +71,6 @@ final class VoiceQuestionUi {
             input.clearFocus(); textMode = false; render();
         });
         activity.findViewById(R.id.voice_keyboard).setOnClickListener(v -> textMode(true));
-        activity.findViewById(R.id.voice_end).setOnClickListener(v -> host.close());
         activity.findViewById(R.id.question_settings).setOnClickListener(v -> settings());
         // Accessibility click starts/stops recognition; touch uses push-to-talk.
         mic.setOnClickListener(v -> {

@@ -13,7 +13,6 @@
     <string name="voice_speaking">点击停止人物的回答语音</string>
     <string name="voice_thinking">正在核实依据并准备回答</string>
     <string name="voice_keyboard">用文字提问</string>
-    <string name="voice_end">结束</string>
     <string name="voice_mode">按住说话模式</string>
     <string name="voice_settings">对话设置</string>
     <string name="voice_permission_title">可以用语音提问吗？</string>

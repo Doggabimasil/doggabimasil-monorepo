@@ -191,7 +191,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
             @Override public void pauseAudio() { model.stopForMap(); }
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
-            @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
             @Override public void askSuggested(String id) { model.askSuggested(id); }
             @Override public float voiceLevel() { return model.answerVoiceLevel(); }
@@ -824,25 +823,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
-    }
-
-    /** The explicit voice "끝내기" action ends the session only after save/discard confirmation. */
-    private void requestEndConversation() {
-        hideKeyboard();
-        questionInput.clearFocus();
-        model.stopForMap();
-        // Stop recording/answer voice while deciding, retaining the conversation and input on cancel.
-        if (voiceQuestion != null) voiceQuestion.close();
-        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
-                story.siteName, story.persona, story.title, this::finishNarrationSession,
-                () -> setMode(Mode.EXPANDED),
-                () -> {
-                    if (!isFinishing() && !isDestroyed()
-                            && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
-                            && model.mode == Mode.QUESTION && voiceQuestion != null) {
-                        voiceQuestion.open(model.myQuestion != null);
-                    }
-                });
     }
 
     private void closeQuestion() {

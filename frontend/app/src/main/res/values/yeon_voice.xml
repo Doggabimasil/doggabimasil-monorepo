@@ -13,7 +13,6 @@
 <string name="voice_speaking">탭하면 인물의 답변 음성을 멈춰요</string>
 <string name="voice_thinking">근거를 확인하고 답변을 준비하고 있어요</string>
 <string name="voice_keyboard">글자로 질문하기</string>
-<string name="voice_end">끝내기</string>
 <string name="voice_mode">누르고 말하기 모드</string>
 <string name="voice_settings">대화 설정</string>
 <string name="voice_permission_title">목소리로 물어봐도 될까요?</string>
