@@ -4,9 +4,7 @@
     <string name="site_visiting_bundled">%1$s · Info included in the app</string>
     <string name="site_distance_walk_summary">%1$s · About %2$d min walk</string>
     <string name="site_distance_walk_accessibility">%1$s. Estimated walking time converts the straight-line distance at 80 m per minute and may differ from the actual route. Tap to check your location again.</string>
-    <string name="site_walk_placeholder">Check walking time</string>
-    <string name="site_walk_estimate">About %1$d min walk</string>
-    <string name="site_walk_explanation">This estimate converts the straight-line distance at a walking pace of 80 m per minute. It isn\'t based on an actual walking route, so entrances, roads and slopes may make it take longer.</string>
+    
     <string name="site_visiting_unavailable">Checking visitor info</string>
     <string name="site_visiting_hours_title">%1$s · Opening hours</string>
     <string name="site_visiting_fee_title">%1$s · Admission</string>

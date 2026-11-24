@@ -4,7 +4,6 @@
     <string name="bookmark_title">Saved sites</string>
     <string name="bookmark_subtitle">Places you\'d like to visit again</string>
     <string name="bookmark_empty">No saved sites yet</string>
-    <string name="bookmark_empty_body">Tap the bookmark on a place you like to save it.</string>
     <string name="bookmark_browse">Browse heritage sites</string>
     <string name="bookmark_save">Save %1$s</string>
     <string name="bookmark_remove">Remove %1$s from saved</string>

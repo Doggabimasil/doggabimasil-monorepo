@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 자동 생성: values/account_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
-    <string name="account_title">Account settings</string>
-    <string name="account_guest">You\'re browsing without signing in.</string>
+    
     <string name="account_delete">Delete account</string>
     <string name="account_delete_info">You\'ll be signed out right away. Sign in again with the same account within 7 days and confirm to cancel the deletion. Otherwise, after 7 days your account, personal records such as your collection, and any reports you submitted will be deleted.</string>
     <string name="account_confirm">Delete account</string>
@@ -51,7 +50,6 @@
     <string name="mypage_saved_guest">Sign in to see them</string>
     <string name="mypage_saved_login_required">Sign in to see your saved sites.</string>
     <string name="mypage_guest_button">Sign in</string>
-    <string name="mypage_version">App version %1$s</string>
     <string name="mypage_retry">Try again</string>
     <string name="mypage_google">Google</string>
     <string name="mypage_email">Email</string>

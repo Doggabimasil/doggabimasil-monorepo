@@ -4,9 +4,7 @@
     <string name="site_visiting_bundled">%1$s · 应用内置信息</string>
     <string name="site_distance_walk_summary">%1$s · 步行约%2$d分钟</string>
     <string name="site_distance_walk_accessibility">%1$s。步行时间按每分钟80米换算直线距离得出，可能与实际路线不同。点击可重新确认位置。</string>
-    <string name="site_walk_placeholder">查看步行时间</string>
-    <string name="site_walk_estimate">步行约%1$d分钟</string>
-    <string name="site_walk_explanation">这是按每分钟80米的步行速度换算直线距离得出的预计时间。并非实际步行路线的查询结果，受出入口、道路和坡度影响可能需要更久。</string>
+    
     <string name="site_visiting_unavailable">正在确认参观信息</string>
     <string name="site_visiting_hours_title">%1$s · 开放时间</string>
     <string name="site_visiting_fee_title">%1$s · 门票</string>

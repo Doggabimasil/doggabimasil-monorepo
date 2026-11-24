@@ -24,7 +24,6 @@
     <string name="settings_theme_hint">밤마실 기본 테마</string>
     <string name="settings_dark">다크</string>
     <string name="settings_language">언어</string>
-    <string name="settings_korean">한국어</string>
     <string name="settings_narration">해설 음성</string>
     <string name="settings_narration_hint">해설 재생 시 음성 사용</string>
     <string name="settings_theme_note">밤 산책 중 화면이 눈부시지 않도록 어두운 테마를 기본으로 사용해요.</string>

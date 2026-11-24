@@ -9,6 +9,5 @@
     <string name="location_settings">Open settings</string>
     <string name="location_denied">You can still see place information and the narration list without location permission.</string>
     <string name="location_precise_needed">The on-site check needs precise location. Tap Start narration again to change the permission.</string>
-    <string name="location_story_tap_to_start">Tap to go straight to the narration.</string>
-    <string name="location_story_selected">Selected · Tap Start narration below</string>
+    
 </resources>

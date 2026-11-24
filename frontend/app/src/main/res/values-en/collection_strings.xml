@@ -35,8 +35,7 @@
     <string name="collection_detail_story_chip">Story of %1$s</string>
     <string name="collection_detail_no_summary">No chat summary saved. Next time, ask %1$s something and keep a summary.</string>
     <string name="collection_detail_footer">Narration heard: \"%1$s\"</string>
-    <string name="collection_detail_sources">Sources · %1$s</string>
-    <string name="collection_detail_sources_title">Sources</string>
+    
     <string name="collection_detail_summary_sources_title">Chat summary sources</string>
     <string name="collection_detail_story_sources_title">Story sources</string>
     <string name="collection_detail_sources_one">Source · %1$s</string>
@@ -105,9 +104,7 @@
     <string name="collection_login_title">Sign in and add it to your collection?</string>
     <string name="collection_login_body">Sign in to add the story \"%1$s\" you just heard.</string>
     <string name="collection_login_go">Sign in</string>
-    <string name="collection_nav_map">Map</string>
-    <string name="collection_nav_fire">Dokkaebi fire</string>
-    <string name="collection_nav_collection">Collection</string>
+    
     <string name="collection_leave_lookup_failed">Couldn\'t check whether this story is collected. Check again, or leave without saving.</string>
     <string name="collection_leave_collected_body">\"%1$s\" is already in your collection. You can keep a summary of this chat without listening again.</string>
     <string name="collection_offer_collected_body">\"%1$s\" is already in your collection. You can add or replace the summary of this chat.</string>

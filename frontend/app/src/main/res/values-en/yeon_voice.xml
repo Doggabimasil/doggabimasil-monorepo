@@ -3,7 +3,6 @@
 <resources>
     <string name="voice_greeting">Are you curious about the story of Jeongneung?\nPlease ask me whatever you wish to know.</string>
     <string name="voice_suggestions">Try asking</string>
-    <string name="narration_suggestion_description">Suggested question: %1$s. Tap to put it in the question box</string>
     <string name="voice_example_one">Why was the tomb moved here?</string>
     <string name="voice_example_two">Why doesn\'t the mound have screen stones?</string>
     <string name="voice_example_three">What is the stone lantern?</string>
@@ -13,7 +12,6 @@
     <string name="voice_speaking">Tap to stop the character\'s answer</string>
     <string name="voice_thinking">Checking the evidence and preparing an answer</string>
     <string name="voice_keyboard">Ask by text</string>
-    <string name="voice_mode">Push-to-talk mode</string>
     <string name="voice_settings">Chat settings</string>
     <string name="voice_permission_title">May we hear your voice?</string>
     <string name="voice_allow">Allow microphone</string>
@@ -33,7 +31,6 @@
     <string name="voice_apply">Apply</string>
     <string name="voice_switch">Ask by voice</string>
     <string name="voice_example_four">How are you connected to Gwangtonggyo Bridge?</string>
-    <string name="voice_record_hint">Talk while holding down the mic</string>
     <string name="voice_persona">Queen Sindeok</string>
     <string name="voice_greeting_simwoojang">Are you curious about the story of Simujang?\nPlease feel free to ask.</string>
     <string name="voice_greeting_bubble_simwoojang">If you\'re curious about Simujang or my life, please feel free to ask.</string>

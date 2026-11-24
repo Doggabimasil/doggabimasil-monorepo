@@ -90,15 +90,5 @@
         <item name="cornerRadius">28dp</item>
     </style>
 
-    <style name="Doggabi.Shape.Photo" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">14dp</item>
-    </style>
 
-    <style name="Doggabi.Chip" parent="">
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:paddingTop">3dp</item>
-        <item name="android:paddingBottom">3dp</item>
-    </style>
 </resources>

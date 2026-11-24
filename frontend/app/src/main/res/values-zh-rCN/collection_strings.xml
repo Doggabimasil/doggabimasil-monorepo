@@ -35,8 +35,7 @@
     <string name="collection_detail_story_chip">%1$s的故事</string>
     <string name="collection_detail_no_summary">没有保存的对话摘要。下次向%1$s问问你好奇的事，并留下摘要吧。</string>
     <string name="collection_detail_footer">已听讲解「%1$s」</string>
-    <string name="collection_detail_sources">来源 · %1$s</string>
-    <string name="collection_detail_sources_title">来源</string>
+    
     <string name="collection_detail_summary_sources_title">对话摘要来源</string>
     <string name="collection_detail_story_sources_title">故事来源</string>
     <string name="collection_detail_sources_one">来源 · %1$s</string>
@@ -105,9 +104,7 @@
     <string name="collection_login_title">要登录并收入图鉴吗？</string>
     <string name="collection_login_body">登录后可继续收入刚才听的「%1$s」故事。</string>
     <string name="collection_login_go">登录</string>
-    <string name="collection_nav_map">地图</string>
-    <string name="collection_nav_fire">鬼火</string>
-    <string name="collection_nav_collection">图鉴</string>
+    
     <string name="collection_leave_lookup_failed">无法确认是否已收集该故事。可以再次确认，或不保存直接离开。</string>
     <string name="collection_leave_collected_body">「%1$s」已在图鉴中。无需重听，也可以保存本次对话的摘要。</string>
     <string name="collection_offer_collected_body">「%1$s」已在图鉴中。可以选择添加或替换本次对话的摘要。</string>

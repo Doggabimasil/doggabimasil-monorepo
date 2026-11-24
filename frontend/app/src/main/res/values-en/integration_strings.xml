@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 자동 생성: values/integration_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
-    <string name="open_narration">Open Jeongneung narration</string>
-    <string name="demo_notice">Dev check: location checks for narration and questions use synthetic values. The question server uses separate dev authentication; real sign-in and on-site verification come later.</string>
+    
 </resources>

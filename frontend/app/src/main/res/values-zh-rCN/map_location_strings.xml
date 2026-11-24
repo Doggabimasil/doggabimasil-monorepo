@@ -18,8 +18,7 @@
     <string name="site_sort_user_location">我的位置</string>
     <string name="site_sort_user_location_needed">需要确认我的位置</string>
     <string name="site_list_address_distance">%1$s · %2$s</string>
-    <string name="site_distance_straight">\u0020· 直线距离</string>
-    <string name="site_distance_provisional">\u0020· 直线距离，正在确认地点位置</string>
+    
     <string name="site_directions_app_unavailable">无法打开Naver地图应用</string>
     <string name="site_destination_fallback">无法打开Naver地图应用。\n\n目的地：%1$s\n%2$s\n\n可以在网页地图中搜索地址。</string>
     <string name="site_search_web">在网页中查找</string>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 자동 생성: values/integration_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
-    <string name="open_narration">打开贞陵讲解</string>
-    <string name="demo_notice">开发检查：讲解和提问的位置确认使用的是模拟值。提问服务器使用单独的开发认证，实际登录与现场认证的对接是后续工作。</string>
+    
 </resources>

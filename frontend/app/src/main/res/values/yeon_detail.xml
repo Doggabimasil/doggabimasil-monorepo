@@ -1,16 +1,12 @@
 <resources>
     <string name="question_site_context">%1$s · %2$s</string>
-    <string name="site_directions_unavailable">지도를 열 수 있는 앱이 없어요.</string>
     <string name="site_distance_unconfirmed">위치 확인 후 거리 표시</string>
-    <string name="site_on_site_commentary">현장 해설</string>
     <string name="site_detail_back">지도로 돌아가기</string>
     <string name="site_basic_story">기본 해설</string>
     <string name="site_first_story">1</string>
-    <string name="site_story_ready">인물 해설 · 수동 재생</string>
     <string name="site_story_pending">이 장소의 해설은 준비 중이에요.</string>
     <string name="site_story_hint">이야기를 선택해 주세요</string>
-    <string name="site_detail_dev">내부 점검 · 개발용 장소 정보 · 실제 현장 확인 아님</string>
-    <string name="site_detail_notice">해설 시작·재개는 현장 확인이 필요해요.</string>
+    
     <style name="Yeon.InfoPill" parent="Doggabi.Text.Label12Medium"><item name="android:background">@drawable/bg_chip_surface</item><item name="android:paddingHorizontal">10dp</item><item name="android:paddingVertical">5dp</item><item name="android:textColor">@color/text_muted</item></style>
     <style name="Yeon.PhotoCredit" parent="Doggabi.Text.Caption11"><item name="android:background">@drawable/bg_icon_button</item><item name="android:paddingHorizontal">8dp</item><item name="android:paddingVertical">8dp</item><item name="android:clickable">true</item><item name="android:focusable">true</item></style>
 </resources>
