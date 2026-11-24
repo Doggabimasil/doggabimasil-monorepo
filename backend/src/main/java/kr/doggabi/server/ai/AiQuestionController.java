@@ -29,11 +29,11 @@ class AiQuestionController {
     ResponseEntity<View> create(HttpServletRequest request) {
         String uid=uid(request);
         JsonNode n=body(request);
-        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","question","recentTurns","retryOfRequestId"));
+        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","question","recentTurns","retryOfRequestId","language"));
         Question question=new Question(AiJson.uuid(n,"clientRequestId"),AiJson.uuid(n,"contextId"),AiJson.uuid(n,"chatSessionId"),
                 AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128),AiJson.normalize(AiJson.text(n,"question",6000)),
                 AiJson.answerIds(n.get("recentTurns"),settings.maxRecentTurns()),
-                n.hasNonNull("retryOfRequestId")?AiJson.uuid(n,"retryOfRequestId"):null);
+                n.hasNonNull("retryOfRequestId")?AiJson.uuid(n,"retryOfRequestId"):null,AiJson.language(n));
         return ResponseEntity.accepted().body(service.create(uid,question));
     }
     @GetMapping("/questions/{requestId}")
@@ -64,9 +64,9 @@ class AiQuestionController {
     AiSummaryBridge.Preview summary(HttpServletRequest request,
             @kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member) {
         JsonNode n=body(request);
-        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId"));
+        AiJson.fields(n,Set.of("clientRequestId","contextId","chatSessionId","siteId","storyId","language"));
         return service.summarize(member.uid(),AiJson.uuid(n,"clientRequestId"),AiJson.uuid(n,"contextId"),
-                AiJson.uuid(n,"chatSessionId"),AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128));
+                AiJson.uuid(n,"chatSessionId"),AiJson.text(n,"siteId",64),AiJson.text(n,"storyId",128),AiJson.language(n));
     }
     @GetMapping("/summary-previews/{previewId}")
     AiSummaryBridge.Preview preview(@kr.doggabi.server.auth.CurrentMember kr.doggabi.server.member.Member member,

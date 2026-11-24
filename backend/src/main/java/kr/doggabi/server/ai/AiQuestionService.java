@@ -40,6 +40,8 @@ final class AiQuestionService {
     }
     private static final class Memory {
         final String uid; final Question question; Instant touched; Result result; boolean reported; List<AiEvidenceCatalog.Fact> facts=List.of();
+        /** Korean question and answer behind a rendered (English/Chinese) answer; null for a Korean answer. */
+        String sourceQuestion,sourceAnswer;
         Memory(String uid,Question q,Instant now) { this.uid=uid;question=q;touched=now; }
     }
     AiQuestionService(AiRepository repo,RagGateway gateway,AiEvidenceCatalog catalog,
@@ -152,8 +154,11 @@ final class AiQuestionService {
         }
     }
     synchronized AiSummaryBridge.Preview summarize(String uid,String clientId,String context,String sessionId,String site,String story) {
+        return summarize(uid,clientId,context,sessionId,site,story,"ko");
+    }
+    synchronized AiSummaryBridge.Preview summarize(String uid,String clientId,String context,String sessionId,String site,String story,String language) {
         sweep();requireSummaryMember(uid);
-        String fingerprint=summaryFingerprint(context,sessionId,site,story);
+        String fingerprint=summaryFingerprint(context,sessionId,site,story,language);
         var old=repo.jdbc().queryForList("SELECT fingerprint,preview_id FROM ai_summary_requests WHERE uid=? AND client_request_id=?",uid,clientId);
         if(!old.isEmpty()) {
             if(!fingerprint.equals(old.get(0).get("fingerprint")))throw new AiException(409,"AI_REQUEST_ID_REUSED");
@@ -171,7 +176,8 @@ final class AiQuestionService {
         for(var e:entries) {
             Memory m=e.getValue();Row r=repo.find(uid,e.getKey());
             if(r==null || r.state()!=State.COMPLETED || !m.uid.equals(uid) || m.reported || m.result==null
-                    || !m.result.summaryEligible() || !m.question.chatSessionId().equals(sessionId)
+                    || !m.result.summaryEligible() || !language.equals(m.result.language())
+                    || !m.question.chatSessionId().equals(sessionId)
                     || !m.question.contextId().equals(context) || !m.question.siteId().equals(site)
                     || !m.question.storyId().equals(story))continue;
             if(!catalog.currentVersion(site,story,m.result.contentVersion()))throw new AiException(409,"AI_CONTEXT_UNAVAILABLE");
@@ -194,7 +200,7 @@ final class AiQuestionService {
         if(texts.isEmpty())throw new AiException(409,"AI_SUMMARY_NO_VALID_ANSWERS");
         Instant now=clock.instant();String day=day(now);
         String id=UUID.randomUUID().toString();
-        var p=new AiSummaryBridge.Preview(id,context,sessionId,site,story,String.join(" ",texts),List.copyOf(sources.values()),
+        var p=new AiSummaryBridge.Preview(id,context,sessionId,site,story,String.join("zh-CN".equals(language)?"":" ",texts),List.copyOf(sources.values()),
                 List.copyOf(answerIds),version,time(now.plus(settings.sessionIdle())),"VERIFIED_FACT_EXTRACT_V1");
         tx.executeWithoutResult(s->{
             requireSummaryMember(uid);
@@ -207,11 +213,13 @@ final class AiQuestionService {
         for(String answerId:answerIds){Memory m=memory.get(answerIndex.get(answerId));if(m!=null)m.touched=now;}
         return p;
     }
-    private String summaryFingerprint(String context,String session,String site,String story) {
+    private String summaryFingerprint(String context,String session,String site,String story,String language) {
         try {
             if(settings.fingerprintKey().length==0)throw new IllegalStateException();
             Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(settings.fingerprintKey(),"HmacSHA256"));
-            return HexFormat.of().formatHex(mac.doFinal(mapper.writeValueAsBytes(List.of(context,session,site,story))));
+            // Korean keeps the earlier canonical form, so requests from installed apps hash as before.
+            return HexFormat.of().formatHex(mac.doFinal(mapper.writeValueAsBytes(
+                    "ko".equals(language)?List.of(context,session,site,story):List.of(context,session,site,story,language))));
         }catch(Exception invalid){throw new AiException(503,"AI_NOT_CONFIGURED");}
     }
     private void requireSummaryMember(String uid) {
@@ -308,7 +316,7 @@ final class AiQuestionService {
                 revision=session.revision;
                 Instant now=clock.instant();
                 tx.executeWithoutResult(s->{monthly(month(now),now);repo.attempt(id,month(now),time(now));});
-                input=new RagGateway.Input(id,r.siteId(),r.storyId(),m.question.question(),recent,Instant.parse(r.deadlineAt()));
+                input=new RagGateway.Input(id,r.siteId(),r.storyId(),m.question.question(),recent,Instant.parse(r.deadlineAt()),m.question.language());
             }
             RagGateway.Execution execution=gateway.execute(input);
             synchronized(this) {
@@ -327,6 +335,10 @@ final class AiQuestionService {
                 String delivery=UUID.randomUUID().toString();
                 tx.executeWithoutResult(s->repo.state(r,State.DELIVERY_PENDING,result.status(),Charge.PENDING,delivery,null));
                 m.result=result;
+                if(!"ko".equals(result.language())) {
+                    m.sourceQuestion=execution.answer().path("sourceQuestion").asString();
+                    m.sourceAnswer=execution.answer().path("sourceAnswer").asString();
+                }
                 m.facts=catalog.facts(r.siteId(),r.storyId(),execution.answer());
                 active.remove(uid,id);
             }
@@ -358,13 +370,18 @@ final class AiQuestionService {
                 throw new AiException(400,"AI_CONTEXT_UNAVAILABLE");
             characters+=m.question.question().codePointCount(0,m.question.question().length());
             if(characters>settings.maxContextCharacters()) throw new AiException(400,"AI_CONTEXT_MISMATCH");
-            result.add(new Turn(aid,m.question.question(),m.result.text()));
+            // The worker reasons in Korean: a rendered answer is passed on as its Korean source.
+            result.add(new Turn(aid,m.sourceQuestion!=null?m.sourceQuestion:m.question.question(),
+                    m.sourceAnswer!=null?m.sourceAnswer:m.result.text()));
         }
         return List.copyOf(result);
     }
     private String fingerprint(Question q) {
         try {
-            byte[] canonical=mapper.writeValueAsBytes(List.of(q.contextId(),q.chatSessionId(),q.siteId(),q.storyId(),q.question(),q.recentAnswerIds()));
+            // Korean keeps the earlier canonical form, so retries from installed apps hash as before.
+            byte[] canonical=mapper.writeValueAsBytes("ko".equals(q.language())
+                    ?List.of(q.contextId(),q.chatSessionId(),q.siteId(),q.storyId(),q.question(),q.recentAnswerIds())
+                    :List.of(q.contextId(),q.chatSessionId(),q.siteId(),q.storyId(),q.question(),q.recentAnswerIds(),q.language()));
             Mac mac=Mac.getInstance("HmacSHA256");mac.init(new SecretKeySpec(settings.fingerprintKey(),"HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal(canonical));
         } catch(Exception e) {throw new AiException(503,"AI_NOT_CONFIGURED");}

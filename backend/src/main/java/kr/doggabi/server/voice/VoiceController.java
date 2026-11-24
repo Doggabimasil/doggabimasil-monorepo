@@ -39,7 +39,7 @@ public class VoiceController {
 		if (members.hasDeletionRequest(uid) || members.findByUid(uid).filter(Member::isDeletionPending).isPresent()) {
 			throw AuthErrors.accountDeleting();
 		}
-		VoiceService.Speech speech = voiceService.speak(uid, request.siteId(), request.text());
+		VoiceService.Speech speech = voiceService.speak(uid, request.siteId(), request.text(), request.language());
 		return ResponseEntity.ok()
 				.contentType(AUDIO_WAV)
 				.cacheControl(CacheControl.noStore())
