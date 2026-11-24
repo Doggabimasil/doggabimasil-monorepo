@@ -1,0 +1,36 @@
+{
+ "items": {
+  "ur-who": {
+   "question": "Who is buried at Uireung?",
+   "text": "I, the twentieth king of Joseon, and my queen, Queen Seonui, rest here. My tomb is on the upper part of one hill, and the queen's tomb is below it."
+  },
+  "ur-updown": {
+   "question": "Why are the burial mounds one above the other instead of side by side?",
+   "text": "The queen’s tomb was placed about 80 ja below mine, so the two lie one above the other on the same hill. According to the records, the queen wished to be buried beside me, and this arrangement followed the precedent set at King Hyojong’s Yeongneung."
+  },
+  "ur-built": {
+   "question": "When was Uireung built?",
+   "text": "My tomb was built in 1724, the year I died, and the queen's tomb was built in 1730. Six years passed between them."
+  },
+  "ur-screen": {
+   "question": "Why are there no screen stones around the burial mounds?",
+   "text": "Both tombs have only twelve sections of nanganseok (stone railing) around the base of their burial mounds, with no byeongpungseok (screen stones around the mound). The twelve earthly branches are carved on the posts of the nanganseok (stone railing). The sources I checked do not say why the byeongpungseok (screen stones around the mound) were omitted."
+  },
+  "ur-wall": {
+   "question": "Why are the walls around the two tombs different?",
+   "text": "Only my tomb above has a gokjang (curved wall behind a royal tomb), a low wall surrounding three sides of the burial mound. The arrangement of stone sculptures and fixtures is the same at both tombs."
+  },
+  "ur-mother": {
+   "question": "Who was King Gyeongjong's mother?",
+   "text": "I was born in 1688, the eldest son of King Sukjong and Lady Jang, Royal Noble Consort Hui. I became crown prince in 1690, when I was three."
+  },
+  "ur-heir": {
+   "question": "Why did your younger brother become king instead of your son?",
+   "text": "I had no children. So in 1721, my younger brother Prince Yeoning was named heir to the throne as the king's younger brother (wangseje). After I died, he ascended the throne and became King Yeongjo."
+  },
+  "ur-kcia": {
+   "question": "Is it true that the Korean Central Intelligence Agency was at Uireung?",
+   "text": "I heard of it long after I was gone. In 1962, the Korean Central Intelligence Agency built an office building within the royal tomb precinct. After it moved away in 1995, the royal tomb precinct was restored in stages. I am told it reopened to the public in 2005."
+  }
+ }
+}
