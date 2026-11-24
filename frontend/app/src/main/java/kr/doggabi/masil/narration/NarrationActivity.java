@@ -134,6 +134,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public static final int TAB_ACCOUNT = 2;
     private static final String TAB_STATE = "home.selectedTab";
     private int homeTab = TAB_MAP;
+    private final Runnable hideHomeTabBody = () -> {
+        if (homeTab == TAB_MAP) findViewById(R.id.homeTabBody).setVisibility(View.GONE);
+    };
     private boolean restoreMiniPlayer;
     private final OnBackPressedCallback returnToMapOnBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
@@ -357,10 +360,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         }
         findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
         View tabBody = findViewById(R.id.homeTabBody);
+        tabBody.removeCallbacks(hideHomeTabBody);
         if (mapSelected) {
             // 떠나는 탭이 흐려지는 동안은 그 위에 남겨 두고, 다 사라진 뒤에 치운다.
-            tabBody.postDelayed(() -> { if (homeTab == TAB_MAP) tabBody.setVisibility(View.GONE); },
-                    kr.doggabi.masil.ui.Motion.EXIT_MS);
+            tabBody.postDelayed(hideHomeTabBody, kr.doggabi.masil.ui.Motion.EXIT_MS);
         } else {
             tabBody.setVisibility(View.VISIBLE);
         }
@@ -661,6 +664,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     protected void onDestroy() {
+        findViewById(R.id.homeTabBody).removeCallbacks(hideHomeTabBody);
         CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
