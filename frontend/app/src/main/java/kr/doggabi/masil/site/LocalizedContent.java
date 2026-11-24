@@ -7,14 +7,12 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 import kr.doggabi.masil.auth.AppLanguage;
+import kr.doggabi.masil.core.AppAssets;
 
 /**
  * 앱에 담긴 내용(해설 대본·주제 목록·추천 질문·지도 지점)과, 서버·자산이 한국어로 주는 짧은 문구
@@ -28,7 +26,6 @@ public final class LocalizedContent {
     private static final String ROOT = "i18n/";
     private static final String SEPARATOR = " · ";
     private static final Map<String, JSONObject> OVERLAYS = new HashMap<>();
-    private static final Map<String, Boolean> EXISTS = new HashMap<>();
 
     private LocalizedContent() {
     }
@@ -44,18 +41,7 @@ public final class LocalizedContent {
         String tag = tag(context);
         if (tag == null) return path;
         String localized = ROOT + tag + "/" + path;
-        synchronized (EXISTS) {
-            Boolean known = EXISTS.get(localized);
-            if (known == null) {
-                try (InputStream in = context.getAssets().open(localized)) {
-                    known = in.read() != -1;
-                } catch (IOException missing) {
-                    known = false;
-                }
-                EXISTS.put(localized, known);
-            }
-            return known ? localized : path;
-        }
+        return AppAssets.exists(context, localized) ? localized : path;
     }
 
     /** 화면 언어로 합성한 음원(.ogg)이 있으면 그 경로, 없으면 원래 음원 경로. */
@@ -75,11 +61,8 @@ public final class LocalizedContent {
         synchronized (OVERLAYS) {
             if (OVERLAYS.containsKey(localized)) return OVERLAYS.get(localized);
             JSONObject value;
-            try (InputStream in = context.getAssets().open(localized)) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buffer = new byte[8192];
-                for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
-                value = new JSONObject(new String(out.toByteArray(), StandardCharsets.UTF_8));
+            try {
+                value = new JSONObject(AppAssets.text(context, localized));
             } catch (IOException | JSONException missing) {
                 value = null;
             }

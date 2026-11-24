@@ -461,12 +461,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         miniTitle.setSelected(true); // 한 줄에 다 들어가지 않는 제목(영어)은 옆으로 흘러가며 끝까지 보인다
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
         ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(personaName(), "이", "가")));
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                getAssets().open(kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())),
-                java.nio.charset.StandardCharsets.UTF_8))) {
-            StringBuilder text = new StringBuilder();
-            for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
-            transcript.setText(text.toString().trim());
+        try {
+            transcript.setText(kr.doggabi.masil.core.AppAssets.text(this,
+                    kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())).replace("\r\n", "\n").trim());
         } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
         ((NestedScrollView) findViewById(R.id.transcript_scroll)).scrollTo(0, 0);
         showProgress();

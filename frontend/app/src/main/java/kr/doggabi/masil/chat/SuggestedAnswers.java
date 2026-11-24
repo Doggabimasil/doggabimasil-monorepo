@@ -7,8 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -56,8 +54,8 @@ public final class SuggestedAnswers {
 
     /** A missing or invalid file shows no chips rather than another story's answers. */
     public static SuggestedAnswers load(Context context, String siteId, String storyId) {
-        try (InputStream in = context.getAssets().open(assetPath(storyId))) {
-            SuggestedAnswers korean = parse(new String(readAll(in), StandardCharsets.UTF_8), siteId, storyId);
+        try {
+            SuggestedAnswers korean = parse(kr.doggabi.masil.core.AppAssets.text(context, assetPath(storyId)), siteId, storyId);
             return korean.translated(kr.doggabi.masil.site.LocalizedContent.tag(context),
                     kr.doggabi.masil.site.LocalizedContent.overlay(context, assetPath(storyId)),
                     phrase -> kr.doggabi.masil.site.LocalizedContent.phrase(context, phrase));
@@ -146,10 +144,4 @@ public final class SuggestedAnswers {
         return value;
     }
 
-    public static byte[] readAll(InputStream in) throws IOException {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-        byte[] buffer = new byte[16384];
-        for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
-        return out.toByteArray();
-    }
 }
