@@ -84,7 +84,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private TextView expandedMeta;
     private boolean imeVisible;
     private TextView transcript;
-    private TextView speedButton;
+    private com.google.android.material.button.MaterialButton audioSettingsButton; // 재생 속도 버튼
     private android.widget.SeekBar expandedProgress;
     /** 사용자가 진행 막대를 끄는 중이면 재생 위치 갱신으로 막대가 튀지 않게 한다. */
     private boolean draggingProgress;
@@ -113,7 +113,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private TextView voiceNote;
     private View answerBubble;
     private View holdLabelRow;
-    private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
+    private kr.doggabi.masil.ui.SheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -134,6 +134,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public static final int TAB_ACCOUNT = 2;
     private static final String TAB_STATE = "home.selectedTab";
     private int homeTab = TAB_MAP;
+    private final Runnable hideHomeTabBody = () -> {
+        if (homeTab == TAB_MAP) findViewById(R.id.homeTabBody).setVisibility(View.GONE);
+    };
     private boolean restoreMiniPlayer;
     private final OnBackPressedCallback returnToMapOnBack = new OnBackPressedCallback(false) {
         @Override public void handleOnBackPressed() { selectHomeTab(TAB_MAP); }
@@ -177,9 +180,15 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         } else if (opensNarrationOnEntry()) {
             model.mode = Mode.EXPANDED;
         }
+        model.refreshContentLanguage();
         story = model.story;
         player = model.player;
         bindViews();
+        watchTranscriptScroll();
+        View expandedContent = findViewById(R.id.expanded_content);
+        expandedContent.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot) v.post(this::fitTranscript);
+        });
         kr.doggabi.masil.ui.PhotoAppBar.bind(findViewById(R.id.expanded_content),
                 findViewById(R.id.expanded_photo), findViewById(R.id.expanded_app_bar_surface));
         bindStory();
@@ -187,12 +196,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void requestPermission() { microphonePermission.launch(Manifest.permission.RECORD_AUDIO); }
             @Override public void pauseAudio() { model.stopForMap(); }
             @Override public void stopAnswer() { model.toggleAnswerVoice(); }
-            @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
             @Override public void askSuggested(String id) { model.askSuggested(id); }
+            @Override public float voiceLevel() { return model.answerVoiceLevel(); }
         });
         voiceQuestion.setSuggestions(model.getSuggestions().items);
-        renderNarrationSuggestions();
 
         playButton.setOnClickListener(v -> onPlayButton());
         miniPlayButton.setOnClickListener(v -> onPlayButton());
@@ -208,13 +216,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
                 player.seekTo(bar.getProgress()); // 손을 뗀 위치로 한 번만 이동(재생·일시정지 상태는 그대로)
             }
         });
-        speedButton.setOnClickListener(v -> {
-            model.speedIndex = (model.speedIndex + 1) % SPEEDS.length;
-            player.setSpeed(SPEEDS[model.speedIndex]);
-            showSpeed();
-        });
-        findViewById(R.id.audio_settings_button).setOnClickListener(v ->
-                AudioSettingsSheet.show(this, model.audioSettings));
+        // 재생 속도: 누르면 속도 목록이 아래로 펼쳐진다(느린 것부터, 지금 속도에 표시).
+        audioSettingsButton.setOnClickListener(this::showSpeedMenu);
         findViewById(R.id.minimize_button).setOnClickListener(v -> leaveExpandedPlayer());
         findViewById(R.id.mini_row).setOnClickListener(v -> setMode(Mode.EXPANDED));
         findViewById(R.id.expanded_ask_button).setOnClickListener(v -> openQuestion());
@@ -228,7 +231,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (r == null || r.answerId == null) return;
             String preview = r.text;
             String sourceLabel = (!r.sources.isEmpty())
-                    ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
+                    ? kr.doggabi.masil.site.LocalizedContent.phrase(this, r.sources.get(0).publisher) + " · "
+                            + kr.doggabi.masil.site.LocalizedContent.phrase(this, r.sources.get(0).title) : null;
             ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(r.answerId, reason));
         });
         sendButton.setOnClickListener(v -> onSend());
@@ -301,6 +305,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     public void selectHomeTab(int index) {
         if (getSupportFragmentManager().isStateSaved()) return;
         if (index == homeTab) {
+            // 해설 펼침·질문 화면에서 '지도'를 누르면 미니 플레이어로 내리고 지도를 보여 준다.
+            if (index == TAB_MAP && model.mode == Mode.QUESTION) closeQuestion();
+            else if (index == TAB_MAP && model.mode == Mode.EXPANDED) setMode(Mode.MINI);
             if (index == TAB_MAP && getSupportFragmentManager().findFragmentById(R.id.homeMapHost)
                     instanceof HeritageMapFragment map) map.showMainMap();
             return;
@@ -335,6 +342,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         transaction.setMaxLifecycle(map, mapSelected ? androidx.lifecycle.Lifecycle.State.RESUMED
                 : androidx.lifecycle.Lifecycle.State.STARTED);
 
+        // 도감·설정 탭은 바로 바뀌지 않고 겹쳐 흐려지며 넘어간다(fade through). 지도는 움직이지 않는다.
+        transaction.setCustomAnimations(R.animator.masil_tab_in, R.animator.masil_tab_out);
         for (int tab : new int[]{TAB_COLLECTION, TAB_ACCOUNT}) {
             String tag = "home.tab." + tab;
             var fragment = fragments.findFragmentByTag(tag);
@@ -350,7 +359,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             }
         }
         findViewById(R.id.homeMapHost).setVisibility(mapSelected ? View.VISIBLE : View.GONE);
-        findViewById(R.id.homeTabBody).setVisibility(mapSelected ? View.GONE : View.VISIBLE);
+        View tabBody = findViewById(R.id.homeTabBody);
+        tabBody.removeCallbacks(hideHomeTabBody);
+        if (mapSelected) {
+            // 떠나는 탭이 흐려지는 동안은 그 위에 남겨 두고, 다 사라진 뒤에 치운다.
+            tabBody.postDelayed(hideHomeTabBody, kr.doggabi.masil.ui.Motion.EXIT_MS);
+        } else {
+            tabBody.setVisibility(View.VISIBLE);
+        }
         returnToMapOnBack.setEnabled(!mapSelected);
         transaction.commitNow();
         if (!mapSelected) updateFireTabGeometry(false);
@@ -377,7 +393,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
         expandedMeta = findViewById(R.id.expanded_meta);
         transcript = findViewById(R.id.expanded_transcript);
-        speedButton = findViewById(R.id.speed_button);
+        audioSettingsButton = findViewById(R.id.speed_button);
         expandedProgress = findViewById(R.id.expanded_progress);
         expandedPosition = findViewById(R.id.expanded_position);
         expandedDuration = findViewById(R.id.expanded_duration);
@@ -410,23 +426,23 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private void bindStory() {
-        String ask = getString(R.string.ask_persona, story.persona);
+        String ask = getString(R.string.ask_persona, personaName());
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
-        ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
+        ((TextView) findViewById(R.id.expanded_site)).setText(siteName());
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "과", "와")));
-        ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, withParticle(personaName(), "과", "와")));
+        ((TextView) findViewById(R.id.persona_name)).setText(personaName());
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
-        questionInput.setHint(getString(R.string.question_hint, story.persona));
+        questionInput.setHint(getString(R.string.question_hint, personaName()));
         boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
         boolean uireung = "UIREUNG".equals(story.siteId);
         ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang
                 : uireung ? R.string.voice_greeting_uireung : R.string.voice_greeting);
-        // 심우장은 인물 초상 대신 장소 사진, 의릉은 경종 일러스트를 쓴다(실제 초상·복원 이미지로 오해되지 않게).
+        // 심우장은 한용운, 의릉은 경종 캐릭터 그림을 쓴다(실제 초상·복원 이미지로 오해되지 않게 사진 대신 캐릭터 그림).
         boolean ownAvatar = simwoojang || uireung;
         ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
         ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.avatar_sindeok);
-        ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
+        ((TextView) findViewById(R.id.voice_persona_label)).setText(personaName());
         ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang
                 : uireung ? R.string.voice_greeting_bubble_uireung : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
@@ -442,7 +458,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             TextView credit = new TextView(this);
             int padding = Math.round(20 * getResources().getDisplayMetrics().density);
             credit.setPadding(padding, padding, padding, padding);
-            credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
+            credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(this, story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
             credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit_dialog)
                     .setView(credit).setPositiveButton(R.string.map_close, null).show();
@@ -452,16 +468,26 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 지금 해설(기본 해설 또는 주제별 해설)의 제목·해설자·대본을 그린다. */
     private void bindNowPlaying() {
         String title = model.nowPlayingTitle();
-        ((TextView) findViewById(R.id.expanded_title)).setText(title);
-        ((TextView) findViewById(R.id.mini_title)).setText(title);
+        TextView expandedTitle = findViewById(R.id.expanded_title);
+        expandedTitle.setText(title);
+        fitTitle(expandedTitle);
+        TextView miniTitle = findViewById(R.id.mini_title);
+        miniTitle.setText(title);
+        miniTitle.setSelected(true); // 한 줄에 다 들어가지 않는 제목(영어)은 옆으로 흘러가며 끝까지 보인다
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, story.persona, kr.doggabi.masil.site.Josa.pick(story.persona, "이", "가")));
-        try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
-            StringBuilder text = new StringBuilder();
-            for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
-            transcript.setText(text.toString().trim());
-        } catch (java.io.IOException e) { transcript.setText(R.string.narration_transcript_unavailable); }
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(personaName(), "이", "가")));
+        try {
+            String script = kr.doggabi.masil.core.AppAssets.text(this,
+                    kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())).replace("\r\n", "\n").trim();
+            transcript.setText(script, TextView.BufferType.SPANNABLE);
+            transcriptScript = script;
+        } catch (java.io.IOException e) {
+            transcript.setText(R.string.narration_transcript_unavailable);
+            transcriptScript = null;
+        }
+        transcriptSync = null;
+        syncAsset = null;
+        readingSentence = -1;
         ((NestedScrollView) findViewById(R.id.transcript_scroll)).scrollTo(0, 0);
         showProgress();
     }
@@ -472,17 +498,78 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private String narratorName() {
-        return story.persona;
+        return personaName();
+    }
+
+    /** 화면 언어에 맞는 인물·장소 이름. 서버와 도감 저장에는 story의 한국어 이름을 그대로 쓴다. */
+    private String personaName() {
+        return kr.doggabi.masil.site.SiteNames.persona(this, story.siteId, story.persona);
+    }
+
+    private String siteName() {
+        return kr.doggabi.masil.site.SiteNames.site(this, story.siteId, story.siteName);
+    }
+
+    /**
+     * 대본 칸을 재생부 바로 위까지 늘린다(최소 140dp). 바깥 화면이 스크롤되는 구조라 layout_weight로는 대본 길이만큼
+     * 늘어나 아래가 잘려 보였다. 화면 높이가 바뀔 때(하단 바·키보드·회전)마다 다시 맞춘다.
+     */
+    private void fitTranscript() {
+        View content = findViewById(R.id.expanded_content);
+        View box = findViewById(R.id.transcript_scroll);
+        if (content == null || box == null || content.getHeight() == 0 || box.getVisibility() != View.VISIBLE) return;
+        ViewGroup column = (ViewGroup) box.getParent();
+        int others = column.getPaddingTop() + column.getPaddingBottom();
+        for (int i = 0; i < column.getChildCount(); i++) {
+            View child = column.getChildAt(i);
+            if (child == box || child.getVisibility() == View.GONE) continue;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+            others += child.getHeight() + lp.topMargin + lp.bottomMargin;
+        }
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) box.getLayoutParams();
+        int height = Math.max(fireDp(140), content.getHeight() - others - params.topMargin - params.bottomMargin);
+        if (params.height != height) {
+            params.height = height;
+            box.setLayoutParams(params);
+        }
+    }
+
+    /** 긴 번역 제목은 2줄 안에 다 들어갈 때까지 글자를 줄인다(24sp → 최소 17sp). */
+    private void fitTitle(TextView title) {
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
+        title.post(new Runnable() {
+            @Override public void run() {
+                android.text.Layout layout = title.getLayout();
+                if (layout == null) return;
+                float size = title.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
+                boolean cut = layout.getLineCount() > 2 || (layout.getLineCount() == 2 && layout.getEllipsisCount(1) > 0);
+                if (cut && size > 17) {
+                    title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size - 1);
+                    title.post(this);
+                }
+            }
+        });
     }
 
     private void showTranscriptSize() {
         transcript.setTextSize(model.largeTranscript ? 21 : 17);
-        ((MaterialButton) findViewById(R.id.transcript_size_button)).setText(
-                model.largeTranscript ? R.string.narration_smaller_text : R.string.narration_larger_text);
+        MaterialButton size = findViewById(R.id.transcript_size_button);
+        size.setSelected(model.largeTranscript); // 크게 보는 중이면 아이콘을 도깨비불 색으로
+        size.setContentDescription(getString(model.largeTranscript ? R.string.narration_smaller_text : R.string.narration_larger_text));
     }
 
+    /** 지도 화면이 장소 카드·상세를 띄웠을 때 도깨비불 탭을 바 높이로 낮추라고 알린다. */
     public void updateFireTabGeometry(boolean docked) {
-        if (homeTab != TAB_MAP && docked) return;
+        mapWantsDockedFire = docked;
+        applyFireTabGeometry();
+    }
+
+    private boolean mapWantsDockedFire;
+
+    /** 해설 펼침·질문 화면도 하단 바 위에 놓이므로, 도깨비불이 그 화면의 아래 버튼을 가리지 않게 같이 낮춘다. */
+    private void applyFireTabGeometry() {
+        boolean full = model != null && (model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION);
+        boolean docked = homeTab == TAB_MAP && (mapWantsDockedFire || full);
         View fire = findViewById(R.id.mapTab);
         ViewGroup.LayoutParams params = fire.getLayoutParams();
         int height = fireDp(docked ? 66 : 111);
@@ -491,6 +578,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             fire.setLayoutParams(params);
         }
         setFireGeometry(R.id.fireGlow, 108, docked ? -21 : 0);
+        // 해설 펼침·질문 화면에서는 바 위로 솟은 빛이 네모나게 잘려 보이므로 숨긴다(불 아이콘은 그대로).
+        if (homeTab == TAB_MAP) findViewById(R.id.fireGlow).setVisibility(full ? View.INVISIBLE : View.VISIBLE);
         setFireGeometry(R.id.fireRing, docked ? 44 : 60, docked ? 0 : 24);
         setFireGeometry(R.id.fireIcon, docked ? 24 : 30, docked ? 10 : 39);
         TextView label = findViewById(R.id.fireLabel);
@@ -521,9 +610,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void updateOverlayChrome() {
         if (model == null) return;
         boolean full = model.mode == Mode.EXPANDED || model.mode == Mode.QUESTION;
+        // 해설 펼침·질문 화면에서도 하단 바를 남겨 두고 그 위에 화면을 놓는다(2026-11-24 민섭 결정). 키보드가 뜨면 바를 숨긴다.
         ((Guideline) findViewById(R.id.narration_overlay_bottom)).setGuidelineEnd(
-                full || imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
-        int tabVisibility = full || imeVisible ? View.INVISIBLE : View.VISIBLE;
+                imeVisible ? 0 : Math.round(66 * getResources().getDisplayMetrics().density));
+        int tabVisibility = imeVisible ? View.INVISIBLE : View.VISIBLE;
+        applyFireTabGeometry();
         findViewById(R.id.homeBottomNav).setVisibility(tabVisibility);
         findViewById(R.id.mapTab).setVisibility(tabVisibility);
         findViewById(R.id.homeMapHost).setImportantForAccessibility(full
@@ -573,6 +664,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     @Override
     protected void onDestroy() {
+        findViewById(R.id.homeTabBody).removeCallbacks(hideHomeTabBody);
         CollectionSaver.cancelPendingLeave(this);
         super.onDestroy();
         // 재생·질문 정리는 화면이 완전히 끝날 때 NarrationViewModel.onCleared에서 한다.
@@ -752,71 +844,21 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         // 미니 플레이어로 내려간 뒤에는 지도 흐름이므로, 다시 펼쳐도 뒤로가기는 미니 플레이어로 간다.
         if (newMode == Mode.MINI) model.returnSiteId = null;
         updateOverlayChrome();
-        expandedPlayer.setVisibility(newMode == Mode.EXPANDED ? View.VISIBLE : View.GONE);
-        miniPlayer.setVisibility(newMode == Mode.MINI ? View.VISIBLE : View.GONE);
-        questionSheet.setVisibility(newMode == Mode.QUESTION ? View.VISIBLE : View.GONE);
+        // 덮어쓰듯 바뀌지 않게 떠나는 창은 내려가며 사라지고, 새 창은 올라오며 나타난다(ui/Motion).
+        kr.doggabi.masil.ui.Motion.setVisible(expandedPlayer, newMode == Mode.EXPANDED, kr.doggabi.masil.ui.Motion.Kind.SHEET);
+        kr.doggabi.masil.ui.Motion.setVisible(miniPlayer, newMode == Mode.MINI, kr.doggabi.masil.ui.Motion.Kind.RISE);
+        kr.doggabi.masil.ui.Motion.setVisible(questionSheet, newMode == Mode.QUESTION, kr.doggabi.masil.ui.Motion.Kind.SHEET);
         closeQuestionOnBack.setEnabled(newMode != Mode.HIDDEN);
         findViewById(R.id.narration_root).post(this::syncMapOverlay);
     }
 
     /** 인물 질문은 사용자가 명시적으로 열고, 해설 재생 상태는 그대로 둔다 (Figma 08). */
-    /**
-     * 해설 대본 아래에 현재 이야기의 추천 질문을 보여 준다. 누르면 질문 화면을 열고 입력창에 같은 문구만 넣는다.
-     * 추천 질문이 없는 이야기(의릉 등)는 영역을 숨기고, 장소가 바뀌면 onStoryChanged에서 다시 그린다.
-     */
-    private static final int NARRATION_SUGGESTION_LIMIT = 4;
-
-    private void renderNarrationSuggestions() {
-        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> all = model.getSuggestions().items;
-        // 해설 아래에는 앞의 몇 개만 둔다. 나머지는 질문 화면의 가로 추천 질문 줄에서 고를 수 있다.
-        java.util.List<kr.doggabi.masil.chat.SuggestedAnswers.Item> items =
-                all.subList(0, Math.min(all.size(), NARRATION_SUGGESTION_LIMIT));
-        android.widget.LinearLayout list = findViewById(R.id.narration_suggestions);
-        list.removeAllViews();
-        int visibility = items.isEmpty() ? View.GONE : View.VISIBLE;
-        findViewById(R.id.narration_suggestions_label).setVisibility(visibility);
-        list.setVisibility(visibility);
-        int gap = Math.round(6 * getResources().getDisplayMetrics().density);
-        for (kr.doggabi.masil.chat.SuggestedAnswers.Item item : items) {
-            TextView chip = new TextView(this, null, 0, R.style.Yeon_Suggestion);
-            android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = gap;
-            chip.setText(item.question);
-            chip.setContentDescription(getString(R.string.narration_suggestion_description, item.question));
-            chip.setOnClickListener(v -> {
-                openQuestion();
-                voiceQuestion.prefill(item.question);
-            });
-            list.addView(chip, params);
-        }
-    }
-
     private void openQuestion() {
         model.prepareQuestionIdentity();
         model.cancelPendingPlay(); // 불러오는 중이던 해설이 질문 화면에서 갑자기 시작되지 않게 한다.
         setMode(Mode.QUESTION);
         hideKeyboard();
         voiceQuestion.open(model.myQuestion != null);
-    }
-
-    /** The explicit voice "끝내기" action ends the session only after save/discard confirmation. */
-    private void requestEndConversation() {
-        hideKeyboard();
-        questionInput.clearFocus();
-        model.stopForMap();
-        // Stop recording/answer voice while deciding, retaining the conversation and input on cancel.
-        if (voiceQuestion != null) voiceQuestion.close();
-        kr.doggabi.masil.collection.CollectionSaver.confirmLeave(this, story.storyId, story.siteId,
-                story.siteName, story.persona, story.title, this::finishNarrationSession,
-                () -> setMode(Mode.EXPANDED),
-                () -> {
-                    if (!isFinishing() && !isDestroyed()
-                            && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
-                            && model.mode == Mode.QUESTION && voiceQuestion != null) {
-                        voiceQuestion.open(model.myQuestion != null);
-                    }
-                });
     }
 
     private void closeQuestion() {
@@ -926,8 +968,17 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private void showSpeed() {
         String speed = speedFormat.format(SPEEDS[model.speedIndex]);
-        speedButton.setText(getString(R.string.narration_speed, speed));
-        speedButton.setContentDescription(getString(R.string.narration_speed_description, speed));
+        audioSettingsButton.setText(getString(R.string.narration_speed, speed));
+        audioSettingsButton.setContentDescription(getString(R.string.narration_speed_description, speed));
+    }
+
+    private void showSpeedMenu(View anchor) {
+        SpeedMenu.show(anchor, SPEEDS, model.speedIndex,
+                speed -> getString(R.string.narration_speed, speedFormat.format(speed)), index -> {
+                    model.speedIndex = index;
+                    player.setSpeed(SPEEDS[index]);
+                    showSpeed();
+                });
     }
 
     @Override
@@ -969,7 +1020,126 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         showProgress();
     }
 
+    // --- 읽는 문장 표시(가사 화면처럼) ---
+
+    private TranscriptSync transcriptSync;
+    private String transcriptScript, syncAsset;
+    private int readingSentence = -1;
+
+    /**
+     * 지금 재생 중인 음원의 문장 시각을 고른다. 음원 옆의 .sentences.json(음성 인식으로 만든 시각)을 먼저 쓰고,
+     * 없거나 대본과 맞지 않으면 말소리 구간으로 추정한다. 재생 음원이 바뀌면 다시 고른다.
+     */
+    private void ensureTranscriptSync() {
+        String asset = player == null ? null : player.loadedAsset();
+        if (transcriptScript == null || asset == null) {
+            transcriptSync = null;
+            return;
+        }
+        if (asset.equals(syncAsset)) return;
+        syncAsset = asset;
+        int dot = asset.lastIndexOf('.');
+        String path = (dot < 0 ? asset : asset.substring(0, dot)) + ".sentences.json";
+        long[] starts = kr.doggabi.masil.core.AppAssets.parsed(path, () -> {
+            org.json.JSONObject timing = new org.json.JSONObject(kr.doggabi.masil.core.AppAssets.text(this, path));
+            if (!timing.optString("audioSha256").equals(audioSha256(asset))) return new long[0];
+            org.json.JSONArray array = timing.getJSONArray("startsMs");
+            long[] out = new long[array.length()];
+            for (int i = 0; i < out.length; i++) out[i] = array.getLong(i);
+            return out;
+        }, null);
+        transcriptSync = TranscriptSync.fromStarts(transcriptScript, starts);
+        if (transcriptSync == null) transcriptSync = TranscriptSync.build(transcriptScript, model.currentSpeech());
+        readingSentence = -1;
+    }
+
+    private String audioSha256(String asset) throws java.io.IOException, java.security.NoSuchAlgorithmException {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream input = getAssets().open(asset)) {
+            byte[] buffer = new byte[8192];
+            int size;
+            while ((size = input.read(buffer)) != -1) digest.update(buffer, 0, size);
+        }
+        StringBuilder hex = new StringBuilder(64);
+        for (byte value : digest.digest()) {
+            hex.append(Character.forDigit((value & 0xff) >>> 4, 16));
+            hex.append(Character.forDigit(value & 0x0f, 16));
+        }
+        return hex.toString();
+    }
+
+    private long userScrolledAt;
+    private android.animation.ValueAnimator readingFade;
+
+    /** 대본 칸을 손으로 움직이면 잠시 자동 스크롤을 멈춘다. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private void watchTranscriptScroll() {
+        findViewById(R.id.transcript_scroll).setOnTouchListener((v, event) -> {
+            userScrolledAt = android.os.SystemClock.uptimeMillis();
+            return false;
+        });
+    }
+
+    /** 재생 위치에 맞춰 읽는 문장은 밝게, 나머지는 흐리게 하고 그 문장이 보이게 스크롤한다. */
+    private void showReadingSentence() {
+        ensureTranscriptSync();
+        if (transcriptSync == null || player == null || !(transcript.getText() instanceof android.text.Spannable)) return;
+        NarrationPlayer.State state = player.getState();
+        boolean started = state == NarrationPlayer.State.PLAYING
+                || (state == NarrationPlayer.State.PAUSED && positionMs > 0);
+        int index = started ? transcriptSync.indexAt(positionMs) : -1;
+        if (index == readingSentence) return;
+        int previous = readingSentence;
+        readingSentence = index;
+        android.text.Spannable text = (android.text.Spannable) transcript.getText();
+        for (ReadingSpan span : text.getSpans(0, text.length(), ReadingSpan.class)) text.removeSpan(span);
+        if (readingFade != null) readingFade.cancel();
+        if (index < 0) return;
+        int bright = getColor(R.color.narration_text_primary), dim = getColor(R.color.narration_text_muted);
+        for (int i = 0; i < transcriptSync.ranges.length; i++) {
+            if (i == index || i == previous) continue;
+            mark(text, i, dim);
+        }
+        // 앞 문장은 흐려지고 지금 문장은 밝아지며 바뀐다. 선택 가능한 TextView는 글자를 덩어리로 캐시하므로
+        // 색 값만 바꾸면 화면에 반영되지 않는다. 그래서 프레임마다 그 문장의 표시를 다시 붙인다.
+        android.animation.ArgbEvaluator argb = new android.animation.ArgbEvaluator();
+        mark(text, index, dim);
+        if (previous >= 0 && previous < transcriptSync.ranges.length) mark(text, previous, bright);
+        readingFade = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(250);
+        readingFade.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            mark(text, index, (int) argb.evaluate(f, dim, bright));
+            if (previous >= 0 && previous < transcriptSync.ranges.length)
+                mark(text, previous, (int) argb.evaluate(f, bright, dim));
+        });
+        readingFade.start();
+        if (android.os.SystemClock.uptimeMillis() - userScrolledAt < 3000) return;
+        android.text.Layout layout = transcript.getLayout();
+        NestedScrollView box = findViewById(R.id.transcript_scroll);
+        if (layout == null || box.getHeight() == 0) return;
+        int line = layout.getLineForOffset(transcriptSync.ranges[index][0]);
+        int y = layout.getLineTop(line) + transcript.getPaddingTop() - box.getHeight() / 4;
+        box.smoothScrollTo(0, Math.max(0, y));
+    }
+
+    /** 문장 하나의 글자 색을 바꾼다(그 문장의 표시를 떼고 새로 붙여 화면이 다시 그려지게 한다). */
+    private void mark(android.text.Spannable text, int sentence, int color) {
+        int start = transcriptSync.ranges[sentence][0], end = transcriptSync.ranges[sentence][1];
+        for (ReadingSpan span : text.getSpans(start, end, ReadingSpan.class)) {
+            if (text.getSpanStart(span) == start && text.getSpanEnd(span) == end) text.removeSpan(span);
+        }
+        text.setSpan(new ReadingSpan(color), start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    /** 읽는 문장 표시용 글자 색. 다른 글자 색과 섞이지 않게 따로 둔다. */
+    private static final class ReadingSpan extends android.text.style.ForegroundColorSpan {
+        ReadingSpan(int color) {
+            super(color);
+        }
+    }
+
     private void showProgress() {
+        showReadingSentence();
         int max = (int) Math.max(1, durationMs);
         if (!draggingProgress) {
             expandedProgress.setMax(max);
@@ -990,7 +1160,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
         miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
-        questionNowPlaying.setText(getString(R.string.question_site_context, story.siteName, story.persona));
+        questionNowPlaying.setText(getString(R.string.question_site_context, siteName(), personaName()));
     }
 
     @StringRes
@@ -1202,7 +1372,6 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         story = model.story;
         bindStory();
         voiceQuestion.setSuggestions(model.getSuggestions().items);
-        renderNarrationSuggestions(); // 해설 아래 추천 질문도 바뀐 장소의 질문으로 다시 그린다.
         clearConversationViews();
     }
 
@@ -1229,7 +1398,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             float size = answerText.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
             ((TextView)row.findViewById(R.id.archive_question)).setTextSize(size);
             ((TextView)row.findViewById(R.id.archive_answer)).setTextSize(size);
-            ((TextView)row.findViewById(R.id.archive_persona)).setText(story.persona);
+            ((TextView)row.findViewById(R.id.archive_persona)).setText(personaName());
             ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
             QuestionResult result = turn.result;
             if (result != null && requiresLoginPopup(result)) continue;
@@ -1313,9 +1482,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private View sourceView(int number, AnswerSource source) {
         View view = LayoutInflater.from(this).inflate(R.layout.item_source, sourceList, false);
-        ((TextView) view.findViewById(R.id.source_title)).setText(
-                getString(R.string.source_chip, number, source.publisher, source.title));
-        view.setContentDescription(getString(R.string.source_chip, number, source.publisher, source.title));
+        // 출처의 기관·제목은 화면 언어로 보여 준다(번역이 없으면 한국어 원문).
+        String label = getString(R.string.source_chip, number, kr.doggabi.masil.site.LocalizedContent.phrase(this, source.publisher),
+                kr.doggabi.masil.site.LocalizedContent.phrase(this, source.title));
+        ((TextView) view.findViewById(R.id.source_title)).setText(label);
+        view.setContentDescription(label);
         view.setOnClickListener(v -> {
             hideKeyboard();
             if (sourceDetails != null) sourceDetails.dismiss();
@@ -1331,5 +1502,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private static String formatTime(long ms) {
         long seconds = Math.max(0, ms) / 1000;
         return String.format(Locale.KOREA, "%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    /** 한국어 화면이면 인물 이름에 조사(와/과, 이/가)를 붙이고, 다른 언어면 이름만 돌려준다. */
+    private String withParticle(String name, String afterConsonant, String afterVowel) {
+        return kr.doggabi.masil.auth.AppLanguage.current(this) == kr.doggabi.masil.auth.AppLanguage.KOREAN
+                ? name + kr.doggabi.masil.site.Josa.pick(name, afterConsonant, afterVowel) : name;
     }
 }

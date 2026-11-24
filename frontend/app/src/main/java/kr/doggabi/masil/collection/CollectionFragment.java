@@ -119,7 +119,7 @@ public final class CollectionFragment extends Fragment {
             ImageView icon = item.findViewById(R.id.flame_icon);
             TextView name = item.findViewById(R.id.flame_name);
             TextView meta = item.findViewById(R.id.flame_meta);
-            name.setText(slot.siteName);
+            name.setText(siteName(slot));
             if (slot.collected) {
                 glow.setVisibility(View.VISIBLE);
                 circle.setBackgroundResource(R.drawable.collection_flame_lit);
@@ -127,7 +127,7 @@ public final class CollectionFragment extends Fragment {
                 name.setTextColor(requireContext().getColor(R.color.text_primary));
                 meta.setText(getString(R.string.collection_slot_lit, CollectionArt.shortDate(slot.acquiredAt)));
                 meta.setTextColor(requireContext().getColor(R.color.text_muted));
-                item.setContentDescription(getString(R.string.collection_slot_lit_description, slot.siteName));
+                item.setContentDescription(getString(R.string.collection_slot_lit_description, siteName(slot)));
                 item.setOnClickListener(v -> openDetail(slot));
             } else {
                 glow.setVisibility(View.INVISIBLE);
@@ -136,7 +136,7 @@ public final class CollectionFragment extends Fragment {
                 name.setTextColor(requireContext().getColor(R.color.text_muted));
                 meta.setText(R.string.collection_slot_dim);
                 meta.setTextColor(requireContext().getColor(R.color.accent_lantern));
-                item.setContentDescription(getString(R.string.collection_slot_dim_description, slot.siteName));
+                item.setContentDescription(getString(R.string.collection_slot_dim_description, siteName(slot)));
                 item.setClickable(false);
             }
             flames.addView(item);
@@ -151,11 +151,11 @@ public final class CollectionFragment extends Fragment {
             View card = inflater.inflate(R.layout.item_collection_card, cards, false);
             ((ImageView) card.findViewById(R.id.card_photo)).setImageResource(CollectionArt.photo(slot.siteId));
             ((ImageView) card.findViewById(R.id.card_avatar)).setImageResource(CollectionArt.persona(slot.siteId));
-            ((TextView) card.findViewById(R.id.card_chip)).setText(getString(R.string.collection_card_chip, slot.persona));
-            ((TextView) card.findViewById(R.id.card_title)).setText(slot.storyTitle);
+            ((TextView) card.findViewById(R.id.card_chip)).setText(getString(R.string.collection_card_chip, personaName(slot)));
+            ((TextView) card.findViewById(R.id.card_title)).setText(kr.doggabi.masil.site.LocalizedContent.phrase(requireContext(), slot.storyTitle));
             ((TextView) card.findViewById(R.id.card_meta)).setText(getString(
                     slot.hasSummary ? R.string.collection_card_meta_summary : R.string.collection_card_meta,
-                    slot.siteName, CollectionArt.monthDay(slot.acquiredAt)));
+                    siteName(slot), CollectionArt.monthDay(requireContext(), slot.acquiredAt)));
             card.setOnClickListener(v -> openDetail(slot));
             cards.addView(card);
         }
@@ -174,7 +174,7 @@ public final class CollectionFragment extends Fragment {
             TextView title = empty.findViewById(R.id.empty_title);
             if (CollectionSaver.canSave(requireContext(), slot.storyId)) {
                 // 80% 이상 들었지만 아직 담지 않은 이야기: 여기서도 사용자가 직접 담을 수 있다.
-                title.setText(getString(R.string.collection_empty_ready_title, slot.siteName));
+                title.setText(getString(R.string.collection_empty_ready_title, siteName(slot)));
                 ((TextView) empty.findViewById(R.id.empty_body)).setText(R.string.collection_empty_ready_body);
                 TextView action = empty.findViewById(R.id.empty_action);
                 action.setText(R.string.collection_empty_ready_action);
@@ -182,12 +182,21 @@ public final class CollectionFragment extends Fragment {
                 empty.setOnClickListener(v -> CollectionSaver.saveFromCollection(requireActivity(), new StoryRef(slot.storyId,
                         slot.siteId, slot.siteName, slot.persona, slot.storyTitle), () -> { if (getView() != null) load(); }));
             } else {
-                title.setText(getString(R.string.collection_empty_title, slot.siteName));
+                title.setText(getString(R.string.collection_empty_title, siteName(slot)));
                 empty.setOnClickListener(v ->
                         ((NarrationActivity) requireActivity()).showSiteOnMap(slot.siteId));
             }
             cards.addView(empty);
         }
+    }
+
+    /** 화면 언어에 맞는 장소·인물 이름. 서버는 한국어 이름만 준다. */
+    private String siteName(CollectionModels.Slot slot) {
+        return kr.doggabi.masil.site.SiteNames.site(requireContext(), slot.siteId, slot.siteName);
+    }
+
+    private String personaName(CollectionModels.Slot slot) {
+        return kr.doggabi.masil.site.SiteNames.persona(requireContext(), slot.siteId, slot.persona);
     }
 
     private void openDetail(Slot slot) {

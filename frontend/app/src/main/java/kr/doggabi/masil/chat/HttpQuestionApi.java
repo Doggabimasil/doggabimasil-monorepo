@@ -7,7 +7,6 @@ import android.util.Log;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -306,11 +305,7 @@ public final class HttpQuestionApi implements QuestionApi {
 
     private static String readAll(InputStream in) throws IOException {
         try (InputStream input = in) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int n;
-            while ((n = input.read(buffer)) > 0) out.write(buffer, 0, n);
-            return out.toString(StandardCharsets.UTF_8.name());
+            return kr.doggabi.masil.core.Streams.utf8(input);
         }
     }
 }

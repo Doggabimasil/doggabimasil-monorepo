@@ -45,14 +45,22 @@ public final class MapSelection {
     }
     public void cancelStaged() { pendingTicket++; pendingSiteId = null; pendingOrigin = null; }
     public List<Site> filter(List<Site> sites) {
+        return filter(sites, site -> site.name);
+    }
+    /**
+     * shown: 화면에 보이는 장소 이름(영어·중국어 화면의 번역 이름). 검색어는 그 이름과 서버의 한국어 이름
+     * 어느 쪽과 맞아도 찾는다.
+     */
+    public List<Site> filter(List<Site> sites, java.util.function.Function<Site, String> shown) {
         List<Site> result = new ArrayList<>();
         String needle = SiteListSort.normalize(query);
         for (Site site : sites) {
             boolean categoryMatches = category == 0 || (category == 1 && "ROYAL_TOMB".equals(site.categoryCode))
                     || (category == 2 && "HISTORIC_SPACE".equals(site.categoryCode));
-            if (categoryMatches && SiteListSort.normalize(site.name).contains(needle)) result.add(site);
+            if (categoryMatches && (SiteListSort.normalize(site.name).contains(needle)
+                    || SiteListSort.normalize(shown.apply(site)).contains(needle))) result.add(site);
         }
-        result.sort(Comparator.comparing(site -> site.name));
+        result.sort(Comparator.comparing(shown));
         return result;
     }
     public void reconcile(List<Site> visible) {

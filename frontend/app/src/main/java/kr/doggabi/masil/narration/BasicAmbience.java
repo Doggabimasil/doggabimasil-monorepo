@@ -6,10 +6,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 /**
@@ -21,15 +18,16 @@ final class BasicAmbience {
     private BasicAmbience() {}
 
     static String assetFor(String audioAsset) {
-        if (audioAsset == null || !audioAsset.endsWith(".wav")) return null;
+        if (audioAsset == null || !(audioAsset.endsWith(".ogg") || audioAsset.endsWith(".wav"))) return null;
         return audioAsset.substring(0, audioAsset.length() - 4) + ".ambience.json";
     }
 
     static NarrationTopic load(Context context, String siteId, String audioAsset) {
         String path = assetFor(audioAsset);
         if (path == null) return null;
-        try (InputStream in = context.getAssets().open(path)) {
-            return parse(read(in), siteId, audioAsset);
+        // 화면 언어의 음원은 길이와 문단 위치가 달라 배경음 설정도 그 언어 것을 쓴다.
+        try {
+            return parse(kr.doggabi.masil.core.AppAssets.text(context, kr.doggabi.masil.site.LocalizedContent.asset(context, path)), siteId, audioAsset);
         } catch (IOException | JSONException | RuntimeException e) {
             return null;
         }
@@ -53,13 +51,5 @@ final class BasicAmbience {
         }
         return new NarrationTopic("basic-ambience", siteId, 0, "", "", "", "", audioAsset, null,
                 o.optLong("durationMs", 0), bgm, cues, speech, Collections.emptyList());
-    }
-
-    private static String read(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-        return out.toString(StandardCharsets.UTF_8.name());
     }
 }

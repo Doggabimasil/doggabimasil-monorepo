@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/map_integration_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="map_select_for_narration">First choose a place on the map or in the list.</string>
+    <string name="map_narration_not_ready">Narration and questions for this place are coming soon. Jeongneung and Simujang are available now.</string>
+</resources>

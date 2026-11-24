@@ -51,6 +51,25 @@ final class HeritagePoint {
 
     boolean isFacility() { return !"LANDMARK".equals(kind); }
 
+    private HeritagePoint(HeritagePoint base, String name, String description) {
+        id = base.id; siteId = base.siteId; kind = base.kind; lat = base.lat; lng = base.lng;
+        coordinateSourceUrl = base.coordinateSourceUrl; descriptionSourceUrl = base.descriptionSourceUrl;
+        this.name = name; this.description = description;
+    }
+
+    /** 화면 언어의 이름·설명으로 바꾼 목록. translated는 {points: {pointId: {name, description}}}이며 없는 지점은 그대로 둔다. */
+    static List<HeritagePoint> translated(List<HeritagePoint> points, JSONObject translated) {
+        JSONObject texts = translated == null ? null : translated.optJSONObject("points");
+        if (texts == null) return points;
+        List<HeritagePoint> result = new ArrayList<>();
+        for (HeritagePoint point : points) {
+            JSONObject text = texts.optJSONObject(point.id);
+            result.add(text == null ? point : new HeritagePoint(point,
+                    text.optString("name", point.name), text.optString("description", point.description)));
+        }
+        return Collections.unmodifiableList(result);
+    }
+
     static List<HeritagePoint> parse(String json) throws org.json.JSONException {
         JSONObject root = new JSONObject(json);
         String license = root.getString("license");

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/topic_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="topic_section_title">History of Jeongneung, pick and listen</string>
+    <string name="topic_section_title_site">History of %1$s, pick and listen</string>
+    <string name="topic_section_subtitle">Choose a story and hear it straight from the owner of this place.</string>
+    <string name="topic_duration">%1$d min %2$02d sec</string>
+    <string name="topic_state_playing">Playing</string>
+    <string name="topic_state_loading">Preparing</string>
+    <string name="topic_state_completed">Finished</string>
+    <string name="topic_state_resume">Resume</string>
+    <string name="topic_audio_pending">Audio is being prepared. The script and sources are ready, and you can listen once the audio file is connected.</string>
+    <string name="topic_pending_badge">Audio coming soon</string>
+    <string name="topic_play">Play %1$s</string>
+    <string name="topic_pause">Pause %1$s</string>
+</resources>

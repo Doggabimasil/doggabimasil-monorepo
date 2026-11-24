@@ -16,7 +16,7 @@
           "excerpt": "『태종실록』 태종 9년 2월 23일 기사는 신덕왕후의 무덤을 사을한 산기슭으로 옮겼다고 기록한다.\n의정부는 옛 제왕의 능묘가 도성 밖에 있다는 점과 당시 정릉이 사신의 숙소에 가깝다는 점을 이전의 이유로 제시했고, 임금은 이를 따랐다."
         }
       ],
-      "audio": "suggested/jeongneung-01/jn-move.wav"
+      "audio": "suggested/jeongneung-01/jn-move.ogg"
     },
     {
       "id": "jn-screen-stone",
@@ -36,7 +36,7 @@
           "excerpt": "현재 청계천 광통교에는 정릉의 병풍석 등이 남아 있다."
         }
       ],
-      "audio": "suggested/jeongneung-01/jn-screen-stone.wav"
+      "audio": "suggested/jeongneung-01/jn-screen-stone.ogg"
     },
     {
       "id": "jn-lamp",
@@ -50,7 +50,7 @@
           "excerpt": "정릉의 장명등은 봉분 앞에 두는 석등이며 사각 형식이다.\n장명등은 받침 부분 위에 창이 뚫린 화사석을 놓고 지붕돌인 옥개석을 얹는 구조다.\n오래 밝힌다는 이름에는 죽은 이를 위한 기원, 사악한 기운을 물리침, 후손의 장생과 복을 바라는 상징이 담겨 있다."
         }
       ],
-      "audio": "suggested/jeongneung-01/jn-lamp.wav"
+      "audio": "suggested/jeongneung-01/jn-lamp.ogg"
     },
     {
       "id": "jn-bridge",
@@ -70,7 +70,7 @@
           "excerpt": "현재 청계천 광통교에는 정릉의 병풍석 등이 남아 있다."
         }
       ],
-      "audio": "suggested/jeongneung-01/jn-bridge.wav"
+      "audio": "suggested/jeongneung-01/jn-bridge.ogg"
     }
   ]
 }

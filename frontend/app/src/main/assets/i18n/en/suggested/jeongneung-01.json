@@ -1,0 +1,20 @@
+{
+ "items": {
+  "jn-move": {
+   "question": "Why was your tomb moved here?",
+   "text": "The annals record that after I was gone, in 1409, the ninth year of King Taejong's reign, my tomb was moved to the foot of Mount Saeulhan outside the capital city walls. At the time, the State Council gave as reasons that the tombs of former kings stood outside the capital city walls and that Jeongneung was close to the envoys' lodgings, and King Taejong followed its counsel."
+  },
+  "jn-screen-stone": {
+   "question": "Why are there no screen stones around the burial mound?",
+   "text": "The burial area of my royal tomb today has no byeongpungseok (screen stones around the mound), nanganseok (stone railing), or stone military officials, in keeping with the royal tomb design conventions for a posthumously elevated queen. The byeongpungseok from the original Jeongneung Royal Tomb site, among other stones, remain at Gwangtonggyo Bridge on Cheonggyecheon Stream."
+  },
+  "jn-lamp": {
+   "question": "What is the stone lantern here?",
+   "text": "The stone lantern (jangmyeongdeung) is a stone lantern placed before the burial mound, and the one at my tomb is square. It has the hwasaseok (light chamber of the stone lantern), with openings cut into it, set on a base and the okgaeseok (roof stone) placed above it. Its name, meaning “long-burning light,” holds a prayer for the dead and a wish to ward off evil forces and bring long life and blessings to descendants."
+  },
+  "jn-bridge": {
+   "question": "What is your connection to Gwangtonggyo Bridge?",
+   "text": "In 1410, the tenth year of King Taejong's reign, when heavy rain caused damage, the State Council proposed making Gwangtonggyo Bridge a stone bridge with stones from the original Jeongneung Royal Tomb site, saying that earthen bridges collapsed in the rain and became difficult to cross. King Taejong gave his consent. Even now, byeongpungseok (screen stones around the mound) from Jeongneung and other stones remain at Gwangtonggyo Bridge on Cheonggyecheon Stream. Yet those records alone cannot tell us how the stones were laid, or whether there was an intention to dishonour me."
+  }
+ }
+}

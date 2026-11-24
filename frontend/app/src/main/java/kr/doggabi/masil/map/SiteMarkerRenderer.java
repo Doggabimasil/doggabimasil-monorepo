@@ -53,7 +53,7 @@ final class SiteMarkerRenderer {
             String iconKey = site.siteId + ":" + selected;
             MarkerIcon icon = icons.get(iconKey);
             if (icon == null) {
-                icon = icon(site.siteId, site.name, selected);
+                icon = icon(site.siteId, kr.doggabi.masil.site.SiteNames.site(context, site.siteId, site.name), selected);
                 icons.put(iconKey, icon);
             }
             marker.setIcon(icon.image);

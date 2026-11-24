@@ -17,5 +17,4 @@ public final class Site {
         this.categoryCode = category; this.persona = persona; this.coordinateStatus = status; this.story = story;
     }
     public boolean provisional() { return "PROVISIONAL".equals(coordinateStatus); }
-    public String categoryLabel() { return "ROYAL_TOMB".equals(categoryCode) ? "왕릉" : "역사 공간"; }
 }

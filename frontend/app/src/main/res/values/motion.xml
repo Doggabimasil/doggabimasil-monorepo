@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면(액티비티) 전환. 두 테마(Theme.Doggabimasil·Theme.Narration)가 같이 쓴다. -->
+    <style name="Animation.Masil.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/masil_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/masil_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/masil_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/masil_close_exit</item>
+    </style>
+    <!-- ui/Motion이 보이기·숨기기 목표를 기억하는 태그 -->
+    <item name="motion_target" type="id" />
+    <!-- ui/SheetDialog 창: 화면 전체를 덮는 투명 창 위에 시트가 올라온다(뒤는 어둡게). 색은 화면 테마 것을 그대로 쓴다. -->
+    <style name="ThemeOverlay.Masil.Sheet" parent="">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Material3.BottomSheetDialog</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+</resources>

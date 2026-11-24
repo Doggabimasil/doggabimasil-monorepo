@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/language_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="settings_language_choose">Choose language</string>
+    <string name="settings_language_system">Use device language</string>
+    <string name="language_button_description">Change language (now: %1$s)</string>
+    <string name="settings_language_note">On-screen text, narration audio and scripts, suggested questions and the characters\' answers switch to this language. Questions typed in Korean are answered in Korean. The source passages behind an answer are shown in the original Korean.</string>
+</resources>

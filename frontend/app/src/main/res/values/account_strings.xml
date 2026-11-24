@@ -1,6 +1,5 @@
 <resources>
- <string name="account_title">계정 설정</string>
- <string name="account_guest">로그인하지 않고 둘러보는 중이에요.</string>
+ 
  <string name="account_delete">회원탈퇴</string>
  <string name="account_delete_info">탈퇴하면 바로 로그아웃돼요. 7일 안에 같은 계정으로 다시 로그인하고 확인하면 탈퇴를 취소할 수 있어요. 취소하지 않으면 7일이 지난 뒤 계정과 도감 등 개인 기록, 제출한 신고가 삭제돼요.</string>
  <string name="account_confirm">회원탈퇴</string>
@@ -15,7 +14,7 @@
     <string name="account_checking_member">계정 정보를 확인하고 있어요.</string>
     <string name="account_member_info">%1$s\n%2$s</string>
     <string name="narration_login_required">질문을 계속하려면 로그인해 주세요.</string>
-    <string name="mypage_title">마이페이지</string>
+    <string name="mypage_title">설정</string>
     <string name="mypage_manage">계정 관리</string>
     <string name="mypage_greeting">%1$s님, 마실 갈까요?</string>
     <dimen name="mypage_horizontal_inset">16dp</dimen>
@@ -23,7 +22,6 @@
     <string name="mypage_saved_count">저장한 문화유산 %1$d곳</string>
     <string name="mypage_saved_loading">저장한 문화유산 확인 중</string>
     <string name="mypage_saved_unavailable">저장한 문화유산 수를 불러오지 못했어요</string>
-    <string name="mypage_settings">설정</string>
     <string name="mypage_location">위치 및 알림</string>
     <string name="mypage_location_caption">내 위치 · 거리 표시</string>
     <string name="mypage_app_settings">앱 설정</string>
@@ -46,9 +44,11 @@
     <string name="mypage_delete_caption">계정과 기록을 삭제합니다</string>
     <string name="mypage_pending">준비 중인 기능이에요.</string>
     <string name="mypage_guest_body">저장한 유적지와 마실 기록을 보려면\n로그인해 주세요.</string>
-    <string name="mypage_guest_caption">로그인하면 저장한 장소와 설정을 이어서 사용할 수 있어요.</string>
+    <string name="mypage_guest_caption">로그인하면 저장한 장소와 도감을 이어서 볼 수 있어요.</string>
+    <string name="mypage_guest_title">아직 로그인하지 않았어요</string>
+    <string name="mypage_saved_guest">로그인하면 볼 수 있어요</string>
+    <string name="mypage_saved_login_required">저장한 장소를 보려면 로그인해 주세요.</string>
     <string name="mypage_guest_button">로그인하기</string>
-    <string name="mypage_version">앱 버전 %1$s</string>
     <string name="mypage_retry">다시 시도</string>
     <string name="mypage_google">Google</string>
     <string name="mypage_email">이메일</string>

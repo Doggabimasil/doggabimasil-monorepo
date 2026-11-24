@@ -13,9 +13,17 @@ public final class QuestionRequest {
     public final String question;
     /** 수동 재시도일 때 최초 실패 작업의 서버 requestId. 새 질문은 null. */
     public final String retryOfRequestId;
+    /** 답변을 받을 언어(en·zh-CN). 한국어는 null이며 요청 본문에 넣지 않는다. */
+    public final String language;
 
     public QuestionRequest(String siteId, String storyId, String sessionId, String contextId,
                            String clientRequestId, String question, String retryOfRequestId) {
+        this(siteId, storyId, sessionId, contextId, clientRequestId, question, retryOfRequestId, null);
+    }
+
+    public QuestionRequest(String siteId, String storyId, String sessionId, String contextId,
+                           String clientRequestId, String question, String retryOfRequestId, String language) {
+        this.language = language;
         this.siteId = siteId;
         this.storyId = storyId;
         this.sessionId = sessionId;
