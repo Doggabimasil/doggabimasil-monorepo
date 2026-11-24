@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 켜진(크게 보기) 상태의 아이콘은 도깨비불 색 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/narration_accent_dokkaebi" />
+    <item android:color="@color/narration_text_primary" />
+</selector>

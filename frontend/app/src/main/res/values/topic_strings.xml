@@ -21,9 +21,7 @@
     <string name="audio_settings_note">배경음악과 효과음은 분위기를 위해 직접 만든 연출 음향이며, 당시의 실제 소리가 아니에요.</string>
     <string name="audio_settings_bgm">배경음악</string>
     <string name="audio_settings_sfx">효과음</string>
+    <string name="audio_settings_speed">재생 속도</string>
+    <string name="audio_settings_percent">%1$d%%</string>
     <string name="audio_settings_master">전체 음량</string>
-    <string name="audio_settings_narration">해설 음량</string>
-    <string name="audio_settings_bgm_volume">배경음악 음량</string>
-    <string name="audio_settings_sfx_volume">효과음 음량</string>
-    <string name="audio_settings_level">%1$s %2$d%%</string>
 </resources>

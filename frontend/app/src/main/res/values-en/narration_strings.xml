@@ -75,13 +75,11 @@
     <string name="source_chip">Source %1$d · %2$s \"%3$s\"</string>
     <string name="source_open_failed">Can\'t open the link.</string>
     <string name="narration_transcript_label">Narration script</string>
-    <string name="narration_transcript_source">Reviewed narration script · AI-generated voice</string>
     <string name="narration_larger_text">Larger text</string>
     <string name="narration_smaller_text">Default size</string>
     <string name="narration_transcript_unavailable">Couldn\'t load the script. You can keep listening to the narration.</string>
     <string name="narration_narrator">A story told by %1$s</string>
     <string name="persona_chat_title">Talk with %1$s</string>
     <string name="question_empty_hint">Ask anything you\'re curious about here.\nAnswers come with their sources.</string>
-    <string name="narration_normal_speed">1.0×</string>
     <string name="question_text_hint">Type your question</string>
 </resources>
