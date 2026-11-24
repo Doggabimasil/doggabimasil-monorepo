@@ -13,7 +13,6 @@
     <string name="voice_speaking">Tap to stop the character\'s answer</string>
     <string name="voice_thinking">Checking the evidence and preparing an answer</string>
     <string name="voice_keyboard">Ask by text</string>
-    <string name="voice_end">End</string>
     <string name="voice_mode">Push-to-talk mode</string>
     <string name="voice_settings">Chat settings</string>
     <string name="voice_permission_title">May we hear your voice?</string>
