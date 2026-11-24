@@ -57,11 +57,8 @@ final class CollectionArt {
         return R.drawable.persona_han;
     }
 
-    static String subtitle(String siteId) {
-        if ("JEONGNEUNG".equals(siteId)) return "신덕왕후가 잠든 곳 · 서울 성북구";
-        if ("UIREUNG".equals(siteId)) return "경종·선의왕후의 왕릉 · 서울 성북구";
-        if ("SIMWOOJANG".equals(siteId)) return "만해 한용운이 살던 집 · 서울 성북구";
-        return "서울 성북구";
+    static String subtitle(android.content.Context context, String siteId) {
+        return kr.doggabi.masil.map.SiteArtwork.subtitle(context, siteId);
     }
 
     /** "2026-11-04T05:12:00Z" → 기기 시간대 기준 "11.4" (도깨비불 칸 아래). */
@@ -70,10 +67,20 @@ final class CollectionArt {
         return t == null ? "" : t.getMonthValue() + "." + t.getDayOfMonth();
     }
 
-    /** → "11월 4일" (카드). */
+    /** → "11월 4일" (카드, 한국어). */
     static String monthDay(String isoInstant) {
+        return monthDay(isoInstant, "M월 d일", java.util.Locale.KOREAN);
+    }
+
+    /** → 화면 언어의 날짜: "11월 4일" · "November 4" · "11月4日". */
+    static String monthDay(android.content.Context context, String isoInstant) {
+        return monthDay(isoInstant, context.getString(R.string.collection_month_day_pattern),
+                kr.doggabi.masil.auth.AppLanguage.current(context).speechLocale());
+    }
+
+    static String monthDay(String isoInstant, String pattern, java.util.Locale locale) {
         ZonedDateTime t = local(isoInstant);
-        return t == null ? "" : t.getMonthValue() + "월 " + t.getDayOfMonth() + "일";
+        return t == null ? "" : java.time.format.DateTimeFormatter.ofPattern(pattern, locale).format(t);
     }
 
     /** → "2026.11.04" (상세 배지). */

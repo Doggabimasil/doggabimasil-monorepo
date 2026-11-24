@@ -58,8 +58,8 @@ android {
 		applicationId 'kr.doggabi.masil'
 		minSdk 29
 		targetSdk 36
-		versionCode 1
-		versionName '0.1.0'
+		versionCode 2
+		versionName '0.1.1'
 
 		// 인증·질문·장소·인물 목소리에 사용할 공통 서버 주소.
 		buildConfigField 'String', 'API_BASE_URL', groovy.json.JsonOutput.toJson(apiBaseUrl)
@@ -156,3 +156,13 @@ def syncVisitingInfo = tasks.register('syncVisitingInfo', Copy) {
     into(visitingAssets)
 }
 tasks.named('preBuild').configure { dependsOn(syncVisitingInfo) }
+
+// 번체 중국어 기기(대만·홍콩·마카오)도 간체 중국어 화면을 본다(D12). Android는 번체 기기에 values-zh-rCN을 쓰지 않고
+// 기본값(한국어)으로 넘어가므로, 같은 문구를 번체 한정자 폴더로 복사한다. 번역 원본은 values-zh-rCN 하나만 관리한다.
+def traditionalChineseRes = layout.buildDirectory.dir('generated/traditionalChineseRes')
+android.sourceSets.main.res.srcDir(traditionalChineseRes.get().asFile)
+def syncTraditionalChinese = tasks.register('syncTraditionalChinese', Copy) {
+    from('src/main/res/values-zh-rCN')
+    into(traditionalChineseRes.map { it.dir('values-b+zh+Hant') })
+}
+tasks.named('preBuild').configure { dependsOn(syncTraditionalChinese) }

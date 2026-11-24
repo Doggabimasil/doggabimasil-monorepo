@@ -39,15 +39,15 @@
 
 ## 콘텐츠와 버전
 
-사용자가 운영 사용을 승인한 77문서를 별도 비공개 묶음으로 제공한다. 각 디렉터리는 `content-info.json`, `index.sqlite3`, `corpus.json`, `catalog.json`, `manifest.json`을 가진다. 본문·출처·anchor·벡터·승인값의 정합성을 검사하며 내부 override 없이 읽는다.
+사용자가 운영 사용을 승인한 261문서(정릉 69·의릉 93·심우장 99, 2026-11-22 v4 최종 묶음)를 별도 비공개 묶음으로 제공한다. 각 디렉터리는 `content-info.json`, `index.sqlite3`, `corpus.json`, `catalog.json`, `manifest.json`을 가진다. 본문·출처·anchor·벡터·승인값의 정합성을 검사하며 내부 override 없이 읽는다.
 
 | 장소 | 이야기 | 문서 수 | 콘텐츠 버전 |
 |---|---|---:|---|
-| `JEONGNEUNG` | `JEONGNEUNG-01` | 56 | `jeongneung-production-v2-1c3cb2a1eb172d2c` (v1 + G-J5 강남 정릉(靖陵)·성북구 정릉(貞陵) 구분, 2026-11-15 승인 `operator-production-use-20261115-v2`) |
-| `UIREUNG` | `UIREUNG-01` | 11 | `uireung-production-v1-f27fac8f661bd6e8` |
-| `SIMWOOJANG` | `SIMWOOJANG-01` | 11 | `simwoojang-production-v1-77e7fe18e7761c0a` |
+| `JEONGNEUNG` | `JEONGNEUNG-01` | 69 | `jeongneung-production-v3-d0fbcf4a96d89f3a` (v2 56문서 + 석물 세부·광통교 연대·주변 지명·제례 13문서, 2026-11-22 승인 `operator-production-use-20261122-v4`) |
+| `UIREUNG` | `UIREUNG-01` | 93 | `uireung-production-v3-fea29ea9201c4eda` (v1 11 + v3 59 + v4 23문서, 2026-11-22 승인 `operator-production-use-20261122-v4`) |
+| `SIMWOOJANG` | `SIMWOOJANG-01` | 99 | `simwoojang-production-v3-afaa677d56c8d62a` (v1 11 + v3 55 + v4 33문서, 2026-11-22 승인 `operator-production-use-20261122-v4`) |
 
-저장소의 선별 37문서·전체 수집 원본·개인 평가 풀을 운영 77문서와 혼용하지 않는다. 실제 데이터 묶음은 필요한 사용 범위로 별도 전달하며 Git에 일괄 추가하지 않는다. 모델 변경 시 재색인은 필요하지만 재색인이 자료 사용 승인을 부여하지 않는다.
+저장소의 선별 37문서·전체 수집 원본·개인 평가 풀을 운영 261문서와 혼용하지 않는다. v3·v4의 신규 문서는 문장마다 출처·위치를 붙였고 자료 간 차이(연도·표기 등)는 각 묶음 `corpus.json`의 `provenance.conflicts`에 기록했다. 사람 교차 검수와 제3자 권리 독립 검토는 아니다. 실제 데이터 묶음은 필요한 사용 범위로 별도 전달하며 Git에 일괄 추가하지 않는다. 모델 변경 시 재색인은 필요하지만 재색인이 자료 사용 승인을 부여하지 않는다. 의릉·심우장은 문서 수가 늘어 한 번의 임베딩 응답이 1 MiB 제한을 넘으므로 `python -m doggabi_rag.reembed` 대신 배치로 나눠 재색인해야 한다.
 
 ## 답변과 문맥
 

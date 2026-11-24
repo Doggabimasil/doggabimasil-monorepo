@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/map_integration_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="map_select_for_narration">请先在地图或列表中选择地点。</string>
+    <string name="map_narration_not_ready">该地点的讲解和提问正在准备中。目前可使用贞陵和寻牛庄。</string>
+</resources>

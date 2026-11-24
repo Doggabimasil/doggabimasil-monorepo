@@ -117,14 +117,15 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
         AudioSettings.Levels current = audio.get();
         LinearLayout general = card(R.color.mypage_card);
         row(general, R.string.settings_theme, getString(R.string.settings_theme_hint), getString(R.string.settings_dark), null);
-        link(general, R.string.settings_language, getString(R.string.settings_korean),
-                () -> document(R.string.settings_language, R.string.settings_korean));
+        link(general, R.string.settings_language, getString(AppLanguage.followsDevice()
+                ? R.string.settings_language_system : AppLanguage.current(this).label), this::chooseLanguage);
         toggle(general, R.string.settings_narration, R.string.settings_narration_hint, current.narrationEnabled,
                 () -> audio.setNarrationEnabled(!current.narrationEnabled));
         toggle(general, R.string.settings_sound, R.string.settings_sound_hint, current.sfxEnabled,
                 () -> audio.set(new AudioSettings.Levels(current.bgmEnabled, !current.sfxEnabled, current.master,
                         current.narration, current.bgm, current.sfx, current.narrationEnabled)));
         note(getString(R.string.settings_theme_note));
+        note(getString(R.string.settings_language_note));
     }
 
     private void accessibility() {
@@ -192,6 +193,10 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     private void openLegal(int title) {
         document(title, title == R.string.settings_policy ? R.string.consent_privacy_draft
                 : R.string.consent_service_draft);
+    }
+
+    private void chooseLanguage() {
+        LanguageChooser.show(this);
     }
 
     private void document(int title, int body) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱이 지원하는 화면 언어(Android 13+ 시스템 앱 언어 설정에도 표시). AppLanguage와 같은 목록. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ko" />
+    <locale android:name="en" />
+    <locale android:name="zh-CN" />
+</locale-config>

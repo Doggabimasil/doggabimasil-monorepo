@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/yeon_voice.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="voice_greeting">Are you curious about the story of Jeongneung?\nPlease ask me whatever you wish to know.</string>
+    <string name="voice_suggestions">Try asking</string>
+    <string name="narration_suggestion_description">Suggested question: %1$s. Tap to put it in the question box</string>
+    <string name="voice_example_one">Why was the tomb moved here?</string>
+    <string name="voice_example_two">Why doesn\'t the mound have screen stones?</string>
+    <string name="voice_example_three">What is the stone lantern?</string>
+    <string name="voice_hold_hint">Press and hold to talk</string>
+    <string name="voice_release_hint">Release to check the text · Slide up to cancel</string>
+    <string name="voice_recognizing">Turning your voice into text</string>
+    <string name="voice_speaking">Tap to stop the character\'s answer</string>
+    <string name="voice_thinking">Checking the evidence and preparing an answer</string>
+    <string name="voice_keyboard">Ask by text</string>
+    <string name="voice_end">End</string>
+    <string name="voice_mode">Push-to-talk mode</string>
+    <string name="voice_settings">Chat settings</string>
+    <string name="voice_permission_title">May we hear your voice?</string>
+    <string name="voice_allow">Allow microphone</string>
+    <string name="voice_permission_ready">Press and hold the mic button again to talk.</string>
+    <string name="voice_permission_denied">Without microphone permission, you can ask by text. You can change it in your device settings.</string>
+    <string name="voice_unavailable">Speech recognition isn\'t available on this device. Please ask by text.</string>
+    <string name="voice_input_failed">Couldn\'t recognize your voice. Press again or ask by text.</string>
+    <string name="voice_cancelled">Voice input cancelled.</string>
+    <string name="voice_review">Check and edit the recognized text, then send.</string>
+    <string name="voice_setting_mode">How to talk</string>
+    <string name="voice_setting_auto">Auto · Coming later</string>
+    <string name="voice_setting_font">Caption size</string>
+    <string name="voice_setting_speed">Voice speed</string>
+    <string name="voice_setting_small">Small</string>
+    <string name="voice_setting_normal">Normal</string>
+    <string name="voice_setting_large">Large</string>
+    <string name="voice_apply">Apply</string>
+    <string name="voice_switch">Ask by voice</string>
+    <string name="voice_example_four">How are you connected to Gwangtonggyo Bridge?</string>
+    <string name="voice_record_hint">Talk while holding down the mic</string>
+    <string name="voice_persona">Queen Sindeok</string>
+    <string name="voice_greeting_simwoojang">Are you curious about the story of Simujang?\nPlease feel free to ask.</string>
+    <string name="voice_greeting_bubble_simwoojang">If you\'re curious about Simujang or my life, please feel free to ask.</string>
+    <string name="voice_greeting_uireung">Curious about the story of Uireung?\nAsk me whatever you wish.</string>
+    <string name="voice_greeting_bubble_uireung">Welcome, I\'m glad you came. If you\'re curious about Uireung or me, feel free to ask.</string>
+    <string name="voice_greeting_bubble">Welcome. If you are curious about the story of Jeongneung, please ask me freely.</string>
+    <string name="voice_permission_point_one">Listens only while you hold the button</string>
+    <string name="voice_permission_point_two">Your voice may be sent to a server for recognition</string>
+    <string name="voice_permission_point_three">Questions are sent only within range of the heritage site</string>
+    <string name="voice_permission_point_four">You check and edit the recognized text before sending</string>
+    <string name="voice_setting_description">In this first release, the app listens only while you hold the button.\nAuto conversation is planned for the next update.</string>
+    <string name="voice_push_mode">Push to talk</string>
+</resources>

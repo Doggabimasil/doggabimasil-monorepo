@@ -49,13 +49,14 @@ public class CollectionAcquiredActivity extends AppCompatActivity {
         });
 
         String siteId = getIntent().getStringExtra(EXTRA_SITE_ID);
-        String siteName = getIntent().getStringExtra(EXTRA_SITE_NAME);
-        String persona = getIntent().getStringExtra(EXTRA_PERSONA);
-        String storyTitle = getIntent().getStringExtra(EXTRA_STORY_TITLE);
+        String storyTitle = kr.doggabi.masil.site.LocalizedContent.phrase(this, getIntent().getStringExtra(EXTRA_STORY_TITLE));
         if (siteId == null) {
             finish();
             return;
         }
+        // 넘겨받은 이름은 서버의 한국어 이름이다. 화면에는 화면 언어의 이름을 쓴다.
+        String siteName = kr.doggabi.masil.site.SiteNames.site(this, siteId, getIntent().getStringExtra(EXTRA_SITE_NAME));
+        String persona = kr.doggabi.masil.site.SiteNames.persona(this, siteId, getIntent().getStringExtra(EXTRA_PERSONA));
 
         ((ImageView) findViewById(R.id.acquired_backdrop)).setImageResource(CollectionArt.photo(siteId));
         ((ImageView) findViewById(R.id.acquired_photo)).setImageResource(CollectionArt.photo(siteId));

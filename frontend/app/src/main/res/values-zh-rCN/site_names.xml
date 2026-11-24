@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- values/site_names.xml 번역(zh-CN). 이름 표기는 인물 답변(ai 용어집)과 같게 유지한다. -->
+<resources>
+    <string name="site_name_jeongneung">贞陵</string>
+    <string name="site_name_uireung">懿陵</string>
+    <string name="site_name_simwoojang">寻牛庄</string>
+    <string name="persona_name_jeongneung">神德王后</string>
+    <string name="persona_name_uireung">景宗</string>
+    <string name="persona_name_simwoojang">韩龙云</string>
+    <string name="site_intro_jeongneung">神德王后长眠之地</string>
+    <string name="site_intro_uireung">景宗与宣懿王后的王陵</string>
+    <string name="site_intro_simwoojang">万海韩龙云住过的房子</string>
+    <string name="site_district">首尔城北区</string>
+    <string name="site_address_jeongneung">首尔城北区阿里郎路19街116号</string>
+    <string name="site_address_uireung">首尔城北区花郎路32街146-20号</string>
+    <string name="site_address_simwoojang">首尔城北区城北路29街24号</string>
+    <string name="site_address_unknown">地址确认中</string>
+    <string name="site_category_royal_tomb">王陵</string>
+    <string name="site_category_historic_space">历史空间</string>
+</resources>

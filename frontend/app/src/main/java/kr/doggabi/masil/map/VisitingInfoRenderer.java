@@ -76,30 +76,35 @@ final class VisitingInfoRenderer {
         card.addView(view);
     }
     private void fees(SiteVisitingInfo info) throws JSONException {
-        heading("관람요금"); rows(card(), info.feeRows(), true);
-        List<SiteVisitingInfo.FeeRow> free = info.freeAdmissionRows();
+        heading(context.getString(R.string.visiting_heading_fees)); rows(card(), VisitingInfoText.feeRows(context, info), true);
+        List<SiteVisitingInfo.FeeRow> free = VisitingInfoText.freeRows(context, info);
         if (!free.isEmpty()) {
-            heading("무료관람 대상"); rows(card(), free, false);
-            note("증빙·할인 유의사항", info.feeProof());
+            heading(context.getString(R.string.visiting_heading_free)); rows(card(), free, false);
+            note(context.getString(R.string.visiting_heading_proof), VisitingInfoText.data(context, info.feeProof()));
         }
     }
     private void hours(SiteVisitingInfo info, int month) {
-        heading("계절별 관람시간");
-        TextView hint = text(month + "월 기준 · 현재 적용 기간을 강조했어요", 12, R.color.text_muted, false);
+        heading(context.getString(R.string.visiting_heading_hours));
+        TextView hint = text(context.getString(R.string.visiting_hours_hint, VisitingInfoText.month(context, month)), 12, R.color.text_muted, false);
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(-1, -2); hintParams.bottomMargin = dp(12);
         body.addView(hint, hintParams);
         LinearLayout table = card();
-        timeRow(table, "적용 기간", "운영시간", "입장 마감", false, true);
+        timeRow(table, context.getString(R.string.visiting_column_period), context.getString(R.string.visiting_column_hours),
+                context.getString(R.string.visiting_column_last_entry), false, true);
         SiteVisitingInfo.Season current = info.season(month);
         for (SiteVisitingInfo.Season season : info.seasons) {
             divider(table);
             boolean selected = season == current;
-            timeRow(table, season.label + (selected ? "\n현재 적용" : ""), season.open + "–" + season.close,
-                    season.lastEntry == null ? "별도 안내 없음" : season.lastEntry, selected, false);
+            timeRow(table, VisitingInfoText.data(context, season.label) + (selected ? "\n" + context.getString(R.string.visiting_current) : ""),
+                    season.open + "–" + season.close,
+                    season.lastEntry == null ? context.getString(R.string.visiting_no_last_entry) : season.lastEntry, selected, false);
         }
-        heading("휴무 안내");
-        rows(card(), java.util.Collections.singletonList(new SiteVisitingInfo.FeeRow("정기 휴무", info.regularClosure, "")), true);
-        if (!info.holidayException.isEmpty()) note("공휴일 예외", info.holidayException);
+        heading(context.getString(R.string.visiting_heading_closed));
+        rows(card(), java.util.Collections.singletonList(new SiteVisitingInfo.FeeRow(context.getString(R.string.visiting_regular_closure),
+                VisitingInfoText.data(context, info.regularClosure), "")), true);
+        if (!info.holidayException.isEmpty()) {
+            note(context.getString(R.string.visiting_heading_holiday), VisitingInfoText.data(context, info.holidayException));
+        }
     }
     private void timeRow(LinearLayout table, String period, String hours, String cutoff, boolean selected, boolean header) {
         LinearLayout row = new LinearLayout(context); row.setGravity(Gravity.CENTER_VERTICAL);

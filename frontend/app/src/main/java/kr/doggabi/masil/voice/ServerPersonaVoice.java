@@ -37,7 +37,7 @@ public final class ServerPersonaVoice implements AnswerVoice.PersonaSource {
     }
 
     @Override
-    public Runnable fetch(String siteId, String text, long timeoutMs, Callback callback) {
+    public Runnable fetch(String siteId, String text, String language, long timeoutMs, Callback callback) {
         AtomicBoolean cancelled = new AtomicBoolean();
         AtomicBoolean delivered = new AtomicBoolean();
         Runnable timeout = () -> {
@@ -78,7 +78,7 @@ public final class ServerPersonaVoice implements AnswerVoice.PersonaSource {
                     failure = "TIMEOUT";
                 } else {
                     try {
-                        wav = api.speech(token, siteId, text, remaining);
+                        wav = api.speech(token, siteId, text, language, remaining);
                     } catch (VoiceApi.Failure e) {
                         failure = e.code;
                     } catch (IOException e) {

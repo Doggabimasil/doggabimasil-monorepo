@@ -45,7 +45,7 @@ public final class AnswerVoice {
         }
 
         /** @return 진행 중인 요청을 취소하는 동작 */
-        Runnable fetch(String siteId, String text, long timeoutMs, Callback callback);
+        Runnable fetch(String siteId, String text, String language, long timeoutMs, Callback callback);
     }
 
     private static final AudioAttributes SPEECH = new AudioAttributes.Builder()
@@ -63,11 +63,16 @@ public final class AnswerVoice {
     private float speed = 1f;
     private boolean ready;
     private boolean unavailable;
+    /** 지금 읽을 답변의 언어. 답변마다 정하며 기기에 그 언어 목소리가 없으면 그 답변만 글자로 남긴다. */
+    private Locale speechLocale = Locale.KOREAN;
     /** 기기 TTS 초기화를 기다리는 문장. */
     private String pendingText;
     private String currentId;
     private Runnable cancelFetch;
     private MediaPlayer player;
+    /** 재생 중인 인물 목소리의 시간별 크기(화면 파형용). 기기 목소리에는 없다. */
+    private VoiceEnvelope envelope;
+    private boolean deviceSpeaking;
 
     public AnswerVoice(Context context, Listener listener, PersonaSource persona) {
         this.context = context.getApplicationContext();
@@ -83,7 +88,9 @@ public final class AnswerVoice {
             @Override
             public void onStart(String id) {
                 main.post(() -> {
-                    if (id.equals(currentId)) listener.onVoiceStarted(id, Kind.DEVICE);
+                    if (!id.equals(currentId)) return;
+                    deviceSpeaking = true;
+                    listener.onVoiceStarted(id, Kind.DEVICE);
                 });
             }
 
@@ -92,6 +99,7 @@ public final class AnswerVoice {
                 main.post(() -> {
                     if (!id.equals(currentId)) return;
                     currentId = null;
+                    deviceSpeaking = false;
                     listener.onVoiceFinished(id);
                 });
             }
@@ -109,10 +117,8 @@ public final class AnswerVoice {
     }
 
     private void onInit(int status) {
-        if (status == TextToSpeech.SUCCESS) {
-            int lang = tts.setLanguage(Locale.KOREAN);
-            ready = lang != TextToSpeech.LANG_MISSING_DATA && lang != TextToSpeech.LANG_NOT_SUPPORTED;
-        }
+        // 언어 지원 여부는 답변마다 speakNow에서 확인한다. 여기서는 엔진이 켜졌는지만 본다.
+        ready = status == TextToSpeech.SUCCESS;
         unavailable = !ready;
         String text = pendingText;
         pendingText = null;
@@ -140,13 +146,19 @@ public final class AnswerVoice {
      * @param personaTimeoutMs 인물 목소리를 기다릴 시간. 0 이하면 바로 기기 TTS로 읽는다.
      */
     public void speak(String siteId, String text, String utteranceId, long personaTimeoutMs) {
+        speak(siteId, text, utteranceId, personaTimeoutMs, null);
+    }
+
+    /** language는 답변 언어(en·zh-CN, 한국어는 null). 인물 목소리 요청과 기기 목소리의 언어를 함께 정한다. */
+    public void speak(String siteId, String text, String utteranceId, long personaTimeoutMs, String language) {
         stop();
         currentId = utteranceId;
+        speechLocale = kr.doggabi.masil.auth.AppLanguage.ofAnswer(language).speechLocale();
         if (persona == null || personaTimeoutMs <= 0) {
             speakDevice(text, utteranceId);
             return;
         }
-        cancelFetch = persona.fetch(siteId, text, personaTimeoutMs, new PersonaSource.Callback() {
+        cancelFetch = persona.fetch(siteId, text, language, personaTimeoutMs, new PersonaSource.Callback() {
             @Override
             public void onAudio(byte[] wav) {
                 if (!utteranceId.equals(currentId)) return;
@@ -180,6 +192,7 @@ public final class AnswerVoice {
         }
         MediaPlayer mp = new MediaPlayer();
         player = mp;
+        envelope = VoiceEnvelope.of(wav);
         mp.setAudioAttributes(SPEECH);
         mp.setOnPreparedListener(p -> {
             if (player != p || !id.equals(currentId)) return;
@@ -229,6 +242,11 @@ public final class AnswerVoice {
     }
 
     private void speakNow(String text, String id) {
+        int lang = tts.setLanguage(speechLocale);
+        if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+            fail(id);
+            return;
+        }
         tts.setSpeechRate(speed);
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), id) != TextToSpeech.SUCCESS) {
             fail(id);
@@ -240,6 +258,7 @@ public final class AnswerVoice {
         String id = currentId;
         currentId = null;
         pendingText = null;
+        deviceSpeaking = false;
         if (cancelFetch != null) {
             cancelFetch.run();
             cancelFetch = null;
@@ -254,7 +273,25 @@ public final class AnswerVoice {
         tts.shutdown();
     }
 
+    /**
+     * 지금 나오는 목소리의 크기(0~1). 화면의 파형이 소리에 맞춰 움직이도록 매 화면 프레임마다 읽는다.
+     * 기기 목소리처럼 크기를 알 수 없는 소리는 -1, 나오는 소리가 없으면 0.
+     */
+    public float level() {
+        MediaPlayer p = player;
+        if (p != null) {
+            try {
+                if (!p.isPlaying()) return 0f;
+                return envelope == null ? -1f : envelope.at(p.getCurrentPosition());
+            } catch (IllegalStateException released) {
+                return 0f;
+            }
+        }
+        return deviceSpeaking ? -1f : 0f;
+    }
+
     private void releasePlayer() {
+        envelope = null;
         if (player == null) return;
         MediaPlayer old = player;
         player = null;
@@ -265,6 +302,7 @@ public final class AnswerVoice {
     private void fail(String id) {
         if (!id.equals(currentId)) return;
         currentId = null;
+        deviceSpeaking = false;
         listener.onVoiceFailed(id);
     }
 }

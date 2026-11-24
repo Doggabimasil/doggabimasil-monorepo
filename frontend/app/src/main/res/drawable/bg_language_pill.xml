@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시작 화면의 언어 버튼: 누르는 영역은 48dp, 보이는 알약은 36dp. 밤하늘 그림 위에서도 글자가 읽히게 반투명 바탕을 둔다. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetBottom="6dp"
+    android:insetTop="6dp">
+    <ripple android:color="@color/border_default">
+        <item>
+            <shape android:shape="rectangle">
+                <solid android:color="#B30B132B" />
+                <stroke
+                    android:width="1dp"
+                    android:color="#40F2E8D5" />
+                <corners android:radius="100dp" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

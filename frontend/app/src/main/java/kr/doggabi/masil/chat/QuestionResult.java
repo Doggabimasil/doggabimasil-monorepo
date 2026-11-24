@@ -24,6 +24,8 @@ public final class QuestionResult {
     public final boolean retryable;
     /** 추천 질문의 검수 답변이면 미리 만든 음성 자산 경로. 서버 답변이면 null. */
     public final String suggestedAudioAsset;
+    /** 서버가 실제로 답한 언어(ko·en·zh-CN). 모르면 null이며 한국어로 다룬다. 답변 음성의 언어를 정한다. */
+    public final String language;
 
     public QuestionResult(String clientRequestId, String requestId, AnswerStatus status, String text,
                           List<AnswerSource> sources, String deliveryId, boolean voiceEligible,
@@ -36,13 +38,15 @@ public final class QuestionResult {
                           AnswerStatus status, String text, List<AnswerSource> sources,
                           String deliveryId, boolean voiceEligible, String errorCode, boolean retryable) {
         this(clientRequestId, requestId, answerId, status, text, sources, deliveryId, voiceEligible, errorCode,
-                retryable, null);
+                retryable, null, null);
     }
 
     private QuestionResult(String clientRequestId, String requestId, String answerId,
                            AnswerStatus status, String text, List<AnswerSource> sources, String deliveryId,
-                           boolean voiceEligible, String errorCode, boolean retryable, String suggestedAudioAsset) {
+                           boolean voiceEligible, String errorCode, boolean retryable, String suggestedAudioAsset,
+                           String language) {
         this.suggestedAudioAsset = suggestedAudioAsset;
+        this.language = language;
         this.answerId = answerId;
         this.clientRequestId = clientRequestId;
         this.requestId = requestId;
@@ -65,7 +69,13 @@ public final class QuestionResult {
     public static QuestionResult suggested(String clientRequestId, String text, List<AnswerSource> sources,
                                            String audioAsset) {
         return new QuestionResult(clientRequestId, null, null, AnswerStatus.ANSWERED, text, sources, null,
-                true, null, false, audioAsset);
+                true, null, false, audioAsset, null);
+    }
+
+    /** 같은 결과에 서버가 알려 준 답변 언어를 붙인다. */
+    public QuestionResult inLanguage(String language) {
+        return new QuestionResult(clientRequestId, requestId, answerId, status, text, sources, deliveryId,
+                voiceEligible, errorCode, retryable, suggestedAudioAsset, language);
     }
 
     public boolean isSuggested() {

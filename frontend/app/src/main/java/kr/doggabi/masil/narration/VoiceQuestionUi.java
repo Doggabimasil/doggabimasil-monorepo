@@ -33,6 +33,8 @@ final class VoiceQuestionUi {
         void close();
         void speed(float speed);
         void askSuggested(String id);
+        /** 지금 나오는 답변 목소리의 크기(0~1, 알 수 없으면 -1). */
+        float voiceLevel();
     }
     private final AppCompatActivity activity;
     private final Host host;
@@ -117,6 +119,9 @@ final class VoiceQuestionUi {
             chip.setText(item.question);
             chip.setOnClickListener(v -> { if (!sending) host.askSuggested(item.id); });
         }
+        stackIfCrowded(activity.findViewById(chips[0]), activity.findViewById(chips[1]));
+        stackIfCrowded(activity.findViewById(chips[2]), activity.findViewById(chips[3]));
+        fitWelcome();
         // 대화 중에도 다시 고를 수 있는 가로 칩 줄(전체 목록).
         android.widget.LinearLayout bar = activity.findViewById(R.id.voice_suggestion_bar_items);
         bar.removeAllViews();
@@ -227,7 +232,8 @@ final class VoiceQuestionUi {
             });
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE,
+                            kr.doggabi.masil.auth.AppLanguage.current(activity).speechTag())
                     .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
             recognizer.startListening(intent);
@@ -250,8 +256,13 @@ final class VoiceQuestionUi {
         SpeechRecognizer old = recognizer; recognizer = null;
         if (old != null) { old.cancel(); old.destroy(); }
         partial.setVisibility(View.GONE); render();
+        // 질문 화면이 처음 보이거나 키보드로 높이가 바뀌면 첫 화면이 그 안에 들어가게 다시 맞춘다.
+        activity.findViewById(R.id.chat_scroll).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot || r - l != or - ol) fitWelcome();
+        });
     }
     private void fail(int reason) { cancel(); if (opened) message(reason); }
+    private final java.util.Map<View, Integer> chipGaps = new java.util.HashMap<>();
     private boolean hasSuggestions;
 
     private void render() {
@@ -267,6 +278,7 @@ final class VoiceQuestionUi {
         mic.setContentDescription(activity.getString(speaking ? R.string.answer_voice_stop : R.string.voice_hold_hint));
         wave.setVisibility(listening || speaking ? View.VISIBLE : View.GONE);
         wave.setListening(listening); wave.setActive(listening || speaking);
+        wave.setSpeaking(speaking && !listening, host::voiceLevel);
         hint.setText(listening ? R.string.voice_release_hint : awaiting ? R.string.voice_recognizing
                 : sending ? R.string.voice_thinking : speaking ? R.string.voice_speaking : R.string.voice_hold_hint);
         activity.findViewById(R.id.voice_button).setVisibility((textMode || !speaking) ? View.VISIBLE : View.GONE);
@@ -319,6 +331,11 @@ final class VoiceQuestionUi {
         automatic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
         automatic.setTextColor(ContextCompat.getColor(activity, R.color.narration_text_muted));
         automatic.setEnabled(false); automatic.setAlpha(.45f);
+        for (MaterialButton mode : new MaterialButton[]{push, automatic}) { // 번역이 길어도 한 줄에 들어가게 글자를 줄인다
+            mode.setMaxLines(1); mode.setPadding(dp(8), 0, dp(8), 0);
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(mode, 10, 13, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+        }
         TextView description = label(box, R.string.voice_setting_description, 12);
         description.setTextColor(ContextCompat.getColor(activity, R.color.narration_text_muted));
         settingLabel(box, R.string.voice_setting_font);
@@ -407,4 +424,62 @@ final class VoiceQuestionUi {
     }
     private void message(int text) { Toast.makeText(activity, text, Toast.LENGTH_LONG).show(); }
     private int dp(int n) { return Math.round(n * activity.getResources().getDisplayMetrics().density); }
+
+    /** 한 줄에 놓인 두 칩이 나란히 들어가지 않으면(번역되어 길어진 질문) 세로로 쌓아 여러 줄로 접히거나 잘리지 않게 한다. */
+    private void stackIfCrowded(TextView first, TextView second) {
+        android.widget.LinearLayout row = (android.widget.LinearLayout) first.getParent();
+        android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) second.getLayoutParams();
+        if (!chipGaps.containsKey(second)) chipGaps.put(second, params.getMarginStart());
+        int gap = chipGaps.get(second);
+        row.post(() -> {
+            int room = row.getWidth() > 0 ? row.getWidth()
+                    : activity.getResources().getDisplayMetrics().widthPixels - dp(32);
+            boolean stack = second.getVisibility() == View.VISIBLE
+                    && chipWidth(first) + gap + chipWidth(second) > room;
+            row.setOrientation(stack ? android.widget.LinearLayout.VERTICAL : android.widget.LinearLayout.HORIZONTAL);
+            params.setMarginStart(stack ? 0 : gap);
+            params.topMargin = stack ? dp(8) : 0;
+            second.setLayoutParams(params);
+        });
+    }
+
+    /**
+     * 인사말과 추천 질문이 길어(번역, 큰 글자) 첫 화면이 한 번에 다 보이지 않으면, 인물 그림을 줄이고
+     * 그래도 넘치면 인사말 글자를 조금 줄인다. 다 들어가는 화면(한국어 기본)은 디자인 그대로다.
+     */
+    private void fitWelcome() {
+        View portrait = (View) activity.findViewById(R.id.voice_portrait).getParent();
+        TextView greeting = activity.findViewById(R.id.question_empty_hint);
+        View scroll = activity.findViewById(R.id.chat_scroll);
+        welcome.post(() -> welcome.post(() -> { // 칩을 세로로 쌓은 뒤의 높이로 잰다
+            if (welcome.getWidth() == 0 || scroll.getHeight() == 0) return;
+            int full = dp(136), least = dp(72);
+            int over = overflow(portrait, greeting, full, 21, scroll);
+            if (over <= 0) return;
+            if (full - over < least) { // 그림만 줄여서는 모자라다: 인사말을 줄이고 남는 만큼 그림을 다시 키운다
+                over = overflow(portrait, greeting, full, 18, scroll);
+            }
+            setSquare(portrait, Math.max(least, full - Math.max(0, over)));
+        }));
+    }
+
+    /** 인물 그림과 인사말 글자를 그 크기로 했을 때 첫 화면이 보이는 영역을 넘는 높이(px). */
+    private int overflow(View portrait, TextView greeting, int portraitSize, int greetingSp, View scroll) {
+        setSquare(portrait, portraitSize);
+        greeting.setTextSize(greetingSp);
+        welcome.measure(View.MeasureSpec.makeMeasureSpec(welcome.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return welcome.getMeasuredHeight() - scroll.getHeight();
+    }
+
+    private static void setSquare(View view, int size) {
+        android.view.ViewGroup.LayoutParams params = view.getLayoutParams();
+        if (params.width == size && params.height == size) return;
+        params.width = size; params.height = size;
+        view.setLayoutParams(params);
+    }
+
+    private static float chipWidth(TextView chip) {
+        return chip.getPaint().measureText(chip.getText().toString()) + chip.getPaddingLeft() + chip.getPaddingRight();
+    }
 }

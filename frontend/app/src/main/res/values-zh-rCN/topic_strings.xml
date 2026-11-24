@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/topic_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="topic_section_title">贞陵的历史，选听</string>
+    <string name="topic_section_title_site">%1$s的历史，选听</string>
+    <string name="topic_section_subtitle">挑选你好奇的故事，听这里的主人亲自讲述。</string>
+    <string name="topic_duration">%1$d分%2$02d秒</string>
+    <string name="topic_state_playing">播放中</string>
+    <string name="topic_state_paused">已暂停</string>
+    <string name="topic_state_loading">准备中</string>
+    <string name="topic_state_completed">已听完</string>
+    <string name="topic_state_resume">继续收听</string>
+    <string name="topic_audio_pending">语音正在准备中。文稿和来源已准备好，语音文件接入后即可收听。</string>
+    <string name="topic_pending_badge">语音准备中</string>
+    <string name="topic_play">收听%1$s</string>
+    <string name="topic_pause">暂停%1$s</string>
+    <string name="topic_sound_note">背景音乐和音效是为营造氛围而原创的音效设计。</string>
+    <string name="audio_settings_title">音频设置</string>
+    <string name="audio_settings_note">背景音乐和音效是为营造氛围而原创的音效设计，并非当时的真实声音。</string>
+    <string name="audio_settings_bgm">背景音乐</string>
+    <string name="audio_settings_sfx">音效</string>
+    <string name="audio_settings_master">总音量</string>
+    <string name="audio_settings_narration">讲解音量</string>
+    <string name="audio_settings_bgm_volume">背景音乐音量</string>
+    <string name="audio_settings_sfx_volume">音效音量</string>
+    <string name="audio_settings_level">%1$s %2$d%%</string>
+</resources>

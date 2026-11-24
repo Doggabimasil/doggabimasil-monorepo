@@ -99,6 +99,22 @@ public class StartActivity extends AppCompatActivity {
 		binding.emailLink.setOnClickListener(v ->
 				startActivity(new Intent(this, EmailLoginActivity.class)));
 		binding.browseLink.setOnClickListener(v -> openMap(true));
+		// 화면 언어: 지금 언어의 이름을 그 언어로 보여 주고, 누르면 고르는 창을 연다(언어를 바꾸면 이 화면이 다시 그려진다).
+		String language = getString(AppLanguage.current(this).label);
+		binding.languageButton.setText(language);
+		binding.languageButton.setContentDescription(getString(R.string.language_button_description, language));
+		binding.languageButton.setOnClickListener(v -> LanguageChooser.show(this));
+		// 좁은 화면이나 큰 글자에서 긴 제목(Dokkaebi Masil)과 겹치면 언어 이름을 빼고 지구본 아이콘만 남긴다.
+		binding.languageButton.addOnLayoutChangeListener((v, left, top, right, bottom, ol, ot, or, ob) -> {
+			android.view.View wordmark = findViewById(R.id.wordmark);
+			int gap = Math.round(8 * getResources().getDisplayMetrics().density);
+			if (wordmark != null && binding.languageButton.length() > 0 && left < wordmark.getRight() + gap) {
+				v.post(() -> {
+					binding.languageButton.setText(null);
+					binding.languageButton.setCompoundDrawablePadding(0);
+				});
+			}
+		});
 
 		consentGroup = new ConsentGroup(binding.consentList,
 				() -> binding.consentStart.setEnabled(consentGroup != null && consentGroup.requiredAccepted()));

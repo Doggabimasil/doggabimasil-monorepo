@@ -75,9 +75,16 @@ public final class VoiceApi {
 
     /** 백그라운드 스레드에서 부른다. timeoutMs 안에 끝나지 않으면 Failure("TIMEOUT"). */
     public byte[] speech(String idToken, String siteId, String text, long timeoutMs) throws IOException {
+        return speech(idToken, siteId, text, null, timeoutMs);
+    }
+
+    /** language는 답변 언어(en·zh-CN)이며 한국어는 null로 주고 요청에 넣지 않는다. */
+    public byte[] speech(String idToken, String siteId, String text, String language, long timeoutMs) throws IOException {
         String body;
         try {
-            body = new JSONObject().put("siteId", siteId).put("text", text).toString();
+            JSONObject json = new JSONObject().put("siteId", siteId).put("text", text);
+            if (language != null) json.put("language", language);
+            body = json.toString();
         } catch (JSONException e) {
             throw new Failure("INVALID_REQUEST");
         }

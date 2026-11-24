@@ -130,6 +130,32 @@ public class QuestionControllerTest {
                 "delivery-" + index, status.hasAnswer(), null, false);
     }
 
+    /** 질문마다 그 순간의 앱 언어로 보내고, 재시도는 처음 보낸 질문의 언어를 그대로 쓴다. */
+    @Test
+    public void sendsTheCurrentAnswerLanguageAndKeepsItOnRetry() {
+        String[] language = {"en"};
+        QuestionController localized = new QuestionController(api, scheduler, new QuestionController.Listener() {
+            @Override public void onSendingChanged(boolean sending) { }
+            @Override public void onSlow() { }
+            @Override public void onResult(QuestionResult result, boolean canRetry) { retryFlags.add(canRetry); }
+        }, "JEONGNEUNG", "integration-jeongneung-01", () -> language[0]);
+
+        api.serverRequestId = "server-original";
+        localized.submit("Who are you?");
+        assertEquals("en", api.requests.get(0).language);
+        language[0] = "zh-CN"; // 실패한 뒤 앱 언어를 바꿔도 재시도는 같은 질문이다.
+        scheduler.run(QuestionController.TIMEOUT_MS);
+        assertTrue(localized.retry());
+        assertEquals("server-original", api.requests.get(1).retryOfRequestId);
+        assertEquals("en", api.requests.get(1).language);
+        api.respond(1, AnswerStatus.ANSWERED);
+
+        localized.submit("你是谁？");
+        assertEquals("zh-CN", api.requests.get(2).language);
+        controller.submit("질문");
+        assertEquals(null, api.requests.get(3).language);
+    }
+
     @Test
     public void normalizesWhitespace() {
         assertEquals("정릉은 언제 만들었나요?",

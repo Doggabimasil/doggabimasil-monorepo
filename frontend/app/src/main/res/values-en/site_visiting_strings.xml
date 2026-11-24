@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/site_visiting_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="site_visiting_bundled">%1$s · Info included in the app</string>
+    <string name="site_distance_walk_summary">%1$s · About %2$d min walk</string>
+    <string name="site_distance_walk_accessibility">%1$s. Estimated walking time converts the straight-line distance at 80 m per minute and may differ from the actual route. Tap to check your location again.</string>
+    <string name="site_walk_placeholder">Check walking time</string>
+    <string name="site_walk_estimate">About %1$d min walk</string>
+    <string name="site_walk_explanation">This estimate converts the straight-line distance at a walking pace of 80 m per minute. It isn\'t based on an actual walking route, so entrances, roads and slopes may make it take longer.</string>
+    <string name="site_visiting_unavailable">Checking visitor info</string>
+    <string name="site_visiting_hours_title">%1$s · Opening hours</string>
+    <string name="site_visiting_fee_title">%1$s · Admission</string>
+    <string name="site_visiting_hours_accessibility">Opening hours: %1$s. View seasonal hours and closure exceptions</string>
+    <string name="site_visiting_fee_accessibility">Admission: %1$s. View free and discount info</string>
+    <string name="site_visiting_checked">Source: %1$s\nChecked: %2$s\nBased on regular notices. Please check the official notice before visiting for temporary changes.</string>
+    <string name="site_visiting_source">View official notice</string>
+    <string name="site_visiting_link_failed">Couldn\'t open the official notice. Please try again shortly.</string>
+    <string name="visiting_last_entry_inline">last entry %1$s</string>
+    <string name="visiting_closed_monday_short">closed Mon</string>
+    <string name="visiting_free">Free</string>
+    <string name="visiting_fee_general">Adults %1$s</string>
+    <string name="visiting_money">₩%1$s</string>
+    <string name="visiting_row_everyone">Individuals and groups</string>
+    <string name="visiting_row_everyone_detail">Admission is free for everyone, whatever the age or group size.</string>
+    <string name="visiting_row_individual">Individual</string>
+    <string name="visiting_row_individual_ages">Korean nationals aged %1$d–%2$d\nForeign nationals aged %3$d–%4$d</string>
+    <string name="visiting_row_group">Group</string>
+    <string name="visiting_row_group_price">%1$s per person</string>
+    <string name="visiting_row_group_minimum">%1$d or more people</string>
+    <string name="visiting_row_resident">Local residents</string>
+    <string name="visiting_row_resident_discount">%1$d%% off</string>
+    <string name="visiting_row_resident_detail">Residents of %1$s · proof required</string>
+    <string name="visiting_row_domestic">Korean nationals</string>
+    <string name="visiting_row_foreign">Foreign nationals</string>
+    <string name="visiting_row_others">Others</string>
+    <string name="visiting_row_others_detail">See the official notice for the full list</string>
+    <string name="visiting_row_culture_day">Culture Day</string>
+    <string name="visiting_heading_fees">Admission</string>
+    <string name="visiting_heading_free">Free admission</string>
+    <string name="visiting_heading_proof">Proof and discounts</string>
+    <string name="visiting_heading_hours">Opening hours by season</string>
+    <string name="visiting_hours_hint">As of %1$s · the current period is highlighted</string>
+    <string name="visiting_column_period">Period</string>
+    <string name="visiting_column_hours">Hours</string>
+    <string name="visiting_column_last_entry">Last entry</string>
+    <string name="visiting_current">Now</string>
+    <string name="visiting_no_last_entry">Not stated</string>
+    <string name="visiting_heading_closed">Closed days</string>
+    <string name="visiting_regular_closure">Regular closure</string>
+    <string name="visiting_heading_holiday">Public holiday exception</string>
+</resources>

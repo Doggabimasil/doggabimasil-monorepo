@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/bookmark_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="bookmark_title">Saved sites</string>
+    <string name="bookmark_subtitle">Places you\'d like to visit again</string>
+    <string name="bookmark_empty">No saved sites yet</string>
+    <string name="bookmark_empty_body">Tap the bookmark on a place you like to save it.</string>
+    <string name="bookmark_browse">Browse heritage sites</string>
+    <string name="bookmark_save">Save %1$s</string>
+    <string name="bookmark_remove">Remove %1$s from saved</string>
+    <string name="bookmark_saved">Place saved.</string>
+    <string name="bookmark_removed">Removed from saved places.</string>
+    <string name="bookmark_loading">Checking your saved places…</string>
+    <string name="bookmark_failed">Couldn\'t check the saved status. Please check again.</string>
+    <string name="bookmark_unknown_result">Couldn\'t confirm the result. Tap again to check the current status.</string>
+    <string name="bookmark_retry">Check again</string>
+    <string name="bookmark_login_title">Sign-in required</string>
+    <string name="bookmark_login_body">Only members can save places. Sign in, then save the place again.</string>
+    <string name="bookmark_email_required">Verify your email to save places.</string>
+    <string name="bookmark_account_deleting">Accounts pending deletion can\'t use saved places.</string>
+    <string name="bookmark_open_site">View %1$s on the map</string>
+    <string name="bookmark_remove_confirm">Remove %1$s from your saved sites?</string>
+    <string name="bookmark_remove_action">Remove</string>
+    <string name="bookmark_check_site">Recheck saved status of %1$s</string>
+    <string name="bookmark_photo_credits">Photo credits</string>
+</resources>
