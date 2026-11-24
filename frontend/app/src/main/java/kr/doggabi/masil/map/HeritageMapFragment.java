@@ -1260,15 +1260,13 @@ public class HeritageMapFragment extends Fragment {
         binding.detail.detailFee.setOnClickListener(v -> showVisitingInfo(site.siteId, true));
         binding.detail.detailChapterTitle.setText(site.story != null
                 ? kr.doggabi.masil.site.LocalizedContent.phrase(requireContext(), site.story.title) : getString(R.string.site_story_pending));
-        // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드나 '해설 시작하기'를 누르면 바로 해설 화면으로 간다.
+        // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드를 누르면 바로 해설 화면으로 간다(아래 고정 '해설 시작하기'는 2026-11-24에 뺐다).
         binding.detail.detailStoryHint.setVisibility(View.GONE);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
-        binding.detail.detailStart.setEnabled(ready);
         bookmarks.bind(binding.detail.detailSave, site.siteId, siteName(site));
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
-        binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
         binding.detail.detailChapter.setOnClickListener(v -> {
             NarrationViewModel.TopicPlayback playback = narration == null ? null : narration.topicPlayback().getValue();
             if (playback != null && detailBasicStoryId != null && detailBasicStoryId.equals(playback.currentId)
@@ -1304,7 +1302,7 @@ public class HeritageMapFragment extends Fragment {
                 card.setTag(topic);
                 ((TextView) card.findViewById(R.id.topicNumber)).setText(String.valueOf(topic.displayOrder));
                 ((TextView) card.findViewById(R.id.topicTitle)).setText(topic.title);
-                ((TextView) card.findViewById(R.id.topicDescription)).setText(topic.description);
+                ((TextView) card.findViewById(R.id.topicCategory)).setText(topic.category);
                 card.setOnClickListener(v -> onTopicClicked(topic));
                 binding.detail.detailTopicList.addView(card);
                 topicCards.add(card);
@@ -1353,14 +1351,13 @@ public class HeritageMapFragment extends Fragment {
                     ? trackStatus(state, completed, playback != null && playback.started.contains(topic.narrationId))
                     : getString(R.string.topic_pending_badge);
             TextView meta = card.findViewById(R.id.topicMeta);
-            meta.setText(status.isEmpty() ? length + " · " + topic.category
-                    : length + " · " + topic.category + " · " + status);
-            meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_muted));
+            meta.setText(status.isEmpty() ? length : length + " · " + status);
+            meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_soft));
 
             android.widget.ImageView icon = card.findViewById(R.id.topicPlay);
             icon.setImageResource(playing ? R.drawable.ic_pause_small : R.drawable.ic_play_small);
             icon.setAlpha(topic.hasAudio() ? 1f : .35f);
-            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + meta.getText() + ". "
+            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + topic.category + ", " + meta.getText() + ". "
                     + getString(playing ? R.string.topic_pause : R.string.topic_play, topic.title));
 
             com.google.android.material.progressindicator.LinearProgressIndicator progress = card.findViewById(R.id.topicProgress);
@@ -1377,6 +1374,7 @@ public class HeritageMapFragment extends Fragment {
     private void renderBasicStory(@Nullable NarrationViewModel.TopicPlayback playback) {
         if (detailBasicStoryId == null) {
             binding.detail.detailChapterMeta.setText(R.string.map_narration_not_ready);
+            binding.detail.detailChapterMeta.setVisibility(View.VISIBLE);
             binding.detail.detailChapterPlaybackMeta.setVisibility(View.GONE);
             binding.detail.detailChapterProgress.setVisibility(View.GONE);
             binding.detail.detailChapter.setBackgroundResource(R.drawable.site_story_background);
@@ -1393,8 +1391,8 @@ public class HeritageMapFragment extends Fragment {
         long duration = current && playback.durationMs > 0 ? playback.durationMs : track == null ? 0 : track.durationMs;
         String status = trackStatus(state, playback != null && playback.completed.contains(detailBasicStoryId),
                 playback != null && playback.started.contains(detailBasicStoryId));
-        binding.detail.detailChapterMeta.setText(selected
-                ? R.string.location_story_selected : R.string.location_story_tap_to_start);
+        // 카드 아래 한 줄 안내는 빼고 길이·상태만 보인다(2026-11-24).
+        binding.detail.detailChapterMeta.setVisibility(View.GONE);
         String playbackMeta = duration == 0 ? status
                 : status.isEmpty() ? trackLength(duration) : trackLength(duration) + " · " + status;
         binding.detail.detailChapterPlaybackMeta.setText(playbackMeta);
