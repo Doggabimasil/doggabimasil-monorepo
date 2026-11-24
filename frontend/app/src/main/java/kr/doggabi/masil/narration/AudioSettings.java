@@ -70,13 +70,18 @@ public final class AudioSettings {
         preferences(context).edit().putBoolean("captions_on", enabled).apply();
     }
 
+    /**
+     * 배경음·효과음은 늘 켜고 음량도 기본값으로 고정한다(2026-11-24 민섭 결정: 음량은 휴대폰 버튼으로 조절).
+     * 예전 버전에서 저장한 음량·끄기 값은 쓰지 않는다. 사용자가 바꿀 수 있는 것은 해설 음성 켜기뿐이다.
+     */
     public void reload() {
-        Levels d = Levels.defaults();
-        levels = new Levels(prefs.getBoolean("bgm_on", d.bgmEnabled), prefs.getBoolean("sfx_on", d.sfxEnabled),
-                prefs.getFloat("master", d.master), prefs.getFloat("narration", d.narration),
-                prefs.getFloat("bgm", d.bgm), prefs.getFloat("sfx", d.sfx),
-                prefs.getBoolean("narration_on", d.narrationEnabled));
+        levels = fixed(prefs.getBoolean("narration_on", true));
         notifyListeners();
+    }
+
+    private static Levels fixed(boolean narrationEnabled) {
+        Levels d = Levels.defaults();
+        return new Levels(true, true, d.master, d.narration, d.bgm, d.sfx, narrationEnabled);
     }
 
     public static boolean largeTranscript(Context context) {
@@ -96,12 +101,10 @@ public final class AudioSettings {
         return levels;
     }
 
+    /** 해설 음성 켜기만 저장한다. 나머지 값은 고정값을 쓴다. */
     public void set(Levels next) {
-        levels = next;
-        prefs.edit().putBoolean("bgm_on", next.bgmEnabled).putBoolean("sfx_on", next.sfxEnabled)
-                .putFloat("master", next.master).putFloat("narration", next.narration)
-                .putFloat("bgm", next.bgm).putFloat("sfx", next.sfx)
-                .putBoolean("narration_on", next.narrationEnabled).apply();
+        levels = fixed(next.narrationEnabled);
+        prefs.edit().putBoolean("narration_on", next.narrationEnabled).apply();
         notifyListeners();
     }
 

@@ -119,9 +119,6 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
                 ? R.string.settings_language_system : AppLanguage.current(this).label), this::chooseLanguage);
         toggle(general, R.string.settings_narration, R.string.settings_narration_hint, current.narrationEnabled,
                 () -> audio.setNarrationEnabled(!current.narrationEnabled));
-        toggle(general, R.string.settings_sound, R.string.settings_sound_hint, current.sfxEnabled,
-                () -> audio.set(new AudioSettings.Levels(current.bgmEnabled, !current.sfxEnabled, current.master,
-                        current.narration, current.bgm, current.sfx, current.narrationEnabled)));
         note(getString(R.string.settings_theme_note));
         note(getString(R.string.settings_language_note));
     }

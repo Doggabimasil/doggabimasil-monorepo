@@ -28,8 +28,6 @@
     <string name="settings_korean">한국어</string>
     <string name="settings_narration">讲解语音</string>
     <string name="settings_narration_hint">播放讲解时使用语音</string>
-    <string name="settings_sound">音效</string>
-    <string name="settings_sound_hint">鬼怪出场音效</string>
     <string name="settings_theme_note">为了夜间散步时屏幕不刺眼，默认使用深色主题。</string>
     <string name="settings_text_size">字体大小</string>
     <string name="settings_normal">标准</string>
