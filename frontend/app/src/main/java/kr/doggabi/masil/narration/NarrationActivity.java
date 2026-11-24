@@ -475,11 +475,13 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             String script = kr.doggabi.masil.core.AppAssets.text(this,
                     kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())).replace("\r\n", "\n").trim();
             transcript.setText(script, TextView.BufferType.SPANNABLE);
-            transcriptSync = TranscriptSync.build(script, model.currentSpeech());
+            transcriptScript = script;
         } catch (java.io.IOException e) {
             transcript.setText(R.string.narration_transcript_unavailable);
-            transcriptSync = null;
+            transcriptScript = null;
         }
+        transcriptSync = null;
+        syncAsset = null;
         readingSentence = -1;
         ((NestedScrollView) findViewById(R.id.transcript_scroll)).scrollTo(0, 0);
         showProgress();
@@ -998,7 +1000,33 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     // --- 읽는 문장 표시(가사 화면처럼) ---
 
     private TranscriptSync transcriptSync;
+    private String transcriptScript, syncAsset;
     private int readingSentence = -1;
+
+    /**
+     * 지금 재생 중인 음원의 문장 시각을 고른다. 음원 옆의 .sentences.json(음성 인식으로 만든 시각)을 먼저 쓰고,
+     * 없거나 대본과 맞지 않으면 말소리 구간으로 추정한다. 재생 음원이 바뀌면 다시 고른다.
+     */
+    private void ensureTranscriptSync() {
+        String asset = player == null ? null : player.loadedAsset();
+        if (transcriptScript == null || asset == null) {
+            transcriptSync = null;
+            return;
+        }
+        if (asset.equals(syncAsset)) return;
+        syncAsset = asset;
+        int dot = asset.lastIndexOf('.');
+        String path = (dot < 0 ? asset : asset.substring(0, dot)) + ".sentences.json";
+        long[] starts = kr.doggabi.masil.core.AppAssets.parsed(path, () -> {
+            org.json.JSONArray array = new org.json.JSONObject(kr.doggabi.masil.core.AppAssets.text(this, path)).getJSONArray("startsMs");
+            long[] out = new long[array.length()];
+            for (int i = 0; i < out.length; i++) out[i] = array.getLong(i);
+            return out;
+        }, null);
+        transcriptSync = TranscriptSync.fromStarts(transcriptScript, starts);
+        if (transcriptSync == null) transcriptSync = TranscriptSync.build(transcriptScript, model.currentSpeech());
+        readingSentence = -1;
+    }
     private long userScrolledAt;
     private android.animation.ValueAnimator readingFade;
 
@@ -1013,6 +1041,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     /** 재생 위치에 맞춰 읽는 문장은 밝게, 나머지는 흐리게 하고 그 문장이 보이게 스크롤한다. */
     private void showReadingSentence() {
+        ensureTranscriptSync();
         if (transcriptSync == null || player == null || !(transcript.getText() instanceof android.text.Spannable)) return;
         NarrationPlayer.State state = player.getState();
         boolean started = state == NarrationPlayer.State.PLAYING
@@ -1026,20 +1055,21 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         if (readingFade != null) readingFade.cancel();
         if (index < 0) return;
         int bright = getColor(R.color.narration_text_primary), dim = getColor(R.color.narration_text_muted);
-        ReadingSpan[] spans = new ReadingSpan[transcriptSync.ranges.length];
-        for (int i = 0; i < spans.length; i++) {
-            spans[i] = new ReadingSpan(i == previous ? bright : dim);
-            text.setSpan(spans[i], transcriptSync.ranges[i][0], transcriptSync.ranges[i][1], android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        for (int i = 0; i < transcriptSync.ranges.length; i++) {
+            if (i == index || i == previous) continue;
+            mark(text, i, dim);
         }
-        // 앞 문장은 흐려지고 지금 문장은 밝아지며 바뀐다.
+        // 앞 문장은 흐려지고 지금 문장은 밝아지며 바뀐다. 선택 가능한 TextView는 글자를 덩어리로 캐시하므로
+        // 색 값만 바꾸면 화면에 반영되지 않는다. 그래서 프레임마다 그 문장의 표시를 다시 붙인다.
         android.animation.ArgbEvaluator argb = new android.animation.ArgbEvaluator();
+        mark(text, index, dim);
+        if (previous >= 0 && previous < transcriptSync.ranges.length) mark(text, previous, bright);
         readingFade = android.animation.ValueAnimator.ofFloat(0f, 1f).setDuration(250);
         readingFade.addUpdateListener(a -> {
             float f = (float) a.getAnimatedValue();
-            spans[index].color = (int) argb.evaluate(f, dim, bright);
-            if (previous >= 0 && previous < spans.length && previous != index)
-                spans[previous].color = (int) argb.evaluate(f, bright, dim);
-            transcript.invalidate();
+            mark(text, index, (int) argb.evaluate(f, dim, bright));
+            if (previous >= 0 && previous < transcriptSync.ranges.length)
+                mark(text, previous, (int) argb.evaluate(f, bright, dim));
         });
         readingFade.start();
         if (android.os.SystemClock.uptimeMillis() - userScrolledAt < 3000) return;
@@ -1051,16 +1081,19 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         box.smoothScrollTo(0, Math.max(0, y));
     }
 
-    /** 색을 바꿀 수 있는 글자 색 표시. 다른 글자 색과 섞이지 않게 따로 둔다. */
-    private static final class ReadingSpan extends android.text.style.CharacterStyle {
-        int color;
-
-        ReadingSpan(int color) {
-            this.color = color;
+    /** 문장 하나의 글자 색을 바꾼다(그 문장의 표시를 떼고 새로 붙여 화면이 다시 그려지게 한다). */
+    private void mark(android.text.Spannable text, int sentence, int color) {
+        int start = transcriptSync.ranges[sentence][0], end = transcriptSync.ranges[sentence][1];
+        for (ReadingSpan span : text.getSpans(start, end, ReadingSpan.class)) {
+            if (text.getSpanStart(span) == start && text.getSpanEnd(span) == end) text.removeSpan(span);
         }
+        text.setSpan(new ReadingSpan(color), start, end, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
 
-        @Override public void updateDrawState(android.text.TextPaint paint) {
-            paint.setColor(color);
+    /** 읽는 문장 표시용 글자 색. 다른 글자 색과 섞이지 않게 따로 둔다. */
+    private static final class ReadingSpan extends android.text.style.ForegroundColorSpan {
+        ReadingSpan(int color) {
+            super(color);
         }
     }
 

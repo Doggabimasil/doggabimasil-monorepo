@@ -4,9 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 해설 대본의 문장과 음원의 말소리 구간을 맞춰, 지금 재생 위치에서 읽고 있는 문장을 알려 준다(가사 화면처럼).
+ * 해설 대본의 문장별 시작 시각으로, 지금 재생 위치에서 읽고 있는 문장을 알려 준다(가사 화면처럼).
  *
- * 음원에는 문장 시각이 없고 말소리 구간(쉬는 틈으로 나눈 구간)만 있다. 문장마다 연속한 구간 묶음을 하나씩 주되,
+ * 시각은 미리 만든 &lt;음원&gt;.sentences.json(fromStarts)을 먼저 쓴다. 그 파일이 없을 때만 아래 추정(build)을 쓴다:
+ * 음원의 말소리 구간(쉬는 틈으로 나눈 구간)만으로 맞춘다. 문장마다 연속한 구간 묶음을 하나씩 주되,
  * 묶음 길이가 그 문장의 글자 수 비율과 가깝고 문장 사이에는 긴 쉼이 오도록 하는 배치를 동적 계획법으로 고른다.
  * 한국어·영어·중국어 모두 같은 방식으로 맞춘다. 구간이 문장보다 적으면 글자 수 비율로만 나눈다.
  */
@@ -82,6 +83,17 @@ public final class TranscriptSync {
             b = a;
         }
         return new TranscriptSync(ranges, starts);
+    }
+
+    /**
+     * 미리 만든 문장 시작 시각(build_sentence_sync.py가 음성 인식 단어 시각으로 만든 &lt;음원&gt;.sentences.json)으로 맞춘다.
+     * 대본의 문장 수와 다르면(대본이 바뀌었으면) null.
+     */
+    public static TranscriptSync fromStarts(String text, long[] startsMs) {
+        if (text == null || startsMs == null) return null;
+        List<int[]> sentences = sentences(text);
+        if (sentences.isEmpty() || sentences.size() != startsMs.length) return null;
+        return new TranscriptSync(sentences.toArray(new int[0][]), startsMs.clone());
     }
 
     /** 재생 위치에서 읽고 있는 문장 번호. 첫 문장 전이면 0. */
