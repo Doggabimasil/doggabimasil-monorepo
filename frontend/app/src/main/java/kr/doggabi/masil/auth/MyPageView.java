@@ -52,6 +52,12 @@ final class MyPageView {
         TextView hint = label(activity.getString(R.string.mypage_guest_caption), 11, R.color.mypage_caption);
         hint.setGravity(Gravity.CENTER);
         append(binding.accountBody, hint, 10);
+        // 화면 언어·테마·음성은 기기에 두는 설정이라 로그인 없이도 바꿀 수 있다(0.2.0 추가, MVP Figma 161:3012에는 없음).
+        LinearLayout settings = card(R.color.mypage_card, 10);
+        LinearLayout.LayoutParams around = (LinearLayout.LayoutParams) settings.getLayoutParams();
+        around.setMargins(dp(16), dp(28), dp(16), 0);
+        settings.setLayoutParams(around);
+        settingsRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
     }
 
     void message(@StringRes int message, Runnable retry) {

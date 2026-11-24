@@ -13,20 +13,29 @@ import kr.doggabi.masil.R;
 /**
  * 앱 화면 언어(한국어·영어·중국어 간체). 선택은 AppCompat 앱별 언어로 저장되어 다시 실행해도 유지된다
  * (Android 13+는 시스템 앱 언어 설정, 그 아래는 AppLocalesMetadataHolderService가 저장).
- * 해설 음성·대본, 인물 답변, 서버가 주는 장소 정보는 번역하지 않는다.
+ * 해설 음성·대본은 한국어로 제공한다.
+ *
+ * 언어를 추가하려면 ① 아래 표에 한 줄 ② res/values-<언어>/ 번역 ③ res/xml/locales_config.xml의 locale
+ * ④ 그 언어 이름 문구(language_strings.xml)를 더한다. 나머지 화면·요청은 이 표를 따라간다
+ * (frontend/README.md "화면 언어 추가").
  */
 public enum AppLanguage {
-    KOREAN("ko", R.string.language_name_ko),
-    ENGLISH("en", R.string.language_name_en),
-    CHINESE("zh-CN", R.string.language_name_zh);
+    // 태그(서버 language 값과 같음), 언어 이름, 말로 묻기 인식 언어, 기기 목소리 언어
+    KOREAN("ko", R.string.language_name_ko, "ko-KR", Locale.KOREAN),
+    ENGLISH("en", R.string.language_name_en, "en-US", Locale.US),
+    CHINESE("zh-CN", R.string.language_name_zh, "zh-CN", Locale.SIMPLIFIED_CHINESE);
 
     /** BCP 47 언어 태그. res/xml/locales_config.xml과 같은 값. */
     public final String tag;
     @StringRes public final int label;
+    private final String speechTag;
+    private final Locale speechLocale;
 
-    AppLanguage(String tag, int label) {
+    AppLanguage(String tag, int label, String speechTag, Locale speechLocale) {
         this.tag = tag;
         this.label = label;
+        this.speechTag = speechTag;
+        this.speechLocale = speechLocale;
     }
 
     /** 지금 화면에 쓰는 언어. 앱별 언어를 고르지 않았으면 기기 언어를 따르고, 지원하지 않는 언어는 한국어(기본 리소스)로 본다. */
@@ -37,13 +46,13 @@ public enum AppLanguage {
         return of(locale);
     }
 
+    /** 언어 코드가 같은 지원 언어(번체 중국어 기기도 중국어). 지원하지 않는 언어는 한국어. */
     static AppLanguage of(Locale locale) {
         if (locale == null) return KOREAN;
-        switch (locale.getLanguage()) {
-            case "en": return ENGLISH;
-            case "zh": return CHINESE;
-            default: return KOREAN;
+        for (AppLanguage value : values()) {
+            if (Locale.forLanguageTag(value.tag).getLanguage().equals(locale.getLanguage())) return value;
         }
+        return KOREAN;
     }
 
     /**
@@ -62,20 +71,12 @@ public enum AppLanguage {
 
     /** 말로 묻기(음성 인식)에 쓰는 언어 태그. */
     public String speechTag() {
-        switch (this) {
-            case ENGLISH: return "en-US";
-            case CHINESE: return "zh-CN";
-            default: return "ko-KR";
-        }
+        return speechTag;
     }
 
     /** 기기 목소리(TTS)로 읽을 때의 언어. */
     public Locale speechLocale() {
-        switch (this) {
-            case ENGLISH: return Locale.US;
-            case CHINESE: return Locale.SIMPLIFIED_CHINESE;
-            default: return Locale.KOREAN;
-        }
+        return speechLocale;
     }
 
     /** 앱 언어를 따로 고르지 않아 기기 언어를 따르는 중인지. */

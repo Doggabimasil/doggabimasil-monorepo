@@ -3,5 +3,6 @@
 <resources>
     <string name="settings_language_choose">Choose language</string>
     <string name="settings_language_system">Use device language</string>
-    <string name="settings_language_note">The on-screen text and the characters\' answers switch to this language. Questions typed in Korean are answered in Korean. Narration audio and scripts and some place information are provided in Korean.</string>
+    <string name="language_button_description">Change language (now: %1$s)</string>
+    <string name="settings_language_note">On-screen text, narration audio and scripts, suggested questions and the characters\' answers switch to this language. Questions typed in Korean are answered in Korean. The source passages behind an answer are shown in the original Korean.</string>
 </resources>

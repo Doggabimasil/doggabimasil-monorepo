@@ -3,5 +3,6 @@
 <resources>
     <string name="settings_language_choose">选择语言</string>
     <string name="settings_language_system">跟随设备语言</string>
-    <string name="settings_language_note">界面文字和人物回答会切换为这种语言。用韩文提问时，会以韩语回答。讲解语音和文稿以及部分地点信息仍以韩语提供。</string>
+    <string name="settings_language_note">界面文字、讲解语音和文稿、推荐问题以及人物回答都会切换为这种语言。用韩文提问时，会以韩语回答。回答所依据的原文仍以韩文显示。</string>
+    <string name="language_button_description">更改界面语言（当前：%1$s）</string>
 </resources>

@@ -51,6 +51,25 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/topInset" />
 
+        <!-- 화면 언어 바꾸기. 로그인 전에도 쓸 수 있다(0.2.0 다국어 추가 요소, MVP Figma 25:308에는 없음). -->
+        <TextView
+            android:id="@+id/languageButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_language_pill"
+            android:drawablePadding="6dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            app:drawableStartCompat="@drawable/ic_language"
+            app:layout_constraintBottom_toBottomOf="@id/wordmark"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/wordmark"
+            tools:text="한국어" />
+
         <TextView
             android:id="@+id/bubble"
             android:layout_width="wrap_content"
