@@ -62,6 +62,8 @@ public final class ListeningBundle {
     public static ListeningBundle load(Context context, String storyId) {
         String asset=assetPath(storyId);
         if(asset==null) return null;
+        // 화면 언어의 음원은 길이가 달라 청취 구간 묶음도 그 언어 것을 쓴다(없으면 한국어 음원 기준).
+        asset=kr.doggabi.masil.site.LocalizedContent.asset(context,asset);
         try(var in=context.getAssets().open(asset);
             var bytes=new java.io.ByteArrayOutputStream()) {
             byte[] buffer=new byte[4096]; int n;

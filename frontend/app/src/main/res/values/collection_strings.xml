@@ -126,4 +126,6 @@
     <string name="collection_leave_collected_body">이미 도감에 담은 「%1$s」 이야기예요. 다시 듣지 않아도 지금 나눈 대화의 요약을 남길 수 있어요.</string>
     <string name="collection_offer_collected_body">「%1$s」 이야기는 이미 도감에 있어요. 현재 대화의 요약을 선택해 추가하거나 바꿀 수 있어요.</string>
     <string name="collection_bundle_progress">이번 도감 청취 %1$d%% · 기본 해설 1편 + 이야기 %2$d편</string>
+    <string name="collection_month_day_pattern">M월 d일</string>
+    <string name="source_title_quoted">「%1$s」</string>
 </resources>

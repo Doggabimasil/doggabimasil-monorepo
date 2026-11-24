@@ -76,7 +76,7 @@ public class CollectionDetailActivity extends AppCompatActivity {
         // 응답 전에도 장소 사진·이름은 바로 보여 준다.
         ((ImageView) findViewById(R.id.detail_photo)).setImageResource(CollectionArt.photo(siteId));
         ((ImageView) findViewById(R.id.detail_avatar)).setImageResource(CollectionArt.persona(siteId));
-        ((TextView) findViewById(R.id.detail_subtitle)).setText(CollectionArt.subtitle(siteId));
+        ((TextView) findViewById(R.id.detail_subtitle)).setText(CollectionArt.subtitle(this, siteId));
         findViewById(R.id.detail_back).setOnClickListener(v -> finish());
         // Reuse the existing home, passing the actual destination for both cold and warm entry.
         findViewById(R.id.detail_map).setOnClickListener(v -> {
@@ -126,23 +126,24 @@ public class CollectionDetailActivity extends AppCompatActivity {
     }
 
     private void render(Detail detail) {
-        ((TextView) findViewById(R.id.detail_title)).setText(detail.siteName);
+        ((TextView) findViewById(R.id.detail_title)).setText(kr.doggabi.masil.site.SiteNames.site(this, detail.siteId, detail.siteName));
         ((TextView) findViewById(R.id.detail_badge)).setText(
                 getString(R.string.collection_detail_badge, CollectionArt.fullDate(detail.acquiredAt)));
-        ((MaterialButton) findViewById(R.id.detail_map)).setText(getString(R.string.collection_detail_map, detail.siteName));
-        ((TextView) findViewById(R.id.detail_site_tag)).setText(detail.siteName);
-        ((TextView) findViewById(R.id.detail_heading)).setText(detail.storyTitle);
-        ((TextView) findViewById(R.id.detail_footer)).setText(getString(R.string.collection_detail_footer, detail.storyTitle));
+        ((MaterialButton) findViewById(R.id.detail_map)).setText(getString(R.string.collection_detail_map, kr.doggabi.masil.site.SiteNames.site(this, detail.siteId, detail.siteName)));
+        ((TextView) findViewById(R.id.detail_site_tag)).setText(kr.doggabi.masil.site.SiteNames.site(this, detail.siteId, detail.siteName));
+        String storyTitle = kr.doggabi.masil.site.LocalizedContent.phrase(this, detail.storyTitle);
+        ((TextView) findViewById(R.id.detail_heading)).setText(storyTitle);
+        ((TextView) findViewById(R.id.detail_footer)).setText(getString(R.string.collection_detail_footer, storyTitle));
 
         TextView chip = findViewById(R.id.detail_chip);
         TextView summary = findViewById(R.id.detail_summary);
         if (detail.summaryText != null) {
-            chip.setText(getString(R.string.collection_detail_chip, detail.persona));
+            chip.setText(getString(R.string.collection_detail_chip, kr.doggabi.masil.site.SiteNames.persona(this, detail.siteId, detail.persona)));
             summary.setText(detail.summaryText);
             summary.setTextColor(getColor(R.color.text_primary));
         } else {
-            chip.setText(getString(R.string.collection_detail_story_chip, detail.persona));
-            summary.setText(getString(R.string.collection_detail_no_summary, detail.persona));
+            chip.setText(getString(R.string.collection_detail_story_chip, kr.doggabi.masil.site.SiteNames.persona(this, detail.siteId, detail.persona)));
+            summary.setText(getString(R.string.collection_detail_no_summary, kr.doggabi.masil.site.SiteNames.persona(this, detail.siteId, detail.persona)));
             summary.setTextColor(getColor(R.color.text_muted));
         }
         card.setVisibility(View.VISIBLE);
@@ -162,11 +163,12 @@ public class CollectionDetailActivity extends AppCompatActivity {
         for (Source s : sources) {
             if (s.title == null || s.title.isEmpty()) continue;
             View row = inflater.inflate(R.layout.item_collection_source, list, false);
-            ((TextView) row.findViewById(R.id.source_title)).setText("「" + s.title + "」");
+            String sourceTitle = kr.doggabi.masil.site.LocalizedContent.phrase(this, s.title);
+            ((TextView) row.findViewById(R.id.source_title)).setText(getString(R.string.source_title_quoted, sourceTitle));
             TextView open = row.findViewById(R.id.source_open);
             if (SourceLink.canOpen(s.url)) {
                 row.setOnClickListener(v -> openLink(s.url));
-                row.setContentDescription(s.title + ", " + getString(R.string.collection_detail_source_open));
+                row.setContentDescription(sourceTitle + ", " + getString(R.string.collection_detail_source_open));
             } else {
                 open.setText(R.string.collection_detail_source_missing);
                 open.setTextColor(getColor(R.color.text_muted));

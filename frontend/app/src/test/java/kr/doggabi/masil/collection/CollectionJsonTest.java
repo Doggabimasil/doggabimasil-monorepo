@@ -151,12 +151,8 @@ public class CollectionJsonTest {
         assertEquals("session", body.getString("chatSessionId"));
         assertEquals("JEONGNEUNG-01", body.getString("storyId"));
         assertFalse(body.has("answerIds"));
-        // 한국어는 language 칸을 보내지 않고, 영어·중국어는 그 언어를 보낸다
+        // 요약 언어는 서버가 답변의 언어로 정한다: 앱은 언어를 보내지 않는다
         assertFalse(body.has("language"));
-        SummaryContext english = new SummaryContext("u1", "ctx", "session", "JEONGNEUNG", "JEONGNEUNG-01", "en");
-        assertEquals("en", new JSONObject(CollectionJson.previewBody("req-1", english)).getString("language"));
-        // 앱 언어가 바뀌면 다른 요약으로 본다: 이전 언어의 미리보기를 다시 쓰지 않는다
-        assertFalse(context.sameConversation(english));
         // 이야기 ID를 바꾸지 않는다: 내부 실험용 이야기는 도감 이야기와 맞지 않는다
         assertFalse(new SummaryContext("u1", "c", "s", "JEONGNEUNG", "integration-jeongneung-01")
                 .matches("JEONGNEUNG", "JEONGNEUNG-01"));

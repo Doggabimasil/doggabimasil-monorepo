@@ -117,6 +117,8 @@ final class VoiceQuestionUi {
             chip.setText(item.question);
             chip.setOnClickListener(v -> { if (!sending) host.askSuggested(item.id); });
         }
+        stackIfCrowded(activity.findViewById(chips[0]), activity.findViewById(chips[1]));
+        stackIfCrowded(activity.findViewById(chips[2]), activity.findViewById(chips[3]));
         // 대화 중에도 다시 고를 수 있는 가로 칩 줄(전체 목록).
         android.widget.LinearLayout bar = activity.findViewById(R.id.voice_suggestion_bar_items);
         bar.removeAllViews();
@@ -253,6 +255,7 @@ final class VoiceQuestionUi {
         partial.setVisibility(View.GONE); render();
     }
     private void fail(int reason) { cancel(); if (opened) message(reason); }
+    private final java.util.Map<View, Integer> chipGaps = new java.util.HashMap<>();
     private boolean hasSuggestions;
 
     private void render() {
@@ -408,4 +411,26 @@ final class VoiceQuestionUi {
     }
     private void message(int text) { Toast.makeText(activity, text, Toast.LENGTH_LONG).show(); }
     private int dp(int n) { return Math.round(n * activity.getResources().getDisplayMetrics().density); }
+
+    /** 한 줄에 놓인 두 칩이 나란히 들어가지 않으면(번역되어 길어진 질문) 세로로 쌓아 여러 줄로 접히거나 잘리지 않게 한다. */
+    private void stackIfCrowded(TextView first, TextView second) {
+        android.widget.LinearLayout row = (android.widget.LinearLayout) first.getParent();
+        android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) second.getLayoutParams();
+        if (!chipGaps.containsKey(second)) chipGaps.put(second, params.getMarginStart());
+        int gap = chipGaps.get(second);
+        row.post(() -> {
+            int room = row.getWidth() > 0 ? row.getWidth()
+                    : activity.getResources().getDisplayMetrics().widthPixels - dp(32);
+            boolean stack = second.getVisibility() == View.VISIBLE
+                    && chipWidth(first) + gap + chipWidth(second) > room;
+            row.setOrientation(stack ? android.widget.LinearLayout.VERTICAL : android.widget.LinearLayout.HORIZONTAL);
+            params.setMarginStart(stack ? 0 : gap);
+            params.topMargin = stack ? dp(8) : 0;
+            second.setLayoutParams(params);
+        });
+    }
+
+    private static float chipWidth(TextView chip) {
+        return chip.getPaint().measureText(chip.getText().toString()) + chip.getPaddingLeft() + chip.getPaddingRight();
+    }
 }

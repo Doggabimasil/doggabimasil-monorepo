@@ -20,7 +20,7 @@
     <string name="collection_empty_ready_title">你已听完%1$s的故事</string>
     <string name="collection_empty_ready_body">点击收入图鉴</string>
     <string name="collection_empty_ready_action">收入图鉴</string>
-    <string name="collection_none_yet">还没有收集到故事。在贞陵把基本讲解和选听故事合计听完80%以上并收入图鉴，就能点亮第一盏鬼火。</string>
+    <string name="collection_none_yet" formatted="false">还没有收集到故事。在贞陵把基本讲解和选听故事合计听完80%以上并收入图鉴，就能点亮第一盏鬼火。</string>
     <string name="collection_guest">登录后，收集的故事会保存在图鉴中。当前为浏览模式。</string>
     <string name="collection_not_configured">此版本没有服务器地址，无法加载图鉴。</string>
     <string name="collection_load_failed">无法加载图鉴。</string>
@@ -108,4 +108,6 @@
     <string name="collection_leave_collected_body">「%1$s」已在图鉴中。无需重听，也可以保存本次对话的摘要。</string>
     <string name="collection_offer_collected_body">「%1$s」已在图鉴中。可以选择添加或替换本次对话的摘要。</string>
     <string name="collection_bundle_progress">本次图鉴收听%1$d%% · 基本讲解1篇 + 故事%2$d篇</string>
+    <string name="collection_month_day_pattern">M月d日</string>
+    <string name="source_title_quoted">《%1$s》</string>
 </resources>

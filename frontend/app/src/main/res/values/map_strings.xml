@@ -47,4 +47,15 @@
     <string name="map_region_labels_failed">지도 모양을 불러오지 못해 기본 지도로 표시해요.</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
     <string name="map_heritage_sources">지도·사진 정보</string>
+    <string name="map_credit_location">지도 위치</string>
+    <string name="map_credit_guide">안내 출처</string>
+    <string name="map_credit_points_article">서울시 내 손안에 서울 · 관람 지점 설명</string>
+    <string name="map_credit_photo_note">사진은 축소본을 사용하며 화면에서 원본 비율을 유지해 표시합니다.</string>
+    <string name="map_credit_photo">사진</string>
+    <string name="photo_author_cha">문화재청</string>
+    <string name="photo_license_kogl1">공공누리 제1유형</string>
+    <string name="photo_credit_line">%1$s 사진: %2$s · %3$s</string>
+    <string name="photo_credit_cropped">앱에서는 화면에 맞춰 잘라 표시합니다.</string>
+    <string name="photo_credit_original">원본·저작자</string>
+    <string name="photo_credit_terms">이용 조건</string>
 </resources>

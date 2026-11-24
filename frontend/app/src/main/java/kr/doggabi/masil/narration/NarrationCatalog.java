@@ -64,26 +64,36 @@ public final class NarrationCatalog {
                 } catch (IOException e) {
                     return false;
                 }
-            });
+            }, kr.doggabi.masil.site.LocalizedContent.overlay(context, ASSET));
         } catch (IOException | JSONException | RuntimeException e) {
             return empty();
         }
     }
 
     public static NarrationCatalog parse(String json, AssetCheck assets) throws JSONException {
+        return parse(json, assets, null);
+    }
+
+    /** translated: 화면 언어의 분류·제목·설명({narrations: {narrationId: {...}}}). 없으면 한국어 그대로. */
+    public static NarrationCatalog parse(String json, AssetCheck assets, JSONObject translated) throws JSONException {
+        JSONObject texts = translated == null ? null : translated.optJSONObject("narrations");
         JSONArray items = new JSONObject(json).getJSONArray("narrations");
         List<NarrationTopic> topics = new ArrayList<>();
         for (int i = 0; i < items.length(); i++) {
             JSONObject o = items.getJSONObject(i);
+            JSONObject text = texts == null ? null : texts.optJSONObject(o.getString("narrationId"));
+            if (text == null) text = o;
+            // 화면 언어로 합성한 음원이 있으면 그 음원의 경로·길이·말소리 구간·효과음 시점을 쓴다.
+            JSONObject sound = text.has("audioAsset") && assets.exists(text.optString("audioAsset")) ? text : o;
             List<NarrationTopic.SfxCue> cues = new ArrayList<>();
-            JSONArray cueArray = o.optJSONArray("sfxCues");
+            JSONArray cueArray = sound.optJSONArray("sfxCues");
             if (cueArray != null) {
                 for (int c = 0; c < cueArray.length(); c++) {
                     JSONObject cue = cueArray.getJSONObject(c);
                     cues.add(new NarrationTopic.SfxCue(cue.getLong("atMs"), cue.getString("sfx")));
                 }
             }
-            JSONArray speechArray = o.optJSONArray("speech");
+            JSONArray speechArray = sound.optJSONArray("speech");
             long[][] speech = new long[speechArray == null ? 0 : speechArray.length()][];
             for (int s = 0; s < speech.length; s++) {
                 JSONArray seg = speechArray.getJSONArray(s);
@@ -98,11 +108,12 @@ public final class NarrationCatalog {
                             src.getString("title"), src.optString("url", null)));
                 }
             }
-            String audio = optText(o, "audioAsset");
+            String audio = optText(sound, "audioAsset");
             NarrationTopic topic = new NarrationTopic(
                     o.getString("narrationId"), o.getString("siteId"), o.getInt("displayOrder"),
-                    o.optString("category", ""), o.getString("title"), o.optString("description", ""),
-                    o.getString("scriptAsset"), audio, optText(o, "audioUrl"), o.optLong("durationMs", 0),
+                    text.optString("category", o.optString("category", "")), text.optString("title", o.getString("title")),
+                    text.optString("description", o.optString("description", "")),
+                    o.getString("scriptAsset"), audio, optText(o, "audioUrl"), sound.optLong("durationMs", 0),
                     optText(o, "bgmAsset"), cues, speech, sources);
             if (audio != null && !assets.exists(audio)) topic = topic.withoutAudio();
             topics.add(topic);

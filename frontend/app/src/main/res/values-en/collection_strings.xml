@@ -10,7 +10,7 @@
     <string name="collection_slot_lit_description">%1$s, dokkaebi fire lit. View story</string>
     <string name="collection_slot_dim_description">%1$s, dokkaebi fire not lit yet</string>
     <string name="collection_cards_title">Collected story cards</string>
-    <string name="collection_cards_count">%1$d cards</string>
+    <string name="collection_cards_count">%1$d collected</string>
     <string name="collection_card_chip">Story of %1$s</string>
     <string name="collection_card_meta">%1$s · %2$s</string>
     <string name="collection_card_meta_summary">%1$s · %2$s · Chat summary</string>
@@ -20,7 +20,7 @@
     <string name="collection_empty_ready_title">You\'ve heard the whole story of %1$s</string>
     <string name="collection_empty_ready_body">Tap to add it to your collection</string>
     <string name="collection_empty_ready_action">Add to collection</string>
-    <string name="collection_none_yet">No stories collected yet. Listen to at least 80% of Jeongneung\'s main narration and topic stories combined, then add it to your collection to light your first dokkaebi fire.</string>
+    <string name="collection_none_yet" formatted="false">No stories collected yet. Listen to at least 80% of Jeongneung\'s main narration and topic stories combined, then add it to your collection to light your first dokkaebi fire.</string>
     <string name="collection_guest">Sign in to keep the stories you collect. You\'re browsing as a guest.</string>
     <string name="collection_not_configured">This build has no server address, so the collection can\'t be loaded.</string>
     <string name="collection_load_failed">Couldn\'t load your collection.</string>
@@ -108,4 +108,6 @@
     <string name="collection_leave_collected_body">\"%1$s\" is already in your collection. You can keep a summary of this chat without listening again.</string>
     <string name="collection_offer_collected_body">\"%1$s\" is already in your collection. You can add or replace the summary of this chat.</string>
     <string name="collection_bundle_progress">Collection listening %1$d%% · 1 main narration + %2$d stories</string>
+    <string name="collection_month_day_pattern">MMMM d</string>
+    <string name="source_title_quoted">“%1$s”</string>
 </resources>

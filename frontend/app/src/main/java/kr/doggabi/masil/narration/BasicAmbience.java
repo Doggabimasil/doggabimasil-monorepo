@@ -28,7 +28,8 @@ final class BasicAmbience {
     static NarrationTopic load(Context context, String siteId, String audioAsset) {
         String path = assetFor(audioAsset);
         if (path == null) return null;
-        try (InputStream in = context.getAssets().open(path)) {
+        // 화면 언어의 음원은 길이와 문단 위치가 달라 배경음 설정도 그 언어 것을 쓴다.
+        try (InputStream in = context.getAssets().open(kr.doggabi.masil.site.LocalizedContent.asset(context, path))) {
             return parse(read(in), siteId, audioAsset);
         } catch (IOException | JSONException | RuntimeException e) {
             return null;

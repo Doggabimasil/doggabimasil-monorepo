@@ -48,4 +48,15 @@
     <string name="map_region_labels_failed">无法加载地图形状，以默认地图显示。</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
     <string name="map_heritage_sources">地图·图片信息</string>
+    <string name="map_credit_location">地图位置</string>
+    <string name="map_credit_guide">说明来源</string>
+    <string name="map_credit_points_article">首尔市《掌上首尔》· 参观点说明</string>
+    <string name="map_credit_photo_note">照片为缩小版，显示时保持原始比例。</string>
+    <string name="map_credit_photo">照片</string>
+    <string name="photo_author_cha">文化财厅</string>
+    <string name="photo_license_kogl1">公共NURI第1类型</string>
+    <string name="photo_credit_line">%1$s照片：%2$s · %3$s</string>
+    <string name="photo_credit_cropped">应用中按屏幕裁剪显示。</string>
+    <string name="photo_credit_original">原图·作者</string>
+    <string name="photo_credit_terms">使用条件</string>
 </resources>

@@ -48,4 +48,15 @@
     <string name="map_region_labels_failed">Couldn\'t load the map shapes, so the default map is shown.</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
     <string name="map_heritage_sources">Map &amp; photo info</string>
+    <string name="map_credit_location">Map location</string>
+    <string name="map_credit_guide">Source of the description</string>
+    <string name="map_credit_points_article">Seoul Metropolitan Government, Seoul in My Hands · descriptions of the points</string>
+    <string name="map_credit_photo_note">The photos are reduced copies and are shown in their original proportions.</string>
+    <string name="map_credit_photo">Photo</string>
+    <string name="photo_author_cha">Cultural Heritage Administration</string>
+    <string name="photo_license_kogl1">Korea Open Government License, Type 1</string>
+    <string name="photo_credit_line">Photo of %1$s: %2$s · %3$s</string>
+    <string name="photo_credit_cropped">It is cropped to fit the screen in the app.</string>
+    <string name="photo_credit_original">Original and author</string>
+    <string name="photo_credit_terms">Terms of use</string>
 </resources>

@@ -177,6 +177,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         } else if (opensNarrationOnEntry()) {
             model.mode = Mode.EXPANDED;
         }
+        model.refreshContentLanguage();
         story = model.story;
         player = model.player;
         bindViews();
@@ -228,7 +229,8 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             if (r == null || r.answerId == null) return;
             String preview = r.text;
             String sourceLabel = (!r.sources.isEmpty())
-                    ? r.sources.get(0).publisher + " · " + r.sources.get(0).title : null;
+                    ? kr.doggabi.masil.site.LocalizedContent.phrase(this, r.sources.get(0).publisher) + " · "
+                            + kr.doggabi.masil.site.LocalizedContent.phrase(this, r.sources.get(0).title) : null;
             ReportSheetDialog.show(this, preview, sourceLabel, reason -> model.submitReport(r.answerId, reason));
         });
         sendButton.setOnClickListener(v -> onSend());
@@ -410,14 +412,14 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private void bindStory() {
-        String ask = getString(R.string.ask_persona, story.persona);
+        String ask = getString(R.string.ask_persona, personaName());
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
-        ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
+        ((TextView) findViewById(R.id.expanded_site)).setText(siteName());
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
-        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, withParticle(story.persona, "과", "와")));
-        ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
+        ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, withParticle(personaName(), "과", "와")));
+        ((TextView) findViewById(R.id.persona_name)).setText(personaName());
         ((ImageView) findViewById(R.id.persona_avatar)).setImageResource(story.personaAvatarRes);
-        questionInput.setHint(getString(R.string.question_hint, story.persona));
+        questionInput.setHint(getString(R.string.question_hint, personaName()));
         boolean simwoojang = "SIMWOOJANG".equals(story.siteId);
         boolean uireung = "UIREUNG".equals(story.siteId);
         ((TextView) findViewById(R.id.question_empty_hint)).setText(simwoojang ? R.string.voice_greeting_simwoojang
@@ -426,7 +428,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         boolean ownAvatar = simwoojang || uireung;
         ((ImageView) findViewById(R.id.voice_portrait)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.yeon_voice_portrait);
         ((ImageView) findViewById(R.id.voice_intro_avatar)).setImageResource(ownAvatar ? story.personaAvatarRes : R.drawable.avatar_sindeok);
-        ((TextView) findViewById(R.id.voice_persona_label)).setText(story.persona);
+        ((TextView) findViewById(R.id.voice_persona_label)).setText(personaName());
         ((TextView) findViewById(R.id.voice_greeting_text)).setText(simwoojang ? R.string.voice_greeting_bubble_simwoojang
                 : uireung ? R.string.voice_greeting_bubble_uireung : R.string.voice_greeting_bubble);
         ((ImageView) findViewById(R.id.expanded_persona_avatar)).setImageResource(story.personaAvatarRes);
@@ -442,7 +444,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             TextView credit = new TextView(this);
             int padding = Math.round(20 * getResources().getDisplayMetrics().density);
             credit.setPadding(padding, padding, padding, padding);
-            credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
+            credit.setText(android.text.Html.fromHtml(kr.doggabi.masil.map.SiteArtwork.credit(this, story.siteId), android.text.Html.FROM_HTML_MODE_LEGACY));
             credit.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle(R.string.site_photo_credit_dialog)
                     .setView(credit).setPositiveButton(R.string.map_close, null).show();
@@ -455,9 +457,10 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
         ((TextView) findViewById(R.id.mini_title)).setText(title);
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
-        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(story.persona, "이", "가")));
+        ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(personaName(), "이", "가")));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
-                getAssets().open(model.transcriptAsset()), java.nio.charset.StandardCharsets.UTF_8))) {
+                getAssets().open(kr.doggabi.masil.site.LocalizedContent.asset(this, model.transcriptAsset())),
+                java.nio.charset.StandardCharsets.UTF_8))) {
             StringBuilder text = new StringBuilder();
             for (String line; (line = reader.readLine()) != null;) text.append(line).append('\n');
             transcript.setText(text.toString().trim());
@@ -472,7 +475,16 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private String narratorName() {
-        return story.persona;
+        return personaName();
+    }
+
+    /** 화면 언어에 맞는 인물·장소 이름. 서버와 도감 저장에는 story의 한국어 이름을 그대로 쓴다. */
+    private String personaName() {
+        return kr.doggabi.masil.site.SiteNames.persona(this, story.siteId, story.persona);
+    }
+
+    private String siteName() {
+        return kr.doggabi.masil.site.SiteNames.site(this, story.siteId, story.siteName);
     }
 
     private void showTranscriptSize() {
@@ -990,7 +1002,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
         miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
-        questionNowPlaying.setText(getString(R.string.question_site_context, story.siteName, story.persona));
+        questionNowPlaying.setText(getString(R.string.question_site_context, siteName(), personaName()));
     }
 
     @StringRes
@@ -1229,7 +1241,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             float size = answerText.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
             ((TextView)row.findViewById(R.id.archive_question)).setTextSize(size);
             ((TextView)row.findViewById(R.id.archive_answer)).setTextSize(size);
-            ((TextView)row.findViewById(R.id.archive_persona)).setText(story.persona);
+            ((TextView)row.findViewById(R.id.archive_persona)).setText(personaName());
             ((ImageView)row.findViewById(R.id.archive_avatar)).setImageResource(story.personaAvatarRes);
             QuestionResult result = turn.result;
             if (result != null && requiresLoginPopup(result)) continue;
@@ -1313,9 +1325,11 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
 
     private View sourceView(int number, AnswerSource source) {
         View view = LayoutInflater.from(this).inflate(R.layout.item_source, sourceList, false);
-        ((TextView) view.findViewById(R.id.source_title)).setText(
-                getString(R.string.source_chip, number, source.publisher, source.title));
-        view.setContentDescription(getString(R.string.source_chip, number, source.publisher, source.title));
+        // 출처의 기관·제목은 화면 언어로 보여 준다(번역이 없으면 한국어 원문).
+        String label = getString(R.string.source_chip, number, kr.doggabi.masil.site.LocalizedContent.phrase(this, source.publisher),
+                kr.doggabi.masil.site.LocalizedContent.phrase(this, source.title));
+        ((TextView) view.findViewById(R.id.source_title)).setText(label);
+        view.setContentDescription(label);
         view.setOnClickListener(v -> {
             hideKeyboard();
             if (sourceDetails != null) sourceDetails.dismiss();
