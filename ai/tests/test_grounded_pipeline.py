@@ -8,6 +8,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+from doggabi_rag import _site_profile
+
 
 class GroundedPipelineTests(unittest.TestCase):
     @classmethod
@@ -449,12 +451,53 @@ class GroundedPipelineTests(unittest.TestCase):
                     self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
                 result = engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
             query = search.call_args.args[2]
-            self.assertTrue(query.startswith(question))
+            self.assertTrue(query.startswith(_site_profile.name_place(question, 'JEONGNEUNG')))
             self.assertIn(term, query)
             self.assertEqual(result['question'], question)
-        for pattern, terms in self.module.SEARCH_TERMS:
+        site_terms = [pair for profile in _site_profile.PROFILES.values() for pair in profile.search_terms]
+        for pattern, terms in self.module.SEARCH_TERMS + tuple(site_terms):
             # Terminology only: no years, no personal names.
             self.assertIsNone(re.search(r'\d|신덕왕후|경종|한용운|태조|태종', terms), terms)
+
+    def test_pointing_at_the_place_names_it_for_search_only(self):
+        engine = self.engine()
+        cases = (('이 능은 왜 도성 밖으로 옮겨졌어?', '정릉은 왜 도성 밖으로 옮겨졌어?'),
+                 ('태조는 왜 이 능을 도성 안에 만들었어?', '태조는 왜 정릉을 도성 안에 만들었어?'),
+                 ('여기서 제사는 누가 지냈어?', '정릉에서 제사는 누가 지냈어?'),
+                 ('이곳에 묻힌 사람은 누구인가요?', '정릉에 묻힌 사람은 누구인가요?'),
+                 ('이 유적지는 언제 세계유산이 됐어?', '정릉은 언제 세계유산이 됐어?'))
+        for question, named in cases:
+            with self.subTest(question=question), patch.object(
+                    self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
+                result = engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
+            self.assertTrue(search.call_args.args[2].startswith(named), search.call_args.args[2])
+            # The storyteller still hears the visitor's own words.
+            self.assertEqual(result['question'], question)
+        # A place already named, another kind of place and look-alike words are left alone.
+        for question in ('정릉은 왜 옮겨졌어?', '이 집은 누구 집이야?', '이 능력은 어디서 왔어?',
+                         '이 묘호는 무슨 뜻이야?', '여기요, 이곳저곳 여기저기 다녔어?', '왜 옮겨졌어?'):
+            self.assertEqual(_site_profile.name_place(question, 'JEONGNEUNG'), question)
+        # Each site answers to its own kind of place, and the particle follows the name.
+        self.assertEqual(_site_profile.name_place('이 집으로 언제 이사 왔어?', 'SIMWOOJANG'), '심우장으로 언제 이사 왔어?')
+        self.assertEqual(_site_profile.name_place('이 한옥과 관련된 사람은?', 'SIMWOOJANG'), '심우장과 관련된 사람은?')
+        self.assertEqual(_site_profile.name_place('이 집안은 어땠어?', 'SIMWOOJANG'), '이 집안은 어땠어?')
+        self.assertEqual(_site_profile.name_place('여기가 왜 위아래야?', 'UIREUNG'), '의릉이 왜 위아래야?')
+        self.assertEqual(_site_profile.name_place('x' * 499 + ' 여기', 'SIMWOOJANG'), 'x' * 499 + ' 여기')
+
+    def test_a_site_adds_its_documents_word_for_an_everyday_question(self):
+        engine = self.engine()
+        def query(question):
+            with patch.object(self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
+                engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
+            return search.call_args.args[2]
+        # The reviewed documents call moving the tomb 천장; visitors ask why it was "옮겨졌다".
+        for question in ('왜 무덤이 여기로 옮겨졌어?', '능을 옮긴 까닭이 뭐야?', '태종은 왜 능을 옮기게 했어?'):
+            self.assertTrue(query(question).endswith(' 천장 이전 이유'), question)
+        for question in ('옮겨 온 장명등은 뭐야?', '정릉은 언제 옮겨졌어?', '왜 왕비가 되었어?'):
+            self.assertNotIn('천장', query(question), question)
+        # 천장 is a ceiling at Simujang and a mountain at Uireung: the word belongs to this site alone.
+        self.assertEqual(_site_profile.profile('SIMWOOJANG').search_terms, ())
+        self.assertEqual(_site_profile.profile('UIREUNG').search_terms, ())
 
     def test_answer_stage_does_not_inherit_the_planning_deadline(self):
         engine = self.engine()

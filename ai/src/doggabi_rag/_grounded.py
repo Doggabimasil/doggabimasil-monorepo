@@ -168,9 +168,11 @@ class GroundedHybridEngine(AnswerEngine):
             if room <= 0:
                 break
             query += " " + turn["question"][:room]
-        for pattern, terms in SEARCH_TERMS:
+        for pattern, terms in SEARCH_TERMS + _site_profile.profile(site_id).search_terms:
             if pattern.search(query) and len(query) + len(terms) + 1 <= 500:
                 query += " " + terms
+        # "이 능은 왜…", "여기 언제…" point at the place the visitor stands at: the search names it.
+        query = _site_profile.name_place(query, site_id)
         retrieved = search_hybrid(cache, site_id, query, db_path, timeout_fallback=True, scope_completion=True)
         retrieved["question"] = question
         return retrieved

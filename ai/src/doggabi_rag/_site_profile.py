@@ -1,6 +1,7 @@
 """Per-site storyteller wording; Jeongneung text is pinned by test hashes."""
 
 from dataclasses import dataclass
+import re
 
 from . import _persona_bible
 
@@ -42,6 +43,11 @@ class SiteProfile:
     open_register: str = ""
     # Fixed reply to punctuation-only input, which a model tends to quote back as broken sentences.
     idle: str = ""
+    # What a visitor calls this place while pointing at it instead of naming it ("이 능", "이 집").
+    here: tuple = ()
+    # (pattern, terms): the reviewed documents' own word for something visitors ask about in everyday
+    # words at this site. Terminology only, never a date, a name or an expected answer.
+    search_terms: tuple = ()
 
     @property
     def persona_subject(self):
@@ -86,7 +92,10 @@ PROFILES = {
         crisis=("그리 무거운 마음을 저에게 털어놓아 주시니 고맙사옵니다, 그대는 이 세상에 하나뿐인 귀한 사람이옵니다.",
                 "듣자 하니 지금 세상에는 자살예방상담전화 109가 있어 그런 마음을 들어 준다 하오니, 혼자 견디지 마시고 꼭 이야기해 주시옵소서.",
                 "몸이 위급하면 바로 119를 부르시옵소서."),
-        idle="어서 오시옵소서, 궁금한 것이 있으시면 편히 여쭈어 주시옵소서."),
+        idle="어서 오시옵소서, 궁금한 것이 있으시면 편히 여쭈어 주시옵소서.",
+        here=("능묘", "왕릉", "능", "릉", "무덤", "묘소", "묘"),
+        # The documents call moving the tomb 천장(遷葬)·이전; a visitor asks why it was "옮겨졌다".
+        search_terms=((re.compile(r"(?:왜|까닭|이유|어째서|때문).{0,20}옮|옮.{0,20}(?:까닭|이유|왜|때문)"), "천장 이전 이유"),)),
     "UIREUNG": SiteProfile(
         site_id="UIREUNG", slug="uireung", site="의릉", persona="경종",
         topics="의릉 역사·경종과 선의왕후의 생애·관람 요소",
@@ -111,7 +120,8 @@ PROFILES = {
         crisis=("그리 무거운 마음을 내게 털어놓아 주어 고맙소, 그대는 이 세상에 하나뿐인 귀한 사람이오.",
                 "듣자 하니 지금 세상에는 자살예방상담전화 109가 있어 그런 마음을 들어 준다 하니, 혼자 견디지 말고 꼭 이야기해 주시오.",
                 "몸이 위급하면 바로 119를 부르시오."),
-        idle="어서 오시오, 궁금한 것이 있으면 편히 물어 주시오."),
+        idle="어서 오시오, 궁금한 것이 있으면 편히 물어 주시오.",
+        here=("능묘", "왕릉", "능", "릉", "무덤", "묘소", "묘")),
     "SIMWOOJANG": SiteProfile(
         site_id="SIMWOOJANG", slug="simwoojang", site="심우장", persona="한용운",
         topics="심우장 역사·한용운의 생애와 문학·독립운동·관람 요소",
@@ -136,7 +146,8 @@ PROFILES = {
         crisis=("그리 무거운 마음을 내게 털어놓아 주어 고맙습니다, 그대는 이 세상에 하나뿐인 귀한 사람입니다.",
                 "듣자 하니 지금 세상에는 자살예방상담전화 109가 있어 그런 마음을 들어 준다 하니, 혼자 견디지 말고 꼭 이야기해 주십시오.",
                 "몸이 위급하면 바로 119를 부르십시오."),
-        idle="어서 오십시오, 궁금한 것이 있으면 편히 물어 주십시오."),
+        idle="어서 오십시오, 궁금한 것이 있으면 편히 물어 주십시오.",
+        here=("집", "가옥", "고택", "한옥")),
 }
 
 
@@ -149,3 +160,40 @@ def profile(site_id):
 
 def render(template, site_id):
     return template.format(**profile(site_id).values())
+
+
+# Any place can be pointed at with these; a profile adds its own kind of place in `here`.
+_HERE = ("유적지", "유적", "사적", "장소", "곳")
+# A particle whose form depends on the final consonant of the word before it: (after one, after none).
+_PARTICLE_FORMS = (("은", "는"), ("이", "가"), ("을", "를"), ("과", "와"), ("으로", "로"), ("이랑", "랑"))
+_PARTICLES = "에서는|에서도|에서|에는|에도|으로|이랑|은|는|이|가|을|를|의|에|도|로|과|와|랑|만|서"
+
+
+def name_place(text, site_id):
+    """Search wording for a question that points at the place instead of naming it.
+
+    A visitor standing at the site asks "이 능은 왜 옮겨졌어?" or "여기 언제 지어졌어?". The reviewed
+    documents name the place, so the search finds its answer only when the query names it as well.
+    This returns the text with each such phrase replaced by the site's name ("정릉은 왜 옮겨졌어?").
+    It is used for retrieval alone: the question shown to the storyteller is never rewritten.
+    """
+    site = profile(site_id)
+    if not isinstance(text, str) or site.site in text:
+        return text
+    nouns = "|".join(sorted(site.here + _HERE, key=len, reverse=True))
+    pattern = re.compile(r"(?<![가-힣])(?:(?:이|저)\s?(?:" + nouns + r")|여기|이곳|이\s자리)"
+                         r"(?P<particle>" + _PARTICLES + r")?(?=[\s,?!.…~]|$)")
+    final = (ord(site.site[-1]) - 0xAC00) % 28  # 0: no final consonant, 8: ㄹ
+
+    def named(match):
+        particle = match["particle"] or ""
+        if particle == "서":  # 여기서 → 정릉에서
+            particle = "에서"
+        for after_consonant, after_vowel in _PARTICLE_FORMS:
+            if particle in (after_consonant, after_vowel):
+                particle = after_vowel if final == 0 or (final == 8 and after_vowel == "로") else after_consonant
+                break
+        return site.site + particle
+
+    result = pattern.sub(named, text)
+    return result if len(result) <= 500 else text
