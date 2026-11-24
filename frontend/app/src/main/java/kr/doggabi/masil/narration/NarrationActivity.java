@@ -465,7 +465,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     /** 지금 해설(기본 해설 또는 주제별 해설)의 제목·해설자·대본을 그린다. */
     private void bindNowPlaying() {
         String title = model.nowPlayingTitle();
-        ((TextView) findViewById(R.id.expanded_title)).setText(title);
+        TextView expandedTitle = findViewById(R.id.expanded_title);
+        expandedTitle.setText(title);
+        fitTitle(expandedTitle);
         TextView miniTitle = findViewById(R.id.mini_title);
         miniTitle.setText(title);
         miniTitle.setSelected(true); // 한 줄에 다 들어가지 않는 제목(영어)은 옆으로 흘러가며 끝까지 보인다
@@ -527,6 +529,23 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             params.height = height;
             box.setLayoutParams(params);
         }
+    }
+
+    /** 긴 번역 제목은 2줄 안에 다 들어갈 때까지 글자를 줄인다(24sp → 최소 17sp). */
+    private void fitTitle(TextView title) {
+        title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
+        title.post(new Runnable() {
+            @Override public void run() {
+                android.text.Layout layout = title.getLayout();
+                if (layout == null) return;
+                float size = title.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
+                boolean cut = layout.getLineCount() > 2 || (layout.getLineCount() == 2 && layout.getEllipsisCount(1) > 0);
+                if (cut && size > 17) {
+                    title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, size - 1);
+                    title.post(this);
+                }
+            }
+        });
     }
 
     private void showTranscriptSize() {

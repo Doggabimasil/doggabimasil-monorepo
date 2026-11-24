@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 해설 화면 위 사진. 하단 바를 남기면서 대본 칸이 잘리지 않게 232dp에서 낮췄다(2026-11-24). -->
-    <dimen name="narration_hero_height">184dp</dimen>
+    <!-- 해설 화면 위 사진. 하단 바를 남기면서 대본 칸이 잘리지 않게 232dp에서 150dp로 낮췄다(2026-11-24). -->
+    <dimen name="narration_hero_height">150dp</dimen>
 </resources>
