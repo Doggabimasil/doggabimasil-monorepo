@@ -10,7 +10,7 @@
     <string name="settings_service_notifications">Android应用通知设置</string>
     <string name="settings_policy">隐私政策</string>
     <string name="settings_faq">常见问题</string>
-    <string name="settings_faq_body">在哪里可以收听讲解？\n在文化遗产现场完成位置确认后即可收听。\n\n在哪里查看收藏的遗址？\n登录后可在“我的”中的“收藏的遗址”查看。</string>
+    <string name="settings_faq_body">在哪里可以收听讲解？\n在文化遗产现场完成位置确认后即可收听。\n\n在哪里查看收藏的遗址？\n登录后可在“设置”中的“收藏的遗址”查看。</string>
     <string name="settings_guide">Dokkaebi Masil使用方法</string>
     <string name="settings_guide_body">打开地图标签并选择文化遗产。在现场可以收听讲解并向鬼怪提问。保存的故事可以在图鉴中查看。</string>
     <string name="settings_report">报告错误</string>

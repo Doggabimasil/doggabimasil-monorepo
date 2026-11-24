@@ -35,6 +35,7 @@ final class MyPageView {
         this.binding = binding;
     }
 
+    /** 계정 관리 화면에 로그인 없이 들어온 경우의 안내(MVP Figma 161:3012). 설정 탭은 settingsForGuest를 쓴다. */
     void guest(Runnable login) {
         reset(false);
         binding.accountHeader.setTextSize(21);
@@ -52,12 +53,40 @@ final class MyPageView {
         TextView hint = label(activity.getString(R.string.mypage_guest_caption), 11, R.color.mypage_caption);
         hint.setGravity(Gravity.CENTER);
         append(binding.accountBody, hint, 10);
-        // 화면 언어·테마·음성은 기기에 두는 설정이라 로그인 없이도 바꿀 수 있다(0.2.0 추가, MVP Figma 161:3012에는 없음).
-        LinearLayout settings = card(R.color.mypage_card, 10);
-        LinearLayout.LayoutParams around = (LinearLayout.LayoutParams) settings.getLayoutParams();
-        around.setMargins(dp(16), dp(28), dp(16), 0);
-        settings.setLayoutParams(around);
-        settingsRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
+    }
+
+    /**
+     * 설정 탭 — 로그인하지 않은 상태(2026-11-24 결정: 설정은 로그인 없이 쓴다).
+     * 계정이 있어야 하는 줄(저장한 장소·계정 관리)은 누르면 prompt로 로그인을 안내하고, 나머지는 그대로 열린다.
+     */
+    void settingsForGuest(Runnable login, java.util.function.IntConsumer prompt) {
+        reset(false);
+        LinearLayout account = card(R.color.mypage_profile, 14);
+        append(account, heading(activity.getString(R.string.mypage_guest_title), 17), 0);
+        append(account, label(activity.getString(R.string.mypage_guest_caption), 12, R.color.mypage_caption), 4);
+        append(account, primary(R.string.mypage_guest_button, R.color.mypage_login, login), 12);
+        settingsList(label(activity.getString(R.string.mypage_saved_guest), 11, R.color.mypage_caption),
+                () -> prompt.accept(R.string.mypage_saved_login_required),
+                R.string.login_required_dialog_title, () -> prompt.accept(R.string.account_login_required));
+    }
+
+    /** 설정 탭 — 회원 정보를 확인하는 동안. 계정과 무관한 설정은 바로 쓸 수 있다. */
+    void settingsChecking() {
+        reset(false);
+        LinearLayout account = card(R.color.mypage_profile, 14);
+        append(account, label(activity.getString(R.string.account_checking_member), 14, R.color.mypage_caption), 0);
+        settingsList(label(activity.getString(R.string.mypage_saved_loading), 11, R.color.mypage_caption), () -> { },
+                R.string.mypage_manage_caption, () -> { });
+    }
+
+    /** 설정 탭 — 로그인은 했지만 회원 정보를 불러오지 못했을 때. 알림과 다시 시도만 위에 두고 설정은 그대로 둔다. */
+    void settingsUnavailable(@StringRes int message, Runnable retry, Runnable saved, Runnable manage) {
+        reset(false);
+        LinearLayout account = card(R.color.mypage_profile, 14);
+        append(account, label(activity.getString(message), 14, R.color.text_primary), 0);
+        append(account, primary(R.string.mypage_retry, R.color.mypage_login, retry), 12);
+        settingsList(label(activity.getString(R.string.mypage_saved_unavailable), 11, R.color.mypage_caption), saved,
+                R.string.mypage_manage_caption, manage);
     }
 
     void message(@StringRes int message, Runnable retry) {
@@ -79,19 +108,26 @@ final class MyPageView {
             append(profile, label(activity.getString(R.string.mypage_meeting_days, member.meetingDays),
                     11, R.color.mypage_caption), 0);
         }
-
-        LinearLayout saved = card(R.color.mypage_card, 10);
         TextView savedCount = label(activity.getString(R.string.mypage_saved_loading), 11, R.color.mypage_caption);
-        row(saved, R.string.bookmark_title, savedCount, R.color.text_primary, 48,
-                () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)));
+        settingsList(savedCount, () -> activity.startActivity(new Intent(activity, SavedSitesActivity.class)),
+                R.string.mypage_manage_caption, manage);
         BookmarkApi.list(user, result -> {
             if (AuthSession.currentUser(activity) != user) return;
             savedCount.setText(result.ok() ? activity.getString(R.string.mypage_saved_count, result.value.size())
                     : activity.getString(R.string.mypage_saved_unavailable));
         });
+    }
 
-        append(binding.accountBody, label(activity.getString(R.string.mypage_settings), 14, R.color.mypage_caption), 13);
+    /** 계정 카드 아래에 오는 줄들. 로그인 여부와 관계없이 같은 순서로 보여 준다. */
+    private void settingsList(TextView savedCaption, Runnable saved, @StringRes int manageCaption, Runnable manage) {
+        LinearLayout savedCard = card(R.color.mypage_card, 10);
+        row(savedCard, R.string.bookmark_title, savedCaption, R.color.text_primary, 48, saved);
+
         LinearLayout settings = card(R.color.mypage_card, 10);
+        // 화면 언어는 이 화면에서 바로 바꾼다(앱 설정 안에도 같은 항목이 있다).
+        TextView language = label(activity.getString(AppLanguage.followsDevice()
+                ? R.string.settings_language_system : AppLanguage.current(activity).label), 11, R.color.mypage_caption);
+        row(settings, R.string.settings_language, language, R.color.text_primary, 60, () -> LanguageChooser.show(activity));
         settingsRow(settings, R.string.mypage_location, R.string.mypage_location_caption);
         settingsRow(settings, R.string.mypage_app_settings, R.string.mypage_app_settings_caption);
         settingsRow(settings, R.string.mypage_accessibility, R.string.mypage_accessibility_caption);
@@ -99,7 +135,7 @@ final class MyPageView {
         settingsRow(settings, R.string.mypage_privacy, R.string.mypage_privacy_caption);
         settingsRow(settings, R.string.mypage_help, R.string.mypage_help_caption);
         settingsRow(settings, R.string.mypage_about, R.string.mypage_about_caption);
-        row(settings, R.string.mypage_manage, R.string.mypage_manage_caption, R.color.text_primary, manage);
+        row(settings, R.string.mypage_manage, manageCaption, R.color.text_primary, manage);
     }
 
     TextView manage(MemberApi.Member member, String email, Runnable logout, Runnable delete) {

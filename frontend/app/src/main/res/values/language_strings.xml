@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 마이페이지 > 앱 설정 > 언어. 언어 이름은 그 언어로 쓴다(번역하지 않음). -->
+    <!-- 설정 > 언어, 설정 > 앱 설정 > 언어, 시작 화면의 언어 버튼. 언어 이름은 그 언어로 쓴다(번역하지 않음). -->
     <string name="settings_language_choose">언어 선택</string>
     <string name="settings_language_system">기기 언어 따르기</string>
     <string name="settings_language_note">화면 글자와 해설 음성·대본, 추천 질문, 인물 답변이 이 언어로 바뀌어요. 한글로 물으면 한국어로 답해요. 답변의 근거 원문은 한국어로 보여 드려요.</string>

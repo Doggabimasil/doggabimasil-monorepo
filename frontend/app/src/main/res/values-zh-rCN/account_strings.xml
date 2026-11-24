@@ -17,14 +17,13 @@
     <string name="account_checking_member">正在确认账号信息。</string>
     <string name="account_member_info">%1$s\n%2$s</string>
     <string name="narration_login_required">请登录后继续提问。</string>
-    <string name="mypage_title">我的</string>
+    <string name="mypage_title">设置</string>
     <string name="mypage_manage">账号管理</string>
     <string name="mypage_greeting">%1$s，一起去散步吧？</string>
     <string name="mypage_meeting_days">与鬼怪相识第%1$d天</string>
     <string name="mypage_saved_count">已收藏%1$d处文化遗产</string>
     <string name="mypage_saved_loading">正在确认已收藏的文化遗产</string>
     <string name="mypage_saved_unavailable">无法加载已收藏的文化遗产数量</string>
-    <string name="mypage_settings">设置</string>
     <string name="mypage_location">位置与通知</string>
     <string name="mypage_location_caption">我的位置 · 距离显示</string>
     <string name="mypage_app_settings">应用设置</string>
@@ -47,7 +46,10 @@
     <string name="mypage_delete_caption">删除账号和记录</string>
     <string name="mypage_pending">该功能正在准备中。</string>
     <string name="mypage_guest_body">登录后即可查看\n收藏的遗址和散步记录。</string>
-    <string name="mypage_guest_caption">登录后可继续使用已收藏的地点和设置。</string>
+    <string name="mypage_guest_caption">登录后可继续查看收藏的地点和图鉴。</string>
+    <string name="mypage_guest_title">尚未登录</string>
+    <string name="mypage_saved_guest">登录后可查看</string>
+    <string name="mypage_saved_login_required">请登录以查看收藏的遗址。</string>
     <string name="mypage_guest_button">登录</string>
     <string name="mypage_version">应用版本 %1$s</string>
     <string name="mypage_retry">重试</string>

@@ -21,7 +21,7 @@
     <string name="map_tab">地图</string>
     <string name="map_fire_tab">地图</string>
     <string name="map_collection_tab">图鉴</string>
-    <string name="map_account_label">我的</string>
+    <string name="map_account_label">设置</string>
     <string name="map_zoom_in">放大地图</string>
     <string name="map_zoom_out">缩小地图</string>
     <string name="map_my_location">我的位置</string>
@@ -43,7 +43,7 @@
     <string name="map_location_pending">我的位置功能将在下一步接入。</string>
     <string name="map_fire_pending">讲解页面正在接入中。</string>
     <string name="map_collection_pending">图鉴页面正在接入中。</string>
-    <string name="map_account_pending">我的页面正在接入中。</string>
+    <string name="map_account_pending">设置正在接入中。</string>
     <string name="map_close">关闭</string>
     <string name="map_region_labels_failed">无法加载地图形状，以默认地图显示。</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>

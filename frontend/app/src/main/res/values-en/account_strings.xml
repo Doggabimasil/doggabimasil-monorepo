@@ -17,14 +17,13 @@
     <string name="account_checking_member">Checking your account…</string>
     <string name="account_member_info">%1$s\n%2$s</string>
     <string name="narration_login_required">Sign in to keep asking questions.</string>
-    <string name="mypage_title">My page</string>
+    <string name="mypage_title">Settings</string>
     <string name="mypage_manage">Manage account</string>
     <string name="mypage_greeting">%1$s, ready for a stroll?</string>
     <string name="mypage_meeting_days">Day %1$d with Dokkaebi</string>
     <string name="mypage_saved_count">%1$d saved heritage sites</string>
     <string name="mypage_saved_loading">Checking saved heritage sites</string>
     <string name="mypage_saved_unavailable">Couldn\'t load your saved heritage sites</string>
-    <string name="mypage_settings">Settings</string>
     <string name="mypage_location">Location &amp; notifications</string>
     <string name="mypage_location_caption">My location · Distance</string>
     <string name="mypage_app_settings">App settings</string>
@@ -47,7 +46,10 @@
     <string name="mypage_delete_caption">Delete your account and records</string>
     <string name="mypage_pending">This feature is coming soon.</string>
     <string name="mypage_guest_body">Sign in to see your saved sites\nand stroll records.</string>
-    <string name="mypage_guest_caption">Sign in to keep your saved places and settings.</string>
+    <string name="mypage_guest_caption">Sign in to keep your saved places and collection.</string>
+    <string name="mypage_guest_title">You\'re not signed in</string>
+    <string name="mypage_saved_guest">Sign in to see them</string>
+    <string name="mypage_saved_login_required">Sign in to see your saved sites.</string>
     <string name="mypage_guest_button">Sign in</string>
     <string name="mypage_version">App version %1$s</string>
     <string name="mypage_retry">Try again</string>

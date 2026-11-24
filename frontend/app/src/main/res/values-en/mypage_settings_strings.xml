@@ -10,7 +10,7 @@
     <string name="settings_service_notifications">Android app notification settings</string>
     <string name="settings_policy">Privacy policy</string>
     <string name="settings_faq">FAQ</string>
-    <string name="settings_faq_body">Where can I hear the narration?\nYou can listen once your location is confirmed at the heritage site.\n\nWhere can I see my saved sites?\nAfter signing in, go to My page → Saved sites.</string>
+    <string name="settings_faq_body">Where can I hear the narration?\nYou can listen once your location is confirmed at the heritage site.\n\nWhere can I see my saved sites?\nAfter signing in, go to Settings → Saved sites.</string>
     <string name="settings_guide">How to use Dokkaebi Masil</string>
     <string name="settings_guide_body">Open the Map tab and choose a heritage site. On site, listen to the narration and ask the dokkaebi questions. Stories you save appear in your collection.</string>
     <string name="settings_report">Report a problem</string>
