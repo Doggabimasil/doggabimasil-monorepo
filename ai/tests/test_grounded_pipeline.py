@@ -8,6 +8,8 @@ import types
 import unittest
 from unittest.mock import patch
 
+from doggabi_rag import _site_profile
+
 
 class GroundedPipelineTests(unittest.TestCase):
     @classmethod
@@ -36,6 +38,16 @@ class GroundedPipelineTests(unittest.TestCase):
             'support': 'SUPPORTED', 'anchor_ids': ['anchor-one']}],
             'decision': {'status': 'ANSWERED', 'facts': [{'requirement_ids': ['R1'],
                 'citations': [{'chunk_id': 'chunk-one', 'anchor_id': 'anchor-one'}], 'text': text}]}}
+
+    def test_an_unnamed_pair_is_asked_for_names_without_generation(self):
+        for question in ('둘 중 누가 먼저 세상을 떠났어?', '두 사람 중 누가 먼저 세상을 떠났나요?', '두 분 중 누가 먼저 태어났나요?'):
+            engine = self.engine()
+            engine.cache = types.SimpleNamespace(begin_request=lambda: None)
+            engine.provider = lambda *a: self.fail('no generation expected')
+            result = engine.answer(question)['result']
+            self.assertEqual(result['status'], 'NEEDS_CLARIFICATION', question)
+            self.assertEqual(result['sentences'][0]['text'], '비교하시는 두 대상의 이름을 알려 주시겠습니까?')
+        self.assertIsNone(self.module.UNBOUND_PAIR.match('두 능은 같은 해에 만들어졌어?'))
 
     def test_original_question_is_bound_and_foreign_evidence_rejected(self):
         engine = self.engine()
@@ -439,12 +451,57 @@ class GroundedPipelineTests(unittest.TestCase):
                     self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
                 result = engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
             query = search.call_args.args[2]
-            self.assertTrue(query.startswith(question))
+            self.assertTrue(query.startswith(_site_profile.name_place(question, 'JEONGNEUNG')))
             self.assertIn(term, query)
             self.assertEqual(result['question'], question)
-        for pattern, terms in self.module.SEARCH_TERMS:
+        site_terms = [pair for profile in _site_profile.PROFILES.values() for pair in profile.search_terms]
+        for pattern, terms in self.module.SEARCH_TERMS + tuple(site_terms):
             # Terminology only: no years, no personal names.
             self.assertIsNone(re.search(r'\d|신덕왕후|경종|한용운|태조|태종', terms), terms)
+
+    def test_pointing_at_the_place_names_it_for_search_only(self):
+        engine = self.engine()
+        cases = (('이 능은 왜 도성 밖으로 옮겨졌어?', '정릉은 왜 도성 밖으로 옮겨졌어?'),
+                 ('태조는 왜 이 능을 도성 안에 만들었어?', '태조는 왜 정릉을 도성 안에 만들었어?'),
+                 ('여기서 제사는 누가 지냈어?', '정릉에서 제사는 누가 지냈어?'),
+                 ('이곳에 묻힌 사람은 누구인가요?', '정릉에 묻힌 사람은 누구인가요?'),
+                 ('이 유적지는 언제 세계유산이 됐어?', '정릉은 언제 세계유산이 됐어?'))
+        for question, named in cases:
+            with self.subTest(question=question), patch.object(
+                    self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
+                result = engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
+            self.assertTrue(search.call_args.args[2].startswith(named), search.call_args.args[2])
+            # The storyteller still hears the visitor's own words.
+            self.assertEqual(result['question'], question)
+        # A place already named, another kind of place and look-alike words are left alone.
+        for question in ('정릉은 왜 옮겨졌어?', '이 집은 누구 집이야?', '이 능력은 어디서 왔어?',
+                         '이 묘호는 무슨 뜻이야?', '여기요, 이곳저곳 여기저기 다녔어?', '왜 옮겨졌어?'):
+            self.assertEqual(_site_profile.name_place(question, 'JEONGNEUNG'), question)
+        # Each site answers to its own kind of place, and the particle follows the name.
+        self.assertEqual(_site_profile.name_place('이 집으로 언제 이사 왔어?', 'SIMWOOJANG'), '심우장으로 언제 이사 왔어?')
+        self.assertEqual(_site_profile.name_place('이 한옥과 관련된 사람은?', 'SIMWOOJANG'), '심우장과 관련된 사람은?')
+        self.assertEqual(_site_profile.name_place('이 집안은 어땠어?', 'SIMWOOJANG'), '이 집안은 어땠어?')
+        self.assertEqual(_site_profile.name_place('여기가 왜 위아래야?', 'UIREUNG'), '의릉이 왜 위아래야?')
+        self.assertEqual(_site_profile.name_place('x' * 499 + ' 여기', 'SIMWOOJANG'), 'x' * 499 + ' 여기')
+
+    def test_a_site_adds_its_documents_word_for_an_everyday_question(self):
+        engine = self.engine()
+        def query(question):
+            with patch.object(self.module, 'search_hybrid', return_value={'matches': [], 'question': 'x'}) as search:
+                engine._retrieve(None, 'JEONGNEUNG', question, self.settings.index_path)
+            return search.call_args.args[2]
+        # The reviewed documents call moving this tomb 정릉 천장·이전; visitors ask who "옮겼다" it, when, or why.
+        for question in ('왜 무덤이 여기로 옮겨졌어?', '능을 옮긴 까닭이 뭐야?', '태종은 왜 능을 옮기게 했어?'):
+            self.assertTrue(query(question).endswith(' 정릉 천장 이전 이유'), question)
+        for question in ('누가 옮기자고 했어?', '정릉은 언제 옮겨졌어?', '언제 여기로 이사 온 거예요?', '옮겨 온 장명등은 뭐야?'):
+            self.assertTrue(query(question).endswith(' 정릉 천장 이전'), question)
+        # The visitor's pointing word is still named, whatever the added words say.
+        self.assertEqual(query('누가 이 능을 옮겼어?'), '누가 정릉을 옮겼어? 정릉 천장 이전')
+        for question in ('왜 왕비가 되었어?', '이 능은 누구 능이야?', '옮은 병이 있었어?'):
+            self.assertNotIn('천장', query(question), question)
+        # 천장 is a ceiling at Simujang and a mountain at Uireung: the word belongs to this site alone.
+        self.assertEqual(_site_profile.profile('SIMWOOJANG').search_terms, ())
+        self.assertEqual(_site_profile.profile('UIREUNG').search_terms, ())
 
     def test_answer_stage_does_not_inherit_the_planning_deadline(self):
         engine = self.engine()

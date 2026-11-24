@@ -25,11 +25,16 @@ _token_counts = []
 _connection = None
 _trace = []
 _logical_generation_calls = 0
+# Language-edge calls (question translation, answer localization) sit outside the core two-call budget:
+# at most two attempts per stage, so a Korean request can never spend them.
+EDGE_STAGES = ('question_translation', 'answer_localization')
+_edge_calls = {}
+_edge_transports = 0
 
 
 def set_deadline(deadline):
     """Begin one worker request with an absolute monotonic deadline (at most 15s)."""
-    global _deadline, _calls, _token_counts, _trace, _logical_generation_calls
+    global _deadline, _calls, _token_counts, _trace, _logical_generation_calls, _edge_calls, _edge_transports
     now = time.monotonic()
     if type(deadline) not in (int, float) or not math.isfinite(deadline) or not now < deadline <= now + 15:
         raise TimeoutError("Invalid or expired worker deadline")
@@ -40,6 +45,13 @@ def set_deadline(deadline):
     _calls = {"generateContent": 0, "embedContent": 0}
     _token_counts = []
     _logical_generation_calls = 0
+    _edge_calls = {stage: 0 for stage in EDGE_STAGES}
+    _edge_transports = 0
+
+
+def remaining():
+    """Seconds left before this request's shared deadline; zero when none is set."""
+    return 0.0 if _deadline is None else _deadline - time.monotonic()
 
 
 def usage_snapshot():
@@ -226,7 +238,8 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
     # Validate before using or reserving the experiment's physical-attempt budget.
     if (model, method) not in ((ANSWER_MODEL, 'generateContent'), (EMBED_MODEL, 'embedContent')):
         raise ValueError('Unsupported provider operation')
-    if generation_stage not in (None, 'planning', 'answer') or (method != 'generateContent' and generation_stage is not None):
+    if (generation_stage not in (None, 'planning', 'answer') + EDGE_STAGES
+            or (method != 'generateContent' and generation_stage is not None)):
         raise ValueError('Invalid generation stage')
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
             or not 0 < timeout_seconds <= 20 or _deadline is None):
@@ -238,6 +251,15 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
     if method == 'embedContent':
         return _attempt(model, method, payload, key, timeout_seconds=timeout_seconds,
                         use_openai=True, stage='embedding', max_generation=4 if enabled else 2)
+    if generation_stage in EDGE_STAGES:
+        # One provider per attempt: the caller's second attempt moves to the configured fallback, if any.
+        if _edge_calls[generation_stage] >= 2:
+            raise RuntimeError('The language edge call budget is exhausted')
+        attempt = _edge_calls[generation_stage]
+        _edge_calls[generation_stage] += 1
+        return _attempt(model, method, payload, key, timeout_seconds=timeout_seconds,
+                        use_openai=order[min(attempt, len(order) - 1)] == 'openai', stage=generation_stage,
+                        max_generation=2 * len(EDGE_STAGES))
     if _logical_generation_calls >= 2:
         raise RuntimeError('The logical generation call budget is exhausted')
     stage = generation_stage or ('planning' if _logical_generation_calls == 0 else 'answer')
@@ -268,6 +290,7 @@ def post(model, method, payload, key, *, timeout_seconds=15, generation_stage=No
 
 def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage, max_generation):
     """Make one non-retrying, allowlisted call within this request's shared budget."""
+    global _edge_transports
     if (model, method) not in ((ANSWER_MODEL, "generateContent"), (EMBED_MODEL, "embedContent")):
         raise ValueError("Unsupported Gemini model or method")
     if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
@@ -278,7 +301,10 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
     remaining = min(timeout_seconds, _deadline - time.monotonic())
     if remaining <= 0:
         raise TimeoutError("The worker deadline has expired")
-    if _calls[method] >= (max_generation if method == "generateContent" else 1):
+    # Edge and core transports are capped separately; usage still reports their sum.
+    edge = stage in EDGE_STAGES
+    used = _edge_transports if edge else _calls[method] - (_edge_transports if method == "generateContent" else 0)
+    if used >= (max_generation if method == "generateContent" else 1):
         raise RuntimeError("The request model call budget is exhausted")
     if use_openai:
         key = _load_credential('OPENAI_API_KEY', r'sk-[A-Za-z0-9_-]{30,4000}')
@@ -295,6 +321,8 @@ def _attempt(model, method, payload, key, *, timeout_seconds, use_openai, stage,
     if started >= _deadline:
         raise TimeoutError("The worker deadline expired before transport")
     _calls[method] += 1
+    if edge:
+        _edge_transports += 1
     token_index = len(_token_counts)
     _token_counts.append(None)
     event = {"stage": stage, "provider": "openai" if use_openai else "gemini",
