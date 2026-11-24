@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 
 import com.google.firebase.auth.FirebaseUser;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -112,13 +111,8 @@ public final class CollectionHttp {
     }
 
     private static String readAll(InputStream stream) throws IOException {
-        try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int n;
-            while ((n = in.read(buffer)) != -1) {
-                out.write(buffer, 0, n);
-            }
-            return out.toString(StandardCharsets.UTF_8.name());
+        try (InputStream in = stream) {
+            return kr.doggabi.masil.core.Streams.utf8(in);
         }
     }
 }

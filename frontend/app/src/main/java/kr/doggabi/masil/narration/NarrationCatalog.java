@@ -6,10 +6,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import kr.doggabi.masil.core.AppAssets;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -57,17 +55,11 @@ public final class NarrationCatalog {
 
     /** 앱 assets에서 읽는다. 목록 파일이 없거나 깨졌으면 빈 목록(기존 기본 해설만 동작). */
     public static NarrationCatalog load(Context context) {
-        try (InputStream in = context.getAssets().open(ASSET)) {
-            return parse(readAll(in), path -> {
-                try (InputStream probe = context.getAssets().open(path)) {
-                    return probe.read() != -1;
-                } catch (IOException e) {
-                    return false;
-                }
-            }, kr.doggabi.masil.site.LocalizedContent.overlay(context, ASSET));
-        } catch (IOException | JSONException | RuntimeException e) {
-            return empty();
-        }
+        // 목록은 화면 언어마다 한 번만 읽는다(해설 화면을 다시 열거나 언어를 오가도 다시 파싱하지 않는다).
+        String language = kr.doggabi.masil.site.LocalizedContent.tag(context);
+        return AppAssets.parsed(ASSET + "@" + language, () -> parse(AppAssets.text(context, ASSET),
+                path -> AppAssets.exists(context, path),
+                kr.doggabi.masil.site.LocalizedContent.overlay(context, ASSET)), empty());
     }
 
     public static NarrationCatalog parse(String json, AssetCheck assets) throws JSONException {
@@ -125,12 +117,5 @@ public final class NarrationCatalog {
         if (o.isNull(key)) return null;
         String value = o.optString(key, "");
         return value.isEmpty() ? null : value;
-    }
-
-    private static String readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        for (int n; (n = in.read(buf)) != -1; ) out.write(buf, 0, n);
-        return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 }

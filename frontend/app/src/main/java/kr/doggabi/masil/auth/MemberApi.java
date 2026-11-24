@@ -11,7 +11,6 @@ import com.google.firebase.auth.FirebaseUser;
 
 import org.json.JSONException;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -262,16 +261,10 @@ public final class MemberApi {
 		}
 	}
 
-	/** minSdk 29: InputStream.readAllBytes()는 API 33부터라 직접 읽는다. */
+	/** minSdk 29: InputStream.readAllBytes()는 API 33부터라 공통 Streams로 읽는다. */
 	static String readAll(InputStream in) throws IOException {
 		try (InputStream input = in) {
-			ByteArrayOutputStream out = new ByteArrayOutputStream();
-			byte[] buffer = new byte[4096];
-			int n;
-			while ((n = input.read(buffer)) > 0) {
-				out.write(buffer, 0, n);
-			}
-			return out.toString(StandardCharsets.UTF_8.name());
+			return kr.doggabi.masil.core.Streams.utf8(input);
 		}
 	}
 }

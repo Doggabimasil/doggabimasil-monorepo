@@ -64,7 +64,7 @@ public final class VoiceApi {
             throw new IllegalArgumentException("Voice API base URL must be HTTPS (or loopback HTTP in debug)");
         }
         this.url = base.resolve("/api/v1/voice/speech");
-        this.client = new OkHttpClient.Builder().retryOnConnectionFailure(false).followRedirects(false).build();
+        this.client = kr.doggabi.masil.core.Http.client();
     }
 
     // 로컬 HTTP 전송 테스트 전용

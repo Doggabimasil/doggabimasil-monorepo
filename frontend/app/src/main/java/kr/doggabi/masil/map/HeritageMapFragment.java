@@ -192,33 +192,10 @@ public class HeritageMapFragment extends Fragment {
             narration.topicPlayback().observe(getViewLifecycleOwner(), this::renderTopics);
         }
         markers = new SiteMarkerRenderer(requireContext());
-        List<HeritagePoint> loadedPoints = new ArrayList<>();
-        for (String asset : new String[]{"map/site-map-points-v3.json", "map/uireung-naver-points-v1.json"}) {
-            try (java.io.InputStream stream = requireContext().getAssets().open(asset)) {
-                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-                byte[] buffer = new byte[4096];
-                int count;
-                while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
-                List<HeritagePoint> catalog = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
-                for (HeritagePoint point : catalog)
-                    if (loadedPoints.stream().anyMatch(existing -> existing.id.equals(point.id)))
-                        throw new IllegalArgumentException("Duplicate landmark across catalogs");
-                loadedPoints.addAll(HeritagePoint.translated(catalog,
-                        kr.doggabi.masil.site.LocalizedContent.overlay(requireContext(), "map/points.json")));
-            } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
-                android.util.Log.w("HeritageMap", "Landmark catalog unavailable: " + asset);
-            }
-        }
-        heritagePoints = Collections.unmodifiableList(loadedPoints);
-        try (java.io.InputStream stream = requireContext().getAssets().open("site-visiting-info-v1.json")) {
-            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int count;
-            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
-            visitingInfo = SiteVisitingInfo.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
-        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
-            visitingInfo = Collections.emptyMap();
-        }
+        heritagePoints = loadHeritagePoints(requireContext());
+        android.content.Context context = requireContext();
+        visitingInfo = kr.doggabi.masil.core.AppAssets.parsed("site-visiting-info-v1.json", () -> Collections.unmodifiableMap(
+                SiteVisitingInfo.parse(kr.doggabi.masil.core.AppAssets.text(context, "site-visiting-info-v1.json"))), Collections.emptyMap());
         heritageMarkers = new HeritagePointRenderer(requireContext(), heritagePoints, this::showHeritagePoint);
         binding.heritageAttribution.setOnClickListener(v -> showHeritageSources());
         if (savedInstanceState != null) {
@@ -318,6 +295,27 @@ public class HeritageMapFragment extends Fragment {
         binding.previewScroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         binding.getRoot().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob) -> { updateMapControls(); updateMapPadding(); });
         connectMap(false);
+    }
+
+    /** 지도 지점 목록. 화면 언어마다 한 번만 읽고, 지도 화면을 다시 만들 때는 그 목록을 쓴다. */
+    private static List<HeritagePoint> loadHeritagePoints(android.content.Context context) {
+        String language = kr.doggabi.masil.site.LocalizedContent.tag(context);
+        return kr.doggabi.masil.core.AppAssets.parsed("map/points@" + language, () -> {
+            List<HeritagePoint> loadedPoints = new ArrayList<>();
+            for (String asset : new String[]{"map/site-map-points-v3.json", "map/uireung-naver-points-v1.json"}) {
+                try {
+                    List<HeritagePoint> catalog = HeritagePoint.parse(kr.doggabi.masil.core.AppAssets.text(context, asset));
+                    for (HeritagePoint point : catalog)
+                        if (loadedPoints.stream().anyMatch(existing -> existing.id.equals(point.id)))
+                            throw new IllegalArgumentException("Duplicate landmark across catalogs");
+                    loadedPoints.addAll(HeritagePoint.translated(catalog,
+                            kr.doggabi.masil.site.LocalizedContent.overlay(context, "map/points.json")));
+                } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
+                    android.util.Log.w("HeritageMap", "Landmark catalog unavailable: " + asset);
+                }
+            }
+            return Collections.unmodifiableList(loadedPoints);
+        }, Collections.<HeritagePoint>emptyList());
     }
 
     private void connectMap(boolean retry) {

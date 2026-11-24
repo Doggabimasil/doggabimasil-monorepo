@@ -787,7 +787,7 @@ public class NarrationViewModel extends AndroidViewModel
     private void playSuggested(QuestionResult result) {
         byte[] wav;
         try (java.io.InputStream in = getApplication().getAssets().open(result.suggestedAudioAsset)) {
-            wav = kr.doggabi.masil.chat.SuggestedAnswers.readAll(in);
+            wav = kr.doggabi.masil.core.Streams.bytes(in);
         } catch (java.io.IOException e) {
             voice.speak(story.siteId, result.text, result.clientRequestId, 0, result.language);
             return;
