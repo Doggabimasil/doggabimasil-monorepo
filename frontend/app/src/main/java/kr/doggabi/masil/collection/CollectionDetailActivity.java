@@ -126,11 +126,11 @@ public class CollectionDetailActivity extends AppCompatActivity {
     }
 
     private void render(Detail detail) {
-        ((TextView) findViewById(R.id.detail_title)).setText(detail.siteName);
+        ((TextView) findViewById(R.id.detail_title)).setText(kr.doggabi.masil.site.PlaceNames.of(this, detail.siteName));
         ((TextView) findViewById(R.id.detail_badge)).setText(
                 getString(R.string.collection_detail_badge, CollectionArt.fullDate(detail.acquiredAt)));
-        ((MaterialButton) findViewById(R.id.detail_map)).setText(getString(R.string.collection_detail_map, detail.siteName));
-        ((TextView) findViewById(R.id.detail_site_tag)).setText(detail.siteName);
+        ((MaterialButton) findViewById(R.id.detail_map)).setText(getString(R.string.collection_detail_map, kr.doggabi.masil.site.PlaceNames.of(this, detail.siteName)));
+        ((TextView) findViewById(R.id.detail_site_tag)).setText(kr.doggabi.masil.site.PlaceNames.of(this, detail.siteName));
         ((TextView) findViewById(R.id.detail_heading)).setText(detail.storyTitle);
         ((TextView) findViewById(R.id.detail_footer)).setText(getString(R.string.collection_detail_footer, detail.storyTitle));
 

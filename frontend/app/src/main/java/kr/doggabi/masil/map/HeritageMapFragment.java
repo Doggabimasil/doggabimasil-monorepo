@@ -386,7 +386,7 @@ public class HeritageMapFragment extends Fragment {
                 if (model.selection.listMode && model.selection.listSort != SiteListSort.ACCURACY) renderData();
             };
             ready.addOnCameraIdleListener(areaCameraIdleListener);
-            ready.setLocale(java.util.Locale.KOREAN);
+            ready.setLocale(mapLocale());
             applyBuiltInWayfinding(ready);
             applyWayfindingStyle(ready, request);
             ready.getUiSettings().setZoomControlEnabled(false);
@@ -441,7 +441,7 @@ public class HeritageMapFragment extends Fragment {
         // Navi does not support the transit layer. Basic supports walking context and transit.
         ready.setMapType(NaverMap.MapType.Basic);
         ready.setNightModeEnabled(true);
-        ready.setLocale(java.util.Locale.KOREAN);
+        ready.setLocale(mapLocale());
         ready.setSymbolScale(1f);
         ready.setIndoorEnabled(false);
         ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
@@ -459,7 +459,7 @@ public class HeritageMapFragment extends Fragment {
         ready.setCustomStyleId(styleId, new NaverMap.OnCustomStyleLoadCallback() {
             @Override public void onCustomStyleLoaded() {
                 if (!current(request) || map != ready) return;
-                ready.setLocale(java.util.Locale.KOREAN);
+                ready.setLocale(mapLocale());
                 ready.setSymbolScale(1f);
                 if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Published wayfinding style loaded; labels enabled");
             }
@@ -707,13 +707,13 @@ public class HeritageMapFragment extends Fragment {
             SiteListSort.Origin origin = sort == SiteListSort.DISTANCE ? listSortOrigin(center) : null;
             for (Site site : sort.ordered(searchEmpty ? all : visibleSites, model.selection.query, origin)) {
                 ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
-                row.name.setText(site.name); row.persona.setText(SiteArtwork.subtitle(site));
+                row.name.setText(kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name)); row.persona.setText(SiteArtwork.subtitle(site));
                 String address = SiteArtwork.address(site.siteId);
                 if (origin != null) {
                     address = getString(R.string.site_list_address_distance, address, formatDistance(origin.distanceTo(site)));
                 }
                 row.category.setText(address); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
-                row.getRoot().setContentDescription(site.name + ", " + SiteArtwork.subtitle(site) + ", " + address);
+                row.getRoot().setContentDescription(kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name) + ", " + SiteArtwork.subtitle(site) + ", " + address);
                 row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
                 binding.siteList.addView(row.getRoot());
             }
@@ -933,7 +933,7 @@ public class HeritageMapFragment extends Fragment {
             params.topMargin = 0;
             content.description.setLayoutParams(params);
         }
-        heritageDialog = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(point.name)
+        heritageDialog = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(kr.doggabi.masil.site.PlaceNames.of(requireContext(), point.name))
                 .setView(content.getRoot())
                 .setPositiveButton(R.string.map_close, null).create();
         heritageDialog.show();
@@ -1111,7 +1111,7 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.distance.setText(distanceLabel(site));
         binding.preview.distance.setOnClickListener(v -> mapLocation.request());
         binding.preview.distance.setEnabled(!locating);
-        binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
+        binding.preview.name.setText(kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name)); binding.preview.category.setText(SiteArtwork.subtitle(site));
         binding.preview.persona.setText(site.persona);
         binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
@@ -1187,7 +1187,7 @@ public class HeritageMapFragment extends Fragment {
         if (visitingDialog != null) visitingDialog.dismiss();
         kr.doggabi.masil.databinding.SheetSiteVisitingInfoBinding sheet =
                 kr.doggabi.masil.databinding.SheetSiteVisitingInfoBinding.inflate(getLayoutInflater());
-        sheet.visitingTitle.setText(getString(fee ? R.string.site_visiting_fee_title : R.string.site_visiting_hours_title, info.name));
+        sheet.visitingTitle.setText(getString(fee ? R.string.site_visiting_fee_title : R.string.site_visiting_hours_title, kr.doggabi.masil.site.PlaceNames.of(requireContext(), info.name)));
         try { VisitingInfoRenderer.render(sheet.visitingBody, info, fee,
                 java.time.LocalDate.now(ZoneId.of("Asia/Seoul")).getMonthValue()); }
         catch (org.json.JSONException error) { notice(R.string.site_visiting_unavailable); return; }
@@ -1223,8 +1223,8 @@ public class HeritageMapFragment extends Fragment {
         boolean ready = site.story != null && site.story.hasBundledAudio(site.siteId);
         detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
-        binding.detail.detailName.setText(site.name);
-        binding.detail.detailAppBarTitle.setText(site.name);
+        binding.detail.detailName.setText(kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name));
+        binding.detail.detailAppBarTitle.setText(kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name));
         binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(site));
         SiteVisitingInfo info = site.visitingInfo != null ? site.visitingInfo : visitingInfo.get(site.siteId);
         binding.detail.detailHours.setEnabled(info != null);
@@ -1426,7 +1426,7 @@ public class HeritageMapFragment extends Fragment {
 
     private void showDirectionsFallback(Site site) {
         new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_directions_app_unavailable)
-                .setMessage(getString(R.string.site_destination_fallback, site.name, SiteArtwork.address(site.siteId)))
+                .setMessage(getString(R.string.site_destination_fallback, kr.doggabi.masil.site.PlaceNames.of(requireContext(), site.name), SiteArtwork.address(site.siteId)))
                 .setNegativeButton(R.string.map_close, null)
                 .setPositiveButton(R.string.site_search_web, (d, w) -> {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
@@ -1616,5 +1616,16 @@ public class HeritageMapFragment extends Fragment {
         topChromeHidden = false; // 새 화면은 상단 UI가 보이는 상태로 시작한다
         binding = null;
         super.onDestroyView();
+    }
+
+    /** 지도 글자(도로·지명) 언어를 앱 화면 언어에 맞춘다. 네이버 지도는 한국어·영어·중국어(간체)를 지원한다. */
+    private java.util.Locale mapLocale() {
+        android.content.Context context = getContext();
+        if (context == null) return java.util.Locale.KOREAN;
+        switch (kr.doggabi.masil.auth.AppLanguage.current(context)) {
+            case ENGLISH: return java.util.Locale.ENGLISH;
+            case CHINESE: return java.util.Locale.SIMPLIFIED_CHINESE;
+            default: return java.util.Locale.KOREAN;
+        }
     }
 }

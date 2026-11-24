@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/place_names.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="place_jeongneung">贞陵（정릉）</string>
+    <string name="place_uireung">懿陵（의릉）</string>
+    <string name="place_simwoojang">寻牛庄（심우장）</string>
+    <string name="place_gyeongjong_tomb">景宗王陵（경종왕릉）</string>
+    <string name="place_seonui_tomb">宣懿王后陵（선의왕후릉）</string>
+    <string name="place_geumcheongyo">禁川桥（금천교）</string>
+    <string name="place_burial_mound">陵寝（능침）</string>
+    <string name="place_ticket_office">售票处（매표소）</string>
+    <string name="place_bukjeong_rest">北亭村休息处（북정마을 쉼터）</string>
+    <string name="place_stele_pavilion">碑阁（비각）</string>
+    <string name="place_waryong_restroom">卧龙公园入口卫生间（와룡공원입구 화장실）</string>
+    <string name="place_uireung_hall">懿陵历史文化馆（의릉 역사문화관）</string>
+    <string name="place_jeongjagak">丁字阁（정자각）</string>
+    <string name="place_hongsalmun">红箭门（홍살문）</string>
+    <string name="place_restroom">卫生间（화장실）</string>
+</resources>

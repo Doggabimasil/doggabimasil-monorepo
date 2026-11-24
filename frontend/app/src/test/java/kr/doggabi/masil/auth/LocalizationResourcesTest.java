@@ -76,6 +76,21 @@ public class LocalizationResourcesTest {
         check("values-zh-rCN");
     }
 
+    /** 영어·중국어 장소 이름은 "번역 (한국어)" 형식으로 한국어 원래 이름을 괄호 안에 함께 보여 준다. */
+    @Test
+    public void translatedPlaceNamesKeepKoreanInParentheses() throws Exception {
+        Map<String, String> ko = strings("values");
+        for (String folder : new String[]{"values-en", "values-zh-rCN"}) {
+            Map<String, String> tr = strings(folder);
+            for (Map.Entry<String, String> e : ko.entrySet()) {
+                if (!e.getKey().startsWith("place_")) continue;
+                String value = tr.get(e.getKey());
+                assertTrue(folder + " " + e.getKey() + ": " + value,
+                        value.endsWith("(" + e.getValue() + ")") || value.endsWith("（" + e.getValue() + "）"));
+            }
+        }
+    }
+
     @Test
     public void languageChoicesMatchLocaleConfig() throws Exception {
         String config = new String(java.nio.file.Files.readAllBytes(new File(RES, "xml/locales_config.xml").toPath()), "UTF-8");

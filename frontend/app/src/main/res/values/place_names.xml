@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 장소·시설 이름 표시용(PlaceNames). 한국어 화면은 원래 이름, 다른 언어는 "번역 (한국어)" 형식. -->
+    <string name="place_jeongneung">정릉</string>
+    <string name="place_uireung">의릉</string>
+    <string name="place_simwoojang">심우장</string>
+    <string name="place_gyeongjong_tomb">경종왕릉</string>
+    <string name="place_seonui_tomb">선의왕후릉</string>
+    <string name="place_geumcheongyo">금천교</string>
+    <string name="place_burial_mound">능침</string>
+    <string name="place_ticket_office">매표소</string>
+    <string name="place_bukjeong_rest">북정마을 쉼터</string>
+    <string name="place_stele_pavilion">비각</string>
+    <string name="place_waryong_restroom">와룡공원입구 화장실</string>
+    <string name="place_uireung_hall">의릉 역사문화관</string>
+    <string name="place_jeongjagak">정자각</string>
+    <string name="place_hongsalmun">홍살문</string>
+    <string name="place_restroom">화장실</string>
+</resources>

@@ -119,7 +119,7 @@ public final class CollectionFragment extends Fragment {
             ImageView icon = item.findViewById(R.id.flame_icon);
             TextView name = item.findViewById(R.id.flame_name);
             TextView meta = item.findViewById(R.id.flame_meta);
-            name.setText(slot.siteName);
+            name.setText(kr.doggabi.masil.site.PlaceNames.stacked(requireContext(), slot.siteName));
             if (slot.collected) {
                 glow.setVisibility(View.VISIBLE);
                 circle.setBackgroundResource(R.drawable.collection_flame_lit);
@@ -127,7 +127,7 @@ public final class CollectionFragment extends Fragment {
                 name.setTextColor(requireContext().getColor(R.color.text_primary));
                 meta.setText(getString(R.string.collection_slot_lit, CollectionArt.shortDate(slot.acquiredAt)));
                 meta.setTextColor(requireContext().getColor(R.color.text_muted));
-                item.setContentDescription(getString(R.string.collection_slot_lit_description, slot.siteName));
+                item.setContentDescription(getString(R.string.collection_slot_lit_description, kr.doggabi.masil.site.PlaceNames.of(requireContext(), slot.siteName)));
                 item.setOnClickListener(v -> openDetail(slot));
             } else {
                 glow.setVisibility(View.INVISIBLE);
@@ -136,7 +136,7 @@ public final class CollectionFragment extends Fragment {
                 name.setTextColor(requireContext().getColor(R.color.text_muted));
                 meta.setText(R.string.collection_slot_dim);
                 meta.setTextColor(requireContext().getColor(R.color.accent_lantern));
-                item.setContentDescription(getString(R.string.collection_slot_dim_description, slot.siteName));
+                item.setContentDescription(getString(R.string.collection_slot_dim_description, kr.doggabi.masil.site.PlaceNames.of(requireContext(), slot.siteName)));
                 item.setClickable(false);
             }
             flames.addView(item);
@@ -174,7 +174,7 @@ public final class CollectionFragment extends Fragment {
             TextView title = empty.findViewById(R.id.empty_title);
             if (CollectionSaver.canSave(requireContext(), slot.storyId)) {
                 // 80% 이상 들었지만 아직 담지 않은 이야기: 여기서도 사용자가 직접 담을 수 있다.
-                title.setText(getString(R.string.collection_empty_ready_title, slot.siteName));
+                title.setText(getString(R.string.collection_empty_ready_title, kr.doggabi.masil.site.PlaceNames.of(requireContext(), slot.siteName)));
                 ((TextView) empty.findViewById(R.id.empty_body)).setText(R.string.collection_empty_ready_body);
                 TextView action = empty.findViewById(R.id.empty_action);
                 action.setText(R.string.collection_empty_ready_action);
@@ -182,7 +182,7 @@ public final class CollectionFragment extends Fragment {
                 empty.setOnClickListener(v -> CollectionSaver.saveFromCollection(requireActivity(), new StoryRef(slot.storyId,
                         slot.siteId, slot.siteName, slot.persona, slot.storyTitle), () -> { if (getView() != null) load(); }));
             } else {
-                title.setText(getString(R.string.collection_empty_title, slot.siteName));
+                title.setText(getString(R.string.collection_empty_title, kr.doggabi.masil.site.PlaceNames.of(requireContext(), slot.siteName)));
                 empty.setOnClickListener(v ->
                         ((NarrationActivity) requireActivity()).showSiteOnMap(slot.siteId));
             }

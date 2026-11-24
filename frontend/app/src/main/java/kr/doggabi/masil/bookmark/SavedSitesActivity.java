@@ -108,16 +108,16 @@ public class SavedSitesActivity extends AppCompatActivity {
             String owner=uid();
             View row=getLayoutInflater().inflate(R.layout.item_saved_site,cards,false);
             ((ImageView)row.findViewById(R.id.saved_photo)).setImageResource(SiteArtwork.photo(item.siteId));
-            ((TextView)row.findViewById(R.id.saved_name)).setText(item.name);
+            ((TextView)row.findViewById(R.id.saved_name)).setText(kr.doggabi.masil.site.PlaceNames.of(this,item.name));
             ((TextView)row.findViewById(R.id.saved_description)).setText(SiteArtwork.description(item.siteId));
-            row.setContentDescription(getString(R.string.bookmark_open_site,item.name));
+            row.setContentDescription(getString(R.string.bookmark_open_site,kr.doggabi.masil.site.PlaceNames.of(this,item.name)));
             row.setOnClickListener(v->{startActivity(HomeActivity.findOnMap(this,item.siteId));finish();});
             View remove=row.findViewById(R.id.saved_remove);
-            remove.setContentDescription(getString(R.string.bookmark_remove,item.name));
+            remove.setContentDescription(getString(R.string.bookmark_remove,kr.doggabi.masil.site.PlaceNames.of(this,item.name)));
             remove.setOnClickListener(v->{
                 if(busy||!Objects.equals(owner,uid()))return;
                 confirmation=new MaterialAlertDialogBuilder(this)
-                        .setMessage(getString(R.string.bookmark_remove_confirm,item.name))
+                        .setMessage(getString(R.string.bookmark_remove_confirm,kr.doggabi.masil.site.PlaceNames.of(this,item.name)))
                         .setNegativeButton(R.string.cancel,null)
                         .setPositiveButton(R.string.bookmark_remove_action,(d,w)->remove(item,owner)).show();
             });

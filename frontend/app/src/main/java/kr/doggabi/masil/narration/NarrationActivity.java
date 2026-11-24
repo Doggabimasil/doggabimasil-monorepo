@@ -412,7 +412,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void bindStory() {
         String ask = getString(R.string.ask_persona, story.persona);
         ((ImageView) findViewById(R.id.expanded_photo)).setImageResource(story.photoRes);
-        ((TextView) findViewById(R.id.expanded_site)).setText(story.siteName);
+        ((TextView) findViewById(R.id.expanded_site)).setText(kr.doggabi.masil.site.PlaceNames.of(this, story.siteName));
         ((MaterialButton) findViewById(R.id.expanded_ask_button)).setText(ask);
         ((TextView) findViewById(R.id.question_title)).setText(getString(R.string.persona_chat_title, withParticle(story.persona, "과", "와")));
         ((TextView) findViewById(R.id.persona_name)).setText(story.persona);
@@ -990,7 +990,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
         expandedDuration.setText(duration);
         expandedMeta.setText(getString(R.string.expanded_meta, narratorName(), expandedState));
         miniMeta.setText(getString(R.string.mini_meta, narratorName(), stateLabel, time));
-        questionNowPlaying.setText(getString(R.string.question_site_context, story.siteName, story.persona));
+        questionNowPlaying.setText(getString(R.string.question_site_context, kr.doggabi.masil.site.PlaceNames.of(this, story.siteName), story.persona));
     }
 
     @StringRes

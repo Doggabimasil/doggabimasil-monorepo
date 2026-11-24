@@ -328,7 +328,7 @@ public final class CollectionSaver {
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_collection_save, null, false);
         ((TextView) view.findViewById(R.id.save_body)).setText(listen.collected
                 ? activity.getString(R.string.collection_offer_collected_body, story.title)
-                : activity.getString(R.string.collection_offer_body, story.siteName, story.title, listen.percent));
+                : activity.getString(R.string.collection_offer_body, kr.doggabi.masil.site.PlaceNames.of(activity, story.siteName), story.title, listen.percent));
         CheckBox check = view.findViewById(R.id.save_summary_check);
         TextView note = view.findViewById(R.id.save_summary_note);
         View previewBox = view.findViewById(R.id.save_preview);

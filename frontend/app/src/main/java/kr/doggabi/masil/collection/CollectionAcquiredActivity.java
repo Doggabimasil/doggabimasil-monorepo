@@ -59,7 +59,7 @@ public class CollectionAcquiredActivity extends AppCompatActivity {
 
         ((ImageView) findViewById(R.id.acquired_backdrop)).setImageResource(CollectionArt.photo(siteId));
         ((ImageView) findViewById(R.id.acquired_photo)).setImageResource(CollectionArt.photo(siteId));
-        ((TextView) findViewById(R.id.acquired_subtitle)).setText(getString(R.string.collection_acquired_subtitle, siteName, persona));
+        ((TextView) findViewById(R.id.acquired_subtitle)).setText(getString(R.string.collection_acquired_subtitle, kr.doggabi.masil.site.PlaceNames.of(this, siteName), persona));
         ((TextView) findViewById(R.id.acquired_number)).setText(getString(R.string.collection_acquired_number, CollectionArt.number(siteId)));
         ((TextView) findViewById(R.id.acquired_story)).setText(storyTitle);
         ((TextView) findViewById(R.id.acquired_storyteller)).setText(getString(R.string.collection_acquired_storyteller, persona));

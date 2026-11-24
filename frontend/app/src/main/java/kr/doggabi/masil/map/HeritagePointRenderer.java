@@ -36,7 +36,7 @@ final class HeritagePointRenderer {
             marker.setHeight(size);
             marker.setAnchor(new android.graphics.PointF(0.5f, 0.5f));
             marker.setIconPerspectiveEnabled(false);
-            marker.setCaptionText(point.name);
+            marker.setCaptionText(kr.doggabi.masil.site.PlaceNames.of(context, point.name));
             marker.setCaptionTextSize(11);
             marker.setCaptionOffset(Math.round(2 * density));
             if ("UIREUNG-KING-TOMB".equals(point.id)) {
