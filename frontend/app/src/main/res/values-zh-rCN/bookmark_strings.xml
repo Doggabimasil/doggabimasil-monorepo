@@ -4,7 +4,6 @@
     <string name="bookmark_title">收藏的遗址</string>
     <string name="bookmark_subtitle">想再去一次的地方都在这里</string>
     <string name="bookmark_empty">还没有收藏的遗址</string>
-    <string name="bookmark_empty_body">点击喜欢地点上的书签即可收藏。</string>
     <string name="bookmark_browse">浏览遗址</string>
     <string name="bookmark_save">收藏%1$s</string>
     <string name="bookmark_remove">取消收藏%1$s</string>

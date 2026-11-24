@@ -25,7 +25,6 @@
     <string name="settings_theme_hint">Night stroll default theme</string>
     <string name="settings_dark">Dark</string>
     <string name="settings_language">Language</string>
-    <string name="settings_korean">한국어</string>
     <string name="settings_narration">Narration voice</string>
     <string name="settings_narration_hint">Use voice when playing narration</string>
     <string name="settings_theme_note">A dark theme is the default so the screen isn\'t glaring on night walks.</string>

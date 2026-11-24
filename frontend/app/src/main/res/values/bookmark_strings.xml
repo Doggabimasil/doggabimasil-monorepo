@@ -2,7 +2,6 @@
     <string name="bookmark_title">저장한 유적지</string>
     <string name="bookmark_subtitle">다시 가고 싶은 곳을 모아봤어요</string>
     <string name="bookmark_empty">아직 저장한 유적지가 없어요</string>
-    <string name="bookmark_empty_body">마음에 드는 장소의 북마크를 눌러 저장해 보세요.</string>
     <string name="bookmark_browse">유적지 둘러보기</string>
     <string name="bookmark_save">%1$s 장소 저장</string>
     <string name="bookmark_remove">%1$s 장소 저장 해제</string>

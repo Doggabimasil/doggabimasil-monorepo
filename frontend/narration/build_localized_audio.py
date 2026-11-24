@@ -9,7 +9,7 @@
 - 주제 목록 번역본(catalog.json)에 그 언어 음원의 경로·길이·말소리 구간·효과음 시점을 채움
 - 기본 해설의 배경음 설정(*.ambience.json)과 도감 청취 구간 묶음(collection/*-listening-bundle.json).
   묶음은 서버(backend/src/main/resources/collection/i18n/<언어>/)에도 같은 내용으로 둔다.
-- 추천 답 음성: assets/i18n/<언어>/suggested/<이야기>/<id>.wav
+- 추천 답 음성: assets/i18n/<언어>/suggested/<이야기>/<id>.ogg (한국어 추천 답과 같은 OGG/Opus)
 
 키는 make_narration_audio.py와 같은 방식(OPENAI_API_KEY 또는 저장소 밖 OPENAI_API_KEY_FILE)으로만 받는다.
 중간 파일(--work)은 저장소 밖에 둔다. 이미 만든 파일은 건너뛰므로 끊겨도 다시 실행하면 이어서 만든다.
@@ -132,7 +132,7 @@ def main():
     for audio, map_name, bgm, sfx_plan in catalog_plan.BASIC:
         m, _ = maps[map_name]
         with open(os.path.join(base, audio[:-4] + ".ambience.json"), "w", encoding="utf-8") as f:
-            json.dump({"bgmAsset": "narration/bgm/%s.wav" % bgm, "durationMs": m["durationMs"],
+            json.dump({"bgmAsset": "narration/bgm/%s.ogg" % bgm, "durationMs": m["durationMs"],
                        "sfxCues": catalog_plan.cues_for(sfx_plan, m["paragraphBreaks"]), "speech": m["speech"]}, f, separators=(",", ":"))
     # 도감 청취 구간 묶음: 기본 해설 + 주제 6편을 한 줄로 이은 길이
     for site, (story, audio) in STORIES.items():
@@ -160,18 +160,21 @@ def main():
     def suggested(job):
         story, item_id, text, site = job
         raw = os.path.join(work, lang, "suggested-raw", story, item_id + ".wav")
-        out = os.path.join(base, "suggested", story, item_id + ".wav")
+        out = os.path.join(base, "suggested", story, item_id + ".ogg")
+        processed = os.path.join(work, lang, "suggested-processed", story, item_id + ".wav")
         if not fresh(raw, text, site, (out,)):
             changed.append(story + "/" + item_id)
         if not os.path.isfile(raw):
             write_wav(raw, speak(text, site))
         if not os.path.isfile(out):
             os.makedirs(os.path.dirname(out), exist_ok=True)
+            os.makedirs(os.path.dirname(processed), exist_ok=True)
             script = raw[:-4] + ".txt"
             open(script, "w", encoding="utf-8").write(text + "\n")
             subprocess.run([sys.executable, os.path.join(HERE, "process_voice.py"), "--input", raw, "--script", script,
-                            "--output", out, "--map", raw[:-4] + ".json"], check=True, capture_output=True)
-        return wav_seconds(out)
+                            "--output", processed, "--map", raw[:-4] + ".json"], check=True, capture_output=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", processed, "-c:a", "libopus", "-b:a", "32k", "-ac", "1", out], check=True)
+        return wav_seconds(processed) if os.path.isfile(processed) else 0
 
     jobs = []
     for site, (story, _) in STORIES.items():

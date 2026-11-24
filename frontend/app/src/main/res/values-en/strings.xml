@@ -8,7 +8,6 @@
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
     <string name="view_terms">View</string>
-    <string name="terms_placeholder">The terms are being prepared.</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="network_error">The connection dropped. Please try again once you\'re back online.</string>
@@ -16,7 +15,6 @@
     <string name="dodam_greeting">Nice to meet you! Where shall we stroll?</string>
     <string name="start_headline">Walk the heritage sites\nand meet the storytellers</string>
     <string name="start_body">Listen to the narration, and ask anything by voice or text.</string>
-    <string name="google_login_prefix">Google</string>
     <string name="google_login">Sign in with Google</string>
     <string name="continue_with_email">Continue with email</string>
     <string name="browse_without_login">Browse without signing in</string>
@@ -110,10 +108,8 @@
     <string name="resend">Resend verification email</string>
     <string name="resend_done">Verification email sent again.</string>
     <string name="resend_failed">Couldn\'t send the verification email. Please try again.</string>
-    <string name="home_title">Ready for a stroll</string>
-    <string name="home_member">Nice to see you, %1$s.</string>
-    <string name="home_guest">You\'re browsing without signing in.</string>
-    <string name="home_placeholder">The map screen will be connected in the next step.</string>
+    
+    
     <string name="logout">Sign out</string>
     <string name="logout_confirm_title">Sign out?</string>
     <string name="logout_confirm_info">Listening records and chats not added to your collection will be lost. Stories in your collection will still be there when you sign in again.</string>

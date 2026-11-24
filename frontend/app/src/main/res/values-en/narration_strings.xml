@@ -12,7 +12,6 @@
     <string name="expanded_meta">%1$s · %2$s · AI-generated voice</string>
     <string name="mini_meta">%1$s · %2$s · %3$s</string>
     <string name="time_progress">%1$s / %2$s</string>
-    <string name="question_now_playing">%1$s · %2$s · %3$s %4$s</string>
     <string name="narration_minimize">Minimize</string>
     <string name="narration_expand">Expand</string>
     <string name="narration_back_5">Back 5 seconds</string>
@@ -43,7 +42,6 @@
     <string name="answer_monthly_limited">This month\'s question limit has been reached. You can still use narration and the collection.</string>
     <string name="answer_auth_required">Couldn\'t verify your user info. Check your connection and try again.</string>
     <string name="answer_failed">Didn\'t receive an answer. You can try once more.</string>
-    <string name="answer_failed_final">Answers aren\'t available right now. Edit your question or send a new one later.</string>
     <string name="answer_partial_note">Only part of this could be confirmed from the reviewed sources. The unconfirmed parts are noted separately.</string>
     <string name="answer_timed_out">No answer arrived within 15 seconds. You can try once more.</string>
     <string name="answer_not_on_site">You can send questions once you arrive at the place.</string>
@@ -56,10 +54,8 @@
     <string name="voice_device_fallback">The character\'s voice isn\'t ready, so your device\'s voice will read it.</string>
     <string name="voice_failed">Couldn\'t play the voice. The text and sources are still shown.</string>
     <string name="connection_internal_test">Internal test · Dev auth &amp; synthetic location</string>
-    <string name="connection_mock">Mock response · Question server not connected</string>
     <string name="answer_retry">Try again</string>
     <string name="answer_report">Report answer</string>
-    <string name="answer_report_pending">Answer reporting isn\'t connected yet.</string>
     <string name="report_sheet_title">Report this answer?</string>
     <string name="report_reason_wrong_fact">It\'s factually wrong</string>
     <string name="report_reason_no_source">The source doesn\'t match the content</string>
@@ -74,12 +70,10 @@
     <string name="answer_hold_label">No supporting evidence was found, so the answer was held</string>
     <string name="source_chip">Source %1$d · %2$s \"%3$s\"</string>
     <string name="source_open_failed">Can\'t open the link.</string>
-    <string name="narration_transcript_label">Narration script</string>
     <string name="narration_larger_text">Larger text</string>
     <string name="narration_smaller_text">Default size</string>
     <string name="narration_transcript_unavailable">Couldn\'t load the script. You can keep listening to the narration.</string>
     <string name="narration_narrator">A story told by %1$s</string>
     <string name="persona_chat_title">Talk with %1$s</string>
-    <string name="question_empty_hint">Ask anything you\'re curious about here.\nAnswers come with their sources.</string>
     <string name="question_text_hint">Type your question</string>
 </resources>

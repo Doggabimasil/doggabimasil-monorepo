@@ -126,7 +126,7 @@ public class LocalizedAssetsTest {
             for (String story : new String[]{"jeongneung-01", "uireung-01", "simwoojang-01"}) {
                 JSONObject items = new JSONObject(read(new File(base, "suggested/" + story + ".json"))).getJSONObject("items");
                 for (Iterator<String> ids = items.keys(); ids.hasNext(); ) {
-                    File voice = new File(base, "suggested/" + story + "/" + ids.next() + ".wav");
+                    File voice = new File(base, "suggested/" + story + "/" + ids.next() + ".ogg");
                     assertTrue("추천 답 음성 없음: " + voice, voice.isFile());
                 }
             }

@@ -23,7 +23,7 @@
      "excerpt": "문화재청은 사적 지정 예고에서 총독부를 등지려 북향으로 지었다는 이야기가 전해지고 있다고 소개했다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-north.wav"
+   "audio": "suggested/simwoojang-01/sj-north.ogg"
   },
   {
    "id": "sj-name",
@@ -37,7 +37,7 @@
      "excerpt": "'심우(尋牛)'는 수행으로 본성을 깨닫는 과정을 소를 찾는 일에 비유한 불교의 심우도에서 따온 이름으로 설명된다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-name.wav"
+   "audio": "suggested/simwoojang-01/sj-name.ogg"
   },
   {
    "id": "sj-writing",
@@ -57,7 +57,7 @@
      "excerpt": "인물 항목은 1935년 『조선일보』에 장편소설 『흑풍』을 연재했다고 적는다(연도가 출처마다 다름)."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-writing.wav"
+   "audio": "suggested/simwoojang-01/sj-writing.ogg"
   },
   {
    "id": "sj-house",
@@ -71,7 +71,7 @@
      "excerpt": "정면 4칸·측면 2칸 단층 팔작 기와집으로, 가운데 대청과 좌우 온돌방이 있고 오른쪽 서재 방에 '尋牛莊' 편액이 걸려 있다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-house.wav"
+   "audio": "suggested/simwoojang-01/sj-house.ogg"
   },
   {
    "id": "sj-built",
@@ -91,7 +91,7 @@
      "excerpt": "국가유산포털은 「만해 한용운 심우장」을 사적으로 지정(2019-04-08)한 것으로 안내한다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-built.wav"
+   "audio": "suggested/simwoojang-01/sj-built.ogg"
   },
   {
    "id": "sj-land",
@@ -105,7 +105,7 @@
      "excerpt": "김벽산이 초당을 지으려 사 둔 땅을 기증받고, 조선일보사 사장 방응모 등 여러 사람의 도움으로 지었다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-land.wav"
+   "audio": "suggested/simwoojang-01/sj-land.ogg"
   },
   {
    "id": "sj-poem",
@@ -125,7 +125,7 @@
      "excerpt": "시집에는 88편의 시가 실려 있다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-poem.wav"
+   "audio": "suggested/simwoojang-01/sj-poem.ogg"
   },
   {
    "id": "sj-lastday",
@@ -145,7 +145,7 @@
      "excerpt": "생몰년을 1879~1944로 적는다."
     }
    ],
-   "audio": "suggested/simwoojang-01/sj-lastday.wav"
+   "audio": "suggested/simwoojang-01/sj-lastday.ogg"
   }
  ]
 }

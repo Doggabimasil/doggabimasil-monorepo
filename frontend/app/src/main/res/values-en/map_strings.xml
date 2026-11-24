@@ -18,7 +18,6 @@
     <string name="map_all">All</string>
     <string name="map_tombs">Royal tombs</string>
     <string name="map_historic">Historic places</string>
-    <string name="map_tab">Map</string>
     <string name="map_fire_tab">Map</string>
     <string name="map_collection_tab">Collection</string>
     <string name="map_account_label">Settings</string>
@@ -38,12 +37,9 @@
     <string name="map_error_body">Check your connection and try again.</string>
     <string name="map_slow_title">The map is taking a while to connect</string>
     <string name="map_retry">Try again</string>
-    <string name="map_search_pending">Heritage site search is being connected.</string>
-    <string name="map_category_pending">Category selected. The site list is being connected.</string>
-    <string name="map_location_pending">My location will be connected in the next step.</string>
-    <string name="map_fire_pending">The narration screen is being connected.</string>
-    <string name="map_collection_pending">The collection screen is being connected.</string>
-    <string name="map_account_pending">Settings is being connected.</string>
+    
+    
+    
     <string name="map_close">Close</string>
     <string name="map_region_labels_failed">Couldn\'t load the map shapes, so the default map is shown.</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>

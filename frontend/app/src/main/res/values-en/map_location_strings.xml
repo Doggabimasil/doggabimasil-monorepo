@@ -18,8 +18,7 @@
     <string name="site_sort_user_location">My location</string>
     <string name="site_sort_user_location_needed">My location needed</string>
     <string name="site_list_address_distance">%1$s · %2$s</string>
-    <string name="site_distance_straight">\u0020· straight-line</string>
-    <string name="site_distance_provisional">\u0020· straight-line, checking place location</string>
+    
     <string name="site_directions_app_unavailable">Couldn\'t open the Naver Map app</string>
     <string name="site_destination_fallback">Couldn\'t open the Naver Map app.\n\nDestination: %1$s\n%2$s\n\nYou can search the address on a web map.</string>
     <string name="site_search_web">Search on the web</string>

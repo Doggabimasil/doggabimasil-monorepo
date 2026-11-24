@@ -193,6 +193,13 @@ public final class AnswerVoice {
         MediaPlayer mp = new MediaPlayer();
         player = mp;
         envelope = VoiceEnvelope.of(wav);
+        if (envelope == null) {
+            // OGG/Opus(추천 답 음성)는 기기 디코더로 풀어 크기를 구한다. 다 풀기 전에는 파형이 기본 움직임을 쓴다.
+            new Thread(() -> {
+                VoiceEnvelope decoded = VoiceEnvelope.decode(file);
+                main.post(() -> { if (player == mp && id.equals(currentId)) envelope = decoded; });
+            }, "answer-voice-envelope").start();
+        }
         mp.setAudioAttributes(SPEECH);
         mp.setOnPreparedListener(p -> {
             if (player != p || !id.equals(currentId)) return;

@@ -2,9 +2,7 @@
     <string name="site_visiting_bundled">%1$s · 앱에 동봉된 안내</string>
     <string name="site_distance_walk_summary">%1$s · 도보 %2$d분 예상</string>
     <string name="site_distance_walk_accessibility">%1$s. 직선거리를 분당 80m로 환산한 도보 예상 시간이며 실제 경로와 다를 수 있어요. 누르면 위치를 다시 확인해요.</string>
-    <string name="site_walk_placeholder">도보 시간 확인</string>
-    <string name="site_walk_estimate">도보 %1$d분 예상</string>
-    <string name="site_walk_explanation">직선거리를 분당 80m의 보행 속도로 환산한 예상 시간입니다. 실제 보행 경로를 조회한 시간이 아니므로 출입구·도로·경사에 따라 더 걸릴 수 있어요.</string>
+    
     <string name="site_visiting_unavailable">관람정보 확인 중</string>
     <string name="site_visiting_hours_title">%1$s · 운영시간</string>
     <string name="site_visiting_fee_title">%1$s · 관람료</string>

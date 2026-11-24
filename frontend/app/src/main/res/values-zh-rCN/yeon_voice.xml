@@ -3,7 +3,6 @@
 <resources>
     <string name="voice_greeting">您想知道贞陵的故事吗？\n有什么想问的，请尽管问吧。</string>
     <string name="voice_suggestions">可以这样问</string>
-    <string name="narration_suggestion_description">推荐问题：%1$s。点击即可填入提问框</string>
     <string name="voice_example_one">为什么把陵墓迁到这里？</string>
     <string name="voice_example_two">封土为什么没有屏风石？</string>
     <string name="voice_example_three">长明灯是什么？</string>
@@ -13,7 +12,6 @@
     <string name="voice_speaking">点击停止人物的回答语音</string>
     <string name="voice_thinking">正在核实依据并准备回答</string>
     <string name="voice_keyboard">用文字提问</string>
-    <string name="voice_mode">按住说话模式</string>
     <string name="voice_settings">对话设置</string>
     <string name="voice_permission_title">可以用语音提问吗？</string>
     <string name="voice_allow">允许使用麦克风</string>
@@ -33,7 +31,6 @@
     <string name="voice_apply">应用</string>
     <string name="voice_switch">用语音提问</string>
     <string name="voice_example_four">你和广通桥有什么关系？</string>
-    <string name="voice_record_hint">按住麦克风的同时说话即可</string>
     <string name="voice_persona">神德王后</string>
     <string name="voice_greeting_simwoojang">您想知道寻牛庄的故事吗？\n请随意提问。</string>
     <string name="voice_greeting_bubble_simwoojang">如果对寻牛庄或我的一生有什么好奇的，请随意提问。</string>

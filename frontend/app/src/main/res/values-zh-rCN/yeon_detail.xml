@@ -2,15 +2,11 @@
 <!-- 자동 생성: values/yeon_detail.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
     <string name="question_site_context">%1$s · %2$s</string>
-    <string name="site_directions_unavailable">没有可以打开地图的应用。</string>
     <string name="site_distance_unconfirmed">确认位置后显示距离</string>
-    <string name="site_on_site_commentary">现场讲解</string>
     <string name="site_detail_back">返回地图</string>
     <string name="site_basic_story">基本讲解</string>
     <string name="site_first_story">1</string>
-    <string name="site_story_ready">人物讲解 · 手动播放</string>
     <string name="site_story_pending">该地点的讲解正在准备中。</string>
     <string name="site_story_hint">请选择故事</string>
-    <string name="site_detail_dev">内部检查 · 开发用地点信息 · 非实际现场确认</string>
-    <string name="site_detail_notice">开始或继续讲解需要现场确认。</string>
+    
 </resources>

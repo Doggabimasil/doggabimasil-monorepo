@@ -8,7 +8,6 @@
     <string name="show_password">显示密码</string>
     <string name="hide_password">隐藏密码</string>
     <string name="view_terms">查看</string>
-    <string name="terms_placeholder">条款正文正在准备中。</string>
     <string name="ok">确定</string>
     <string name="cancel">取消</string>
     <string name="network_error">连接暂时中断。网络恢复后请重试。</string>
@@ -16,7 +15,6 @@
     <string name="dodam_greeting">很高兴见到你！我们去哪儿散步呢？</string>
     <string name="start_headline">漫步遗址，\n遇见讲述者</string>
     <string name="start_body">收听讲解，有疑问可以用语音或文字提问。</string>
-    <string name="google_login_prefix">Google</string>
     <string name="google_login">使用Google账号登录</string>
     <string name="continue_with_email">使用邮箱继续</string>
     <string name="browse_without_login">不登录先逛逛</string>
@@ -110,10 +108,8 @@
     <string name="resend">重新发送验证邮件</string>
     <string name="resend_done">已重新发送验证邮件。</string>
     <string name="resend_failed">未能发送验证邮件。请重试。</string>
-    <string name="home_title">散步准备就绪</string>
-    <string name="home_member">%1$s，很高兴见到你。</string>
-    <string name="home_guest">你正在以未登录状态浏览。</string>
-    <string name="home_placeholder">地图页面将在下一步接入。</string>
+    
+    
     <string name="logout">退出登录</string>
     <string name="logout_confirm_title">要退出登录吗？</string>
     <string name="logout_confirm_info">未收入图鉴的收听记录和对话将会消失。已收入图鉴的故事在重新登录后仍可查看。</string>

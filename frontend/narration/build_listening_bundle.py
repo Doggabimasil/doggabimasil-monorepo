@@ -1,18 +1,19 @@
 """Regenerate/check the shared listening timelines (basic narration + topic narrations) per site.
 
 Uses only packaged audio. No API calls. One bundle per site whose basic and topic audio are all packaged.
+Audio is OGG/Opus (encode_ogg_assets.py). Durations come from the packaged metadata (ambience.json for the basic
+narration, catalog.json for topics), which keep the original timeline that speech segments and cues use.
 """
 import argparse
 import hashlib
 import json
 from pathlib import Path
-import wave
 
 # siteId -> (storyId, basic narration asset). The bundle file name is the lower-case siteId.
 SITES = {
-    'JEONGNEUNG': ('JEONGNEUNG-01', 'narration/jeongneung_01.wav'),
-    'UIREUNG': ('UIREUNG-01', 'narration/uireung_01.wav'),
-    'SIMWOOJANG': ('SIMWOOJANG-01', 'narration/simwoojang_01.wav'),
+    'JEONGNEUNG': ('JEONGNEUNG-01', 'narration/jeongneung_01.ogg'),
+    'UIREUNG': ('UIREUNG-01', 'narration/uireung_01.ogg'),
+    'SIMWOOJANG': ('SIMWOOJANG-01', 'narration/simwoojang_01.ogg'),
 }
 TOPICS_PER_SITE = 6
 
@@ -25,12 +26,12 @@ def generate(root, site):
     if len(topics) != TOPICS_PER_SITE:
         raise SystemExit(f'{site}: expected {TOPICS_PER_SITE} topic narrations, found {len(topics)}')
     story_id, basic = SITES[site]
-    files = [(story_id, basic)] + [(t['narrationId'], t['audioAsset']) for t in topics]
+    ambience = json.loads((assets / (basic[:-4] + '.ambience.json')).read_text(encoding='utf-8'))
+    files = [(story_id, basic, ambience['durationMs'])] + [
+        (t['narrationId'], t['audioAsset'], t['durationMs']) for t in topics]
     tracks, offset = [], 0
-    for track_id, asset in files:
+    for track_id, asset, duration in files:
         path = assets / asset
-        with wave.open(str(path)) as audio:
-            duration = audio.getnframes() * 1000 // audio.getframerate()
         tracks.append(dict(trackId=track_id, audioAsset=asset, durationMs=duration,
                            offsetMs=offset, audioSha256=hashlib.sha256(path.read_bytes()).hexdigest()))
         offset += duration

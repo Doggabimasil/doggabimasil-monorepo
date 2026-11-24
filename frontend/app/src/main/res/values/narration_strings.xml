@@ -14,7 +14,6 @@
     <string name="expanded_meta">%1$s · %2$s · AI 합성 목소리</string>
     <string name="mini_meta">%1$s · %2$s · %3$s</string>
     <string name="time_progress">%1$s / %2$s</string>
-    <string name="question_now_playing">%1$s · %2$s · %3$s %4$s</string>
 
     <string name="narration_minimize">최소화</string>
     <string name="narration_expand">펼치기</string>
@@ -49,7 +48,6 @@
     <string name="answer_monthly_limited">이번 달 질문 서비스 이용 한도에 도달했어요. 해설과 도감은 계속 이용할 수 있어요.</string>
     <string name="answer_auth_required">이용자 정보를 확인하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.</string>
     <string name="answer_failed">답변을 받지 못했어요. 한 번 다시 시도할 수 있어요.</string>
-    <string name="answer_failed_final">지금은 답변을 받을 수 없어요. 질문을 고치거나 잠시 후 새로 보내 주세요.</string>
     <string name="answer_partial_note">검수된 자료로는 일부만 확인할 수 있었사옵니다. 확인하지 못한 부분은 따로 밝혀 두었사옵니다.</string>
     <string name="answer_timed_out">15초 안에 답변을 받지 못했어요. 한 번 다시 시도할 수 있어요.</string>
     <string name="answer_not_on_site">질문은 장소에 도착한 뒤 보낼 수 있어요.</string>
@@ -62,10 +60,8 @@
     <string name="voice_device_fallback">인물 목소리를 준비하지 못해 기기 목소리로 읽어요.</string>
     <string name="voice_failed">음성을 재생하지 못했어요. 글자와 출처는 그대로 볼 수 있어요.</string>
     <string name="connection_internal_test">내부 테스트 · 개발용 인증·합성 위치</string>
-    <string name="connection_mock">모의 응답 · 질문 서버 미연결</string>
     <string name="answer_retry">다시 시도</string>
     <string name="answer_report">답변 신고</string>
-    <string name="answer_report_pending">답변 신고는 아직 연결되지 않았어요.</string>
     <string name="report_sheet_title">이 답변을 신고할까요?</string>
     <string name="report_reason_wrong_fact">사실과 달라요</string>
     <string name="report_reason_no_source">출처와 내용이 맞지 않아요</string>
@@ -80,12 +76,10 @@
     <string name="answer_hold_label">자료에서 근거를 찾지 못해 답변을 보류했어요</string>
     <string name="source_chip">출처 %1$d · %2$s 「%3$s」</string>
     <string name="source_open_failed">링크를 열 수 없어요.</string>
-    <string name="narration_transcript_label">해설 대본</string>
     <string name="narration_larger_text">글자 크게</string>
     <string name="narration_smaller_text">기본 크기</string>
     <string name="narration_transcript_unavailable">대본을 불러오지 못했어요. 해설은 계속 들을 수 있어요.</string>
     <string name="narration_narrator">%1$s 들려주는 이야기</string>
     <string name="persona_chat_title">%1$s 이야기</string>
-    <string name="question_empty_hint">이곳에서 궁금한 점을 물어보세요.\n답변과 함께 출처를 보여드려요.</string>
     <string name="question_text_hint">궁금한 점을 글자로 물어보기</string>
 </resources>

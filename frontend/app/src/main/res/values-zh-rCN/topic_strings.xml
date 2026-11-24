@@ -6,7 +6,6 @@
     <string name="topic_section_subtitle">挑选你好奇的故事，听这里的主人亲自讲述。</string>
     <string name="topic_duration">%1$d分%2$02d秒</string>
     <string name="topic_state_playing">播放中</string>
-    <string name="topic_state_paused">已暂停</string>
     <string name="topic_state_loading">准备中</string>
     <string name="topic_state_completed">已听完</string>
     <string name="topic_state_resume">继续收听</string>
@@ -14,5 +13,4 @@
     <string name="topic_pending_badge">语音准备中</string>
     <string name="topic_play">收听%1$s</string>
     <string name="topic_pause">暂停%1$s</string>
-    <string name="topic_sound_note">背景音乐和音效是为营造氛围而原创的音效设计。</string>
 </resources>

@@ -12,7 +12,6 @@
     <string name="expanded_meta">%1$s · %2$s · AI合成声音</string>
     <string name="mini_meta">%1$s · %2$s · %3$s</string>
     <string name="time_progress">%1$s / %2$s</string>
-    <string name="question_now_playing">%1$s · %2$s · %3$s %4$s</string>
     <string name="narration_minimize">最小化</string>
     <string name="narration_expand">展开</string>
     <string name="narration_back_5">后退5秒</string>
@@ -43,7 +42,6 @@
     <string name="answer_monthly_limited">本月提问服务已达使用上限。讲解和图鉴仍可继续使用。</string>
     <string name="answer_auth_required">无法确认用户信息。请检查网络连接后重试。</string>
     <string name="answer_failed">未收到回答。可以再试一次。</string>
-    <string name="answer_failed_final">目前无法获得回答。请修改问题或稍后重新发送。</string>
     <string name="answer_partial_note">根据审核过的资料只能确认部分内容。未能确认的部分已另行注明。</string>
     <string name="answer_timed_out">15秒内未收到回答。可以再试一次。</string>
     <string name="answer_not_on_site">到达现场后才能发送问题。</string>
@@ -56,10 +54,8 @@
     <string name="voice_device_fallback">人物声音未能准备好，将用设备声音朗读。</string>
     <string name="voice_failed">无法播放语音。文字和来源仍可查看。</string>
     <string name="connection_internal_test">内部测试 · 开发用认证·模拟位置</string>
-    <string name="connection_mock">模拟回答 · 未连接提问服务器</string>
     <string name="answer_retry">重试</string>
     <string name="answer_report">举报回答</string>
-    <string name="answer_report_pending">回答举报功能尚未接入。</string>
     <string name="report_sheet_title">要举报这个回答吗？</string>
     <string name="report_reason_wrong_fact">与事实不符</string>
     <string name="report_reason_no_source">来源与内容不符</string>
@@ -74,12 +70,10 @@
     <string name="answer_hold_label">资料中未找到依据，已暂缓回答</string>
     <string name="source_chip">来源%1$d · %2$s「%3$s」</string>
     <string name="source_open_failed">无法打开链接。</string>
-    <string name="narration_transcript_label">讲解文稿</string>
     <string name="narration_larger_text">放大字体</string>
     <string name="narration_smaller_text">默认大小</string>
     <string name="narration_transcript_unavailable">无法加载文稿。讲解仍可继续收听。</string>
     <string name="narration_narrator">%1$s讲述的故事</string>
     <string name="persona_chat_title">与%1$s聊天</string>
-    <string name="question_empty_hint">在这里问问你好奇的事吧。\n回答会附上来源。</string>
     <string name="question_text_hint">用文字提问</string>
 </resources>

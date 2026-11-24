@@ -1,35 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 자동 생성: values/site_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
-    <string name="site_narrate">开始讲解</string>
     <string name="site_save">收藏</string>
     <string name="site_details">查看详情</string>
     <string name="site_directions">路线</string>
-    <string name="site_action_pending">%1$s的%2$s功能正在接入中。</string>
-    <string name="site_count">遗址%1$d处</string>
+    
     <string name="site_list_mode">列表视图</string>
     <string name="site_map_mode">地图视图</string>
-    <string name="site_loading">正在加载地点。</string>
     <string name="site_empty">没有可显示的地点。</string>
     <string name="site_no_results">没有符合条件的遗址。\n请更换搜索词或分类。</string>
     <string name="site_search_no_results">没有“%1$s”的结果</string>
-    <string name="site_retry">刷新列表</string>
     <string name="site_error">无法加载地点。请检查网络连接后重试。</string>
     <string name="site_invalid">无法识别地点信息的格式。请重试。</string>
     <string name="site_not_ready">地点信息正在接入中。</string>
-    <string name="site_dev">开发用数据 · 临时位置</string>
-    <string name="site_provisional">开发用临时位置</string>
+    
     <string name="site_stale">旧信息 · 查询于%1$s</string>
     <string name="site_cache_failed">已显示当前信息，但未能保存到设备。</string>
     <string name="site_rate_limited">请求过多。请在%1$s之后重试。</string>
-    <string name="site_refresh_pending">正在确认地点或等待重试。</string>
     <string name="site_storyteller">讲述者 · %1$s</string>
     <string name="site_photo_credit">图片来源</string>
     <string name="site_clear_search">清除搜索词</string>
     <string name="site_photo_credit_dialog">图片来源 · 使用条件</string>
-    <string name="site_count_unavailable">地点查询失败</string>
     <string name="site_no_cache">设备上没有保存地点信息。请连接网络后点击“刷新列表”下载。</string>
-    <string name="site_change_discard_body">更换地点后，当前对话和未保存的收听记录将会消失。这些不会自动保存，如需保留请取消。</string>
-    <string name="site_change_discard">丢弃并更换</string>
-    <string name="site_change_return">返回原讲解</string>
+    
 </resources>
