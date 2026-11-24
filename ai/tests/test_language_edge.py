@@ -310,6 +310,14 @@ class EdgeCallTests(unittest.TestCase):
             with self.assertRaises(_lang.EdgeError):
                 _lang.localize(sentences, "When did you become king?", "언제 왕이 되었나요?", "UIREUNG", "en")
 
+    def test_localization_rejects_years_swapped_between_sentences(self):
+        sentences = [{"kind": "fact", "text": "나는 1720년에 왕위에 올랐소."},
+                     {"kind": "fact", "text": "나는 1724년에 세상을 떠났소."}]
+        swapped = {"s1": "I took the throne in 1724.", "s2": "I died in 1720."}
+        with patch.object(provider, "post", return_value=generated(swapped)):
+            with self.assertRaises(_lang.EdgeError):
+                _lang.localize(sentences, "When did you reign?", "언제 다스렸나요?", "UIREUNG", "en")
+
     def test_edge_calls_have_their_own_budget(self):
         done = (200, json.dumps({"status": "completed", "output": [{"type": "message", "status": "completed", "content": [
             {"type": "output_text", "text": "{}"}]}], "usage": {"total_tokens": 1}}).encode(), False)

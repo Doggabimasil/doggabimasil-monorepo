@@ -497,7 +497,7 @@ def localize(sentences, question, korean_question, site_id, language, references
         for i, key in zip(todo, keys):
             out[i] = _tidy(value[key], language)
             check_sentence(out[i], language, korean[i])
-        check_answer(" ".join(korean[i] for i in todo), " ".join(out[i] for i in todo), language, pool_text, persona)
+            check_answer(korean[i], out[i], language, pool_text, persona)
         return out
 
     system = REVOICE.format(language=pack.name, persona=persona, persona_en=persona_en, site_en=site_en,
