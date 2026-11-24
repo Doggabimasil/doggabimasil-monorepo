@@ -22,13 +22,20 @@ enum SiteListSort {
     }
 
     List<Site> ordered(List<Site> sites, String query, @Nullable Origin origin) {
+        return ordered(sites, query, origin, site -> site.name);
+    }
+
+    /** shown: 화면에 보이는 장소 이름. 정확도는 그 이름과 서버의 한국어 이름 중 검색어에 더 잘 맞는 쪽으로 매긴다. */
+    List<Site> ordered(List<Site> sites, String query, @Nullable Origin origin,
+                       java.util.function.Function<Site, String> shown) {
         List<Site> ordered = new ArrayList<>(sites);
         if (this == DISTANCE && origin != null) {
-            ordered.sort(Comparator.comparingDouble(origin::distanceTo).thenComparing(site -> site.name));
+            ordered.sort(Comparator.comparingDouble(origin::distanceTo).thenComparing(shown));
         } else {
             String needle = normalize(query);
-            ordered.sort(Comparator.<Site>comparingInt(site -> relevance(normalize(site.name), needle))
-                    .thenComparing(site -> site.name));
+            ordered.sort(Comparator.<Site>comparingInt(site -> Math.min(relevance(normalize(site.name), needle),
+                            relevance(normalize(shown.apply(site)), needle)))
+                    .thenComparing(shown));
         }
         return ordered;
     }

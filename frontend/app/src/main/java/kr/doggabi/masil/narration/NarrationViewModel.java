@@ -104,7 +104,9 @@ public class NarrationViewModel extends AndroidViewModel
     /** 현재 선택한 장소의 해설·질문·답변 음성에 적용하는 현장 판정. */
     public final PresenceGate presenceGate;
     /** 주제별 해설 목록과 오디오 설정. */
-    public final NarrationCatalog catalog;
+    public NarrationCatalog catalog;
+    /** catalog·suggestions를 읽은 화면 언어. */
+    private String contentLanguage;
     public kr.doggabi.masil.collection.ListeningBundle collectionBundle;
     public final AudioSettings audioSettings;
     /** 인증 방식과 질문 서버 주소가 구성되어 있는지. 실제 호출 성공과는 구분한다. */
@@ -139,6 +141,8 @@ public class NarrationViewModel extends AndroidViewModel
     private Host host;
 
     private static final String TOPIC_PREFS = "narration_topics";
+    /** 주제별 '다 들음' 표시를 남긴 화면 언어. */
+    private static final String HEARD_LANGUAGE = "language";
     private final AmbientMixer mixer;
     private final MutableLiveData<TopicPlayback> topicPlayback = new MutableLiveData<>();
     private final Set<String> completedTopics = new HashSet<>();
@@ -151,6 +155,54 @@ public class NarrationViewModel extends AndroidViewModel
     private NarrationTopic basicAmbience;
     /** 주제를 고른 뒤 파일 준비가 끝나면 바로 재생한다(사용자가 카드를 눌러 요청한 경우만). */
     private final PendingPlay pendingPlay = new PendingPlay();
+
+    /** 화면 언어가 바뀐 뒤 화면이 다시 그려질 때 부른다: 주제 목록과 추천 질문을 그 언어로 다시 읽는다. */
+    public void refreshContentLanguage() {
+        String now = kr.doggabi.masil.auth.AppLanguage.current(getApplication()).tag;
+        if (now.equals(contentLanguage)) return;
+        contentLanguage = now;
+        catalog = NarrationCatalog.load(getApplication());
+        suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(getApplication(), story.siteId, story.storyId);
+        collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(getApplication(), story.storyId);
+        basicAmbience = BasicAmbience.load(getApplication(), story.siteId, story.audioAsset);
+        if (currentTopic != null) {
+            for (NarrationTopic topic : catalog.forSite(currentTopic.siteId)) {
+                if (topic.narrationId.equals(currentTopic.narrationId)) currentTopic = topic;
+            }
+        }
+        // 이 ViewModel은 화면이 다시 그려져도 살아 있어서, 이미 불러 둔 음원은 예전 언어의 것이다.
+        // 같은 이야기(또는 주제)를 새 언어의 음원으로 다시 불러 처음부터 듣게 하고, 그동안 들은 기록은 지운다.
+        forgetListening();
+        player.pause();
+        pendingPlay.cancel();
+        positionMs = 0;
+        durationMs = currentTopic != null ? currentTopic.durationMs : 0;
+        String audio = currentTopic != null ? currentTopic.audioAsset
+                : kr.doggabi.masil.site.LocalizedContent.audio(getApplication(), story.audioAsset);
+        String title = currentTopic != null ? currentTopic.title
+                : kr.doggabi.masil.site.LocalizedContent.phrase(getApplication(), story.title);
+        player.load(audio, siteLabel(story) + " · " + title);
+        if (host != null) host.onNarrationChanged();
+        publishTopic();
+    }
+
+    /**
+     * 듣던 중에 화면 언어를 바꾸면 그동안 들은 기록을 지우고 새 언어로 처음부터 듣게 한다(2026-11-24 결정).
+     * 지우는 것: 도감에 담기 전의 청취 구간(80% 계산), 이어 듣기 위치, 주제별 '다 들음' 표시.
+     * 이미 도감에 담은 이야기는 서버에 있으므로 그대로다.
+     */
+    private void forgetListening() {
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this);
+        resumePositions.clear();
+        completedTopics.clear();
+        getApplication().getSharedPreferences(TOPIC_PREFS, 0).edit()
+                .putStringSet("completed", new HashSet<>()).putString(HEARD_LANGUAGE, contentLanguage).apply();
+    }
+
+    /** 재생 알림에 쓰는 장소 이름(화면 언어). */
+    private String siteLabel(StoryContent content) {
+        return kr.doggabi.masil.site.SiteNames.site(getApplication(), content.siteId, content.siteName);
+    }
 
     public NarrationViewModel(@NonNull Application application) {
         super(application);
@@ -167,21 +219,29 @@ public class NarrationViewModel extends AndroidViewModel
                 : new UnavailableQuestionApi(scheduler);
         questionSiteId = story.siteId;
         questionStoryId = story.storyId;
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         // VOICE_API_BASE_URL이 설정된 빌드는 서버의 인물 목소리를 먼저 쓰고, 아니면 기기 목소리만 쓴다.
         voice = new AnswerVoice(application, this, ServerPersonaVoice.create(application));
         catalog = NarrationCatalog.load(application);
+        contentLanguage = kr.doggabi.masil.auth.AppLanguage.current(application).tag;
         suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(application, story.siteId, story.storyId);
         collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(application, story.storyId);
         audioSettings = new AudioSettings(application);
-        completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
-                .getStringSet("completed", new HashSet<>()));
+        android.content.SharedPreferences topics = application.getSharedPreferences(TOPIC_PREFS, 0);
+        // '다 들음' 표시는 그것을 들은 언어의 것이다. 앱을 껐다 켠 사이에 화면 언어가 바뀌었으면 지운다
+        // (언어를 적어 두기 전의 기록은 한국어로 들은 것이다).
+        if (contentLanguage.equals(topics.getString(HEARD_LANGUAGE, "ko"))) {
+            completedTopics.addAll(topics.getStringSet("completed", new HashSet<>()));
+        } else {
+            topics.edit().putStringSet("completed", new HashSet<>()).apply();
+        }
+        topics.edit().putString(HEARD_LANGUAGE, contentLanguage).apply();
         basicAmbience = BasicAmbience.load(application, story.siteId, story.audioAsset);
         player = new NarrationPlayer(application, this);
         mixer = new AmbientMixer(application, audioSettings, player::getPositionMs);
         audioSettings.addListener(this);
         player.setVolume(MixerMath.narrationVolume(audioSettings.get()));
-        player.load(story.audioAsset, story.siteName + " · " + story.title);
+        player.load(kr.doggabi.masil.site.LocalizedContent.audio(getApplication(), story.audioAsset), siteLabel(story) + " · " + kr.doggabi.masil.site.LocalizedContent.phrase(getApplication(), story.title));
         if (usingFirebaseAuth) {
             firebaseAuth = FirebaseAuth.getInstance();
             observedUid = uid(firebaseAuth.getCurrentUser());
@@ -200,6 +260,11 @@ public class NarrationViewModel extends AndroidViewModel
 
     private static String uid(FirebaseUser user) { return user == null ? null : user.getUid(); }
 
+    /** 지금 앱 언어로 답변을 받는다(한국어는 null). 대화 도중 언어를 바꾸면 다음 질문부터 새 언어다. */
+    private String answerLanguage() {
+        return kr.doggabi.masil.auth.AppLanguage.current(getApplication()).answerLanguage();
+    }
+
     private QuestionApi firebaseApi() {
         return new HttpQuestionApi(endpoint, presenceGate, new FirebaseQuestionTokenProvider(getApplication()));
     }
@@ -212,7 +277,7 @@ public class NarrationViewModel extends AndroidViewModel
         reports.reset();
         voice.stop(); pausePlayback();
         questionApi = firebaseApi();
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         if (host != null) {
             host.onSendingChanged(false);
             host.onIdentityChanged();
@@ -249,10 +314,10 @@ public class NarrationViewModel extends AndroidViewModel
         questionSiteId = next.siteId;
         questionStoryId = next.storyId;
         presenceGate.selectSite(next.siteId);
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         positionMs = 0;
         durationMs = 0;
-        player.load(next.audioAsset, next.siteName + " · " + next.title);
+        player.load(kr.doggabi.masil.site.LocalizedContent.audio(getApplication(), next.audioAsset), siteLabel(next) + " · " + kr.doggabi.masil.site.LocalizedContent.phrase(getApplication(), next.title));
         if (host != null) {
             host.onSendingChanged(false);
             host.onStoryChanged();
@@ -269,13 +334,19 @@ public class NarrationViewModel extends AndroidViewModel
         return currentTopic;
     }
 
+    /** 지금 해설 음원의 말소리 구간(ms). 대본의 읽는 문장 표시에 쓴다. 없으면 null. */
+    public long[][] currentSpeech() {
+        NarrationTopic track = currentTopic != null ? currentTopic : basicAmbience;
+        return track == null ? null : track.speech;
+    }
+
     public LiveData<TopicPlayback> topicPlayback() {
         return topicPlayback;
     }
 
     /** 화면에 보여줄 지금 해설 제목. */
     public String nowPlayingTitle() {
-        return currentTopic != null ? currentTopic.title : story.title;
+        return currentTopic != null ? currentTopic.title : kr.doggabi.masil.site.LocalizedContent.phrase(getApplication(), story.title);
     }
 
     /** 지금 해설의 대본(글자) 경로. */
@@ -322,9 +393,9 @@ public class NarrationViewModel extends AndroidViewModel
         pendingPlay.request();
         positionMs = 0;
         durationMs = topic != null ? topic.durationMs : 0;
-        String audio = topic != null ? topic.audioAsset : story.audioAsset;
+        String audio = topic != null ? topic.audioAsset : kr.doggabi.masil.site.LocalizedContent.audio(getApplication(), story.audioAsset);
         String title = topic != null ? topic.title : story.title;
-        player.load(audio, story.siteName + " · " + title);
+        player.load(audio, siteLabel(story) + " · " + title);
         if (host != null) host.onNarrationChanged();
         publishTopic();
     }
@@ -461,9 +532,9 @@ public class NarrationViewModel extends AndroidViewModel
         conversation.clear();
         myQuestion = null; lastResult = null; lastCanRetry = false; slow = false; sending = false;
         voice.stop(); voiceNote = VoiceNote.NONE;
-        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+        questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
         positionMs = 0; durationMs = 0;
-        player.load(story.audioAsset, story.siteName + " · " + story.title);
+        player.load(kr.doggabi.masil.site.LocalizedContent.audio(getApplication(), story.audioAsset), siteLabel(story) + " · " + kr.doggabi.masil.site.LocalizedContent.phrase(getApplication(), story.title));
         notifyVoice();
     }
 
@@ -558,6 +629,9 @@ public class NarrationViewModel extends AndroidViewModel
 
     public boolean answerVoiceActive() { return voice.isActive(); }
 
+    /** 지금 나오는 답변 목소리의 크기(0~1, 알 수 없으면 -1). 질문 화면의 파형이 읽는다. */
+    public float answerVoiceLevel() { return voice.level(); }
+
     public void toggleAnswerVoice() {
         if (voice.isActive()) {
             voice.stop();
@@ -576,7 +650,7 @@ public class NarrationViewModel extends AndroidViewModel
     private void expireConversationIfIdle() {
         if (!questions.isSending() && conversation.expireIfIdle()) {
             questions.close();
-            questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId);
+            questions = new QuestionController(questionApi, scheduler, this, questionSiteId, questionStoryId, this::answerLanguage);
             myQuestion = null; lastResult = null; lastCanRetry = false; slow = false;
             voice.stop();
             if (host != null) host.onConversationCleared();
@@ -712,16 +786,16 @@ public class NarrationViewModel extends AndroidViewModel
         voiceNote = VoiceNote.NONE;
         pausePlayback();
         if (result.isSuggested()) playSuggested(result);
-        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait);
+        else voice.speak(story.siteId, result.text, result.clientRequestId, personaWait, result.language);
         notifyVoice();
     }
 
     private void playSuggested(QuestionResult result) {
         byte[] wav;
         try (java.io.InputStream in = getApplication().getAssets().open(result.suggestedAudioAsset)) {
-            wav = kr.doggabi.masil.chat.SuggestedAnswers.readAll(in);
+            wav = kr.doggabi.masil.core.Streams.bytes(in);
         } catch (java.io.IOException e) {
-            voice.speak(story.siteId, result.text, result.clientRequestId, 0);
+            voice.speak(story.siteId, result.text, result.clientRequestId, 0, result.language);
             return;
         }
         voice.playRecorded(wav, result.text, result.clientRequestId);

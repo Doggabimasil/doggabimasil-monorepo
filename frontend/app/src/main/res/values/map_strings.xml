@@ -17,10 +17,9 @@
     <string name="map_all">전체</string>
     <string name="map_tombs">왕릉</string>
     <string name="map_historic">역사 공간</string>
-    <string name="map_tab">지도</string>
     <string name="map_fire_tab">지도</string>
     <string name="map_collection_tab">도감</string>
-    <string name="map_account_label">마이페이지</string>
+    <string name="map_account_label">설정</string>
     <string name="map_zoom_in">지도 확대</string>
     <string name="map_zoom_out">지도 축소</string>
     <string name="map_my_location">내 위치</string>
@@ -37,14 +36,22 @@
     <string name="map_error_body">연결 상태를 확인한 뒤 다시 시도해 주세요.</string>
     <string name="map_slow_title">지도 연결이 지연되고 있어요</string>
     <string name="map_retry">다시 시도</string>
-    <string name="map_search_pending">유적지 검색은 연결 준비 중이에요.</string>
-    <string name="map_category_pending">카테고리를 선택했어요. 유적지 목록은 연결 준비 중이에요.</string>
-    <string name="map_location_pending">내 위치 확인은 다음 단계에서 연결돼요.</string>
-    <string name="map_fire_pending">해설 화면은 연결 준비 중이에요.</string>
-    <string name="map_collection_pending">도감 화면은 연결 준비 중이에요.</string>
-    <string name="map_account_pending">마이페이지는 연결 준비 중이에요.</string>
+    
+    
+    
     <string name="map_close">닫기</string>
     <string name="map_region_labels_failed">지도 모양을 불러오지 못해 기본 지도로 표시해요.</string>
     <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
     <string name="map_heritage_sources">지도·사진 정보</string>
+    <string name="map_credit_location">지도 위치</string>
+    <string name="map_credit_guide">안내 출처</string>
+    <string name="map_credit_points_article">서울시 내 손안에 서울 · 관람 지점 설명</string>
+    <string name="map_credit_photo_note">사진은 축소본을 사용하며 화면에서 원본 비율을 유지해 표시합니다.</string>
+    <string name="map_credit_photo">사진</string>
+    <string name="photo_author_cha">문화재청</string>
+    <string name="photo_license_kogl1">공공누리 제1유형</string>
+    <string name="photo_credit_line">%1$s 사진: %2$s · %3$s</string>
+    <string name="photo_credit_cropped">앱에서는 화면에 맞춰 잘라 표시합니다.</string>
+    <string name="photo_credit_original">원본·저작자</string>
+    <string name="photo_credit_terms">이용 조건</string>
 </resources>

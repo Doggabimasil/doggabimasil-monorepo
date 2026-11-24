@@ -2,6 +2,7 @@ package kr.doggabi.masil.voice;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
@@ -57,6 +58,16 @@ public class VoiceApiTest {
         JSONObject body = new JSONObject(request.getBody().readUtf8());
         assertEquals("JEONGNEUNG", body.getString("siteId"));
         assertEquals("정릉은 신덕왕후의 무덤입니다.", body.getString("text"));
+        assertFalse(body.has("language")); // 한국어는 언어 칸을 보내지 않는다.
+    }
+
+    @Test
+    public void sendsTheAnswerLanguageForOtherLanguages() throws Exception {
+        server.enqueue(new MockResponse().setHeader("Content-Type", "audio/wav").setBody(new Buffer().write(wav())));
+
+        api.speech("id-token", "UIREUNG", "I took the throne in 1720.", "en", 5_000);
+
+        assertEquals("en", new JSONObject(server.takeRequest().getBody().readUtf8()).getString("language"));
     }
 
     @Test

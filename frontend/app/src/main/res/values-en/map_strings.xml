@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/map_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="map_search_back">Close search and return to the map</string>
+    <string name="map_filter">Search filters</string>
+    <string name="map_filter_type">Type</string>
+    <string name="map_filter_region">Area</string>
+    <string name="map_filter_seongbuk">Seongbuk-gu</string>
+    <string name="map_filter_region_hint">Currently covers heritage sites in Seongbuk-gu, Seoul.</string>
+    <string name="map_filter_nearby">Only within 1 km of me</string>
+    <string name="map_filter_nearby_hint">Uses your location at the time you apply. If your location can\'t be found, the current filters stay.</string>
+    <string name="map_filter_reset">Reset</string>
+    <string name="map_filter_apply">Apply</string>
+    <string name="map_filter_active">Search filters, applied</string>
+    <string name="map_filter_nearby_active">Within 1 km · Based on location when applied</string>
+    <string name="map_filter_nearby_empty">No matching sites within 1 km. Change the type in filters or turn off Nearby.</string>
+    <string name="map_search_hint">Search heritage sites</string>
+    <string name="map_all">All</string>
+    <string name="map_tombs">Royal tombs</string>
+    <string name="map_historic">Historic places</string>
+    <string name="map_fire_tab">Map</string>
+    <string name="map_collection_tab">Collection</string>
+    <string name="map_account_label">Settings</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_my_location">My location</string>
+    <string name="map_north">Face north</string>
+    <string name="map_search_area">Search this area</string>
+    <string name="map_search_area_empty">No matching places in this area. Move or zoom out the map, then search again.</string>
+    <string name="map_area_list_empty">No heritage sites in this area.\nGo back to the map and change the search area.</string>
+    <string name="map_search_area_count">Found %1$d places in this area.</string>
+    <string name="map_setup_title">Preparing the map</string>
+    <string name="map_setup_body">Please wait a moment.</string>
+    <string name="map_loading_title">Loading the map</string>
+    <string name="map_loading_body">Please wait a moment.</string>
+    <string name="map_error_title">Couldn\'t load the map</string>
+    <string name="map_error_body">Check your connection and try again.</string>
+    <string name="map_slow_title">The map is taking a while to connect</string>
+    <string name="map_retry">Try again</string>
+    
+    
+    
+    <string name="map_close">Close</string>
+    <string name="map_region_labels_failed">Couldn\'t load the map shapes, so the default map is shown.</string>
+    <string name="map_heritage_attribution">© OpenStreetMap ⓘ</string>
+    <string name="map_heritage_sources">Map &amp; photo info</string>
+    <string name="map_credit_location">Map location</string>
+    <string name="map_credit_guide">Source of the description</string>
+    <string name="map_credit_points_article">Seoul Metropolitan Government, Seoul in My Hands · descriptions of the points</string>
+    <string name="map_credit_photo_note">The photos are reduced copies and are shown in their original proportions.</string>
+    <string name="map_credit_photo">Photo</string>
+    <string name="photo_author_cha">Cultural Heritage Administration</string>
+    <string name="photo_license_kogl1">Korea Open Government License, Type 1</string>
+    <string name="photo_credit_line">Photo of %1$s: %2$s · %3$s</string>
+    <string name="photo_credit_cropped">It is cropped to fit the screen in the app.</string>
+    <string name="photo_credit_original">Original and author</string>
+    <string name="photo_credit_terms">Terms of use</string>
+</resources>

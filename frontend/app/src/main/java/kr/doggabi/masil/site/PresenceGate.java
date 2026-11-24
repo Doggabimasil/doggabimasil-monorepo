@@ -32,11 +32,8 @@ public final class PresenceGate {
         this.config = config;
         this.siteId = config == null ? null : config.siteId;
         PlaybackPresencePolicy policy = null;
-        try (java.io.InputStream in = context.getAssets().open("presence.json")) {
-            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[4096]; int n;
-            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
-            policy = new PlaybackPresencePolicy(out.toString("UTF-8"));
+        try {
+            policy = new PlaybackPresencePolicy(kr.doggabi.masil.core.AppAssets.text(context, "presence.json"));
         } catch (Exception unavailable) { /* Missing/invalid policy cannot authorize playback. */ }
         playbackPolicy = policy;
     }

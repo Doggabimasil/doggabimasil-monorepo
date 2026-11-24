@@ -13,6 +13,7 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:textCursorDrawable">@drawable/cursor_dokkaebi</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Masil.Activity</item>
     </style>
 
     <!-- 01 스플래시: Android 12 SplashScreen 규격 (아이콘 288dp, 하단 브랜드 200×80dp) -->

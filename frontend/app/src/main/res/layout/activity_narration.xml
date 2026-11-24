@@ -43,7 +43,7 @@
             <LinearLayout android:id="@+id/accountTab" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
                 android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="11dp" android:clickable="true" android:focusable="true"
                 android:foreground="?attr/selectableItemBackground" android:contentDescription="@string/map_account_label">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_account" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/map_settings" android:importantForAccessibility="no" />
                 <TextView style="@style/MapTabLabel" android:layout_marginTop="4dp" android:text="@string/map_account_label" android:importantForAccessibility="no" />
             </LinearLayout>
         </LinearLayout>

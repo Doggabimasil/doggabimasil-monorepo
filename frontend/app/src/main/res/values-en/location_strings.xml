@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/location_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="location_permission_title">Location permission is needed to hear the narration</string>
+    <string name="location_permission_body">We ask for precise location to check that you\'re at the place. Without it, you can still see the map, place information and narration list.</string>
+    <string name="location_settings_body">Allow precise location in your device settings, then come back and tap Start narration again.</string>
+    <string name="location_allow">Allow</string>
+    <string name="location_later">Later</string>
+    <string name="location_settings">Open settings</string>
+    <string name="location_denied">You can still see place information and the narration list without location permission.</string>
+    <string name="location_precise_needed">The on-site check needs precise location. Tap Start narration again to change the permission.</string>
+    
+</resources>

@@ -1,0 +1,64 @@
+{
+ "points": {
+  "JEONGNEUNG-JEONGJAGAK": {
+   "name": "丁字阁",
+   "description": "王陵祭礼中举行祭享的建筑，平面呈丁字形。"
+  },
+  "JEONGNEUNG-GEUMCHEONGYO": {
+   "name": "禁川桥",
+   "description": "位于贞陵入口处的桥，分隔日常空间与王陵的神圣区域。"
+  },
+  "JEONGNEUNG-HONGSALMUN": {
+   "name": "红箭门",
+   "description": "由红色立柱和栅条构成，标示进入王陵的神圣区域。"
+  },
+  "JEONGNEUNG-TOMB": {
+   "name": "陵寝",
+   "description": "神德王后的墓及石物所在的区域。此处并不表示游客可以走近，请遵守现场的管制线。"
+  },
+  "JEONGNEUNG-TICKET-OFFICE": {
+   "name": "售票处",
+   "description": "公开地图上标注的贞陵售票处。是否仍在营业及购票指引，请查看现场标识。"
+  },
+  "JEONGNEUNG-TOILET": {
+   "name": "卫生间",
+   "description": "公开地图上标注的贞陵卫生间。是否开放及使用条件，请查看现场标识。"
+  },
+  "UIREUNG-JEONGJAGAK": {
+   "name": "丁字阁",
+   "description": "公开地图上标注的懿陵祭享建筑。请遵循现场参观路线及管制指引。"
+  },
+  "UIREUNG-BIGAK": {
+   "name": "碑阁",
+   "description": "公开地图上标注的懿陵碑阁。请遵循现场参观指引。"
+  },
+  "UIREUNG-TOILET": {
+   "name": "卫生间",
+   "description": "公开地图上标注的懿陵附近卫生间建筑。是否开放及使用条件，请查看现场的指引。"
+  },
+  "UIREUNG-HISTORY-CENTER": {
+   "name": "懿陵历史文化馆",
+   "description": "该地点在公开地图上标为懿陵历史文化馆。能否参观及开放指引请在现场确认。"
+  },
+  "SIMWOOJANG-NEARBY-TOILET": {
+   "name": "卧龙公园入口卫生间",
+   "description": "位于附近卧龙公园入口的卫生间，不在寻牛庄内。地图上的直线距离可能与步行路线不同；是否开放及使用条件，请查看现场的指引。"
+  },
+  "SIMWOOJANG-NEARBY-REST": {
+   "name": "Bukjeong村休憩处",
+   "description": "公开地图上标注的附近Bukjeong村休憩处，不在寻牛庄内。是否可使用，请查看现场的指引。"
+  },
+  "UIREUNG-TICKET-OFFICE": {
+   "name": "售票处",
+   "description": "懿陵售票处。地址为首尔城北区花郎路32街146-35；门票及入场指引请在现场确认。"
+  },
+  "UIREUNG-KING-TOMB": {
+   "name": "景宗王陵",
+   "description": "懿陵的景宗王陵。地图上与宣懿王后陵分别标注；参观陵寝请遵循现场路线及管制指引。"
+  },
+  "UIREUNG-QUEEN-TOMB": {
+   "name": "宣懿王后陵",
+   "description": "懿陵的宣懿王后陵。地图上与景宗王陵分别标注；参观陵寝请遵循现场路线及管制指引。"
+  }
+ }
+}

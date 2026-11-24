@@ -108,13 +108,13 @@
             android:orientation="vertical">
 
             <LinearLayout android:id="@+id/voice_welcome" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="16dp" android:paddingBottom="12dp">
-                <FrameLayout android:layout_width="136dp" android:layout_height="136dp">
+                <FrameLayout android:layout_width="96dp" android:layout_height="96dp" android:padding="0dp">
                     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/yeon_voice_ring" android:importantForAccessibility="no"/>
-                    <com.google.android.material.imageview.ShapeableImageView android:layout_width="112dp" android:layout_height="112dp" android:layout_gravity="center" android:id="@+id/voice_portrait" android:src="@drawable/yeon_voice_portrait" android:scaleType="centerCrop" android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/Yeon.VoiceCircle" />
+                    <!-- 테두리 96dp 안에 그림 80dp(8dp 띄움, 2026-11-24 136dp에서 줄임). 화면이 좁아 테두리를 줄일 때도 같은 간격으로 따라 줄어든다. -->
+                    <com.google.android.material.imageview.ShapeableImageView android:layout_width="match_parent" android:layout_height="match_parent" android:layout_margin="8dp" android:id="@+id/voice_portrait" android:src="@drawable/yeon_voice_portrait" android:scaleType="centerCrop" android:importantForAccessibility="no" app:shapeAppearanceOverlay="@style/Yeon.VoiceCircle" />
                 </FrameLayout>
-                <TextView android:id="@+id/question_empty_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center" android:fontFamily="@font/gowun_batang_bold" android:textSize="21sp" android:textColor="@color/narration_text_primary" android:text="@string/voice_greeting"/>
-                <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/voice_record_hint"/>
-                <TextView android:id="@+id/voice_suggestions_label" style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/voice_suggestions"/>
+                <TextView android:id="@+id/question_empty_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:fontFamily="@font/gowun_batang_bold" android:textSize="19sp" android:textColor="@color/narration_text_primary" android:text="@string/voice_greeting"/>
+                <TextView android:id="@+id/voice_suggestions_label" style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/voice_suggestions"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
                     <TextView android:id="@+id/voice_suggestion_one" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" tools:text="@string/voice_example_one"/>
                     <TextView android:id="@+id/voice_suggestion_two" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" tools:text="@string/voice_example_two"/>
@@ -322,6 +322,7 @@
     <!-- 대화가 시작된 뒤에도 추천 질문을 다시 고를 수 있게 입력창 위에 가로로 둔다(검수 답변이 있는 이야기만). -->
     <HorizontalScrollView android:id="@+id/voice_suggestion_bar" android:layout_width="0dp" android:layout_height="wrap_content"
         android:scrollbars="none" android:visibility="gone" android:paddingVertical="6dp" android:clipToPadding="false"
+        android:requiresFadingEdge="horizontal" android:fadingEdgeLength="28dp"
         app:layout_constraintBottom_toTopOf="@id/question_input_panel" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <LinearLayout android:id="@+id/voice_suggestion_bar_items" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="horizontal" android:paddingHorizontal="16dp"/>
@@ -384,12 +385,10 @@
         <LinearLayout android:id="@+id/voice_controls" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
             <kr.doggabi.masil.narration.WaveformView android:id="@+id/question_waveform" android:layout_width="wrap_content" android:layout_height="36dp" android:visibility="invisible" android:importantForAccessibility="no"/>
             <TextView android:id="@+id/voice_hint" style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp" android:text="@string/voice_hold_hint" android:accessibilityLiveRegion="polite"/>
-            <FrameLayout android:layout_width="match_parent" android:layout_height="120dp" android:layout_marginTop="8dp">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="100dp" android:layout_marginTop="8dp">
                 <ImageButton android:id="@+id/voice_keyboard" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="start|center_vertical" android:layout_marginStart="24dp" android:background="?attr/selectableItemBackgroundBorderless" android:padding="13dp" android:src="@drawable/ic_voice_keyboard" android:contentDescription="@string/voice_keyboard" />
-                <kr.doggabi.masil.narration.VoiceMicButton android:id="@+id/voice_mic" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:background="@android:color/transparent" android:src="@drawable/yeon_voice_mic" android:padding="0dp" android:contentDescription="@string/voice_hold_hint" />
-                <TextView android:id="@+id/voice_end" style="@style/Yeon.Suggestion" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_gravity="end|center_vertical" android:layout_marginEnd="24dp" android:gravity="center" android:text="@string/voice_end"/>
+                <kr.doggabi.masil.narration.VoiceMicButton android:id="@+id/voice_mic" android:layout_width="96dp" android:layout_height="96dp" android:scaleType="fitCenter" android:layout_gravity="center" android:background="@android:color/transparent" android:src="@drawable/yeon_voice_mic" android:padding="0dp" android:contentDescription="@string/voice_hold_hint" />
             </FrameLayout>
-            <TextView style="@style/Doggabi.Text.Caption11" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/voice_mode"/>
         </LinearLayout>
     </FrameLayout>
     <TextView

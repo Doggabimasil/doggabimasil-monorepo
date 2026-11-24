@@ -167,6 +167,8 @@
                         style="@style/Widget.Masil.Button.Ghost"
                         android:layout_width="wrap_content"
                         android:layout_height="56dp"
+                        android:minWidth="112dp"
+                        android:paddingHorizontal="10dp"
                         android:layout_marginStart="8dp"
                         android:enabled="false"
                         android:text="@string/signup_code_confirm" />

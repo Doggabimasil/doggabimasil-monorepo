@@ -6,7 +6,6 @@
     <string name="topic_section_subtitle">궁금한 이야기를 골라, 이곳의 주인에게 직접 들어보세요.</string>
     <string name="topic_duration">%1$d분 %2$02d초</string>
     <string name="topic_state_playing">재생 중</string>
-    <string name="topic_state_paused">일시정지</string>
     <string name="topic_state_loading">준비하는 중</string>
     <string name="topic_state_completed">다 들음</string>
     <string name="topic_state_resume">이어서 듣기</string>
@@ -14,16 +13,6 @@
     <string name="topic_pending_badge">음성 준비 중</string>
     <string name="topic_play">%1$s 듣기</string>
     <string name="topic_pause">%1$s 일시정지</string>
-    <string name="topic_sound_note">배경음악·효과음은 분위기를 위해 직접 만든 연출 음향이에요.</string>
 
     <!-- 오디오 설정 -->
-    <string name="audio_settings_title">오디오 설정</string>
-    <string name="audio_settings_note">배경음악과 효과음은 분위기를 위해 직접 만든 연출 음향이며, 당시의 실제 소리가 아니에요.</string>
-    <string name="audio_settings_bgm">배경음악</string>
-    <string name="audio_settings_sfx">효과음</string>
-    <string name="audio_settings_master">전체 음량</string>
-    <string name="audio_settings_narration">해설 음량</string>
-    <string name="audio_settings_bgm_volume">배경음악 음량</string>
-    <string name="audio_settings_sfx_volume">효과음 음량</string>
-    <string name="audio_settings_level">%1$s %2$d%%</string>
 </resources>

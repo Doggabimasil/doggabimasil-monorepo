@@ -50,6 +50,23 @@ public class QuestionJsonTest {
         assertFalse(body.has("retryOfRequestId"));
     }
 
+    /** 한국어는 language 칸을 보내지 않아 언어 칸을 모르는 서버에서도 그대로 동작하고, 다른 언어만 값을 보낸다. */
+    @Test
+    public void questionBodyCarriesLanguageOnlyWhenNotKorean() throws Exception {
+        assertFalse(new JSONObject(QuestionJson.questionBody(REQUEST)).has("language"));
+        QuestionRequest english = new QuestionRequest(REQUEST.siteId, REQUEST.storyId, REQUEST.sessionId, REQUEST.contextId,
+                REQUEST.clientRequestId, "Why was the tomb moved?", null, "en");
+        assertEquals("en", new JSONObject(QuestionJson.questionBody(english)).getString("language"));
+    }
+
+    /** 서버가 실제로 답한 언어를 결과에 담는다. 값이 없는 이전 서버 응답은 null(한국어)이다. */
+    @Test
+    public void resultCarriesTheAnswerLanguage() throws Exception {
+        String localized = result("ANSWERED", true).replace("\"contentVersion\":\"v\"", "\"contentVersion\":\"v\",\"language\":\"zh-CN\"");
+        assertEquals("zh-CN", QuestionJson.fromView(REQUEST, view("DELIVERY_PENDING", localized)).language);
+        assertEquals(null, QuestionJson.fromView(REQUEST, view("DELIVERY_PENDING", result("ANSWERED", true))).language);
+    }
+
     /** 위치정보는 기기 안에서만 판정한다. 질문 본문에 좌표·위치 관련 값이 실리면 안 된다. */
     @Test
     public void questionBodyNeverCarriesLocation() throws Exception {

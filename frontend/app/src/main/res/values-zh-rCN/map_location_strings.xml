@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/map_location_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="map_location_rationale">仅在显示我的位置与遗址之间的直线距离时确认位置。即使不允许，也可以继续搜索和选择地点。</string>
+    <string name="map_location_settings">请在设备设置中允许位置权限，然后再次点击“我的位置”。不授予权限也可以浏览。</string>
+    <string name="map_location_denied">由于未允许位置权限，未显示我的位置和距离。仍可继续搜索和选择地点。</string>
+    <string name="map_location_disabled">设备的定位功能已关闭。请在设置中开启后再次点击“我的位置”。仍可继续搜索和选择地点。</string>
+    <string name="map_location_failed">无法确认当前位置。请检查定位信号后再次点击“我的位置”。仍可继续搜索和选择地点。</string>
+    <string name="map_location_settings_unavailable">无法打开设置。请在设备设置中确认Dokkaebi Masil的位置权限。</string>
+    <string name="map_location_loading">正在确认我的位置</string>
+    <string name="site_distance_m">%1$d米</string>
+    <string name="site_distance_km">%1$.1f公里</string>
+    <string name="site_sort_title">排序</string>
+    <string name="site_sort_center_title">距离基准点</string>
+    <string name="site_sort_accuracy">相关度</string>
+    <string name="site_sort_distance">距离</string>
+    <string name="site_sort_map_center">地图中心</string>
+    <string name="site_sort_user_location">我的位置</string>
+    <string name="site_sort_user_location_needed">需要确认我的位置</string>
+    <string name="site_list_address_distance">%1$s · %2$s</string>
+    
+    <string name="site_directions_app_unavailable">无法打开Naver地图应用</string>
+    <string name="site_destination_fallback">无法打开Naver地图应用。\n\n目的地：%1$s\n%2$s\n\n可以在网页地图中搜索地址。</string>
+    <string name="site_search_web">在网页中查找</string>
+    <string name="site_web_unavailable">无法打开网页地图</string>
+</resources>

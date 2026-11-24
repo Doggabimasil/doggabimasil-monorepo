@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/yeon_voice.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="voice_greeting">您想知道贞陵的故事吗？\n有什么想问的，请尽管问吧。</string>
+    <string name="voice_suggestions">可以这样问</string>
+    <string name="voice_example_one">为什么把陵墓迁到这里？</string>
+    <string name="voice_example_two">封土为什么没有屏风石？</string>
+    <string name="voice_example_three">长明灯是什么？</string>
+    <string name="voice_hold_hint">按住说话</string>
+    <string name="voice_release_hint">松开后确认文字 · 上滑取消</string>
+    <string name="voice_recognizing">正在将语音转为文字</string>
+    <string name="voice_speaking">点击停止人物的回答语音</string>
+    <string name="voice_thinking">正在核实依据并准备回答</string>
+    <string name="voice_keyboard">用文字提问</string>
+    <string name="voice_settings">对话设置</string>
+    <string name="voice_permission_title">可以用语音提问吗？</string>
+    <string name="voice_allow">允许使用麦克风</string>
+    <string name="voice_permission_ready">请再次按住麦克风按钮说话。</string>
+    <string name="voice_permission_denied">没有麦克风权限，可以用文字提问。可在设备设置中更改权限。</string>
+    <string name="voice_unavailable">此设备无法使用语音识别。请用文字提问。</string>
+    <string name="voice_input_failed">未能识别语音。请再按一次或用文字提问。</string>
+    <string name="voice_cancelled">已取消语音输入。</string>
+    <string name="voice_review">请确认并修改识别出的文字后再发送。</string>
+    <string name="voice_setting_mode">说话方式</string>
+    <string name="voice_setting_auto">自动对话 · 即将推出</string>
+    <string name="voice_setting_font">字幕大小</string>
+    <string name="voice_setting_speed">语速</string>
+    <string name="voice_setting_small">小</string>
+    <string name="voice_setting_normal">标准</string>
+    <string name="voice_setting_large">大</string>
+    <string name="voice_apply">应用</string>
+    <string name="voice_switch">用语音提问</string>
+    <string name="voice_example_four">你和广通桥有什么关系？</string>
+    <string name="voice_persona">神德王后</string>
+    <string name="voice_greeting_simwoojang">您想知道寻牛庄的故事吗？\n请随意提问。</string>
+    <string name="voice_greeting_bubble_simwoojang">如果对寻牛庄或我的一生有什么好奇的，请随意提问。</string>
+    <string name="voice_greeting_uireung">想知道懿陵的故事吗？\n有什么想问的，尽管问吧。</string>
+    <string name="voice_greeting_bubble_uireung">欢迎，很高兴见到你。想了解懿陵和我的故事，尽管问吧。</string>
+    <string name="voice_greeting_bubble">欢迎光临。若想知道贞陵的故事，请尽管问吧。</string>
+    <string name="voice_permission_point_one">只在按住按钮时收音</string>
+    <string name="voice_permission_point_two">语音可能会发送到服务器进行识别</string>
+    <string name="voice_permission_point_three">只在遗址现场范围内发送问题</string>
+    <string name="voice_permission_point_four">识别出的文字确认并修改后再发送</string>
+    <string name="voice_setting_description">首个版本只在按住按钮时收音。\n自动对话将在下次更新中开放。</string>
+    <string name="voice_push_mode">按住说话</string>
+</resources>

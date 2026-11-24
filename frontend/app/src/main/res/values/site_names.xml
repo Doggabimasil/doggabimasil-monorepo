@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  장소·인물 이름과 장소 한 줄 소개·주소.
+  서버는 이름을 한국어로 준다. 한국어 화면은 서버 이름을 그대로 쓰고, 다른 언어 화면은 values-xx의 이 문구를 쓴다(SiteNames·SiteArtwork).
+  이름 표기는 인물 답변과 같아야 한다(ai/src/doggabi_rag의 용어집).
+-->
+<resources>
+    <string name="site_name_jeongneung">정릉</string>
+    <string name="site_name_uireung">의릉</string>
+    <string name="site_name_simwoojang">심우장</string>
+    <string name="persona_name_jeongneung">신덕왕후</string>
+    <string name="persona_name_uireung">경종</string>
+    <string name="persona_name_simwoojang">한용운</string>
+    <string name="site_intro_jeongneung">신덕왕후가 잠든 곳</string>
+    <string name="site_intro_uireung">경종·선의왕후의 왕릉</string>
+    <string name="site_intro_simwoojang">만해 한용운이 살던 집</string>
+    <string name="site_district">서울 성북구</string>
+    <string name="site_address_jeongneung">서울 성북구 아리랑로19길 116</string>
+    <string name="site_address_uireung">서울 성북구 화랑로32길 146-20</string>
+    <string name="site_address_simwoojang">서울 성북구 성북로29길 24</string>
+    <string name="site_address_unknown">주소 확인 중</string>
+    <string name="site_category_royal_tomb">왕릉</string>
+    <string name="site_category_historic_space">역사 공간</string>
+</resources>

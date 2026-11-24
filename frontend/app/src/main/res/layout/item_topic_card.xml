@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "정릉의 역사, 골라 듣기" 주제 카드: 번호 / 제목·한 줄 설명 / 길이·상태 / 진행 막대 / 재생 버튼. 선택된 카드는 청록 테두리. -->
+<!-- "정릉의 역사, 골라 듣기" 주제 카드: 번호 / 제목 / [주제 키워드 칩] 길이·상태 / 진행 막대 / 재생 버튼.
+     카드를 누르면 그 이야기를 바로 듣는다(2026-11-24: 한 줄 설명은 빼고 길이·주제를 더 잘 보이게). 선택된 카드는 청록 테두리. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
-    android:background="@drawable/site_story_background" android:orientation="vertical" android:padding="14dp"
+    android:background="@drawable/site_story_background" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="14dp"
     android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         <TextView android:id="@+id/topicNumber" style="@style/Doggabi.Text.Label12Medium" android:layout_width="32dp" android:layout_height="32dp"
             android:gravity="center" android:background="@drawable/bg_circle_dokkaebi" android:textColor="@color/bg_base" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
-            <TextView android:id="@+id/topicTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
-            <TextView android:id="@+id/topicDescription" style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
-            <TextView android:id="@+id/topicMeta" style="@style/Doggabi.Text.Caption11" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/topicTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="15sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/topicCategory" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:background="@drawable/bg_topic_keyword" android:paddingHorizontal="9dp" android:paddingVertical="3dp"
+                    android:textSize="12sp" android:textStyle="bold" android:textColor="@color/accent_dokkaebi" android:maxLines="1" />
+                <TextView android:id="@+id/topicMeta" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp" android:textSize="13sp" android:textColor="@color/text_soft" android:maxLines="1" android:ellipsize="end" />
+            </LinearLayout>
         </LinearLayout>
         <ImageView android:id="@+id/topicPlay" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="8dp" android:padding="6dp"
             android:src="@drawable/ic_play_small" app:tint="@color/accent_dokkaebi" android:importantForAccessibility="no" />

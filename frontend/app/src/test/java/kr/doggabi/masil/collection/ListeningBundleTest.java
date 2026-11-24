@@ -22,26 +22,34 @@ public class ListeningBundleTest {
     }
     @After public void clear() { ListeningTracker.resetAll(); }
 
-    @Test public void metadataMatchesEveryPackagedAudioAndActualWaveDuration() throws Exception {
+    @Test public void metadataMatchesEveryPackagedAudioAndActualOpusDuration() throws Exception {
         var json=new JSONObject(new String(Files.readAllBytes(Path.of("src/main/assets/collection/jeongneung-listening-bundle.json")), java.nio.charset.StandardCharsets.UTF_8));
         var b=real();assertEquals(7,b.trackCount());assertTrue(b.totalDurationMs > 0);
         var tracks=json.getJSONArray("tracks");
         for(int i=0;i<tracks.length();i++) {
             var track=tracks.getJSONObject(i);
-            byte[] wav=Files.readAllBytes(Path.of("src/main/assets",track.getString("audioAsset")));
-            assertEquals(track.getString("audioSha256"),java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(wav)));
-            ByteBuffer buffer=ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN);
-            int byteRate=0;long dataBytes=-1;
-            for(int p=12;p+8<=wav.length;) {
-                String name=new String(wav,p,4,java.nio.charset.StandardCharsets.US_ASCII);
-                int length=buffer.getInt(p+4);
-                if(name.equals("fmt "))byteRate=buffer.getInt(p+16);
-                if(name.equals("data")){dataBytes=Integer.toUnsignedLong(length);break;}
-                p+=8+length+(length&1);
-            }
-            assertTrue(byteRate>0 && dataBytes>0);
-            assertEquals(track.getLong("durationMs"),dataBytes*1000/byteRate);
+            byte[] ogg=Files.readAllBytes(Path.of("src/main/assets",track.getString("audioAsset")));
+            assertEquals(track.getString("audioSha256"),java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(ogg)));
+            // OGG/Opus: 실제 길이 = 마지막 페이지의 재생 위치(48kHz 표본) - 앞 여유분(OpusHead pre-skip).
+            assertEquals("OggS",new String(ogg,0,4,java.nio.charset.StandardCharsets.US_ASCII));
+            int head=indexOf(ogg,"OpusHead".getBytes(java.nio.charset.StandardCharsets.US_ASCII),0);
+            assertTrue(head>0);
+            ByteBuffer buffer=ByteBuffer.wrap(ogg).order(ByteOrder.LITTLE_ENDIAN);
+            int preSkip=Short.toUnsignedInt(buffer.getShort(head+10));
+            int last=-1;
+            for(int p=0;(p=indexOf(ogg,"OggS".getBytes(java.nio.charset.StandardCharsets.US_ASCII),p))>=0;p++) last=p;
+            long granule=buffer.getLong(last+6);
+            long actualMs=(granule-preSkip)*1000/48000;
+            assertTrue(track.getString("trackId")+": "+actualMs+" vs "+track.getLong("durationMs"),
+                    Math.abs(actualMs-track.getLong("durationMs"))<=10);
         }
+    }
+    private static int indexOf(byte[] data,byte[] needle,int from) {
+        outer:for(int i=Math.max(0,from);i+needle.length<=data.length;i++){
+            for(int k=0;k<needle.length;k++) if(data[i+k]!=needle[k]) continue outer;
+            return i;
+        }
+        return -1;
     }
     @Test public void everySiteBundleMatchesItsPackagedAudioAndTheServerCopy() throws Exception {
         for(String story:new String[]{"JEONGNEUNG-01","UIREUNG-01","SIMWOOJANG-01"}) {

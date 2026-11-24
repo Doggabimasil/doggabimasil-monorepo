@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import kr.doggabi.masil.ui.SheetDialog;
 import com.google.android.material.button.MaterialButton;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.chat.AnswerSource;
@@ -17,8 +17,8 @@ import kr.doggabi.masil.chat.SourceLink;
 /** Evidence details remain visible if opening the external document fails. */
 final class SourceDetailsDialog {
     private SourceDetailsDialog() { }
-    static BottomSheetDialog show(AppCompatActivity activity, AnswerSource source) {
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+    static SheetDialog show(AppCompatActivity activity, AnswerSource source) {
+        SheetDialog dialog = new SheetDialog(activity);
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
@@ -28,8 +28,10 @@ final class SourceDetailsDialog {
         float radius = 24 * activity.getResources().getDisplayMetrics().density;
         background.setCornerRadii(new float[]{radius,radius,radius,radius,0,0,0,0}); box.setBackground(background);
         text(activity, box, activity.getString(R.string.source_details_title), 17);
-        text(activity, box, source.title, 16);
-        text(activity, box, activity.getString(R.string.source_details_publisher) + " · " + source.publisher, 13);
+        // 제목·기관은 화면 언어로 보여 주고, 근거 문장은 검수한 한국어 원문 그대로 둔다.
+        text(activity, box, kr.doggabi.masil.site.LocalizedContent.phrase(activity, source.title), 16);
+        text(activity, box, activity.getString(R.string.source_details_publisher) + " · "
+                + kr.doggabi.masil.site.LocalizedContent.phrase(activity, source.publisher), 13);
         text(activity, box, activity.getString(R.string.source_details_excerpt), 12);
         text(activity, box, source.excerpt == null || source.excerpt.trim().isEmpty()
                 ? activity.getString(R.string.source_details_missing) : source.excerpt, 14);

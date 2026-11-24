@@ -82,6 +82,11 @@ public final class NarrationPlayer {
         return state;
     }
 
+    /** 지금 준비·재생 중인 해설 음원의 자산 경로. 없으면 null. */
+    public String loadedAsset() {
+        return assetPath;
+    }
+
     /** 해설 파일을 준비한다. 준비가 끝나도 재생은 시작하지 않는다. title은 재생 알림에 쓴다. */
     public void load(String assetPath, String title) {
         this.assetPath = assetPath;
