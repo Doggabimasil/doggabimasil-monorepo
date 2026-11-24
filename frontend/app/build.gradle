@@ -88,7 +88,14 @@ android {
             buildConfigField 'boolean', 'SITE_FIXTURES_ENABLED', siteFixturesEnabled.toString()
 		}
 		release {
-			minifyEnabled false
+			// 출시 빌드: 코드 줄이기(R8)와 쓰지 않는 리소스 제거를 켜고, 실제 휴대폰용 ARM만 넣는다
+			// (에뮬레이터 전용 x86·x86_64 지도 라이브러리 약 49MB 제외, 2026-11-24 민섭 결정).
+			minifyEnabled true
+			shrinkResources true
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+			ndk {
+				abiFilters 'arm64-v8a', 'armeabi-v7a'
+			}
 			if (releaseSigningReady) {
 				signingConfig signingConfigs.release
 			}
