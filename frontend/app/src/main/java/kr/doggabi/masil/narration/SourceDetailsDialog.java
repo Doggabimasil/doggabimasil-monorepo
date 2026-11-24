@@ -8,7 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import kr.doggabi.masil.ui.SheetDialog;
 import com.google.android.material.button.MaterialButton;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.chat.AnswerSource;
@@ -17,8 +17,8 @@ import kr.doggabi.masil.chat.SourceLink;
 /** Evidence details remain visible if opening the external document fails. */
 final class SourceDetailsDialog {
     private SourceDetailsDialog() { }
-    static BottomSheetDialog show(AppCompatActivity activity, AnswerSource source) {
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+    static SheetDialog show(AppCompatActivity activity, AnswerSource source) {
+        SheetDialog dialog = new SheetDialog(activity);
         LinearLayout box = new LinearLayout(activity);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);

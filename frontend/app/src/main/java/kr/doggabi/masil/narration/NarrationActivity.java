@@ -113,7 +113,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private TextView voiceNote;
     private View answerBubble;
     private View holdLabelRow;
-    private com.google.android.material.bottomsheet.BottomSheetDialog sourceDetails;
+    private kr.doggabi.masil.ui.SheetDialog sourceDetails;
     private VoiceQuestionUi voiceQuestion;
     private final ActivityResultLauncher<String> microphonePermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {

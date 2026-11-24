@@ -82,7 +82,7 @@ public class HeritageMapFragment extends Fragment {
     private HeritagePointRenderer heritageMarkers;
     private List<HeritagePoint> heritagePoints = Collections.emptyList();
     private java.util.Map<String, SiteVisitingInfo> visitingInfo = Collections.emptyMap();
-    private com.google.android.material.bottomsheet.BottomSheetDialog visitingDialog;
+    private kr.doggabi.masil.ui.SheetDialog visitingDialog;
     private androidx.appcompat.app.AlertDialog heritageDialog;
     private SiteRepository.State data;
     private List<Site> visibleSites = Collections.emptyList();
@@ -112,7 +112,7 @@ public class HeritageMapFragment extends Fragment {
     private Integer pendingNearbyCategory;
     private Boolean lastNearbyEmpty, lastAreaEmpty;
     private Snackbar nearbyNotice;
-    private com.google.android.material.bottomsheet.BottomSheetDialog filterDialog;
+    private kr.doggabi.masil.ui.SheetDialog filterDialog;
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -516,8 +516,8 @@ public class HeritageMapFragment extends Fragment {
                 ? R.id.filterSortDistance : R.id.filterSortAccuracy);
         sheet.filterCenter.check(model.selection.listCenter == SiteListSort.Center.USER
                 ? R.id.filterCenterUser : R.id.filterCenterMap);
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        kr.doggabi.masil.ui.SheetDialog dialog =
+                new kr.doggabi.masil.ui.SheetDialog(requireContext());
         filterDialog = dialog;
         dialog.setContentView(sheet.getRoot());
         dialog.setOnDismissListener(d -> { if (filterDialog == dialog) filterDialog = null; });
@@ -1210,8 +1210,8 @@ public class HeritageMapFragment extends Fragment {
         String source = kr.doggabi.masil.site.LocalizedContent.phrase(requireContext(), fee ? info.feeSourceTitle : info.hoursSourceTitle);
         if (site == null || site.visitingInfo == null) source = getString(R.string.site_visiting_bundled, source);
         sheet.visitingSource.setText(getString(R.string.site_visiting_checked, source, info.checkedAt));
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        kr.doggabi.masil.ui.SheetDialog dialog =
+                new kr.doggabi.masil.ui.SheetDialog(requireContext());
         visitingDialog = dialog;
         dialog.setContentView(sheet.getRoot());
         dialog.setOnDismissListener(d -> { if (visitingDialog == dialog) visitingDialog = null; });

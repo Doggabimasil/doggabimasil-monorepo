@@ -19,7 +19,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import kr.doggabi.masil.ui.SheetDialog;
 import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import kr.doggabi.masil.R;
@@ -44,7 +44,7 @@ final class VoiceQuestionUi {
     private final VoiceMicButton mic;
     private final WaveformView wave;
     private SpeechRecognizer recognizer;
-    private BottomSheetDialog dialog;
+    private SheetDialog dialog;
     private boolean hasConversation;
     private boolean textMode, listening, awaiting, sending, speaking, opened;
     private int epoch;
@@ -372,7 +372,7 @@ final class VoiceQuestionUi {
     }
     private LinearLayout sheet() {
         if (dialog != null) dialog.dismiss();
-        dialog = new BottomSheetDialog(activity);
+        dialog = new SheetDialog(activity);
         LinearLayout box = new LinearLayout(activity); box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(20), dp(16), dp(20), dp(24));
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();

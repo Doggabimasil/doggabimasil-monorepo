@@ -96,6 +96,13 @@ android {
 			ndk {
 				abiFilters 'arm64-v8a', 'armeabi-v7a'
 			}
+			// androidx.fragment의 기본 규칙은 쓰지 않는 Material 프래그먼트(날짜·시간 선택기 등)까지 남긴다.
+			// 그 규칙 대신 proguard-rules.pro의 같은 규칙(Material 프래그먼트만 제외)을 쓴다.
+			optimization {
+				keepRules {
+					ignoreFrom('androidx.fragment:fragment')
+				}
+			}
 			if (releaseSigningReady) {
 				signingConfig signingConfigs.release
 			}
