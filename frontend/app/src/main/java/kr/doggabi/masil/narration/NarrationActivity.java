@@ -941,23 +941,12 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     }
 
     private void showSpeedMenu(View anchor) {
-        androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(this, anchor, android.view.Gravity.END);
-        float[] order = SPEEDS.clone();
-        java.util.Arrays.sort(order);
-        for (int i = 0; i < order.length; i++) {
-            int index = 0;
-            while (SPEEDS[index] != order[i]) index++;
-            android.view.MenuItem item = menu.getMenu().add(0, index, i, getString(R.string.narration_speed, speedFormat.format(order[i])));
-            item.setCheckable(true).setChecked(index == model.speedIndex);
-        }
-        menu.getMenu().setGroupCheckable(0, true, true);
-        menu.setOnMenuItemClickListener(item -> {
-            model.speedIndex = item.getItemId();
-            player.setSpeed(SPEEDS[model.speedIndex]);
-            showSpeed();
-            return true;
-        });
-        menu.show();
+        SpeedMenu.show(anchor, SPEEDS, model.speedIndex,
+                speed -> getString(R.string.narration_speed, speedFormat.format(speed)), index -> {
+                    model.speedIndex = index;
+                    player.setSpeed(SPEEDS[index]);
+                    showSpeed();
+                });
     }
 
     @Override
