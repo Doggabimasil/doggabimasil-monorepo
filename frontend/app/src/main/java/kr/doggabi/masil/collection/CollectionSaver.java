@@ -31,6 +31,7 @@ import java.util.Objects;
 
 import kr.doggabi.masil.HomeActivity;
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.auth.AppLanguage;
 import kr.doggabi.masil.auth.AuthSession;
 import kr.doggabi.masil.auth.StartActivity;
 import kr.doggabi.masil.auth.LoginRequiredDialog;
@@ -690,8 +691,9 @@ public final class CollectionSaver {
         NarrationViewModel model = new ViewModelProvider((NarrationActivity) activity).get(NarrationViewModel.class);
         if (!model.usingFirebaseAuth) return SummaryChoice.blocked(R.string.collection_summary_unavailable);
         QuestionController questions = model.questions;
+        // 요약은 저장하는 순간의 앱 언어로 받은 답변으로 만든다(언어가 섞인 요약을 만들지 않는다).
         SummaryContext context = new SummaryContext(uid, questions.contextId(), questions.sessionId(),
-                questions.siteId(), questions.storyId());
+                questions.siteId(), questions.storyId(), AppLanguage.current(activity).answerLanguage());
         if (!context.matches(story.siteId, story.storyId)) {
             return SummaryChoice.blocked(R.string.collection_summary_other_story);
         }

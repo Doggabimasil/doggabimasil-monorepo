@@ -139,13 +139,17 @@ final class CollectionJson {
     // --- 대화 요약 미리보기 (POST /api/v1/ai/summary-previews) ---
 
     static String previewBody(String clientRequestId, SummaryContext context) throws JSONException {
-        return new JSONObject()
+        JSONObject body = new JSONObject()
                 .put("clientRequestId", clientRequestId)
                 .put("contextId", context.contextId)
                 .put("chatSessionId", context.chatSessionId)
                 .put("siteId", context.siteId)
-                .put("storyId", context.storyId)
-                .toString();
+                .put("storyId", context.storyId);
+        // 한국어는 칸을 보내지 않는다. 서버는 없는 값을 ko로 본다(질문 요청과 같은 규칙).
+        if (context.language != null) {
+            body.put("language", context.language);
+        }
+        return body.toString();
     }
 
     static SummaryPreview preview(String body) throws JSONException {
