@@ -70,6 +70,9 @@ public final class AnswerVoice {
     private String currentId;
     private Runnable cancelFetch;
     private MediaPlayer player;
+    /** 재생 중인 인물 목소리의 시간별 크기(화면 파형용). 기기 목소리에는 없다. */
+    private VoiceEnvelope envelope;
+    private boolean deviceSpeaking;
 
     public AnswerVoice(Context context, Listener listener, PersonaSource persona) {
         this.context = context.getApplicationContext();
@@ -85,7 +88,9 @@ public final class AnswerVoice {
             @Override
             public void onStart(String id) {
                 main.post(() -> {
-                    if (id.equals(currentId)) listener.onVoiceStarted(id, Kind.DEVICE);
+                    if (!id.equals(currentId)) return;
+                    deviceSpeaking = true;
+                    listener.onVoiceStarted(id, Kind.DEVICE);
                 });
             }
 
@@ -94,6 +99,7 @@ public final class AnswerVoice {
                 main.post(() -> {
                     if (!id.equals(currentId)) return;
                     currentId = null;
+                    deviceSpeaking = false;
                     listener.onVoiceFinished(id);
                 });
             }
@@ -186,6 +192,7 @@ public final class AnswerVoice {
         }
         MediaPlayer mp = new MediaPlayer();
         player = mp;
+        envelope = VoiceEnvelope.of(wav);
         mp.setAudioAttributes(SPEECH);
         mp.setOnPreparedListener(p -> {
             if (player != p || !id.equals(currentId)) return;
@@ -251,6 +258,7 @@ public final class AnswerVoice {
         String id = currentId;
         currentId = null;
         pendingText = null;
+        deviceSpeaking = false;
         if (cancelFetch != null) {
             cancelFetch.run();
             cancelFetch = null;
@@ -265,7 +273,25 @@ public final class AnswerVoice {
         tts.shutdown();
     }
 
+    /**
+     * 지금 나오는 목소리의 크기(0~1). 화면의 파형이 소리에 맞춰 움직이도록 매 화면 프레임마다 읽는다.
+     * 기기 목소리처럼 크기를 알 수 없는 소리는 -1, 나오는 소리가 없으면 0.
+     */
+    public float level() {
+        MediaPlayer p = player;
+        if (p != null) {
+            try {
+                if (!p.isPlaying()) return 0f;
+                return envelope == null ? -1f : envelope.at(p.getCurrentPosition());
+            } catch (IllegalStateException released) {
+                return 0f;
+            }
+        }
+        return deviceSpeaking ? -1f : 0f;
+    }
+
     private void releasePlayer() {
+        envelope = null;
         if (player == null) return;
         MediaPlayer old = player;
         player = null;
@@ -276,6 +302,7 @@ public final class AnswerVoice {
     private void fail(String id) {
         if (!id.equals(currentId)) return;
         currentId = null;
+        deviceSpeaking = false;
         listener.onVoiceFailed(id);
     }
 }

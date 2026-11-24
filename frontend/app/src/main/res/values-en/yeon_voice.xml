@@ -25,7 +25,7 @@
     <string name="voice_cancelled">Voice input cancelled.</string>
     <string name="voice_review">Check and edit the recognized text, then send.</string>
     <string name="voice_setting_mode">How to talk</string>
-    <string name="voice_setting_auto">Auto conversation · Coming later</string>
+    <string name="voice_setting_auto">Auto · Coming later</string>
     <string name="voice_setting_font">Caption size</string>
     <string name="voice_setting_speed">Voice speed</string>
     <string name="voice_setting_small">Small</string>

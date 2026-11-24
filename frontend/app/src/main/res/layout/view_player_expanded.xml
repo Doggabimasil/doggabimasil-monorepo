@@ -76,14 +76,16 @@
         <TextView android:id="@+id/narration_status" style="@style/Doggabi.Text.Caption11"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/error" android:visibility="gone" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <!-- 너비는 글자에 맞춘다(한국어 기준 88·64·88dp가 최소). 고정 너비에서는 긴 번역이 두 줄로 접혀 잘렸다. -->
             <com.google.android.material.button.MaterialButton android:id="@+id/transcript_size_button" style="@style/Doggabi.Button"
-                android:layout_width="88dp" android:layout_height="32dp" android:text="@string/narration_larger_text" app:backgroundTint="@color/accent_dokkaebi" android:textColor="@color/bg_base" />
+                android:layout_width="wrap_content" android:minWidth="88dp" android:layout_height="32dp" android:maxLines="1"
+                android:text="@string/narration_larger_text" app:backgroundTint="@color/accent_dokkaebi" android:textColor="@color/bg_base" />
             <TextView android:id="@+id/speed_button" style="@style/Doggabi.Text.Label12Medium" android:layout_width="64dp"
                 android:layout_height="32dp" android:layout_marginStart="8dp" android:gravity="center"
                 android:background="@drawable/bg_chip_surface" android:clickable="true" android:focusable="true" android:text="@string/narration_normal_speed" />
             <com.google.android.material.button.MaterialButton android:id="@+id/audio_settings_button" style="@style/Doggabi.Button"
-                android:layout_width="88dp" android:layout_height="32dp" android:layout_marginStart="8dp"
-                android:paddingStart="8dp" android:paddingEnd="8dp"
+                android:layout_width="wrap_content" android:minWidth="88dp" android:layout_height="32dp" android:layout_marginStart="8dp"
+                android:paddingStart="8dp" android:paddingEnd="8dp" android:maxLines="1"
                 android:text="@string/audio_settings_title" />
         </LinearLayout>
         <!-- 끌어서 해설 시간대를 옮길 수 있는 진행 막대. 터치 영역은 넓게, 막대는 4dp로 이전 모양을 유지한다. -->

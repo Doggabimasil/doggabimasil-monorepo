@@ -141,6 +141,8 @@ public class NarrationViewModel extends AndroidViewModel
     private Host host;
 
     private static final String TOPIC_PREFS = "narration_topics";
+    /** 주제별 '다 들음' 표시를 남긴 화면 언어. */
+    private static final String HEARD_LANGUAGE = "language";
     private final AmbientMixer mixer;
     private final MutableLiveData<TopicPlayback> topicPlayback = new MutableLiveData<>();
     private final Set<String> completedTopics = new HashSet<>();
@@ -169,7 +171,8 @@ public class NarrationViewModel extends AndroidViewModel
             }
         }
         // 이 ViewModel은 화면이 다시 그려져도 살아 있어서, 이미 불러 둔 음원은 예전 언어의 것이다.
-        // 같은 이야기(또는 주제)를 새 언어의 음원으로 다시 불러 처음부터 듣게 한다. 청취 구간도 그 언어의 묶음으로 새로 센다.
+        // 같은 이야기(또는 주제)를 새 언어의 음원으로 다시 불러 처음부터 듣게 하고, 그동안 들은 기록은 지운다.
+        forgetListening();
         player.pause();
         pendingPlay.cancel();
         positionMs = 0;
@@ -181,6 +184,19 @@ public class NarrationViewModel extends AndroidViewModel
         player.load(audio, siteLabel(story) + " · " + title);
         if (host != null) host.onNarrationChanged();
         publishTopic();
+    }
+
+    /**
+     * 듣던 중에 화면 언어를 바꾸면 그동안 들은 기록을 지우고 새 언어로 처음부터 듣게 한다(2026-11-24 결정).
+     * 지우는 것: 도감에 담기 전의 청취 구간(80% 계산), 이어 듣기 위치, 주제별 '다 들음' 표시.
+     * 이미 도감에 담은 이야기는 서버에 있으므로 그대로다.
+     */
+    private void forgetListening() {
+        kr.doggabi.masil.collection.CollectionHooks.onNarrationSessionEnded(this);
+        resumePositions.clear();
+        completedTopics.clear();
+        getApplication().getSharedPreferences(TOPIC_PREFS, 0).edit()
+                .putStringSet("completed", new HashSet<>()).putString(HEARD_LANGUAGE, contentLanguage).apply();
     }
 
     /** 재생 알림에 쓰는 장소 이름(화면 언어). */
@@ -211,8 +227,15 @@ public class NarrationViewModel extends AndroidViewModel
         suggestions = kr.doggabi.masil.chat.SuggestedAnswers.load(application, story.siteId, story.storyId);
         collectionBundle = kr.doggabi.masil.collection.ListeningBundle.load(application, story.storyId);
         audioSettings = new AudioSettings(application);
-        completedTopics.addAll(application.getSharedPreferences(TOPIC_PREFS, 0)
-                .getStringSet("completed", new HashSet<>()));
+        android.content.SharedPreferences topics = application.getSharedPreferences(TOPIC_PREFS, 0);
+        // '다 들음' 표시는 그것을 들은 언어의 것이다. 앱을 껐다 켠 사이에 화면 언어가 바뀌었으면 지운다
+        // (언어를 적어 두기 전의 기록은 한국어로 들은 것이다).
+        if (contentLanguage.equals(topics.getString(HEARD_LANGUAGE, "ko"))) {
+            completedTopics.addAll(topics.getStringSet("completed", new HashSet<>()));
+        } else {
+            topics.edit().putStringSet("completed", new HashSet<>()).apply();
+        }
+        topics.edit().putString(HEARD_LANGUAGE, contentLanguage).apply();
         basicAmbience = BasicAmbience.load(application, story.siteId, story.audioAsset);
         player = new NarrationPlayer(application, this);
         mixer = new AmbientMixer(application, audioSettings, player::getPositionMs);
@@ -599,6 +622,9 @@ public class NarrationViewModel extends AndroidViewModel
     public void setAnswerSpeed(float value) { voice.setSpeed(value); }
 
     public boolean answerVoiceActive() { return voice.isActive(); }
+
+    /** 지금 나오는 답변 목소리의 크기(0~1, 알 수 없으면 -1). 질문 화면의 파형이 읽는다. */
+    public float answerVoiceLevel() { return voice.level(); }
 
     public void toggleAnswerVoice() {
         if (voice.isActive()) {

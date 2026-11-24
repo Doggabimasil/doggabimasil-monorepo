@@ -191,6 +191,7 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             @Override public void close() { requestEndConversation(); }
             @Override public void speed(float value) { model.setAnswerSpeed(value); }
             @Override public void askSuggested(String id) { model.askSuggested(id); }
+            @Override public float voiceLevel() { return model.answerVoiceLevel(); }
         });
         voiceQuestion.setSuggestions(model.getSuggestions().items);
         renderNarrationSuggestions();
@@ -455,7 +456,9 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
     private void bindNowPlaying() {
         String title = model.nowPlayingTitle();
         ((TextView) findViewById(R.id.expanded_title)).setText(title);
-        ((TextView) findViewById(R.id.mini_title)).setText(title);
+        TextView miniTitle = findViewById(R.id.mini_title);
+        miniTitle.setText(title);
+        miniTitle.setSelected(true); // 한 줄에 다 들어가지 않는 제목(영어)은 옆으로 흘러가며 끝까지 보인다
         // 기본 해설과 주제별 해설 모두 이야기꾼(정릉은 신덕왕후)이 1인칭으로 들려준다.
         ((TextView) findViewById(R.id.expanded_narrator)).setText(getString(R.string.narration_narrator, withParticle(personaName(), "이", "가")));
         try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(
