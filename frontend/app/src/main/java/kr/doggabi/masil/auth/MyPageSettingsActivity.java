@@ -19,15 +19,13 @@ import androidx.core.content.ContextCompat;
 
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.core.AppAssets;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 import kr.doggabi.masil.narration.AudioSettings;
 import kr.doggabi.masil.ui.SystemInsets;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 
 public final class MyPageSettingsActivity extends AppCompatActivity {
     private static final String PAGE = "settings.page";
@@ -210,12 +208,8 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     }
 
     private String readNotices() {
-        try (InputStream input = getAssets().open(NOTICES)) {
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            int read;
-            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-            return new String(output.toByteArray(), StandardCharsets.UTF_8);
+        try {
+            return AppAssets.text(this, NOTICES);
         } catch (IOException unavailable) {
             return getString(R.string.settings_licenses_status);
         }
