@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_field">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/routeMapHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/routeMapStatus"
+        style="@style/RouteCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:padding="16dp"
+        android:text="@string/directions_map_unavailable" />
+
+    <kr.doggabi.masil.map.DirectionsPreviewMap
+        android:id="@+id/routePreviewMap"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/routeHeaderBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top|start"
+        android:background="@color/bg_base"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/routeTopBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top|start"
+        android:background="@color/bg_base"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/routeBottomBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom|end"
+        android:background="@color/bg_base"
+        android:importantForAccessibility="no" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/routeContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/routeHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:elevation="3dp"
+            android:gravity="center_vertical"
+            android:paddingEnd="16dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/routeBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/route_back"
+                android:scaleType="center"
+                app:srcCompat="@drawable/route_icon_back" />
+
+            <TextView
+                android:id="@+id/routeHeaderTitle"
+                style="@style/RouteText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:fontFamily="@font/gowun_batang_bold"
+                android:text="@string/directions_title"
+                android:textSize="21sp" />
+
+            <TextView
+                android:id="@+id/routePreviewBadge"
+                style="@style/RouteCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="@string/directions_preview_badge"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/routeTopPanel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/routeHeader"
+            app:layout_constraintWidth_max="420dp">
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:importantForAccessibility="no"
+                app:cardBackgroundColor="@color/bg_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/originRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="18dp">
+
+                        <TextView
+                            style="@style/RouteCaption"
+                            android:layout_width="40dp"
+                            android:layout_height="wrap_content"
+                            android:text="@string/directions_origin" />
+
+                        <TextView
+                            android:id="@+id/routeOrigin"
+                            style="@style/RouteTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:maxLines="2"
+                            android:ellipsize="end" />
+
+                        <ImageView
+                            android:id="@+id/routeOriginChevron"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/route_icon_next" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="58dp"
+                        android:layout_marginEnd="22dp"
+                        android:background="@color/border_default" />
+
+                    <LinearLayout
+                        android:id="@+id/destinationRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="18dp">
+
+                        <TextView
+                            style="@style/RouteCaption"
+                            android:layout_width="40dp"
+                            android:layout_height="wrap_content"
+                            android:text="@string/directions_destination"
+                            android:textColor="@color/accent_dokkaebi" />
+
+                        <TextView
+                            android:id="@+id/routeDestination"
+                            style="@style/RouteTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/routeModeTabs"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/routeTopPanel"
+            app:layout_constraintWidth_max="420dp"
+            app:layout_goneMarginTop="18dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/routeWalk"
+                style="@style/RouteTab"
+                android:layout_marginEnd="6dp"
+                android:text="@string/directions_walk"
+                app:icon="@drawable/route_icon_walk" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/routeDrive"
+                style="@style/RouteTab"
+                android:layout_marginEnd="6dp"
+                android:text="@string/directions_drive"
+                app:icon="@drawable/route_icon_car" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/routeTransit"
+                style="@style/RouteTab"
+                android:contentDescription="@string/directions_transit_accessibility"
+                android:text="@string/directions_transit"
+                app:icon="@drawable/route_icon_bus" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/routeMapControls"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="16dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/routeModeTabs">
+
+            <ImageButton
+                android:id="@+id/routeZoomIn"
+                style="@style/MapControl"
+                android:src="@drawable/map_plus"
+                android:contentDescription="@string/map_zoom_in" />
+
+            <ImageButton
+                android:id="@+id/routeZoomOut"
+                style="@style/MapControl"
+                android:src="@drawable/map_minus"
+                android:contentDescription="@string/map_zoom_out" />
+
+            <ImageButton
+                android:id="@+id/routeMyLocation"
+                style="@style/MapControl"
+                android:src="@drawable/map_location"
+                android:contentDescription="@string/map_my_location" />
+
+            <ImageButton
+                android:id="@+id/routeNorth"
+                style="@style/MapControl"
+                android:layout_marginBottom="0dp"
+                android:src="@drawable/map_north_compass"
+                android:contentDescription="@string/directions_follow_heading_on" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/drivingInstructionCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="14dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_default"
+            app:strokeWidth="1dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/routeMapControls"
+            app:layout_constraintTop_toBottomOf="@id/routeHeader"
+            app:layout_constraintWidth_max="420dp"
+            app:layout_constraintHorizontal_bias="0">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:id="@+id/drivingInstructionIcon"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/drivingInstructionText"
+                    style="@style/RouteText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/routeResultCard"
+            android:layout_width="0dp"
+            android:layout_marginHorizontal="16dp"
+            app:layout_constraintBottom_toTopOf="@id/routeBottomPanel"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintWidth_max="420dp"
+            app:layout_goneMarginBottom="8dp"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:importantForAccessibility="no"
+            app:cardBackgroundColor="@color/bg_surface"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_default"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:id="@+id/routeResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:orientation="vertical"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/routeResultTitle"
+                    style="@style/RouteCaption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/accent_dokkaebi" />
+
+                <LinearLayout
+                    android:id="@+id/routeMetrics"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/routeTime"
+                        style="@style/RouteText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/gowun_batang_bold"
+                        android:textSize="32sp" />
+
+                    <TextView
+                        android:id="@+id/routeMeta"
+                        style="@style/RouteCaption"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/routeNote"
+                    style="@style/RouteCaption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/routeBottomPanel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="4dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintWidth_max="420dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/routePrimary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:minHeight="50dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:textColor="@color/bg_base"
+                android:textStyle="bold"
+                app:backgroundTint="@color/text_primary"
+                app:cornerRadius="25dp"
+                app:icon="@drawable/route_icon_arrow"
+                app:iconGravity="textEnd"
+                app:iconSize="24dp"
+                app:iconTint="@color/bg_base" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/routePreviewOpen"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:minHeight="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:text="@string/directions_preview_open"
+                android:textColor="@color/accent_dokkaebi"
+                app:backgroundTint="@color/bg_surface"
+                app:cornerRadius="17dp" />
+
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <include
+        android:id="@+id/routeGuidance"
+        layout="@layout/view_route_guidance" />
+</FrameLayout>

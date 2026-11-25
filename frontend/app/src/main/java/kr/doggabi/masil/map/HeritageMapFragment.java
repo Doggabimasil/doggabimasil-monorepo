@@ -1,6 +1,8 @@
 package kr.doggabi.masil.map;
 
 import android.content.Intent;
+import android.graphics.PointF;
+import android.view.Surface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -36,12 +38,15 @@ import androidx.fragment.app.FragmentManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.naver.maps.geometry.LatLng;
+import com.naver.maps.map.CameraAnimation;
 import com.naver.maps.map.CameraPosition;
 import com.naver.maps.map.CameraUpdate;
 import com.naver.maps.map.MapFragment;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.NaverMapSdk;
+import com.naver.maps.map.overlay.LocationOverlay;
+import com.naver.maps.map.overlay.OverlayImage;
 
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
@@ -107,6 +112,8 @@ public class HeritageMapFragment extends Fragment {
     private kr.doggabi.masil.bookmark.BookmarkButtons bookmarks;
     private kr.doggabi.masil.location.MapLocationController mapLocation;
     private android.location.Location locationFix;
+    private DeviceHeading deviceHeading;
+    private OverlayImage headingIcon;
     private boolean locating;
     private long automaticLocationFocusTicket;
     private Integer pendingNearbyCategory;
@@ -117,6 +124,10 @@ public class HeritageMapFragment extends Fragment {
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         bookmarks = new kr.doggabi.masil.bookmark.BookmarkButtons(this);
+        deviceHeading = new DeviceHeading(requireContext(), () -> {
+            android.view.Display display = binding == null ? null : binding.getRoot().getDisplay();
+            return display == null ? Surface.ROTATION_0 : display.getRotation();
+        }, this::renderDeviceHeading);
         mapLocation = new kr.doggabi.masil.location.MapLocationController(this, (fix, automatic) -> {
             locationFix = fix;
             if (binding == null) return;
@@ -138,6 +149,7 @@ public class HeritageMapFragment extends Fragment {
                     }
                 }
             }
+            updateDeviceHeading();
             if (fix != null && pendingNearbyCategory != null) {
                 int category = pendingNearbyCategory;
                 pendingNearbyCategory = null;
@@ -164,6 +176,37 @@ public class HeritageMapFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         startEntryLocation();
+        updateDeviceHeading();
+    }
+
+    @Override public void onPause() {
+        deviceHeading.stop();
+        super.onPause();
+    }
+
+    private void updateDeviceHeading() {
+        if (binding != null && isResumed() && !isHidden() && map != null && !authFailed && locationFix != null) {
+            deviceHeading.start(locationFix);
+        } else {
+            deviceHeading.stop();
+        }
+    }
+
+    private void renderDeviceHeading(@Nullable Float bearing) {
+        if (map == null) return;
+        LocationOverlay overlay = map.getLocationOverlay();
+        if (bearing == null) {
+            if (overlay.getSubIcon() != null) overlay.setSubIcon(null);
+            return;
+        }
+        if (headingIcon == null) {
+            headingIcon = OverlayImage.fromResource(R.drawable.map_location_heading);
+        }
+        if (overlay.getSubIcon() == null) {
+            overlay.setSubAnchor(new PointF(.5f, 1f));
+            overlay.setSubIcon(headingIcon);
+        }
+        overlay.setBearing(bearing);
     }
 
     private void startEntryLocation() {
@@ -303,13 +346,7 @@ public class HeritageMapFragment extends Fragment {
         binding.myLocation.setOnClickListener(v -> mapLocation.request());
         binding.zoomIn.setOnClickListener(v -> moveMapForAreaSearch(CameraUpdate.zoomIn()));
         binding.zoomOut.setOnClickListener(v -> moveMapForAreaSearch(CameraUpdate.zoomOut()));
-        binding.north.setOnClickListener(v -> {
-            if (map != null) {
-                CameraPosition camera = map.getCameraPosition();
-                moveMapForAreaSearch(CameraUpdate.toCameraPosition(
-                        new CameraPosition(camera.target, camera.zoom, 0, 0)));
-            }
-        });
+        binding.north.setOnClickListener(v -> resetMapNorth());
         binding.retryMap.setOnClickListener(v -> connectMap(true));
         // 미리보기 카드를 아래로 밀면 닫기(X) 버튼과 같이 카드만 닫는다.
         binding.previewScroll.setOnDismissListener(this::dismissPreview);
@@ -339,6 +376,7 @@ public class HeritageMapFragment extends Fragment {
         authListener = error -> handler.post(() -> {
             if (!current(request)) return;
             authFailed = true;
+            updateDeviceHeading();
             mapProblem = true;
             handler.removeCallbacksAndMessages(null);
             controlsEnabled(false);
@@ -367,8 +405,15 @@ public class HeritageMapFragment extends Fragment {
         child.getMapAsync(ready -> {
             if (!current(request) || authFailed) return;
             map = ready;
+            if (locationFix != null) {
+                ready.getLocationOverlay().setPosition(new LatLng(locationFix.getLatitude(), locationFix.getLongitude()));
+                ready.getLocationOverlay().setVisible(true);
+            }
+            updateDeviceHeading();
+            updateNorthCompass();
             heritageCameraListener = (reason, animated) -> {
                 cameraMoving = true;
+                updateNorthCompass();
                 if (reason == CameraUpdate.REASON_GESTURE) {
                     model.selection.cameraFitted = true;
                     model.mapFocus.cancel();
@@ -381,6 +426,7 @@ public class HeritageMapFragment extends Fragment {
             areaCameraIdleListener = () -> {
                 if (!current(request)) return;
                 cameraMoving = false;
+                updateNorthCompass();
                 updateAreaSearchMovement();
                 updateAreaSearchButton();
                 if (model.selection.listMode && model.selection.listSort != SiteListSort.ACCURACY) renderData();
@@ -473,6 +519,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void applySearchInput() {
+        deviceHeading.stop();
         handler.removeCallbacks(applySearchInput);
         if (binding == null) return;
         String query = binding.searchInput.getText().toString();
@@ -616,6 +663,22 @@ public class HeritageMapFragment extends Fragment {
         model.selection.areaSearch.setPending(model.selection.searchMovement.observe(
                 camera.target.latitude, camera.target.longitude, camera.zoom,
                 bounds.getNorthEast().latitude - bounds.getSouthWest().latitude, lngSpan));
+    }
+
+    private void updateNorthCompass() {
+        double angle = (360 - map.getCameraPosition().bearing) % 360;
+        binding.north.setImageLevel((int) Math.round(angle / 360 * 10_000));
+    }
+
+    private void resetMapNorth() {
+        if (map == null || authFailed || mapProblem) return;
+        CameraPosition camera = map.getCameraPosition();
+        if (Math.min(camera.bearing, 360 - camera.bearing) < .01 && camera.tilt < .01) {
+            notice(R.string.map_north_already);
+            return;
+        }
+        moveMapForAreaSearch(CameraUpdate.toCameraPosition(
+                new CameraPosition(camera.target, camera.zoom, 0, 0)).animate(CameraAnimation.Easing, 300));
     }
 
     private void moveMapForAreaSearch(CameraUpdate update) {
@@ -1210,13 +1273,17 @@ public class HeritageMapFragment extends Fragment {
         dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
     }
 
+    private void openDirections(Site site) {
+        startActivity(SiteDirectionsActivity.intent(requireContext(), site));
+    }
+
     private void bindDetail(Site site) {
         binding.detail.detailDistance.setText(distanceLabel(site));
         binding.detail.detailDistance.setOnClickListener(v -> mapLocation.request());
         binding.detail.detailDistance.setEnabled(!locating);
         if (!locating && locationFix != null) {
             String summary = getString(R.string.site_distance_walk_summary, distanceLabel(site),
-                    WalkingEstimate.minutes(distanceMeters(site)));
+                    RouteDuration.fromMinutes(requireContext(), WalkingEstimate.minutes(distanceMeters(site))));
             binding.detail.detailDistance.setText(summary);
             binding.detail.detailDistance.setContentDescription(getString(R.string.site_distance_walk_accessibility, summary));
         } else binding.detail.detailDistance.setContentDescription(distanceLabel(site));
@@ -1224,6 +1291,7 @@ public class HeritageMapFragment extends Fragment {
         detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
         binding.detail.detailName.setText(site.name);
+        binding.detail.detailDirections.setOnClickListener(v -> openDirections(site));
         binding.detail.detailAppBarTitle.setText(site.name);
         binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(site));
         SiteVisitingInfo info = site.visitingInfo != null ? site.visitingInfo : visitingInfo.get(site.siteId);
@@ -1411,34 +1479,6 @@ public class HeritageMapFragment extends Fragment {
         return "";
     }
 
-    private void openDirections(Site site) {
-        launchDirections(site);
-    }
-
-    private void launchDirections(Site site) {
-        String uri = SiteDirections.appUri(site, SiteArtwork.address(site.siteId), requireContext().getPackageName());
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage("com.nhn.android.nmap"));
-        } catch (android.content.ActivityNotFoundException | SecurityException e) {
-            showDirectionsFallback(site);
-        }
-    }
-
-    private void showDirectionsFallback(Site site) {
-        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_directions_app_unavailable)
-                .setMessage(getString(R.string.site_destination_fallback, site.name, SiteArtwork.address(site.siteId)))
-                .setNegativeButton(R.string.map_close, null)
-                .setPositiveButton(R.string.site_search_web, (d, w) -> {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
-                            SiteDirections.webUri(SiteArtwork.address(site.siteId))))); }
-                    catch (android.content.ActivityNotFoundException | SecurityException ignored) {
-                        new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_web_unavailable)
-                                .setMessage(site.name + "\n" + SiteArtwork.address(site.siteId))
-                                .setPositiveButton(R.string.map_close, null).show();
-                    }
-                }).show();
-    }
-
     private float distanceMeters(Site site) {
         float[] result = new float[1];
         SiteVisitLocation target = SiteVisitLocation.resolve(site);
@@ -1567,6 +1607,7 @@ public class HeritageMapFragment extends Fragment {
         super.onHiddenChanged(hidden);
         if (binding != null) renderData();
         if (!hidden) startEntryLocation();
+        updateDeviceHeading();
     }
 
     public void clearTransientMapState() {
@@ -1574,6 +1615,7 @@ public class HeritageMapFragment extends Fragment {
         mapLocation.cancel();
         if (model != null && !requireActivity().isChangingConfigurations()) model.selection.nearby.clear();
         locationFix = null;
+        updateDeviceHeading();
         if (model != null) model.entryLocationAttempted = false;
         if (map != null) map.getLocationOverlay().setVisible(false);
         if (binding != null) renderData();

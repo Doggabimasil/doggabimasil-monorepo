@@ -25,6 +25,7 @@
     <string name="map_zoom_out">지도 축소</string>
     <string name="map_my_location">내 위치</string>
     <string name="map_north">북쪽으로 정렬</string>
+    <string name="map_north_already">이미 북쪽이 위예요.</string>
     <string name="map_search_area">이 지역 재검색</string>
     <string name="map_search_area_empty">이 지역에 조건에 맞는 장소가 없어요. 지도를 이동하거나 축소한 뒤 다시 검색해 주세요.</string>
     <string name="map_area_list_empty">이 지역에 유적지가 없어요.\n지도로 돌아가 검색 지역을 바꿔 보세요.</string>
