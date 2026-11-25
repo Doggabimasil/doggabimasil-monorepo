@@ -12,7 +12,6 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.List;
 import com.naver.maps.geometry.LatLng;
@@ -21,6 +20,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.ui.SheetDialog;
 import kr.doggabi.masil.databinding.DialogRouteOriginBinding;
 import kr.doggabi.masil.databinding.ItemOriginPlaceBinding;
 import okhttp3.Call;
@@ -30,7 +30,7 @@ final class RouteOriginPicker {
     private final DirectionsApi directions;
     private final Consumer<DirectionsApi.AddressMatch> selectOrigin;
     private final Supplier<LatLng> currentPosition;
-    private BottomSheetDialog dialog;
+    private SheetDialog dialog;
     private Call searchCall;
     private int requestVersion;
 
@@ -48,7 +48,7 @@ final class RouteOriginPicker {
         view.addressInput.setText(query);
         view.addressInput.setSelection(query.length());
 
-        BottomSheetDialog sheet = new BottomSheetDialog(activity);
+        SheetDialog sheet = new SheetDialog(activity);
         dialog = sheet;
         sheet.setContentView(view.getRoot());
         if (maxHeight > 0) sheet.getBehavior().setMaxHeight(maxHeight);
@@ -94,7 +94,7 @@ final class RouteOriginPicker {
         if (dialog != null) dialog.dismiss();
     }
 
-    private void search(BottomSheetDialog sheet, DialogRouteOriginBinding view) {
+    private void search(SheetDialog sheet, DialogRouteOriginBinding view) {
         if (dialog != sheet || searchCall != null) return;
         String query = view.addressInput.getText() == null ? "" : view.addressInput.getText().toString().trim();
         if (query.length() < 2) {
@@ -125,7 +125,7 @@ final class RouteOriginPicker {
         }));
     }
 
-    private void renderMatches(BottomSheetDialog sheet, DialogRouteOriginBinding view,
+    private void renderMatches(SheetDialog sheet, DialogRouteOriginBinding view,
                                List<DirectionsApi.AddressMatch> matches) {
         view.originSearchStatus.setText(activity.getResources().getQuantityString(
                 R.plurals.directions_address_result_count, matches.size(), matches.size()));
@@ -143,7 +143,7 @@ final class RouteOriginPicker {
         view.originResultsScroll.setVisibility(View.VISIBLE);
     }
 
-    private void choose(BottomSheetDialog sheet, DirectionsApi.AddressMatch match) {
+    private void choose(SheetDialog sheet, DirectionsApi.AddressMatch match) {
         if (dialog != sheet) return;
         sheet.dismiss();
         selectOrigin.accept(match);

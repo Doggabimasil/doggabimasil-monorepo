@@ -7,6 +7,21 @@ import unittest
 from account_backup import backup, snapshot
 
 class BackupTest(unittest.TestCase):
+    def test_failed_restore_does_not_publish_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = pathlib.Path(temp)
+            source, target = root / 'source.db', root / 'restored.db'
+            with closing(sqlite3.connect(source)) as db, db:
+                db.execute('CREATE TABLE marker(value TEXT)')
+                db.execute("INSERT INTO marker VALUES ('original')")
+            # Missing deletion ledger fails after SQLite has copied the source.
+            with self.assertRaises(sqlite3.OperationalError):
+                snapshot(source, target)
+            self.assertFalse(target.exists())
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ['source.db'])
+            with closing(sqlite3.connect(source)) as db:
+                self.assertEqual(db.execute('SELECT value FROM marker').fetchone()[0], 'original')
+
     def test_backup_restore_replays_requests_and_expires_old_copies(self):
         self.check_backup_restore(drop_legacy_visits=False)
 
@@ -46,3 +61,4 @@ class BackupTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

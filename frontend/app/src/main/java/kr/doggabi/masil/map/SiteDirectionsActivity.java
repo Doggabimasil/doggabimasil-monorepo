@@ -35,11 +35,12 @@ import com.naver.maps.map.overlay.PolylineOverlay;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.auth.AppLanguage;
 import kr.doggabi.masil.databinding.ActivitySiteDirectionsBinding;
 import kr.doggabi.masil.site.Site;
+import kr.doggabi.masil.site.SiteNames;
 import kr.doggabi.masil.location.MapLocationController;
 import kr.doggabi.masil.location.MapLocationFix;
 import okhttp3.Call;
@@ -114,8 +115,8 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
 
         Intent intent = getIntent();
         siteId = intent.getStringExtra("siteId");
-        siteName = intent.getStringExtra("siteName");
-        if (siteName == null) {
+        siteName = SiteNames.site(this, siteId, intent.getStringExtra("siteName"));
+        if (siteName.isEmpty()) {
             finish();
             return;
         }
@@ -244,7 +245,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
                 .findFragmentById(R.id.routeMapHost);
         if (fragment == null) {
             fragment = MapFragment.newInstance(new NaverMapOptions()
-                    .locale(Locale.KOREAN)
+                    .locale(AppLanguage.current(this).speechLocale())
                     .nightModeEnabled(true)
                     .useTextureView(true)
                     .camera(new CameraPosition(destination, 15)));
@@ -254,6 +255,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         fragment.getMapAsync(map -> {
             if (isDestroyed() || isFinishing()) return;
             routeMap = map;
+            map.setLocale(AppLanguage.current(this).speechLocale());
             mapLayout.attachMap(map);
             map.setLayerGroupEnabled(NaverMap.LAYER_GROUP_TRANSIT, true);
             map.getUiSettings().setZoomControlEnabled(false);

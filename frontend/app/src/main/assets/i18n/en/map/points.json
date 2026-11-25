@@ -1,0 +1,64 @@
+{
+ "points": {
+  "JEONGNEUNG-JEONGJAGAK": {
+   "name": "the T-shaped shrine (jeongjagak)",
+   "description": "A building where memorial rites are performed during royal tomb ancestral rites, with a T-shaped floor plan."
+  },
+  "JEONGNEUNG-GEUMCHEONGYO": {
+   "name": "Geumcheongyo Bridge",
+   "description": "This bridge at the entrance to Jeongneung separates the everyday world from the sacred grounds of the royal tomb."
+  },
+  "JEONGNEUNG-HONGSALMUN": {
+   "name": "the red-spiked gate (hongsalmun)",
+   "description": "A gate of red posts and bars marking the sacred grounds of the royal tomb."
+  },
+  "JEONGNEUNG-TOMB": {
+   "name": "burial area of a royal tomb",
+   "description": "The area containing Queen Sindeok's tomb and its stone sculptures and fixtures. This does not mean visitors can approach it; follow the barriers on site."
+  },
+  "JEONGNEUNG-TICKET-OFFICE": {
+   "name": "ticket office",
+   "description": "Marked as the Jeongneung ticket office on public maps. Check signs on site for current operating status and ticketing guidance."
+  },
+  "JEONGNEUNG-TOILET": {
+   "name": "restroom",
+   "description": "Marked as a Jeongneung restroom on public maps. Check signs on site for current availability and conditions of use."
+  },
+  "UIREUNG-JEONGJAGAK": {
+   "name": "the T-shaped shrine (jeongjagak)",
+   "description": "Marked as Uireung's memorial rite building on public maps. Follow the visitor route and access restrictions on site."
+  },
+  "UIREUNG-BIGAK": {
+   "name": "stele pavilion",
+   "description": "Marked as Uireung's stele pavilion on public maps. Follow the visitor guidance on site."
+  },
+  "UIREUNG-TOILET": {
+   "name": "restroom",
+   "description": "A building marked as a restroom near Uireung on public maps. Check the information on site for availability and conditions of use."
+  },
+  "UIREUNG-HISTORY-CENTER": {
+   "name": "Uireung History and Culture Center",
+   "description": "Marked as the Uireung History and Culture Center on public maps. Check on site for visitor access and operating guidance."
+  },
+  "SIMWOOJANG-NEARBY-TOILET": {
+   "name": "Waryong Park Entrance Restroom",
+   "description": "A restroom near the entrance to Waryong Park, not inside Simujang. The straight-line distance shown on the map may differ from the walking route; check the information on site for availability and conditions of use."
+  },
+  "SIMWOOJANG-NEARBY-REST": {
+   "name": "Bukjeong Village Rest Area",
+   "description": "Marked on public maps as a rest area in nearby Bukjeong Village, not inside Simujang. Check the information on site for availability."
+  },
+  "UIREUNG-TICKET-OFFICE": {
+   "name": "ticket office",
+   "description": "Uireung ticket office. The address is 146-35 Hwarang-ro 32-gil, Seongbuk-gu, Seoul. Check on site for admission tickets and entry guidance."
+  },
+  "UIREUNG-KING-TOMB": {
+   "name": "King Gyeongjong's tomb",
+   "description": "King Gyeongjong's tomb at Uireung. Marked separately from Queen Seonui's tomb; follow the visitor route and access restrictions on site when viewing the burial area of a royal tomb."
+  },
+  "UIREUNG-QUEEN-TOMB": {
+   "name": "Queen Seonui's tomb",
+   "description": "Queen Seonui's tomb at Uireung. Marked separately from King Gyeongjong's tomb; follow the visitor route and access restrictions on site when viewing the burial area of a royal tomb."
+  }
+ }
+}

@@ -103,6 +103,14 @@ V1·V2 스키마/장소 시드와 V3 회원 동의를 유지하고 V4 AI 요청,
 
 수동 재시도는 같은 질문·site/story·context/session을 유지하고 새 clientRequestId와 최초 실패 requestId인 retryOfRequestId를 보낸다. 최초 작업당 최대 1회이며 재시도의 재시도는 거부한다. 위치는 fingerprint에서 제외하며 동일 작업 재전송은 새 위치 검사 없이 반환한다. 새 재시도에는 현재 현장·한도 검사를 다시 적용한다.
 
+### 질문 언어 (앱 0.2.0, CHAT05·D12)
+
+질문 요청에 선택 필드 `language`(`ko`·`en`·`zh-CN`)를 둔다. 없으면 `ko`이며 그 밖의 값은 400 `AI_INVALID_QUESTION`이다. 앱은 한국어일 때 이 필드를 보내지 않는다. `language`가 없거나 `ko`인 요청의 fingerprint는 지금과 같은 값이어야 한다. 그래야 이미 배포된 앱의 재전송·중복 판정이 바뀌지 않는다. 그 밖의 언어는 fingerprint에 포함한다.
+
+서버는 `language`를 worker에 그대로 넘기고(protocol v2), 번역은 worker가 한다. 응답 `result.language`는 실제로 답한 언어다. 한글로 쓴 질문은 앱 언어가 영어·중국어여도 `ko`로 답한다. 답한 언어가 `ko`가 아니면 worker가 한국어로 옮긴 질문(`sourceQuestion`)과 검증된 한국어 답(`sourceAnswer`)을 함께 돌려준다. 서버는 이 둘을 질문·답변 원문과 같은 수명(요청 메모리)으로 보관했다가 같은 세션의 다음 질문에서 `recentTurns`의 question·answer로 넣는다. 앱에는 내려보내지 않는다.
+
+거절·명확화·확인 불가의 고정 문구와 인물 음성 지시문은 장소·언어별로 둔다. 요약 미리보기 요청에는 언어를 넣지 않는다. 서버는 그 대화에서 요약에 쓸 수 있는 가장 최근 답변의 언어를 요약 언어로 삼고, 그 언어로 답한 답변만 모은다. 서버가 주는 출처의 제목·기관·근거 문장은 한국어 원문이며, 앱이 제목·기관을 화면 언어로 바꿔 보여 준다(근거 문장은 원문 그대로). 문장 수·순서·종류·출처는 한국어 결과와 같고 글만 다르므로 상태·차감·신고·수신 확인 규칙은 바뀌지 않는다.
+
 ### 공개 응답 View
 
 [합성 JSON fixture](../handoffs/fixtures/ai-question-results.json)는 UI 준비용이며 실제 서버 실행·역사 사실·유효한 현재 시각의 증거가 아니다.
@@ -175,6 +183,8 @@ Spring은 패키지를 설치한 Python으로 고정 `ai/worker_entry.py`를 실
 Worker protocol v1은 stdin JSON 하나(64KiB 이하)의 protocolVersion/requestId/siteId/storyId/question/recentTurns/deadlineAt을 받는다. stdout JSON 하나(128KiB 이하)는 protocolVersion/result/error/usage다. result의 status/contentVersion/retrievedChunkIds/sentences와 `{chunkId,anchorId}`를 Spring이 검증한다. 실패 코드는 AI_TIMEOUT / AI_PROVIDER_FAILED / AI_SOURCE_VALIDATION_FAILED / AI_CONTEXT_UNAVAILABLE, usage는 generationCalls/embeddingCalls/totalTokens이며 미확인은 null이다. UID·Firebase 토큰·위치는 Python에 보내지 않는다.
 
 [QA 기록](../qa/ai-api-validation.md)은 원본 품질, 설치·이식성, 서버 계약, 합성 HTTP, 실제 worker 호출을 따로 보고한다. 원본 품질 통과를 이식본 전체 품질·실제 앱·역사 전문가/출시 승인으로 옮겨 쓰지 않는다. 실제 앱·음성 인수는 별도 실행 증거가 필요하다.
+
+Worker protocol v2(패키지 0.4.0)는 v1 입력에 `language`를 더하고, 출력 result에 `language`와 한국어 원문 `sourceQuestion`·`sourceAnswer`(답한 언어가 `ko`가 아닐 때만)를 더한다. worker는 v1과 v2를 모두 받으며 v1 요청과 한국어 요청은 호출 수·동작이 같다. 번역 두 단계는 `usage.providerCalls`에 `question_translation`·`answer_localization`으로 기록되고 단계마다 최대 2회, 전체 전송은 최대 9회다. Spring의 호출 기록 검사는 이 단계 이름과 상한을 허용해야 한다. 옮긴 글의 이름·숫자가 한국어 답과 다르면 한 번 다시 시도한 뒤 `AI_SOURCE_VALIDATION_FAILED`로 끝낸다. 세부는 [연결 계약](../../ai/INTEGRATION.md)의 protocol v2를 따른다.
 
 기본 0.2.0 경로는 단일 생성으로 호출 수를 줄였으며 전체 15초와 자동 재시도 없음은 유지한다. 최근 문맥은 서버가 검증한 최대 3개를 별도 필드로 제공하고 지칭 해석에만 쓴다. 앞 답변은 검색어나 역사 근거로 쓰지 않는다. 실제 Q05·Q06은 100회·동시 3요청·실패 포함 기준으로 별도 판정한다. 선택형 공급자 대체나 FAQ 캐시를 켜지 않은 상태를 해당 기능의 운영 검증 완료로 표시하지 않는다.
 

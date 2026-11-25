@@ -26,8 +26,7 @@ public final class SiteApi implements SiteRepository.Source {
         this(baseUrl, false);
     }
     public SiteApi(String baseUrl, boolean debug) {
-        this(baseUrl, debug, new OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(false).followRedirects(false).build());
+        this(baseUrl, debug, kr.doggabi.masil.core.Http.client().newBuilder().callTimeout(10, TimeUnit.SECONDS).build());
     }
     SiteApi(String baseUrl, boolean debug, OkHttpClient client) {
         HttpUrl base = HttpUrl.parse(baseUrl);

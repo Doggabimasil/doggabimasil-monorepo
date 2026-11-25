@@ -108,16 +108,17 @@ public class SavedSitesActivity extends AppCompatActivity {
             String owner=uid();
             View row=getLayoutInflater().inflate(R.layout.item_saved_site,cards,false);
             ((ImageView)row.findViewById(R.id.saved_photo)).setImageResource(SiteArtwork.photo(item.siteId));
-            ((TextView)row.findViewById(R.id.saved_name)).setText(item.name);
-            ((TextView)row.findViewById(R.id.saved_description)).setText(SiteArtwork.description(item.siteId));
-            row.setContentDescription(getString(R.string.bookmark_open_site,item.name));
+            String name=kr.doggabi.masil.site.SiteNames.site(this,item.siteId,item.name);
+            ((TextView)row.findViewById(R.id.saved_name)).setText(name);
+            ((TextView)row.findViewById(R.id.saved_description)).setText(SiteArtwork.description(this,item.siteId));
+            row.setContentDescription(getString(R.string.bookmark_open_site,name));
             row.setOnClickListener(v->{startActivity(HomeActivity.findOnMap(this,item.siteId));finish();});
             View remove=row.findViewById(R.id.saved_remove);
-            remove.setContentDescription(getString(R.string.bookmark_remove,item.name));
+            remove.setContentDescription(getString(R.string.bookmark_remove,name));
             remove.setOnClickListener(v->{
                 if(busy||!Objects.equals(owner,uid()))return;
                 confirmation=new MaterialAlertDialogBuilder(this)
-                        .setMessage(getString(R.string.bookmark_remove_confirm,item.name))
+                        .setMessage(getString(R.string.bookmark_remove_confirm,name))
                         .setNegativeButton(R.string.cancel,null)
                         .setPositiveButton(R.string.bookmark_remove_action,(d,w)->remove(item,owner)).show();
             });
@@ -126,7 +127,7 @@ public class SavedSitesActivity extends AppCompatActivity {
         credits.setVisibility(View.VISIBLE);
         credits.setOnClickListener(v->{
             StringBuilder text=new StringBuilder();
-            for(BookmarkApi.Item item:items)text.append(SiteArtwork.credit(item.siteId)).append("<br><br>");
+            for(BookmarkApi.Item item:items)text.append(SiteArtwork.credit(this,item.siteId)).append("<br><br>");
             TextView body=new TextView(this);body.setText(Html.fromHtml(text.toString(),Html.FROM_HTML_MODE_LEGACY));
             body.setMovementMethod(LinkMovementMethod.getInstance());body.setPadding(24,24,24,24);
             new MaterialAlertDialogBuilder(this).setTitle(R.string.bookmark_photo_credits).setView(body)

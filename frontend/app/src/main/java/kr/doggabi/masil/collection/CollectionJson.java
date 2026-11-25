@@ -139,6 +139,7 @@ final class CollectionJson {
     // --- 대화 요약 미리보기 (POST /api/v1/ai/summary-previews) ---
 
     static String previewBody(String clientRequestId, SummaryContext context) throws JSONException {
+        // 요약 언어는 보내지 않는다. 서버가 이 대화에서 가장 최근에 받은 답변의 언어로 요약을 만든다.
         return new JSONObject()
                 .put("clientRequestId", clientRequestId)
                 .put("contextId", context.contextId)

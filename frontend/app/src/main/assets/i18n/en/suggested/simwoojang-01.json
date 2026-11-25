@@ -1,0 +1,36 @@
+{
+ "items": {
+  "sj-north": {
+   "question": "Why does this house face north?",
+   "text": "This house faces north, or more precisely, northeast. People say it was built to turn its back on the Japanese Government-General of Korea to the south, but that is not confirmed by records. Some also say it faces this way because of the shape of the hill."
+  },
+  "sj-name": {
+   "question": "What does the name Simujang mean?",
+   "text": "Simu means searching for the ox. The name comes from the Buddhist Ox-Herding Pictures, which liken the pursuit of enlightenment to setting out to find a lost ox."
+  },
+  "sj-writing": {
+   "question": "What did you write here?",
+   "text": "In the mid-1930s, while I lived in this house, I published the full-length novel Black Wind in installments in The Chosun Ilbo. The Silence of My Beloved is a poetry collection I published in 1926, before this house was built."
+  },
+  "sj-house": {
+   "question": "What does this house look like?",
+   "text": "It is a single-story hanok (traditional Korean house) with a hipped-and-gabled tile roof, four bays across the front and two bays along the side. A daecheong (wooden-floored hall) stands in the center, with ondol-heated rooms on either side. The Simujang signboard hangs in the room on the right, which was used as a study."
+  },
+  "sj-built": {
+   "question": "When was this house built?",
+   "text": "It was built in 1933. In 2019, it was designated a national Historic Site, and it is now used as a memorial hall."
+  },
+  "sj-land": {
+   "question": "How did you get the land to build the house?",
+   "text": "Kim Byeok-san gave me the land he had bought to build a small cottage. With help from Bang Eung-mo and several others, this house was built on it."
+  },
+  "sj-poem": {
+   "question": "When was The Silence of My Beloved published?",
+   "text": "It is a poetry collection I published in 1926. It gathers poems I wrote while staying at Baekdamsa Temple on Seoraksan Mountain in 1925, and contains 88 poems in all."
+  },
+  "sj-lastday": {
+   "question": "When did you pass away, Manhae?",
+   "text": "I was born in 1879 and died of a stroke on June 29, 1944, here in this very house, Simujang."
+  }
+ }
+}

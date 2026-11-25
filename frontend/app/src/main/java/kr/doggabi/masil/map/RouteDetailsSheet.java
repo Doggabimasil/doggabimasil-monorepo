@@ -10,13 +10,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.ui.SheetDialog;
 import kr.doggabi.masil.databinding.ItemRouteDetailBinding;
 import kr.doggabi.masil.databinding.SheetRouteDetailsBinding;
 
@@ -49,7 +49,7 @@ final class RouteDetailsSheet {
 
         populateTimeline(binding.routeDetailTimeline, origin, destination, segments, numberSteps);
 
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        SheetDialog dialog = new SheetDialog(activity);
         dialog.setContentView(binding.getRoot());
         binding.routeDetailClose.setOnClickListener(v -> dialog.dismiss());
         if (maxHeight > 0) dialog.getBehavior().setMaxHeight(maxHeight);

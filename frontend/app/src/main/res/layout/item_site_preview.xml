@@ -11,7 +11,7 @@
                 <TextView android:id="@+id/name" style="@style/Text.Headline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textSize="20sp" />
                 <TextView android:id="@+id/persona" style="@style/Text.Body" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="@color/accent_dokkaebi" />
             </LinearLayout>
-            <TextView android:id="@+id/category" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textColor="@color/text_muted" android:layout_marginTop="2dp" />
+            <TextView android:id="@+id/category" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end" android:textSize="11sp" android:textColor="@color/text_muted" android:layout_marginTop="2dp" />
             <TextView android:id="@+id/distance" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:textColor="@color/text_muted" android:text="@string/site_distance_unconfirmed" />
         </LinearLayout>
         <ImageButton android:id="@+id/save" android:layout_width="40dp" android:layout_height="48dp" android:padding="10dp" android:background="@drawable/bg_icon_button" android:src="@drawable/ic_bookmark_toggle" android:contentDescription="@string/site_save" />

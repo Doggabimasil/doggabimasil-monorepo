@@ -109,13 +109,22 @@ public final class CollectionSaver {
         cancelPendingLeave(activity);
         ListeningTracker tracker = ListeningTracker.current(CollectionHooks.memberUid(activity), storyId);
         boolean conversation = hasConversation(activity);
-        boolean hasDraft = conversation || (tracker != null && tracker.coveredMs() > 0 && !tracker.saved());
+        boolean hasDraft = conversation || hasUnsavedListening(activity, storyId);
         if (!hasDraft) { leave.run(); return; }
         StoryRef story = new StoryRef(storyId, siteId, siteName, persona, storyTitle);
         LeaveRequest request = new LeaveRequest(activity, story, tracker == null ? Listen.empty() : Listen.of(tracker),
                 leave, backToListening, cancelled);
         pendingLeaves.put(activity, request);
         verifyLeaveEligibility(request);
+    }
+
+    /**
+     * 저장하지 않은 청취 기록이 남아 있는지. 해설을 끝낼 때 「도감에 담기 / 버리기 / 취소」를 물어야 하는 조건과 같다.
+     * 지도에서 상세·다른 탭을 보고 돌아왔을 때 미니 플레이어를 다시 보여 줄지 정하는 데도 쓴다.
+     */
+    public static boolean hasUnsavedListening(Context context, String storyId) {
+        ListeningTracker tracker = ListeningTracker.current(CollectionHooks.memberUid(context), storyId);
+        return tracker != null && tracker.coveredMs() > 0 && !tracker.saved();
     }
 
     /** Cancel an asynchronous lookup/dialog when the map abandons its staged destination. */
@@ -159,8 +168,8 @@ public final class CollectionSaver {
                 .setNegativeButton(R.string.collection_leave_cancel, (d, w) -> request.cancel());
         if (eligible) {
             builder.setTitle(R.string.collection_leave_title)
-                    .setMessage(collected ? activity.getString(R.string.collection_leave_collected_body, request.story.title)
-                            : activity.getString(R.string.collection_leave_body, request.story.title, request.listen.percent))
+                    .setMessage(collected ? activity.getString(R.string.collection_leave_collected_body, kr.doggabi.masil.site.LocalizedContent.phrase(activity, request.story.title))
+                            : activity.getString(R.string.collection_leave_body, kr.doggabi.masil.site.LocalizedContent.phrase(activity, request.story.title), request.listen.percent))
                     .setPositiveButton(R.string.collection_leave_save, (d, w) -> {
                         if (!request.current()) return;
                         offerSave(activity, request.story, request.listen.asCollected(collected), request::complete);
@@ -296,7 +305,7 @@ public final class CollectionSaver {
     private static void askLogin(Activity activity, StoryRef story, Listen listen) {
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.collection_login_title)
-                .setMessage(activity.getString(R.string.collection_login_body, story.title))
+                .setMessage(activity.getString(R.string.collection_login_body, kr.doggabi.masil.site.LocalizedContent.phrase(activity, story.title)))
                 .setPositiveButton(R.string.collection_login_go, (d, w) -> {
                     CollectionHooks.install(activity);
                     SaveDraft.put(new SaveDraft(story, listen.durationMs, listen.segments, listen.percent,
@@ -318,8 +327,10 @@ public final class CollectionSaver {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_collection_save, null, false);
         ((TextView) view.findViewById(R.id.save_body)).setText(listen.collected
-                ? activity.getString(R.string.collection_offer_collected_body, story.title)
-                : activity.getString(R.string.collection_offer_body, story.siteName, story.title, listen.percent));
+                ? activity.getString(R.string.collection_offer_collected_body, kr.doggabi.masil.site.LocalizedContent.phrase(activity, story.title))
+                : activity.getString(R.string.collection_offer_body,
+                        kr.doggabi.masil.site.SiteNames.site(activity, story.siteId, story.siteName),
+                        kr.doggabi.masil.site.LocalizedContent.phrase(activity, story.title), listen.percent));
         CheckBox check = view.findViewById(R.id.save_summary_check);
         TextView note = view.findViewById(R.id.save_summary_note);
         View previewBox = view.findViewById(R.id.save_preview);
@@ -333,7 +344,8 @@ public final class CollectionSaver {
             check.setEnabled(false);
             note.setText(choice.blocked);
         } else {
-            note.setText(activity.getString(R.string.collection_summary_note, story.persona));
+            note.setText(activity.getString(R.string.collection_summary_note,
+                    kr.doggabi.masil.site.SiteNames.persona(activity, story.siteId, story.persona)));
         }
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
@@ -399,7 +411,7 @@ public final class CollectionSaver {
                     if (preview != null) {
                         state.preview = preview;
                         previewText.setText(preview.text);
-                        String sources = sourcesLine(preview.sources);
+                        String sources = sourcesLine(activity, preview.sources);
                         if (sources != null) {
                             previewSources.setText(activity.getString(R.string.collection_summary_sources, sources));
                             previewSources.setVisibility(View.VISIBLE);
@@ -502,10 +514,12 @@ public final class CollectionSaver {
     }
 
     @Nullable
-    private static String sourcesLine(List<PreviewSource> sources) {
+    private static String sourcesLine(Activity activity, List<PreviewSource> sources) {
         List<String> titles = new ArrayList<>();
         for (PreviewSource s : sources) {
-            if (s.title != null && !s.title.isEmpty()) titles.add("「" + s.title + "」");
+            if (s.title != null && !s.title.isEmpty()) {
+                titles.add(activity.getString(R.string.source_title_quoted, kr.doggabi.masil.site.LocalizedContent.phrase(activity, s.title)));
+            }
         }
         return titles.isEmpty() ? null : String.join(" · ", titles);
     }

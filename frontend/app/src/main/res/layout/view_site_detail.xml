@@ -3,14 +3,14 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg_base" android:clickable="true" android:focusable="true">
     <androidx.core.widget.NestedScrollView android:id="@+id/detailScroll" android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true"
-        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/detailFooter" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <FrameLayout android:layout_width="match_parent" android:layout_height="220dp">
                 <ImageView android:id="@+id/detailPhoto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
                 <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/narration_hero_fade" />
                 <TextView android:id="@+id/detailPhotoCredit" style="@style/Yeon.PhotoCredit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="62dp" android:layout_marginEnd="16dp" android:text="@string/site_photo_credit" />
             </FrameLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-20dp" android:paddingHorizontal="20dp" android:paddingBottom="20dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-20dp" android:paddingHorizontal="20dp" android:paddingBottom="40dp" android:orientation="vertical">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -20,7 +20,7 @@
                     <TextView
                         android:id="@+id/detailName"
                         style="@style/Text.Headline"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:textSize="32sp" />
@@ -55,10 +55,10 @@
                     <TextView android:id="@+id/detailChapterNumber" style="@style/Doggabi.Text.Label12Medium" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:background="@drawable/bg_circle_dokkaebi_soft" android:textColor="@color/accent_dokkaebi" android:text="@string/site_first_story" />
                     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:orientation="vertical">
                         <TextView android:id="@+id/detailChapterTitle" style="@style/Doggabi.Text.Title14Bold" android:layout_width="match_parent" android:layout_height="wrap_content" />
-                        <TextView android:id="@+id/detailChapterMeta" style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
-                        <TextView android:id="@+id/detailChapterPlaybackMeta" style="@style/Doggabi.Text.Caption12"
-                            android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp" android:visibility="gone" />
+                        <TextView android:id="@+id/detailChapterMeta" style="@style/Doggabi.Text.Caption12" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:visibility="gone" />
+                        <TextView android:id="@+id/detailChapterPlaybackMeta" style="@style/Doggabi.Text.Label12Medium"
+                            android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp"
+                            android:textColor="@color/text_soft" android:layout_marginTop="6dp" android:visibility="gone" />
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/detailChapterProgress"
                             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -93,8 +93,4 @@
             android:layout_gravity="end|center_vertical" android:layout_marginEnd="12dp" android:padding="14dp"
             android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_bookmark_toggle" android:contentDescription="@string/site_save" />
     </FrameLayout>
-    <LinearLayout android:id="@+id/detailFooter" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingTop="12dp" android:paddingBottom="8dp" android:background="@color/bg_base"
-        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <com.google.android.material.button.MaterialButton android:id="@+id/detailStart" style="@style/Doggabi.Button.Primary" android:layout_width="match_parent" android:layout_height="54dp" android:text="@string/site_narrate" app:icon="@drawable/map_headphones" app:iconTint="@color/bg_base" />
-    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- values/site_names.xml 번역(en). 이름 표기는 인물 답변(ai 용어집)과 같게 유지한다. -->
+<resources>
+    <string name="site_name_jeongneung">Jeongneung</string>
+    <string name="site_name_uireung">Uireung</string>
+    <string name="site_name_simwoojang">Simujang</string>
+    <string name="persona_name_jeongneung">Queen Sindeok</string>
+    <string name="persona_name_uireung">King Gyeongjong</string>
+    <string name="persona_name_simwoojang">Han Yong-un</string>
+    <string name="site_intro_jeongneung">Where Queen Sindeok rests</string>
+    <string name="site_intro_uireung">Royal tomb of King Gyeongjong and Queen Seonui</string>
+    <string name="site_intro_simwoojang">The house where Manhae Han Yong-un lived</string>
+    <string name="site_district">Seongbuk-gu, Seoul</string>
+    <string name="site_address_jeongneung">116 Arirang-ro 19-gil, Seongbuk-gu, Seoul</string>
+    <string name="site_address_uireung">146-20 Hwarang-ro 32-gil, Seongbuk-gu, Seoul</string>
+    <string name="site_address_simwoojang">24 Seongbuk-ro 29-gil, Seongbuk-gu, Seoul</string>
+    <string name="site_address_unknown">Checking the address</string>
+    <string name="site_category_royal_tomb">Royal tomb</string>
+    <string name="site_category_historic_space">Historic place</string>
+</resources>

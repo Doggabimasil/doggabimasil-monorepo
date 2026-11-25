@@ -4,7 +4,6 @@ import android.content.Context;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import org.json.JSONException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -62,11 +61,10 @@ public final class ListeningBundle {
     public static ListeningBundle load(Context context, String storyId) {
         String asset=assetPath(storyId);
         if(asset==null) return null;
-        try(var in=context.getAssets().open(asset);
-            var bytes=new java.io.ByteArrayOutputStream()) {
-            byte[] buffer=new byte[4096]; int n;
-            while((n=in.read(buffer))!=-1) bytes.write(buffer,0,n);
-            ListeningBundle bundle=parse(bytes.toString(StandardCharsets.UTF_8.name()));
+        // 화면 언어의 음원은 길이가 달라 청취 구간 묶음도 그 언어 것을 쓴다(없으면 한국어 음원 기준).
+        asset=kr.doggabi.masil.site.LocalizedContent.asset(context,asset);
+        try {
+            ListeningBundle bundle=parse(kr.doggabi.masil.core.AppAssets.text(context,asset));
             return storyId.equals(bundle.storyId) ? bundle : null;
         } catch(Exception unavailable) { return null; }
     }

@@ -37,6 +37,8 @@ public final class QuestionController {
     private final Listener listener;
     private final String siteId;
     private final String storyId;
+    /** 질문을 보내는 순간의 답변 언어(한국어는 null). 대화 도중 앱 언어를 바꾸면 다음 질문부터 따른다. */
+    private final java.util.function.Supplier<String> language;
     private final String sessionId = UUID.randomUUID().toString();
     private final String contextId = UUID.randomUUID().toString();
 
@@ -52,6 +54,12 @@ public final class QuestionController {
 
     public QuestionController(QuestionApi api, Scheduler scheduler, Listener listener,
                               String siteId, String storyId) {
+        this(api, scheduler, listener, siteId, storyId, () -> null);
+    }
+
+    public QuestionController(QuestionApi api, Scheduler scheduler, Listener listener,
+                              String siteId, String storyId, java.util.function.Supplier<String> language) {
+        this.language = language;
         this.api = api;
         this.scheduler = scheduler;
         this.listener = listener;
@@ -105,7 +113,7 @@ public final class QuestionController {
         failedRequest = null;
         failedResult = null;
         send(new QuestionRequest(siteId, storyId, sessionId, contextId,
-                UUID.randomUUID().toString(), question, null));
+                UUID.randomUUID().toString(), question, null, language.get()));
         return SubmitResult.SENT;
     }
 
@@ -120,8 +128,9 @@ public final class QuestionController {
         if (failedId == null) {
             send(base);
         } else {
+            // 재시도는 처음 보낸 질문과 같은 작업이므로 그때의 언어를 그대로 쓴다.
             send(new QuestionRequest(base.siteId, base.storyId, base.sessionId, base.contextId,
-                    UUID.randomUUID().toString(), base.question, failedId));
+                    UUID.randomUUID().toString(), base.question, failedId, base.language));
         }
         return true;
     }

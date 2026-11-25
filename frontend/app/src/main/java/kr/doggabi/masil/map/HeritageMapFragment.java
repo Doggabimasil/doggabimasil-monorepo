@@ -87,7 +87,7 @@ public class HeritageMapFragment extends Fragment {
     private HeritagePointRenderer heritageMarkers;
     private List<HeritagePoint> heritagePoints = Collections.emptyList();
     private java.util.Map<String, SiteVisitingInfo> visitingInfo = Collections.emptyMap();
-    private com.google.android.material.bottomsheet.BottomSheetDialog visitingDialog;
+    private kr.doggabi.masil.ui.SheetDialog visitingDialog;
     private androidx.appcompat.app.AlertDialog heritageDialog;
     private SiteRepository.State data;
     private List<Site> visibleSites = Collections.emptyList();
@@ -119,7 +119,7 @@ public class HeritageMapFragment extends Fragment {
     private Integer pendingNearbyCategory;
     private Boolean lastNearbyEmpty, lastAreaEmpty;
     private Snackbar nearbyNotice;
-    private com.google.android.material.bottomsheet.BottomSheetDialog filterDialog;
+    private kr.doggabi.masil.ui.SheetDialog filterDialog;
 
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
@@ -231,35 +231,14 @@ public class HeritageMapFragment extends Fragment {
         model = new ViewModelProvider(this).get(MapViewModel.class);
         if (requireActivity() instanceof NarrationActivity) {
             narration = new ViewModelProvider(requireActivity()).get(NarrationViewModel.class);
+            narration.refreshContentLanguage();
             narration.topicPlayback().observe(getViewLifecycleOwner(), this::renderTopics);
         }
         markers = new SiteMarkerRenderer(requireContext());
-        List<HeritagePoint> loadedPoints = new ArrayList<>();
-        for (String asset : new String[]{"map/site-map-points-v3.json", "map/uireung-naver-points-v1.json"}) {
-            try (java.io.InputStream stream = requireContext().getAssets().open(asset)) {
-                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-                byte[] buffer = new byte[4096];
-                int count;
-                while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
-                List<HeritagePoint> catalog = HeritagePoint.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
-                for (HeritagePoint point : catalog)
-                    if (loadedPoints.stream().anyMatch(existing -> existing.id.equals(point.id)))
-                        throw new IllegalArgumentException("Duplicate landmark across catalogs");
-                loadedPoints.addAll(catalog);
-            } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
-                android.util.Log.w("HeritageMap", "Landmark catalog unavailable: " + asset);
-            }
-        }
-        heritagePoints = Collections.unmodifiableList(loadedPoints);
-        try (java.io.InputStream stream = requireContext().getAssets().open("site-visiting-info-v1.json")) {
-            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int count;
-            while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
-            visitingInfo = SiteVisitingInfo.parse(new String(bytes.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
-        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
-            visitingInfo = Collections.emptyMap();
-        }
+        heritagePoints = loadHeritagePoints(requireContext());
+        android.content.Context context = requireContext();
+        visitingInfo = kr.doggabi.masil.core.AppAssets.parsed("site-visiting-info-v1.json", () -> Collections.unmodifiableMap(
+                SiteVisitingInfo.parse(kr.doggabi.masil.core.AppAssets.text(context, "site-visiting-info-v1.json"))), Collections.emptyMap());
         heritageMarkers = new HeritagePointRenderer(requireContext(), heritagePoints, this::showHeritagePoint);
         binding.heritageAttribution.setOnClickListener(v -> showHeritageSources());
         if (savedInstanceState != null) {
@@ -355,6 +334,27 @@ public class HeritageMapFragment extends Fragment {
         connectMap(false);
     }
 
+    /** 지도 지점 목록. 화면 언어마다 한 번만 읽고, 지도 화면을 다시 만들 때는 그 목록을 쓴다. */
+    private static List<HeritagePoint> loadHeritagePoints(android.content.Context context) {
+        String language = kr.doggabi.masil.site.LocalizedContent.tag(context);
+        return kr.doggabi.masil.core.AppAssets.parsed("map/points@" + language, () -> {
+            List<HeritagePoint> loadedPoints = new ArrayList<>();
+            for (String asset : new String[]{"map/site-map-points-v3.json", "map/uireung-naver-points-v1.json"}) {
+                try {
+                    List<HeritagePoint> catalog = HeritagePoint.parse(kr.doggabi.masil.core.AppAssets.text(context, asset));
+                    for (HeritagePoint point : catalog)
+                        if (loadedPoints.stream().anyMatch(existing -> existing.id.equals(point.id)))
+                            throw new IllegalArgumentException("Duplicate landmark across catalogs");
+                    loadedPoints.addAll(HeritagePoint.translated(catalog,
+                            kr.doggabi.masil.site.LocalizedContent.overlay(context, "map/points.json")));
+                } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException error) {
+                    android.util.Log.w("HeritageMap", "Landmark catalog unavailable: " + asset);
+                }
+            }
+            return Collections.unmodifiableList(loadedPoints);
+        }, Collections.<HeritagePoint>emptyList());
+    }
+
     private void connectMap(boolean retry) {
         if (binding == null || getChildFragmentManager().isStateSaved()) return;
         releaseListeners();
@@ -394,7 +394,7 @@ public class HeritageMapFragment extends Fragment {
         }
         if (child == null) {
             NaverMapOptions options = new NaverMapOptions()
-                    .locale(java.util.Locale.KOREAN)
+                    .locale(mapLocale())
                     .mapType(NaverMap.MapType.Basic)
                     .nightModeEnabled(true)
                     .symbolScale(1f)
@@ -432,7 +432,7 @@ public class HeritageMapFragment extends Fragment {
                 if (model.selection.listMode && model.selection.listSort != SiteListSort.ACCURACY) renderData();
             };
             ready.addOnCameraIdleListener(areaCameraIdleListener);
-            ready.setLocale(java.util.Locale.KOREAN);
+            ready.setLocale(mapLocale());
             applyBuiltInWayfinding(ready);
             applyWayfindingStyle(ready, request);
             ready.getUiSettings().setZoomControlEnabled(false);
@@ -481,13 +481,23 @@ public class HeritageMapFragment extends Fragment {
         binding.searchInput.clearFocus();
     }
 
+    /**
+     * 지도의 지명(역·동네·건물 이름)도 화면 언어로 보여 준다. 네이버 지도는 한국어·영어·일본어·중국어(간체) 지명을 제공한다.
+     * 지도를 만들 때와 유형·스타일을 다시 적용할 때 모두 같은 값을 써야 한국어로 되돌아가지 않는다.
+     */
+    private java.util.Locale mapLocale() {
+        Context context = getContext(); // 스타일을 다 불러온 뒤 화면이 이미 떨어져 있을 수 있다
+        return context == null ? java.util.Locale.KOREAN
+                : kr.doggabi.masil.auth.AppLanguage.current(context).speechLocale();
+    }
+
     /** A useful map remains available even when a published style is absent or unavailable. */
     private void applyBuiltInWayfinding(NaverMap ready) {
         ready.setCustomStyleId("");
         // Navi does not support the transit layer. Basic supports walking context and transit.
         ready.setMapType(NaverMap.MapType.Basic);
         ready.setNightModeEnabled(true);
-        ready.setLocale(java.util.Locale.KOREAN);
+        ready.setLocale(mapLocale());
         ready.setSymbolScale(1f);
         ready.setIndoorEnabled(false);
         ready.setLayerGroupEnabled(NaverMap.LAYER_GROUP_BUILDING, false);
@@ -505,7 +515,7 @@ public class HeritageMapFragment extends Fragment {
         ready.setCustomStyleId(styleId, new NaverMap.OnCustomStyleLoadCallback() {
             @Override public void onCustomStyleLoaded() {
                 if (!current(request) || map != ready) return;
-                ready.setLocale(java.util.Locale.KOREAN);
+                ready.setLocale(mapLocale());
                 ready.setSymbolScale(1f);
                 if (BuildConfig.DEBUG) android.util.Log.d("MapWayfinding", "Published wayfinding style loaded; labels enabled");
             }
@@ -519,7 +529,6 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void applySearchInput() {
-        deviceHeading.stop();
         handler.removeCallbacks(applySearchInput);
         if (binding == null) return;
         String query = binding.searchInput.getText().toString();
@@ -553,8 +562,8 @@ public class HeritageMapFragment extends Fragment {
                 ? R.id.filterSortDistance : R.id.filterSortAccuracy);
         sheet.filterCenter.check(model.selection.listCenter == SiteListSort.Center.USER
                 ? R.id.filterCenterUser : R.id.filterCenterMap);
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        kr.doggabi.masil.ui.SheetDialog dialog =
+                new kr.doggabi.masil.ui.SheetDialog(requireContext());
         filterDialog = dialog;
         dialog.setContentView(sheet.getRoot());
         dialog.setOnDismissListener(d -> { if (filterDialog == dialog) filterDialog = null; });
@@ -724,7 +733,7 @@ public class HeritageMapFragment extends Fragment {
         if (pendingPreview != null) model.selection.candidateSiteId = pendingPreview.siteId;
         if (data != null && data.response != null) model.selection.reconcile(all);
         // Base markers stay discoverable when returning from a search in another region.
-        mapSites = model.selection.nearby.filter(model.selection.filter(all), heritagePoints);
+        mapSites = model.selection.nearby.filter(model.selection.filter(all, this::siteName), heritagePoints);
         visibleSites = model.selection.areaSearch.filter(mapSites, heritagePoints);
         boolean filtered = model.selection.category != 0 || model.selection.nearby.isActive()
                 || (model.selection.listMode && (model.selection.listSort != SiteListSort.ACCURACY
@@ -768,15 +777,15 @@ public class HeritageMapFragment extends Fragment {
                 binding.siteList.addView(header);
             }
             SiteListSort.Origin origin = sort == SiteListSort.DISTANCE ? listSortOrigin(center) : null;
-            for (Site site : sort.ordered(searchEmpty ? all : visibleSites, model.selection.query, origin)) {
+            for (Site site : sort.ordered(searchEmpty ? all : visibleSites, model.selection.query, origin, this::siteName)) {
                 ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
-                row.name.setText(site.name); row.persona.setText(SiteArtwork.subtitle(site));
-                String address = SiteArtwork.address(site.siteId);
+                row.name.setText(siteName(site)); row.persona.setText(SiteArtwork.subtitle(requireContext(), site));
+                String address = SiteArtwork.displayAddress(requireContext(), site.siteId);
                 if (origin != null) {
                     address = getString(R.string.site_list_address_distance, address, formatDistance(origin.distanceTo(site)));
                 }
                 row.category.setText(address); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
-                row.getRoot().setContentDescription(site.name + ", " + SiteArtwork.subtitle(site) + ", " + address);
+                row.getRoot().setContentDescription(siteName(site) + ", " + SiteArtwork.subtitle(requireContext(), site) + ", " + address);
                 row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
                 binding.siteList.addView(row.getRoot());
             }
@@ -797,8 +806,11 @@ public class HeritageMapFragment extends Fragment {
         Site detailSite = MapSelection.find(all, detailSiteId);
         boolean detailVisible = detailSite != null && overlayAllowsPreview;
         boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible && !model.selection.listMode;
-        binding.previewScroll.setVisibility(previewVisible ? View.VISIBLE : View.GONE);
-        binding.detail.getRoot().setVisibility(detailVisible ? View.VISIBLE : View.GONE);
+        // 카드·상세는 올라오며 나타나고 내려가며 사라진다(ui/Motion). 밀어서 닫은 카드는 이미 내려갔으므로 바로 치운다.
+        if (!previewVisible && binding.previewScroll.getTranslationY() != 0f)
+            kr.doggabi.masil.ui.Motion.setVisibleNow(binding.previewScroll, false);
+        else kr.doggabi.masil.ui.Motion.setVisible(binding.previewScroll, previewVisible, kr.doggabi.masil.ui.Motion.Kind.RISE);
+        kr.doggabi.masil.ui.Motion.setVisible(binding.detail.getRoot(), detailVisible, kr.doggabi.masil.ui.Motion.Kind.SHEET);
         if (heritageMarkers != null) heritageMarkers.render(map, showHeritagePoints(), mapSites);
         updateHeritageAttribution();
         for (int i = 0; i < binding.getRoot().getChildCount(); i++) {
@@ -1007,14 +1019,16 @@ public class HeritageMapFragment extends Fragment {
         for (HeritagePoint point : heritagePoints) {
             Site site = MapSelection.find(mapSites, point.siteId);
             if (site == null) continue;
-            links += "<br><br>" + android.text.TextUtils.htmlEncode(site.name + " · " + point.name)
-                    + " · <a href=\"" + point.coordinateSourceUrl + "\">지도 위치</a>"
-                    + " · <a href=\"" + point.descriptionSourceUrl + "\">안내 출처</a>";
+            links += "<br><br>" + android.text.TextUtils.htmlEncode(siteName(site) + " · " + point.name)
+                    + " · <a href=\"" + point.coordinateSourceUrl + "\">" + getString(R.string.map_credit_location) + "</a>"
+                    + " · <a href=\"" + point.descriptionSourceUrl + "\">" + getString(R.string.map_credit_guide) + "</a>";
         }
-        links += "<br><br><a href=\"https://mediahub.seoul.go.kr/archives/1278554\">서울시 내 손안에 서울 · 관람 지점 설명</a>"
-                + "<br><br>홍살문 " + HeritagePointArtwork.credit("JEONGNEUNG-HONGSALMUN")
-                + "<br><br>정자각 " + HeritagePointArtwork.credit("JEONGNEUNG-JEONGJAGAK")
-                + "<br><br>사진은 축소본을 사용하며 화면에서 원본 비율을 유지해 표시합니다.";
+        links += "<br><br><a href=\"https://mediahub.seoul.go.kr/archives/1278554\">" + getString(R.string.map_credit_points_article) + "</a>";
+        for (HeritagePoint point : heritagePoints) {
+            String photo = HeritagePointArtwork.credit(requireContext(), point.id);
+            if (!photo.isEmpty()) links += "<br><br>" + android.text.TextUtils.htmlEncode(point.name) + " " + photo;
+        }
+        links += "<br><br>" + getString(R.string.map_credit_photo_note);
         TextView credit = new TextView(requireContext());
         credit.setPadding(dp(24), dp(12), dp(24), dp(12));
         credit.setText(Html.fromHtml(links, Html.FROM_HTML_MODE_LEGACY));
@@ -1174,11 +1188,11 @@ public class HeritageMapFragment extends Fragment {
         binding.preview.distance.setText(distanceLabel(site));
         binding.preview.distance.setOnClickListener(v -> mapLocation.request());
         binding.preview.distance.setEnabled(!locating);
-        binding.preview.name.setText(site.name); binding.preview.category.setText(SiteArtwork.subtitle(site));
-        binding.preview.persona.setText(site.persona);
-        binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, site.persona));
+        binding.preview.name.setText(siteName(site)); binding.preview.category.setText(SiteArtwork.subtitle(requireContext(), site));
+        binding.preview.persona.setText(personaName(site));
+        binding.preview.persona.setContentDescription(getString(R.string.site_storyteller, personaName(site)));
         binding.preview.photo.setImageResource(SiteArtwork.photo(site.siteId));
-        bookmarks.bind(binding.preview.save, site.siteId, site.name);
+        bookmarks.bind(binding.preview.save, site.siteId, siteName(site));
         binding.preview.details.setOnClickListener(v -> openDetail(site.siteId));
         binding.preview.directions.setOnClickListener(v -> openDirections(site));
         binding.preview.photo.setOnClickListener(v -> showPhotoCredit(site));
@@ -1250,15 +1264,16 @@ public class HeritageMapFragment extends Fragment {
         if (visitingDialog != null) visitingDialog.dismiss();
         kr.doggabi.masil.databinding.SheetSiteVisitingInfoBinding sheet =
                 kr.doggabi.masil.databinding.SheetSiteVisitingInfoBinding.inflate(getLayoutInflater());
-        sheet.visitingTitle.setText(getString(fee ? R.string.site_visiting_fee_title : R.string.site_visiting_hours_title, info.name));
+        sheet.visitingTitle.setText(getString(fee ? R.string.site_visiting_fee_title : R.string.site_visiting_hours_title,
+                kr.doggabi.masil.site.SiteNames.site(requireContext(), info.siteId, info.name)));
         try { VisitingInfoRenderer.render(sheet.visitingBody, info, fee,
                 java.time.LocalDate.now(ZoneId.of("Asia/Seoul")).getMonthValue()); }
         catch (org.json.JSONException error) { notice(R.string.site_visiting_unavailable); return; }
-        String source = fee ? info.feeSourceTitle : info.hoursSourceTitle;
+        String source = kr.doggabi.masil.site.LocalizedContent.phrase(requireContext(), fee ? info.feeSourceTitle : info.hoursSourceTitle);
         if (site == null || site.visitingInfo == null) source = getString(R.string.site_visiting_bundled, source);
         sheet.visitingSource.setText(getString(R.string.site_visiting_checked, source, info.checkedAt));
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        kr.doggabi.masil.ui.SheetDialog dialog =
+                new kr.doggabi.masil.ui.SheetDialog(requireContext());
         visitingDialog = dialog;
         dialog.setContentView(sheet.getRoot());
         dialog.setOnDismissListener(d -> { if (visitingDialog == dialog) visitingDialog = null; });
@@ -1290,36 +1305,35 @@ public class HeritageMapFragment extends Fragment {
         boolean ready = site.story != null && site.story.hasBundledAudio(site.siteId);
         detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
-        binding.detail.detailName.setText(site.name);
+        binding.detail.detailName.setText(siteName(site));
         binding.detail.detailDirections.setOnClickListener(v -> openDirections(site));
-        binding.detail.detailAppBarTitle.setText(site.name);
-        binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(site));
+        binding.detail.detailAppBarTitle.setText(siteName(site));
+        binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(requireContext(), site));
         SiteVisitingInfo info = site.visitingInfo != null ? site.visitingInfo : visitingInfo.get(site.siteId);
         binding.detail.detailHours.setEnabled(info != null);
         binding.detail.detailFee.setEnabled(info != null);
         if (info != null) {
             int month = java.time.LocalDate.now(ZoneId.of("Asia/Seoul")).getMonthValue();
-            binding.detail.detailHours.setText(info.compactHoursSummary(month));
+            binding.detail.detailHours.setText(VisitingInfoText.compactHours(requireContext(), info, month));
             binding.detail.detailHours.setContentDescription(getString(R.string.site_visiting_hours_accessibility,
-                    info.compactHoursSummary(month)));
-            binding.detail.detailFee.setText(info.feeSummary());
-            binding.detail.detailFee.setContentDescription(getString(R.string.site_visiting_fee_accessibility, info.feeSummary()));
+                    VisitingInfoText.compactHours(requireContext(), info, month)));
+            binding.detail.detailFee.setText(VisitingInfoText.feeSummary(requireContext(), info));
+            binding.detail.detailFee.setContentDescription(getString(R.string.site_visiting_fee_accessibility, VisitingInfoText.feeSummary(requireContext(), info)));
         } else {
             binding.detail.detailHours.setText(R.string.site_visiting_unavailable);
             binding.detail.detailFee.setText(R.string.site_visiting_unavailable);
         }
         binding.detail.detailHours.setOnClickListener(v -> showVisitingInfo(site.siteId, false));
         binding.detail.detailFee.setOnClickListener(v -> showVisitingInfo(site.siteId, true));
-        binding.detail.detailChapterTitle.setText(site.story != null ? site.story.title : getString(R.string.site_story_pending));
-        // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드나 '해설 시작하기'를 누르면 바로 해설 화면으로 간다.
+        binding.detail.detailChapterTitle.setText(site.story != null
+                ? kr.doggabi.masil.site.LocalizedContent.phrase(requireContext(), site.story.title) : getString(R.string.site_story_pending));
+        // 기본 해설은 장소마다 하나라 따로 고르지 않아도 된다. 카드를 누르면 바로 해설 화면으로 간다(아래 고정 '해설 시작하기'는 2026-11-24에 뺐다).
         binding.detail.detailStoryHint.setVisibility(View.GONE);
         binding.detail.detailChapterNumber.setVisibility(ready ? View.VISIBLE : View.GONE);
         binding.detail.detailChapter.setEnabled(ready);
         binding.detail.detailChapter.setAlpha(ready ? 1f : .6f);
-        binding.detail.detailStart.setEnabled(ready);
-        bookmarks.bind(binding.detail.detailSave, site.siteId, site.name);
+        bookmarks.bind(binding.detail.detailSave, site.siteId, siteName(site));
         binding.detail.detailPhotoCredit.setOnClickListener(v -> showPhotoCredit(site));
-        binding.detail.detailStart.setOnClickListener(v -> openNarration(site.siteId));
         binding.detail.detailChapter.setOnClickListener(v -> {
             NarrationViewModel.TopicPlayback playback = narration == null ? null : narration.topicPlayback().getValue();
             if (playback != null && detailBasicStoryId != null && detailBasicStoryId.equals(playback.currentId)
@@ -1341,7 +1355,7 @@ public class HeritageMapFragment extends Fragment {
                 ? Collections.emptyList() : narration.catalog.forSite(siteId);
         binding.detail.detailTopics.setVisibility(topics.isEmpty() ? View.GONE : View.VISIBLE);
         Site titleSite = MapSelection.find(data == null || data.response == null ? Collections.emptyList() : data.response.items, siteId);
-        binding.detail.detailTopicsTitle.setText(getString(R.string.topic_section_title_site, titleSite != null ? titleSite.name : ""));
+        binding.detail.detailTopicsTitle.setText(getString(R.string.topic_section_title_site, titleSite != null ? siteName(titleSite) : ""));
         StoryContent content = StoryContent.forSite(siteId);
         detailListeningBundle = content == null ? null
                 : ListeningBundle.load(requireContext(), content.storyId);
@@ -1355,7 +1369,7 @@ public class HeritageMapFragment extends Fragment {
                 card.setTag(topic);
                 ((TextView) card.findViewById(R.id.topicNumber)).setText(String.valueOf(topic.displayOrder));
                 ((TextView) card.findViewById(R.id.topicTitle)).setText(topic.title);
-                ((TextView) card.findViewById(R.id.topicDescription)).setText(topic.description);
+                ((TextView) card.findViewById(R.id.topicCategory)).setText(topic.category);
                 card.setOnClickListener(v -> onTopicClicked(topic));
                 binding.detail.detailTopicList.addView(card);
                 topicCards.add(card);
@@ -1404,14 +1418,13 @@ public class HeritageMapFragment extends Fragment {
                     ? trackStatus(state, completed, playback != null && playback.started.contains(topic.narrationId))
                     : getString(R.string.topic_pending_badge);
             TextView meta = card.findViewById(R.id.topicMeta);
-            meta.setText(status.isEmpty() ? length + " · " + topic.category
-                    : length + " · " + topic.category + " · " + status);
-            meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_muted));
+            meta.setText(status.isEmpty() ? length : length + " · " + status);
+            meta.setTextColor(requireContext().getColor(selected || !topic.hasAudio() ? R.color.accent_dokkaebi : R.color.text_soft));
 
             android.widget.ImageView icon = card.findViewById(R.id.topicPlay);
             icon.setImageResource(playing ? R.drawable.ic_pause_small : R.drawable.ic_play_small);
             icon.setAlpha(topic.hasAudio() ? 1f : .35f);
-            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + meta.getText() + ". "
+            card.setContentDescription(topic.displayOrder + ". " + topic.title + ", " + topic.category + ", " + meta.getText() + ". "
                     + getString(playing ? R.string.topic_pause : R.string.topic_play, topic.title));
 
             com.google.android.material.progressindicator.LinearProgressIndicator progress = card.findViewById(R.id.topicProgress);
@@ -1428,6 +1441,7 @@ public class HeritageMapFragment extends Fragment {
     private void renderBasicStory(@Nullable NarrationViewModel.TopicPlayback playback) {
         if (detailBasicStoryId == null) {
             binding.detail.detailChapterMeta.setText(R.string.map_narration_not_ready);
+            binding.detail.detailChapterMeta.setVisibility(View.VISIBLE);
             binding.detail.detailChapterPlaybackMeta.setVisibility(View.GONE);
             binding.detail.detailChapterProgress.setVisibility(View.GONE);
             binding.detail.detailChapter.setBackgroundResource(R.drawable.site_story_background);
@@ -1444,8 +1458,8 @@ public class HeritageMapFragment extends Fragment {
         long duration = current && playback.durationMs > 0 ? playback.durationMs : track == null ? 0 : track.durationMs;
         String status = trackStatus(state, playback != null && playback.completed.contains(detailBasicStoryId),
                 playback != null && playback.started.contains(detailBasicStoryId));
-        binding.detail.detailChapterMeta.setText(selected
-                ? R.string.location_story_selected : R.string.location_story_tap_to_start);
+        // 카드 아래 한 줄 안내는 빼고 길이·상태만 보인다(2026-11-24).
+        binding.detail.detailChapterMeta.setVisibility(View.GONE);
         String playbackMeta = duration == 0 ? status
                 : status.isEmpty() ? trackLength(duration) : trackLength(duration) + " · " + status;
         binding.detail.detailChapterPlaybackMeta.setText(playbackMeta);
@@ -1479,6 +1493,15 @@ public class HeritageMapFragment extends Fragment {
         return "";
     }
 
+    /** 화면 언어에 맞는 장소·인물 이름. 서버는 한국어 이름만 준다. */
+    private String siteName(Site site) {
+        return kr.doggabi.masil.site.SiteNames.site(requireContext(), site.siteId, site.name);
+    }
+
+    private String personaName(Site site) {
+        return kr.doggabi.masil.site.SiteNames.persona(requireContext(), site.siteId, site.persona);
+    }
+
     private float distanceMeters(Site site) {
         float[] result = new float[1];
         SiteVisitLocation target = SiteVisitLocation.resolve(site);
@@ -1499,7 +1522,7 @@ public class HeritageMapFragment extends Fragment {
 
     private void showPhotoCredit(Site site) {
         TextView credit = new TextView(requireContext()); credit.setPadding(dp(24), dp(12), dp(24), dp(12));
-        credit.setText(Html.fromHtml(SiteArtwork.credit(site.siteId), Html.FROM_HTML_MODE_LEGACY));
+        credit.setText(Html.fromHtml(SiteArtwork.credit(requireContext(), site.siteId), Html.FROM_HTML_MODE_LEGACY));
         credit.setTextAppearance(R.style.MapDialogBody);
         credit.setMovementMethod(LinkMovementMethod.getInstance());
         new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Masil_MapDialog).setTitle(R.string.site_photo_credit_dialog).setView(credit)

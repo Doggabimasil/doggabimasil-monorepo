@@ -37,10 +37,13 @@
     <string name="collection_detail_story_chip">%1$s의 이야기</string>
     <string name="collection_detail_no_summary">저장한 대화 요약이 없어요. 다음엔 %1$s에게 궁금한 걸 물어보고 요약을 남겨 봐.</string>
     <string name="collection_detail_footer">들은 해설 「%1$s」</string>
-    <string name="collection_detail_sources">출처 · %1$s</string>
-    <string name="collection_detail_sources_title">출처</string>
+    
     <string name="collection_detail_summary_sources_title">대화 요약 출처</string>
     <string name="collection_detail_story_sources_title">이야기 출처</string>
+    <string name="collection_detail_sources_one">출처 · %1$s</string>
+    <string name="collection_detail_sources_more">출처 · %1$s 외 %2$d개</string>
+    <string name="collection_detail_sources_expand">눌러서 출처 %1$d개 모두 보기</string>
+    <string name="collection_detail_sources_collapse">눌러서 출처 접기</string>
     <string name="collection_detail_source_open">원문 보기</string>
     <string name="collection_detail_source_missing">원문 링크 없음</string>
     <string name="collection_detail_map">지도에서 %1$s 보기</string>
@@ -119,11 +122,11 @@
     <string name="collection_login_body">로그인하면 방금 들은 「%1$s」 이야기를 이어서 담을 수 있어요.</string>
     <string name="collection_login_go">로그인하기</string>
 
-    <string name="collection_nav_map">지도</string>
-    <string name="collection_nav_fire">도깨비불</string>
-    <string name="collection_nav_collection">도감</string>
+    
     <string name="collection_leave_lookup_failed">수집한 이야기인지 확인하지 못했어요. 다시 확인하거나 저장하지 않고 나갈 수 있어요.</string>
     <string name="collection_leave_collected_body">이미 도감에 담은 「%1$s」 이야기예요. 다시 듣지 않아도 지금 나눈 대화의 요약을 남길 수 있어요.</string>
     <string name="collection_offer_collected_body">「%1$s」 이야기는 이미 도감에 있어요. 현재 대화의 요약을 선택해 추가하거나 바꿀 수 있어요.</string>
     <string name="collection_bundle_progress">이번 도감 청취 %1$d%% · 기본 해설 1편 + 이야기 %2$d편</string>
+    <string name="collection_month_day_pattern">M월 d일</string>
+    <string name="source_title_quoted">「%1$s」</string>
 </resources>

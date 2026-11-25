@@ -5,14 +5,10 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.Formatter;
-import android.view.Gravity;
-import android.view.View;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,15 +19,19 @@ import androidx.core.content.ContextCompat;
 
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
+import kr.doggabi.masil.core.AppAssets;
 import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 import kr.doggabi.masil.narration.AudioSettings;
 import kr.doggabi.masil.ui.SystemInsets;
 
 import java.io.File;
+import java.io.IOException;
 
 public final class MyPageSettingsActivity extends AppCompatActivity {
     private static final String PAGE = "settings.page";
     private static final String DOCUMENT = "settings.document";
+    /** 오픈소스·저작물 고지 원문. 라이브러리·글꼴·사진을 더하면 이 파일도 함께 고친다. */
+    private static final String NOTICES = "third-party-notices.txt";
     private ActivityAccountSettingsBinding binding;
 
     static void open(Context context, int page) {
@@ -42,6 +42,8 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
         context.startActivity(new Intent(context, MyPageSettingsActivity.class)
                 .putExtra(PAGE, R.string.mypage_linked).putExtra(DOCUMENT, account));
     }
+
+    private kr.doggabi.masil.ui.SettingsRows rows;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -106,8 +108,7 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
             row(info, R.string.settings_version, BuildConfig.VERSION_NAME, "", null);
             link(info, R.string.consent_service, null, () -> openLegal(R.string.consent_service));
             link(info, R.string.settings_policy, null, () -> openLegal(R.string.settings_policy));
-            link(info, R.string.settings_licenses, null,
-                    () -> document(R.string.settings_licenses, R.string.settings_licenses_status));
+            link(info, R.string.settings_licenses, null, this::openNotices);
             note(getString(R.string.settings_about_note));
         }
     }
@@ -117,14 +118,12 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
         AudioSettings.Levels current = audio.get();
         LinearLayout general = card(R.color.mypage_card);
         row(general, R.string.settings_theme, getString(R.string.settings_theme_hint), getString(R.string.settings_dark), null);
-        link(general, R.string.settings_language, getString(R.string.settings_korean),
-                () -> document(R.string.settings_language, R.string.settings_korean));
+        link(general, R.string.settings_language, getString(AppLanguage.followsDevice()
+                ? R.string.settings_language_system : AppLanguage.current(this).label), this::chooseLanguage);
         toggle(general, R.string.settings_narration, R.string.settings_narration_hint, current.narrationEnabled,
                 () -> audio.setNarrationEnabled(!current.narrationEnabled));
-        toggle(general, R.string.settings_sound, R.string.settings_sound_hint, current.sfxEnabled,
-                () -> audio.set(new AudioSettings.Levels(current.bgmEnabled, !current.sfxEnabled, current.master,
-                        current.narration, current.bgm, current.sfx, current.narrationEnabled)));
         note(getString(R.string.settings_theme_note));
+        note(getString(R.string.settings_language_note));
     }
 
     private void accessibility() {
@@ -194,9 +193,26 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
                 : R.string.consent_service_draft);
     }
 
+    private void chooseLanguage() {
+        LanguageChooser.show(this);
+    }
+
     private void document(int title, int body) {
         startActivity(new Intent(this, MyPageSettingsActivity.class).putExtra(PAGE, title)
                 .putExtra(DOCUMENT, getString(body)));
+    }
+
+    private void openNotices() {
+        startActivity(new Intent(this, MyPageSettingsActivity.class).putExtra(PAGE, R.string.settings_licenses)
+                .putExtra(DOCUMENT, readNotices()));
+    }
+
+    private String readNotices() {
+        try {
+            return AppAssets.text(this, NOTICES);
+        } catch (IOException unavailable) {
+            return getString(R.string.settings_licenses_status);
+        }
     }
 
     private void email(int subject) {
@@ -228,27 +244,14 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     }
 
     private void row(LinearLayout parent, int title, String description, String value, Runnable action) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(54));
-        LinearLayout labels = new LinearLayout(this);
-        labels.setOrientation(LinearLayout.VERTICAL);
+        TextView trailing = null;
+        if (!value.isEmpty()) {
+            trailing = text(value, 12, value.equals(state(true)) ? R.color.accent_dokkaebi : R.color.mypage_caption);
+            trailing.setPaddingRelative(dp(8), 0, 0, 0);
+        }
+        LinearLayout labels = rows().row(parent, 54, 0, trailing, action);
         labels.addView(text(getString(title), 14, R.color.text_primary));
         if (description != null) labels.addView(text(description, 11, R.color.mypage_caption));
-        row.addView(labels, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        if (!value.isEmpty()) {
-            TextView trailing = text(value, 12, value.equals(state(true)) ? R.color.accent_dokkaebi : R.color.mypage_caption);
-            trailing.setPaddingRelative(dp(8), 0, 0, 0);
-            row.addView(trailing);
-        }
-        if (action != null) {
-            android.util.TypedValue selectable = new android.util.TypedValue();
-            getTheme().resolveAttribute(android.R.attr.selectableItemBackground, selectable, true);
-            row.setBackgroundResource(selectable.resourceId);
-            row.setFocusable(true);
-            row.setOnClickListener(view -> action.run());
-        }
-        parent.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private void note(String message) {
@@ -256,28 +259,19 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     }
 
     private LinearLayout card(int color) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(16), dp(8), dp(16), dp(8));
-        GradientDrawable background = new GradientDrawable();
-        background.setCornerRadius(dp(18));
-        background.setColor(getColor(color));
-        card.setBackground(background);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = binding.accountBody.getChildCount() == 0 ? 0 : dp(14);
-        binding.accountBody.addView(card, params);
-        return card;
+        return rows().card(binding.accountBody, color, 8, binding.accountBody.getChildCount() == 0 ? 0 : 14);
     }
 
     private TextView text(String content, int size, int color) {
-        TextView view = new TextView(this);
-        view.setText(content);
-        view.setTextSize(size);
-        view.setTextColor(getColor(color));
-        return view;
+        return rows().label(content, size, color);
     }
 
     private int dp(int value) {
-        return Math.round(getResources().getDisplayMetrics().density * value);
+        return rows().dp(value);
+    }
+
+    private kr.doggabi.masil.ui.SettingsRows rows() {
+        if (rows == null) rows = new kr.doggabi.masil.ui.SettingsRows(this);
+        return rows;
     }
 }

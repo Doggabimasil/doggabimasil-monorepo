@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 자동 생성: values/location_strings.xml 번역(zh). 원문을 바꾸면 이 파일도 함께 고친다. -->
+<resources>
+    <string name="location_permission_title">收听讲解需要位置权限</string>
+    <string name="location_permission_body">为了确认你是否在现场，我们会请求精确位置权限。即使不允许，也可以继续查看地图、地点信息和讲解列表。</string>
+    <string name="location_settings_body">请在设备设置中允许精确位置权限，返回后再次点击“开始讲解”。</string>
+    <string name="location_allow">允许权限</string>
+    <string name="location_later">以后再说</string>
+    <string name="location_settings">前往设置</string>
+    <string name="location_denied">没有位置权限也可以继续查看地点信息和讲解列表。</string>
+    <string name="location_precise_needed">现场确认需要精确位置。再次点击“开始讲解”即可更改权限。</string>
+    
+</resources>

@@ -10,7 +10,7 @@
 
 ## 콘텐츠·서버 계약
 
-원본은 패키지의 기본 WAV와 `narration/topics/catalog.json`에 등록된 정릉 WAV다. 다음 명령은 외부 API 없이 이 파일들의 길이·순서·SHA-256을 계산한다.
+원본은 패키지의 기본 해설 OGG와 `narration/topics/catalog.json`에 등록된 주제 해설 OGG다. 다음 명령은 외부 API 없이 이 파일들의 길이·순서·SHA-256을 계산한다.
 
 ```sh
 python3 frontend/narration/build_listening_bundle.py --check
@@ -44,3 +44,11 @@ Figma `48:1284`의 기존 사진·색상·폰트·버튼을 유지하고 사용�
 - 운영 DB에 `UIREUNG-01`·`SIMWOOJANG-01` stories 행이 있어야 저장된다(로컬은 `CollectionLocalSeed`가 넣는다).
 
 > 2026-11-18 인물 말투 음성 재생성(#168) 기준 값이다. 음원을 다시 만들면 `python3 frontend/narration/build_listening_bundle.py --write`로 앱·서버 묶음을 함께 갱신하고 `CollectionApiTests`의 경계 값도 맞춘다.
+
+## 음원 형식 (2026-11-24)
+
+한국어 해설·배경음·추천 답 음성은 영어·중국어와 같은 OGG(Opus, 말소리 32kbps·배경음 48kbps, 모노)다. 효과음만 WAV다.
+청취 묶음의 길이(durationMs)는 원래 WAV 길이 그대로 메타데이터(ambience.json·catalog.json)에서 가져오고, 해시는 OGG 파일 것이다.
+한국어 음원을 다시 합성하면 `encode_ogg_assets.py` → `build_listening_bundle.py --write` → `build_sentence_sync.py --language ko` 순서로 돌리고,
+서버 묶음(`backend/src/main/resources/collection/`)도 같은 내용으로 바뀌므로 서버와 함께 배포한다.
+

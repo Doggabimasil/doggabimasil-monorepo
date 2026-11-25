@@ -151,6 +151,8 @@ public class CollectionJsonTest {
         assertEquals("session", body.getString("chatSessionId"));
         assertEquals("JEONGNEUNG-01", body.getString("storyId"));
         assertFalse(body.has("answerIds"));
+        // 요약 언어는 서버가 답변의 언어로 정한다: 앱은 언어를 보내지 않는다
+        assertFalse(body.has("language"));
         // 이야기 ID를 바꾸지 않는다: 내부 실험용 이야기는 도감 이야기와 맞지 않는다
         assertFalse(new SummaryContext("u1", "c", "s", "JEONGNEUNG", "integration-jeongneung-01")
                 .matches("JEONGNEUNG", "JEONGNEUNG-01"));

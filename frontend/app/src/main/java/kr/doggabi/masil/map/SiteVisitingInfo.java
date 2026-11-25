@@ -28,7 +28,7 @@ public final class SiteVisitingInfo {
     public final String siteId, name, checkedAt, regularClosure, holidayException;
     public final String hoursSourceTitle, hoursSourceUrl, feeSourceTitle, feeSourceUrl;
     public final List<Season> seasons;
-    private final JSONObject fees;
+    final JSONObject fees;
     private SiteVisitingInfo(JSONObject json) throws JSONException {
         siteId = json.getString("siteId"); name = json.getString("name"); checkedAt = json.getString("checkedAt");
         LocalDate.parse(checkedAt);

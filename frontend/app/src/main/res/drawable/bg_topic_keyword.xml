@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 주제 카드의 키워드 칩(인물·사건·건축…) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#1F70D6C7" />
+    <corners android:radius="100dp" />
+</shape>

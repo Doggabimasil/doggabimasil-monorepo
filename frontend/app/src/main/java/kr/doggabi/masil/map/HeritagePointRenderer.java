@@ -20,18 +20,31 @@ final class HeritagePointRenderer {
     private final Map<HeritagePoint, Marker> markers = new LinkedHashMap<>();
     private final List<HeritagePoint> points;
 
+    /** 아이콘 그림은 종류·크기마다 한 번만 만들어 모든 지점·지도 화면이 같이 쓴다(OverlayImage는 바뀌지 않는다). */
+    private static final Map<String, com.naver.maps.map.overlay.OverlayImage> ICONS = new java.util.HashMap<>();
+
+    private static com.naver.maps.map.overlay.OverlayImage icon(Context context, int drawable, int size) {
+        String key = drawable + "@" + size;
+        com.naver.maps.map.overlay.OverlayImage image = ICONS.get(key);
+        if (image == null) {
+            android.widget.ImageView view = new android.widget.ImageView(context);
+            view.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+            view.setImageResource(drawable);
+            image = com.naver.maps.map.overlay.OverlayImage.fromView(view);
+            ICONS.put(key, image);
+        }
+        return image;
+    }
+
     HeritagePointRenderer(Context context, List<HeritagePoint> points, Consumer<HeritagePoint> select) {
         this.points = new ArrayList<>(points);
         for (HeritagePoint point : points) {
             Marker marker = new Marker(new LatLng(point.lat, point.lng));
             float density = context.getResources().getDisplayMetrics().density;
-            android.widget.ImageView icon = new android.widget.ImageView(context);
             int size = Math.round((point.isFacility() ? 22 : 24) * density);
-            icon.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
-            icon.setImageResource(!point.isFacility() ? R.drawable.map_landmark_point
+            marker.setIcon(icon(context, !point.isFacility() ? R.drawable.map_landmark_point
                     : "TOILET".equals(point.kind) ? R.drawable.map_facility_toilet
-                    : "REST_AREA".equals(point.kind) ? R.drawable.map_facility_rest : R.drawable.map_facility_ticket);
-            marker.setIcon(com.naver.maps.map.overlay.OverlayImage.fromView(icon));
+                    : "REST_AREA".equals(point.kind) ? R.drawable.map_facility_rest : R.drawable.map_facility_ticket, size));
             marker.setWidth(size);
             marker.setHeight(size);
             marker.setAnchor(new android.graphics.PointF(0.5f, 0.5f));

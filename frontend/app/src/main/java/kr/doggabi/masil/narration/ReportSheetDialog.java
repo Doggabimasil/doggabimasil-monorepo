@@ -13,12 +13,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
+import kr.doggabi.masil.ui.SheetDialog;
 import com.google.android.material.button.MaterialButton;
 
 import kr.doggabi.masil.R;
 
-/** 신고 사유 선택 시트. SourceDetailsDialog 패턴과 동일하게 BottomSheetDialog를 직접 구성한다. */
+/** 신고 사유 선택 시트. SourceDetailsDialog 패턴과 동일하게 SheetDialog(ui)를 직접 구성한다. */
 final class ReportSheetDialog {
 
     interface Listener {
@@ -37,9 +37,9 @@ final class ReportSheetDialog {
 
     private ReportSheetDialog() { }
 
-    static BottomSheetDialog show(AppCompatActivity activity, String answerPreview, String sourceLabel, Listener listener) {
+    static SheetDialog show(AppCompatActivity activity, String answerPreview, String sourceLabel, Listener listener) {
         float dp = activity.getResources().getDisplayMetrics().density;
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        SheetDialog dialog = new SheetDialog(activity);
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);

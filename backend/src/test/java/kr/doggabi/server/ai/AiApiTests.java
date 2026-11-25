@@ -456,6 +456,31 @@ class AiApiTests {
         assertThatThrownBy(()->service.report("bob",UUID.randomUUID().toString(),answerId(answer),"wrong_fact",null)).isInstanceOf(AiException.class);
         assertThatThrownBy(()->service.report("alice",client,answerId(answer),"etc",null)).isInstanceOfSatisfying(AiException.class,e->assertThat(e.code).isEqualTo("AI_REQUEST_ID_REUSED"));
     }
+    /** 영어로 옮긴 답을 신고하면 화면에 보인 글과 함께 한국어 원문 답과 답한 언어를 남긴다. 한국어 답은 두 칸이 비어 있다. */
+    @Test void reportOfATranslatedAnswerKeepsTheKoreanSourceAnswer() throws Exception {
+        var korean=delivered("질문");
+        service.report("alice",UUID.randomUUID().toString(),answerId(korean),"wrong_fact",null);
+        assertThat(jdbc.queryForMap("SELECT answer_language,source_answer_text FROM reports").values()).containsOnlyNulls();
+        jdbc.update("DELETE FROM reports");
+
+        var base=(tools.jackson.databind.node.ObjectNode)gateway.fixture.execute(new RagGateway.Input("probe","JEONGNEUNG","demo-jeongneung-story","질문",List.of(),java.time.Instant.now().plusSeconds(15))).answer().deepCopy();
+        var sentence=(tools.jackson.databind.node.ObjectNode)base.path("sentences").get(0);
+        String koreanText=sentence.path("text").asString();
+        sentence.put("text","This is a synthetic answer for the integration check.");
+        base.put("language","en").put("sourceQuestion","질문").put("sourceAnswer",koreanText);
+        gateway.answerOverride=base;
+        try {
+            var q=question("Question?");q.put("language","en");
+            var english=receipt(await(create(q).path("requestId").asString()));
+            assertThat(english.path("result").path("language").asString()).isEqualTo("en");
+            service.report("alice",UUID.randomUUID().toString(),answerId(english),"wrong_fact",null);
+        } finally {gateway.answerOverride=null;}
+        var row=jdbc.queryForMap("SELECT answer_text,answer_language,source_answer_text FROM reports");
+        assertThat(row.get("answer_text")).isEqualTo("This is a synthetic answer for the integration check.");
+        assertThat(row.get("answer_language")).isEqualTo("en");
+        assertThat(row.get("source_answer_text")).isEqualTo(koreanText);
+    }
+
     @Test void failedReportCommitDoesNotExcludeAnswerOrInvalidatePreview() throws Exception {
         var answer=delivered("질문");var p=summarize(UUID.randomUUID().toString());
         jdbc.execute("CREATE TRIGGER fixture_reject_report BEFORE INSERT ON reports BEGIN SELECT RAISE(ABORT,'synthetic failure'); END");

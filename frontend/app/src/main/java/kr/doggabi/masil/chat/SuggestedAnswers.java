@@ -7,8 +7,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -27,14 +25,20 @@ public final class SuggestedAnswers {
         public final String text;
         public final List<AnswerSource> sources;
         public final String audioAsset;
+        /** 번역본의 언어(en·zh-CN). 한국어 원본이면 null. */
+        public final String language;
 
         Item(String id, String question, String text, List<AnswerSource> sources, String audioAsset) {
+            this(id, question, text, sources, audioAsset, null);
+        }
+
+        Item(String id, String question, String text, List<AnswerSource> sources, String audioAsset, String language) {
             this.id = id; this.question = question; this.text = text;
-            this.sources = sources; this.audioAsset = audioAsset;
+            this.sources = sources; this.audioAsset = audioAsset; this.language = language;
         }
 
         public QuestionResult toResult(String clientRequestId) {
-            return QuestionResult.suggested(clientRequestId, text, sources, audioAsset);
+            return QuestionResult.suggested(clientRequestId, text, sources, audioAsset).inLanguage(language);
         }
     }
 
@@ -50,11 +54,38 @@ public final class SuggestedAnswers {
 
     /** A missing or invalid file shows no chips rather than another story's answers. */
     public static SuggestedAnswers load(Context context, String siteId, String storyId) {
-        try (InputStream in = context.getAssets().open(assetPath(storyId))) {
-            return parse(new String(readAll(in), StandardCharsets.UTF_8), siteId, storyId);
+        try {
+            SuggestedAnswers korean = parse(kr.doggabi.masil.core.AppAssets.text(context, assetPath(storyId)), siteId, storyId);
+            return korean.translated(kr.doggabi.masil.site.LocalizedContent.tag(context),
+                    kr.doggabi.masil.site.LocalizedContent.overlay(context, assetPath(storyId)),
+                    phrase -> kr.doggabi.masil.site.LocalizedContent.phrase(context, phrase));
         } catch (IOException | JSONException | IllegalArgumentException e) {
             return empty();
         }
+    }
+
+    /**
+     * 화면 언어의 질문·답으로 바꾼 목록. overlay는 {items: {id: {question, text}}}이며, 번역이 없는 항목은 한국어 그대로 둔다.
+     * 번역본의 음성은 i18n/<언어>/ 아래 같은 경로에 있고, 파일이 없으면 재생할 때 서버의 인물 음성으로 읽는다.
+     */
+    SuggestedAnswers translated(String language, JSONObject overlay, java.util.function.UnaryOperator<String> phrase) {
+        JSONObject texts = overlay == null ? null : overlay.optJSONObject("items");
+        if (language == null || texts == null) return this;
+        List<Item> out = new ArrayList<>();
+        for (Item item : items) {
+            JSONObject text = texts.optJSONObject(item.id);
+            if (text == null || text.optString("question").isEmpty() || text.optString("text").isEmpty()) {
+                out.add(item);
+                continue;
+            }
+            List<AnswerSource> sources = new ArrayList<>();
+            for (AnswerSource source : item.sources) {
+                sources.add(new AnswerSource(phrase.apply(source.title), phrase.apply(source.publisher), source.url, source.excerpt));
+            }
+            out.add(new Item(item.id, text.optString("question"), text.optString("text"), Collections.unmodifiableList(sources),
+                    "i18n/" + language + "/" + item.audioAsset, language));
+        }
+        return new SuggestedAnswers(out);
     }
 
     static SuggestedAnswers parse(String json, String siteId, String storyId) throws JSONException {
@@ -72,7 +103,7 @@ public final class SuggestedAnswers {
             JSONObject item = array.getJSONObject(i);
             String id = item.getString("id"), audio = item.getString("audio");
             if (!id.matches("[a-z0-9-]{1,40}") || ids.contains(id)
-                    || !audio.equals(audioPrefix + id + ".wav")) {
+                    || !audio.equals(audioPrefix + id + ".ogg")) {
                 throw new IllegalArgumentException("Invalid suggested answer identity");
             }
             ids.add(id);
@@ -113,10 +144,4 @@ public final class SuggestedAnswers {
         return value;
     }
 
-    public static byte[] readAll(InputStream in) throws IOException {
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-        byte[] buffer = new byte[16384];
-        for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
-        return out.toByteArray();
-    }
 }
