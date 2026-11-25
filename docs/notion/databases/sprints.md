@@ -338,7 +338,7 @@
   "date:기간:start": "2026-11-25",
   "date:기간:end": "2026-12-01",
   "date:기간:is_datetime": 0,
-  "작업": "[\"https://app.notion.com/p/4221e85ee44d800cba11dcf7df22bf79\",\"https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6\",\"https://app.notion.com/p/4221e85ee44d817bb519e8fffb4773c4\",\"https://app.notion.com/p/4221e85ee44d8139bed0dd1d1b883df1\"]",
+  "작업": "[\"https://app.notion.com/p/4221e85ee44d800cba11dcf7df22bf79\",\"https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6\",\"https://app.notion.com/p/4221e85ee44d817bb519e8fffb4773c4\",\"https://app.notion.com/p/4221e85ee44d8139bed0dd1d1b883df1\",\"https://app.notion.com/p/06f52672fd494430a330744b5e8ca0a3\",\"https://app.notion.com/p/e9749161c0cd4c30918968bfab9816dc\",\"https://app.notion.com/p/d9444cdf10794a6b9524f9d4e91a9a6b\",\"https://app.notion.com/p/264c8f67782049658bcd0cbb65eb6d2c\",\"https://app.notion.com/p/966a08d42a4f44cab10c0e4161a3a2e7\",\"https://app.notion.com/p/ea0ebd20572b4f609eeffa5fbfad0ab4\",\"https://app.notion.com/p/7885c5c0a85e42928d5c126c1929a595\",\"https://app.notion.com/p/4231e85ee44d802f9adac47dfe38a8cf\",\"https://app.notion.com/p/4231e85ee44d808db527e07222ad4640\"]",
   "상태": "예정",
   "스프린트명": "13주차"
 }
