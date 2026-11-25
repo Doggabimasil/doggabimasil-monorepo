@@ -19,7 +19,7 @@
     <string name="settings_email_hint">邮件咨询</string>
     <string name="settings_version">Dokkaebi Masil版本</string>
     <string name="settings_licenses">开源许可</string>
-    <string name="settings_licenses_status">开源声明正在准备中。</string>
+    <string name="settings_licenses_status">无法加载开源声明。</string>
     <string name="settings_about_note">与鬼怪同行的古老小路。</string>
     <string name="settings_theme">应用主题</string>
     <string name="settings_theme_hint">夜间散步默认主题</string>
