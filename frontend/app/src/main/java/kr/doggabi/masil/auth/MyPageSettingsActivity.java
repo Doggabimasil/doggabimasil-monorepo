@@ -23,11 +23,17 @@ import kr.doggabi.masil.databinding.ActivityAccountSettingsBinding;
 import kr.doggabi.masil.narration.AudioSettings;
 import kr.doggabi.masil.ui.SystemInsets;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 public final class MyPageSettingsActivity extends AppCompatActivity {
     private static final String PAGE = "settings.page";
     private static final String DOCUMENT = "settings.document";
+    /** 오픈소스·저작물 고지 원문. 라이브러리·글꼴·사진을 더하면 이 파일도 함께 고친다. */
+    private static final String NOTICES = "third-party-notices.txt";
     private ActivityAccountSettingsBinding binding;
 
     static void open(Context context, int page) {
@@ -104,8 +110,7 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
             row(info, R.string.settings_version, BuildConfig.VERSION_NAME, "", null);
             link(info, R.string.consent_service, null, () -> openLegal(R.string.consent_service));
             link(info, R.string.settings_policy, null, () -> openLegal(R.string.settings_policy));
-            link(info, R.string.settings_licenses, null,
-                    () -> document(R.string.settings_licenses, R.string.settings_licenses_status));
+            link(info, R.string.settings_licenses, null, this::openNotices);
             note(getString(R.string.settings_about_note));
         }
     }
@@ -197,6 +202,23 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     private void document(int title, int body) {
         startActivity(new Intent(this, MyPageSettingsActivity.class).putExtra(PAGE, title)
                 .putExtra(DOCUMENT, getString(body)));
+    }
+
+    private void openNotices() {
+        startActivity(new Intent(this, MyPageSettingsActivity.class).putExtra(PAGE, R.string.settings_licenses)
+                .putExtra(DOCUMENT, readNotices()));
+    }
+
+    private String readNotices() {
+        try (InputStream input = getAssets().open(NOTICES)) {
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException unavailable) {
+            return getString(R.string.settings_licenses_status);
+        }
     }
 
     private void email(int subject) {
