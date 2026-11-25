@@ -18,7 +18,7 @@
     <string name="settings_email_hint">이메일 문의</string>
     <string name="settings_version">도깨비마실 버전</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
-    <string name="settings_licenses_status">오픈소스 고지는 준비 중이에요.</string>
+    <string name="settings_licenses_status">오픈소스 고지를 불러오지 못했어요.</string>
     <string name="settings_about_note">도깨비와 함께 걷는, 오래된 길.</string>
     <string name="settings_theme">앱 테마</string>
     <string name="settings_theme_hint">밤마실 기본 테마</string>
