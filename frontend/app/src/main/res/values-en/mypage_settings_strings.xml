@@ -19,7 +19,7 @@
     <string name="settings_email_hint">Contact by email</string>
     <string name="settings_version">Dokkaebi Masil version</string>
     <string name="settings_licenses">Open-source licenses</string>
-    <string name="settings_licenses_status">Open-source notices are being prepared.</string>
+    <string name="settings_licenses_status">Couldn\'t load the open-source notices.</string>
     <string name="settings_about_note">An old path, walked with a dokkaebi.</string>
     <string name="settings_theme">App theme</string>
     <string name="settings_theme_hint">Night stroll default theme</string>
