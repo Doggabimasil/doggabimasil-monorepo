@@ -8,12 +8,8 @@ import kr.doggabi.masil.site.Site;
 public final class SiteDirections {
     private SiteDirections() { }
     public static String appUri(Site site, String address, String packageName) {
-        return appUri(site.provisional(), site.lat, site.lng, site.name, address, packageName, DirectionsMode.TRANSIT);
-    }
-    static String appUri(boolean provisional, double lat, double lng, String name, String address,
-                         String packageName, DirectionsMode mode) {
-        String action = provisional ? "search?query=" + encode(address)
-                : "route/" + mode.naverRoute + "?dlat=" + lat + "&dlng=" + lng + "&dname=" + encode(name);
+        String action = site.provisional() ? "search?query=" + encode(address)
+                : "route/public?dlat=" + site.lat + "&dlng=" + site.lng + "&dname=" + encode(site.name);
         return "nmap://" + action + "&appname=" + encode(packageName);
     }
     public static String webUri(String address) { return "https://map.naver.com/p/search/" + encode(address); }
