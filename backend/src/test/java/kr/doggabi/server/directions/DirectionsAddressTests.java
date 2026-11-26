@@ -1,0 +1,65 @@
+package kr.doggabi.server.directions;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class DirectionsAddressTests {
+    private final JsonMapper mapper = JsonMapper.builder().build();
+
+    @Test
+    void geocodingInterpretsStringCoordinatesAndSkipsIncompleteMatches() {
+        var matches = DirectionsController.readAddresses(mapper.readTree("""
+                {"documents":[
+                  {"address_name":"서울특별시 중구 예시로 10","x":"126.9784","y":"37.5663"},
+                  {"address_name":"좌표 누락","x":"126.5"},
+                  {"address_name":"범위 초과","x":"240","y":"37.5"}
+                ]}
+                """));
+        assertEquals(1, matches.size());
+        assertEquals(37.5663, matches.get(0).lat());
+        assertEquals(126.9784, matches.get(0).lng());
+    }
+
+    @Test
+    void returnsNoMatchesForUnrecognizedAddress() {
+        assertTrue(DirectionsController.readAddresses(mapper.readTree("{\"documents\":[]}")).isEmpty());
+    }
+
+    @Test
+    void placeResultsKeepThePlaceNameAndShowTheAddressSeparately() {
+        var matches = DirectionsController.readOrigins(mapper.readTree("""
+                {"documents":[
+                  {"place_name":"성신여대입구역 1번출구","address_name":"서울 성북구 동선동",
+                   "road_address_name":"","x":"127.017","y":"37.592"}
+                ]}
+                """), true);
+        assertEquals("성신여대입구역 1번출구", matches.get(0).address());
+        assertEquals("서울 성북구 동선동", matches.get(0).detail());
+    }
+
+    @Test
+    void subwayExitSearchRequiresTheMatchingStationAndExit() {
+        String search = "성신여대입구역 4호선 1번출구";
+        assertTrue(DirectionsController.matchesExit("성신여대입구역 1번 출구", search));
+        assertFalse(DirectionsController.matchesExit("성신여대입구역", search));
+        assertFalse(DirectionsController.matchesExit("성신여대입구역 11번 출구", search));
+        assertFalse(DirectionsController.matchesExit("한성대입구역 1번 출구", search));
+        assertFalse(DirectionsController.matchesExit("성신여대입구역 2호선 1번 출구", search));
+    }
+
+    @Test
+    void optionalOriginSortsMatchingPlacesByGeographicDistance() {
+        var far = new DirectionsController.AddressMatch("먼 지점", "", 37.546, 126.922);
+        var nearby = new DirectionsController.AddressMatch("가까운 지점", "", 37.5927, 127.017);
+        var results = List.of(far, nearby);
+        var origin = new DirectionsController.Coordinates(37.5926, 127.0173);
+        assertEquals(List.of(nearby, far), DirectionsController.nearestFirst(results, origin));
+        assertEquals(results, DirectionsController.nearestFirst(results, null));
+    }
+}

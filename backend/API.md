@@ -151,3 +151,42 @@ RAG 프로세스 규격과 설치형 worker 연결 방법은 [RAG-WORKER.md](RAG
 ### 운영정보·관람료·출처 확장 (로컬 구현)
 
 기존 공개 장소 응답에 `visitingInfo`를 추가했다. 공유 원본·필드·버전 갱신·앱 캐시·구버전 호환·검증·배포 인계는 [공개 장소 API 변경안](PUBLIC_SITE_API.md)을 따른다. 이 절은 운영 배포 완료를 뜻하지 않는다.
+
+
+## 도보·대중교통·자동차 길찾기
+
+`POST /api/v1/directions`는 앱에서 선택한 `siteId`, `mode`(`walk`, `transit`, `drive`),
+출발지의 `lat`(위도), `lng`(경도)를 받는다. 목적지는 서버의 검수 좌표를 우선 사용하며,
+미검수 장소에는 공식 방문 안내 지도점을 사용한다. 안내 지도점은 출입구 실측 좌표가 아니다.
+응답 `routes`에는 거리(m), 소요 시간(초), 환승 횟수(도보는 -1), 구간별 안내와 좌표가 담긴다.
+구간별 `durationSeconds`와 `stopCount`는 소요 시간(초)과 승차 지점 이후 하차까지의 정거장 수다. 누락된 값은 -1이다. `stopNames`에는 해당 승차 구간의 정거장 이름이 순서대로 담긴다.
+대중교통 구간의 `vehicleName`과 `vehicleType`에는 제공된 대표 차량의 이름과 종류가 담기며, 정보가 없으면 빈 문자열로 반환한다.
+경로 없음은 빈 배열로 반환한다. 경로 결과는 저장하거나 재사용하지 않는다.
+
+`POST /api/v1/directions/walking-connection`은 `siteId`와 `from`, `to` 좌표 객체를 받아
+승차 전이나 환승에 필요한 도보 경로를 동일한 응답 형식으로 반환한다.
+도보 호출 한도를 공유하며, 해당 구간을 조회할 수 없으면 별도 경로를 표시하지 않는다.
+
+`POST /api/v1/directions/addresses`는 `{"address":"주소, 지역명 또는 장소명"}`을 받아
+출발지 선택 후보 `matches`를 반환한다. 현재 위치의 `lat`과 `lng`를 함께 보내면 가까운 순으로 반환한다. 각 후보에는 표시 이름 `address`, 보조 주소 `detail`,
+위도 `lat`, 경도 `lng`가 포함된다.
+검색어와 결과를 저장하지 않는다.
+
+카카오 REST API 키는 백엔드 환경변수 `KAKAO_MAP_REST_API_KEY`로만 주입한다.
+카카오 키가 없으면 도보·대중교통 경로와 출발지 검색에 503을 반환한다. 무료 한도 보호를 위한 서버 집계는 프로세스 단위이며
+서버를 재시작하면 초기화된다.
+
+자동차는 네이버 클라우드 Maps의 Directions 5로 조회한다.
+`NAVER_DIRECTIONS_CLIENT_ID`와 `NAVER_DIRECTIONS_CLIENT_SECRET`은 백엔드 환경변수다.
+로컬에서는 `backend`에서 `./scripts/start-local-directions.sh --save-keys`를 한 번 실행해
+카카오 REST API 키, 네이버 Client ID, 네이버 Client Secret을 숨김 입력한다.
+스크립트는 세 값을 Git에서 제외된 `backend/secrets/directions.env`에 저장하고 다음 실행부터 읽는다.
+이미 설정한 환경변수가 있으면 그 값을 우선 사용한다.
+
+`backend`에서 `./scripts/start-local-directions.sh --firebase`를 실행하면 Firebase를 사용하는
+일반 로컬 백엔드가 시작된다. Firebase JSON의 기본 위치는 `backend/secrets/doggabimasil-firebase-key.json`이며
+파일이 다른 곳에 있으면 `FIREBASE_CREDENTIALS`로 지정한다. Firebase 없는 데모는
+`./scripts/start-local-directions.sh`를 실행한다. 카카오 키가 환경과 파일에 모두 없으면
+터미널에서 숨김 입력을 받는다. `--naver`를 붙이면 네이버 인증 정보도 없을 때 입력을 받는다.
+안드로이드 디버그 빌드에
+`-PdoggabiApiBaseUrl=http://127.0.0.1:8080/`를 지정하고 `adb reverse tcp:8080 tcp:8080`로 연결한다.

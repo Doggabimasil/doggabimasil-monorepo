@@ -1,6 +1,6 @@
 <resources>
     <string name="site_visiting_bundled">%1$s · 앱에 동봉된 안내</string>
-    <string name="site_distance_walk_summary">%1$s · 도보 %2$d분 예상</string>
+    <string name="site_distance_walk_summary">%1$s · 도보 %2$s 예상</string>
     <string name="site_distance_walk_accessibility">%1$s. 직선거리를 분당 80m로 환산한 도보 예상 시간이며 실제 경로와 다를 수 있어요. 누르면 위치를 다시 확인해요.</string>
     
     <string name="site_visiting_unavailable">관람정보 확인 중</string>

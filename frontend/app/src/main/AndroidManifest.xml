@@ -42,6 +42,8 @@
         <activity android:name=".auth.EmailVerifyActivity" />
         <activity android:name=".HomeActivity" android:theme="@style/Theme.Narration"
             android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".map.SiteDirectionsActivity"
+            android:exported="false" android:theme="@style/Theme.Narration" />
         <activity android:name=".auth.AccountSettingsActivity" android:exported="false" />
         <activity android:name=".auth.MyPageSettingsActivity" android:exported="false" />
         <activity android:name=".auth.MemberProfileActivity" android:exported="false" />

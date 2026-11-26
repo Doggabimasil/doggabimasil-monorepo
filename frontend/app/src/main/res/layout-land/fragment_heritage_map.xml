@@ -43,14 +43,14 @@
         <ImageButton android:id="@+id/zoomIn" style="@style/MapControl" android:layout_marginEnd="8dp" android:src="@drawable/map_plus" android:contentDescription="@string/map_zoom_in" />
         <ImageButton android:id="@+id/zoomOut" style="@style/MapControl" android:src="@drawable/map_minus" android:contentDescription="@string/map_zoom_out" />
         <ImageButton android:id="@+id/myLocation" style="@style/MapControl" android:layout_marginEnd="8dp" android:src="@drawable/map_location" android:contentDescription="@string/map_my_location" />
-        <ImageButton android:id="@+id/north" style="@style/MapControl" android:src="@drawable/map_compass" android:contentDescription="@string/map_north" />
+        <ImageButton android:id="@+id/north" style="@style/MapControl" android:src="@drawable/map_north_compass" android:contentDescription="@string/map_north" />
     </GridLayout>
 
     <LinearLayout android:id="@+id/mapStatus" android:layout_width="0dp" android:layout_height="wrap_content"
         android:orientation="vertical" android:gravity="center" android:padding="20dp" android:background="@color/bg_base"
-        android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
-        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/mapControls"
-        app:layout_constraintTop_toBottomOf="@id/resultBar" app:layout_constraintBottom_toTopOf="@id/bottomNav">
+        android:layout_marginHorizontal="20dp" app:layout_constraintWidth_max="420dp"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent">
         <TextView android:id="@+id/statusTitle" style="@style/Text.Headline" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center" android:textSize="20sp" android:text="@string/map_setup_title" />
         <TextView android:id="@+id/statusBody" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="21dp" android:height="26dp"
+    android:viewportWidth="21" android:viewportHeight="26">
+    <path android:fillColor="@color/accent_dokkaebi"
+        android:strokeColor="@color/bg_base" android:strokeWidth="1.4"
+        android:pathData="M10.5,1.3 C5.5,1.3 1.9,5 1.9,9.8 C1.9,15.2 8,21.7 10.5,24.8 C13,21.7 19.1,15.2 19.1,9.8 C19.1,5 15.5,1.3 10.5,1.3 Z" />
+    <path android:fillColor="@color/bg_base"
+        android:pathData="M10.5,5.6 A4.1,4.1 0,1 1,10.5 13.8 A4.1,4.1 0,1 1,10.5 5.6 Z" />
+    <path android:fillColor="@color/text_primary"
+        android:pathData="M10.5,7.4 A2.3,2.3 0,1 1,10.5 12 A2.3,2.3 0,1 1,10.5 7.4 Z" />
+</vector>

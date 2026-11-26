@@ -25,6 +25,7 @@
     <string name="map_zoom_out">缩小地图</string>
     <string name="map_my_location">我的位置</string>
     <string name="map_north">朝北对齐</string>
+    <string name="map_north_already">当前已朝北。</string>
     <string name="map_search_area">重新搜索此区域</string>
     <string name="map_search_area_empty">此区域没有符合条件的地点。请移动或缩小地图后重新搜索。</string>
     <string name="map_area_list_empty">此区域没有遗址。\n请返回地图更换搜索区域。</string>

@@ -2,7 +2,7 @@
 <!-- 자동 생성: values/site_visiting_strings.xml 번역(en). 원문을 바꾸면 이 파일도 함께 고친다. -->
 <resources>
     <string name="site_visiting_bundled">%1$s · Info included in the app</string>
-    <string name="site_distance_walk_summary">%1$s · About %2$d min walk</string>
+    <string name="site_distance_walk_summary">%1$s · About a %2$s walk</string>
     <string name="site_distance_walk_accessibility">%1$s. Estimated walking time converts the straight-line distance at 80 m per minute and may differ from the actual route. Tap to check your location again.</string>
     
     <string name="site_visiting_unavailable">Checking visitor info</string>

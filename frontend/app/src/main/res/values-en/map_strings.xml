@@ -25,6 +25,7 @@
     <string name="map_zoom_out">Zoom out</string>
     <string name="map_my_location">My location</string>
     <string name="map_north">Face north</string>
+    <string name="map_north_already">North is already up.</string>
     <string name="map_search_area">Search this area</string>
     <string name="map_search_area_empty">No matching places in this area. Move or zoom out the map, then search again.</string>
     <string name="map_area_list_empty">No heritage sites in this area.\nGo back to the map and change the search area.</string>

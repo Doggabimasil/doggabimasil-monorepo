@@ -11,7 +11,30 @@
                 <TextView android:id="@+id/detailPhotoCredit" style="@style/Yeon.PhotoCredit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="62dp" android:layout_marginEnd="16dp" android:text="@string/site_photo_credit" />
             </FrameLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-20dp" android:paddingHorizontal="20dp" android:paddingBottom="40dp" android:orientation="vertical">
-                <TextView android:id="@+id/detailName" style="@style/Text.Headline" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="32sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/detailName"
+                        style="@style/Text.Headline"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textSize="32sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/detailDirections"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/site_directions"
+                        android:textColor="@color/bg_base"
+                        app:backgroundTint="@color/accent_dokkaebi" />
+                </LinearLayout>
                 <TextView android:id="@+id/detailSubtitle" style="@style/Text.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="13sp" android:textColor="@color/text_muted" />
 
                 <kr.doggabi.masil.map.InfoPillLayout android:layout_width="match_parent" android:layout_height="wrap_content"
