@@ -57,10 +57,11 @@ public class DirectionsController {
     private final String key;
     private final RestClient kakao, naver;
     private final String naverId, naverSecret;
-    private final Budget drivingBudget = new Budget();
-    private final Budget walkBudget = new Budget();
-    private final Budget transitBudget = new Budget();
-    private final Budget addressBudget = new Budget();
+    private final Budget drivingBudget = new Budget(30);
+    // One transit lookup can add up to four walking lookups for boarding, transfers and arrival.
+    private final Budget walkBudget = new Budget(60);
+    private final Budget transitBudget = new Budget(30);
+    private final Budget addressBudget = new Budget(60);
 
     public DirectionsController(JdbcTemplate jdbc, JsonMapper mapper,
                                 @Value("${KAKAO_MAP_REST_API_KEY:}") String key,
@@ -305,7 +306,10 @@ public class DirectionsController {
     private static final class Budget {
         private LocalDate date;
         private long minute;
+        private final int perMinute;
         private int dayCount, minuteCount;
+
+        Budget(int perMinute) { this.perMinute = perMinute; }
 
         synchronized void take() {
             Instant now = Instant.now();
@@ -313,7 +317,7 @@ public class DirectionsController {
             long currentMinute = now.getEpochSecond() / 60;
             if (!today.equals(date)) { date = today; dayCount = 0; }
             if (minute != currentMinute) { minute = currentMinute; minuteCount = 0; }
-            if (minuteCount >= 20 || dayCount >= 950) {
+            if (minuteCount >= perMinute || dayCount >= 950) {
                 throw error(HttpStatus.TOO_MANY_REQUESTS, "DIRECTIONS_LIMIT");
             }
             minuteCount++;
