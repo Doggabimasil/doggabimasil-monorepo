@@ -63,7 +63,8 @@ public class DirectionsController {
     // One transit lookup can add up to four walking lookups for boarding, transfers and arrival.
     private final Budget walkBudget = new Budget(60);
     private final Budget transitBudget = new Budget(30);
-    private final Budget addressBudget = new Budget(60);
+    // 장소·주소 검색은 카카오 무료 제공량이 하루 10만 건씩이다. 검색 한 번이 카카오 호출 최대 3건이므로 2만 번까지 받는다.
+    private final Budget addressBudget = new Budget(120, 20_000);
 
     public DirectionsController(JdbcTemplate jdbc, JsonMapper mapper,
                                 @Value("${KAKAO_MAP_REST_API_KEY:}") String key,
@@ -334,10 +335,16 @@ public class DirectionsController {
     private static final class Budget {
         private LocalDate date;
         private long minute;
-        private final int perMinute;
+        private final int perMinute, perDay;
         private int dayCount, minuteCount;
 
-        Budget(int perMinute) { this.perMinute = perMinute; }
+        // 도보·대중교통 무료 제공량은 하루 1,000건이라 기본 일 한도는 그 아래로 둔다.
+        Budget(int perMinute) { this(perMinute, 950); }
+
+        Budget(int perMinute, int perDay) {
+            this.perMinute = perMinute;
+            this.perDay = perDay;
+        }
 
         synchronized void take() {
             Instant now = Instant.now();
@@ -345,7 +352,7 @@ public class DirectionsController {
             long currentMinute = now.getEpochSecond() / 60;
             if (!today.equals(date)) { date = today; dayCount = 0; }
             if (minute != currentMinute) { minute = currentMinute; minuteCount = 0; }
-            if (minuteCount >= perMinute || dayCount >= 950) {
+            if (minuteCount >= perMinute || dayCount >= perDay) {
                 throw error(HttpStatus.TOO_MANY_REQUESTS, "DIRECTIONS_LIMIT");
             }
             minuteCount++;
