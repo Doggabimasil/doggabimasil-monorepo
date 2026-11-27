@@ -2,19 +2,30 @@ package kr.doggabi.server.directions;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import tools.jackson.databind.JsonNode;
 
 final class KakaoRouteReader {
     record Point(double lat, double lng) { }
     record Step(String type, String guidance, List<Point> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) {
+        @com.fasterxml.jackson.annotation.JsonProperty("intermediateStops")
+        public List<TransitStopIndex.Stop> intermediateStops() {
+            return stopNames.size() > 2 ? TransitStopIndex.intermediate(type, stopNames, points) : List.of();
+        }
         Step(String type, String guidance, List<Point> points, String vehicleName, String vehicleType,
              int durationSeconds, int stopCount, List<String> stopNames) {
             this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, -1);
         }
     }
-    record Route(String type, int distanceMeters, int durationSeconds, int transfers, List<Step> steps) { }
+    record Route(String type, int distanceMeters, int durationSeconds, int transfers, List<Step> steps, List<String> labels) {
+        Route(String type, int distanceMeters, int durationSeconds, int transfers, List<Step> steps) {
+            this(type, distanceMeters, durationSeconds, transfers, steps, List.of());
+        }
+        Route labeled(List<String> labels) {
+            return new Route(type, distanceMeters, durationSeconds, transfers, steps, labels);
+        }
+    }
 
     private KakaoRouteReader() { }
 
@@ -25,20 +36,37 @@ final class KakaoRouteReader {
                 return List.of();
             }
             if (!"OK".equals(status) || !response.path("routes").isArray()) throw invalid();
-            List<Route> preferred = new ArrayList<>();
-            List<Route> sameMode = new ArrayList<>();
-            Set<String> includedTypes = new HashSet<>();
+            record Candidate(Route route, int walkingMeters) { }
+            List<Candidate> candidates = new ArrayList<>();
             for (JsonNode entry : response.path("routes")) {
                 Route route = readRoute(entry, true);
-                if (includedTypes.add(route.type())) preferred.add(route);
-                else if (sameMode.size() < 2) sameMode.add(route);
-                if (preferred.size() == 3) return preferred;
+                int walking = route.distanceMeters();
+                for (JsonNode step : entry.path("steps")) {
+                    var props = step.path("properties");
+                    if (!"WALKING".equals(props.path("type").asText())) walking -= props.path("distance").asInt(0);
+                }
+                candidates.add(new Candidate(route, Math.max(0, walking)));
             }
-            for (Route route : sameMode) {
-                if (preferred.size() == 3) break;
-                preferred.add(route);
+            if (candidates.isEmpty()) return List.of();
+            var fastest = Comparator.comparingInt((Candidate c) -> c.route().durationSeconds());
+            var recommended = new LinkedHashMap<List<List<?>>, Route>();
+            var winners = List.of(candidates.stream().min(fastest).orElseThrow(),
+                    candidates.stream().min(Comparator.comparingInt(Candidate::walkingMeters).thenComparing(fastest)).orElseThrow(),
+                    candidates.get(0));
+            var labels = List.of("FASTEST", "LEAST_WALK", "OPTIMAL");
+            for (int i = 0; i < winners.size(); i++) {
+                Route route = winners.get(i).route();
+                List<List<?>> rides = new ArrayList<>();
+                for (Step step : route.steps()) {
+                    if (!"WALKING".equals(step.type())) rides.add(List.of(step.type(), step.vehicleName(),
+                            step.stopNames().isEmpty() ? List.of(step.guidance(), step.points()) : step.stopNames()));
+                }
+                Route existing = recommended.getOrDefault(rides, route);
+                var tags = new ArrayList<>(existing.labels());
+                tags.add(labels.get(i));
+                recommended.put(rides, existing.labeled(tags));
             }
-            return preferred;
+            return List.copyOf(recommended.values());
         }
         JsonNode route = response.path("route");
         if (route.isNull() || route.isMissingNode()) {

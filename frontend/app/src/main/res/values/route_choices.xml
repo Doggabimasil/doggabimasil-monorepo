@@ -1,0 +1,10 @@
+<resources>
+    <string name="route_fastest">최소시간</string>
+    <string name="route_least_walk">최소도보</string>
+    <string name="route_optimal">최적</string>
+    <string name="route_broad">큰길</string>
+    <color name="directions_inactive">#5C7384</color>
+    <string name="route_choice_meta">환승 %1$d회 · %2$s</string>
+    <string name="route_choice_meta_direct">환승 없음 · %1$s</string>
+    <string name="route_choice_description">%1$s, %2$s, %3$s, %4$s</string>
+</resources>

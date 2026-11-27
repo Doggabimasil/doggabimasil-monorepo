@@ -786,7 +786,7 @@ public class HeritageMapFragment extends Fragment {
                 }
                 row.category.setText(address); row.photo.setImageResource(SiteArtwork.photo(site.siteId));
                 row.getRoot().setContentDescription(siteName(site) + ", " + SiteArtwork.subtitle(requireContext(), site) + ", " + address);
-                row.getRoot().setOnClickListener(v -> onSitePreviewSelected(site.siteId));
+                row.getRoot().setOnClickListener(v -> onMapMarkerSelected(site.siteId));
                 binding.siteList.addView(row.getRoot());
             }
         }
@@ -802,10 +802,11 @@ public class HeritageMapFragment extends Fragment {
                         ? R.string.map_filter_nearby_empty : model.selection.areaSearch.isActive()
                         ? (model.selection.listMode ? R.string.map_area_list_empty : R.string.map_search_area_empty)
                         : R.string.site_no_results));
-        Site selected = MapSelection.find(mapSites, model.selection.candidateSiteId);
+        Site selected = MapSelection.find(model.selection.listMode ? all : mapSites, model.selection.candidateSiteId);
         Site detailSite = MapSelection.find(all, detailSiteId);
         boolean detailVisible = detailSite != null && overlayAllowsPreview;
-        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible && !model.selection.listMode;
+        boolean previewVisible = selected != null && !previewSuppressed && overlayAllowsPreview && !detailVisible
+                && !model.selection.listMode;
         // 카드·상세는 올라오며 나타나고 내려가며 사라진다(ui/Motion). 밀어서 닫은 카드는 이미 내려갔으므로 바로 치운다.
         if (!previewVisible && binding.previewScroll.getTranslationY() != 0f)
             kr.doggabi.masil.ui.Motion.setVisibleNow(binding.previewScroll, false);
@@ -1137,15 +1138,7 @@ public class HeritageMapFragment extends Fragment {
         requestPlaceSelection(id);
     }
 
-    /** 실시간 검색은 지도 하단 카드로, 일반 목록은 상세로 연결한다. 전환 확인 후에만 이동한다. */
-    private void onSitePreviewSelected(String id) {
-        model.mapFocus.cancel();
-        requestPlaceSelection(id, !model.selection.searchMode);
-    }
-
-    private void requestPlaceSelection(String id) { requestPlaceSelection(id, false); }
-
-    private void requestPlaceSelection(String id, boolean thenOpenDetail) {
+    private void requestPlaceSelection(String id) {
         cancelPlaceChange();
         boolean searchSelection = model.selection.searchMode;
         boolean suggestion = !model.selection.areaSearch.isActive() && !model.selection.nearby.isActive() && model.selection.listMode
@@ -1163,15 +1156,14 @@ public class HeritageMapFragment extends Fragment {
             model.selection.category = 0;
             binding.searchInput.setText("");
         }
-        if (searchSelection) {
+        // 목록에서 고르면 목록을 닫고 지도에서 하단 패널을 보여 준다. 목록과 하단 패널은 함께 뜨지 않는다.
+        if (searchSelection || model.selection.listMode) {
             model.selection.searchMode = false;
             model.selection.listMode = false;
             model.selection.cameraFitted = true;
             model.mapFocus.request(id);
         }
         applyPlaceSelection();
-        // List and empty-result suggestions open detail only after selection commits.
-        if (thenOpenDetail) openDetail(id);
     }
 
     private void cancelPlaceChange() {
@@ -1306,7 +1298,6 @@ public class HeritageMapFragment extends Fragment {
         detailBasicStoryId = ready ? site.story.storyId : null;
         binding.detail.detailPhoto.setImageResource(SiteArtwork.photo(site.siteId));
         binding.detail.detailName.setText(siteName(site));
-        binding.detail.detailDirections.setOnClickListener(v -> openDirections(site));
         binding.detail.detailAppBarTitle.setText(siteName(site));
         binding.detail.detailSubtitle.setText(SiteArtwork.detailSubtitle(requireContext(), site));
         SiteVisitingInfo info = site.visitingInfo != null ? site.visitingInfo : visitingInfo.get(site.siteId);

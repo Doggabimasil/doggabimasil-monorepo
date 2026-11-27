@@ -7,6 +7,7 @@
     android:orientation="horizontal">
 
     <FrameLayout
+        android:id="@+id/routeDetailLane"
         android:layout_width="36dp"
         android:layout_height="match_parent"
         android:importantForAccessibility="noHideDescendants">
@@ -34,6 +35,7 @@
 
             <TextView
                 android:id="@+id/routeDetailNumber"
+                android:textSize="16sp"
                 style="@style/RouteTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -70,6 +72,7 @@
 
                 <TextView
                     android:id="@+id/routeDetailLabel"
+                    android:textSize="14sp"
                     style="@style/RouteCaption"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -78,6 +81,7 @@
 
                 <TextView
                     android:id="@+id/routeDetailMetrics"
+                    android:textSize="14sp"
                     style="@style/RouteCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -88,6 +92,7 @@
 
             <TextView
                 android:id="@+id/routeDetailInstruction"
+                android:textSize="16sp"
                 style="@style/RouteText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -96,6 +101,7 @@
 
             <TextView
                 android:id="@+id/routeDetailBoarding"
+                android:textSize="14sp"
                 style="@style/RouteCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,6 +111,7 @@
                 android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/routeDetailToggleStops"
+                android:textSize="15sp"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -114,18 +121,16 @@
                 android:textColor="@color/accent_dokkaebi"
                 android:visibility="gone" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/routeDetailPassedStops"
-                style="@style/RouteCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="4dp"
-                android:paddingBottom="4dp"
-                android:textColor="@color/text_soft"
+                android:orientation="vertical"
                 android:visibility="gone" />
 
             <TextView
                 android:id="@+id/routeDetailAlighting"
+                android:textSize="14sp"
                 style="@style/RouteCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

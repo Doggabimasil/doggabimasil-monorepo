@@ -2,9 +2,14 @@ package kr.doggabi.masil.map;
 
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Color;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
@@ -21,7 +26,11 @@ import kr.doggabi.masil.databinding.ItemRouteDetailBinding;
 import kr.doggabi.masil.databinding.SheetRouteDetailsBinding;
 
 final class RouteDetailsSheet {
-    record Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames) { }
+    record Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames, int lineColor) {
+        Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames) {
+            this(type, guidance, durationSeconds, stopCount, stopNames, Color.TRANSPARENT);
+        }
+    }
 
     record Ride(String line, String boarding, String alighting) { }
 
@@ -75,6 +84,10 @@ final class RouteDetailsSheet {
             Marker marker = marker(segment.type());
             ItemRouteDetailBinding item = row(timeline, marker, guidance);
             rows.add(item);
+            if (segment.lineColor() != Color.TRANSPARENT) {
+                item.routeDetailLine.setBackgroundColor(segment.lineColor());
+                item.routeDetailMarker.getBackground().setTint(segment.lineColor());
+            }
             if (numberSteps) {
                 item.routeDetailIcon.setVisibility(View.GONE);
                 item.routeDetailNumber.setVisibility(View.VISIBLE);
@@ -93,7 +106,7 @@ final class RouteDetailsSheet {
                     item.routeDetailAlighting.setText(activity.getString(R.string.directions_detail_alighting, alighting));
                     item.routeDetailBoarding.setVisibility(View.VISIBLE);
                     item.routeDetailAlighting.setVisibility(View.VISIBLE);
-                    bindPassedStops(item, stops);
+                    bindPassedStops(item, stops, segment.lineColor());
                 }
             }
             if (!numberSteps) bindMetrics(item, segment);
@@ -106,21 +119,58 @@ final class RouteDetailsSheet {
         return rows;
     }
 
-    private void bindPassedStops(ItemRouteDetailBinding item, List<String> stops) {
-        List<String> rows = new ArrayList<>();
+    private void bindPassedStops(ItemRouteDetailBinding item, List<String> stops, int color) {
+        int lineColor = color == Color.TRANSPARENT ? activity.getColor(R.color.border_default) : color;
+        List<View> dots = new ArrayList<>();
         for (int i = 1; i < stops.size() - 1; i++) {
             String name = stops.get(i).trim();
-            if (!name.isEmpty()) rows.add(activity.getString(R.string.directions_detail_stop_item, name));
+            if (name.isEmpty()) continue;
+            TextView label = new TextView(activity);
+            label.setText(name);
+            label.setTextSize(15);
+            label.setTextColor(activity.getColor(R.color.text_primary));
+            label.setPadding(0, dp(7), 0, dp(7));
+            label.setLineSpacing(dp(4), 1f);
+            item.routeDetailPassedStops.addView(label, new LinearLayout.LayoutParams(-1, -2));
+
+            // 정류장 점은 왼쪽 노선 선 위에 그린다. 별도의 선을 만들지 않는다.
+            View dot = new View(activity);
+            GradientDrawable dotShape = new GradientDrawable();
+            dotShape.setShape(GradientDrawable.OVAL);
+            dotShape.setColor(Color.WHITE);
+            dotShape.setStroke(dp(2), lineColor);
+            dot.setBackground(dotShape);
+            dot.setVisibility(View.GONE);
+            item.routeDetailLane.addView(dot, new FrameLayout.LayoutParams(dp(10), dp(10),
+                    Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            dots.add(dot);
         }
-        if (rows.isEmpty()) return;
-        item.routeDetailPassedStops.setText(String.join("\n", rows));
+        if (dots.isEmpty()) return;
+        item.getRoot().addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> placeStopDots(item, dots));
         item.routeDetailToggleStops.setVisibility(View.VISIBLE);
         item.routeDetailToggleStops.setOnClickListener(v -> {
             boolean expand = item.routeDetailPassedStops.getVisibility() != View.VISIBLE;
             item.routeDetailPassedStops.setVisibility(expand ? View.VISIBLE : View.GONE);
+            for (View dot : dots) dot.setVisibility(expand ? View.VISIBLE : View.GONE);
             item.routeDetailToggleStops.setText(expand
                     ? R.string.directions_detail_hide_stops : R.string.directions_detail_show_stops);
         });
+    }
+
+    /** 펼친 정류장 이름 높이에 맞춰 왼쪽 선 위의 점 위치를 옮긴다. translation만 바꾸므로 레이아웃을 다시 요청하지 않는다. */
+    private void placeStopDots(ItemRouteDetailBinding item, List<View> dots) {
+        ViewGroup root = item.getRoot();
+        android.graphics.Rect lane = new android.graphics.Rect();
+        item.routeDetailLane.getDrawingRect(lane);
+        root.offsetDescendantRectToMyCoords(item.routeDetailLane, lane);
+        android.graphics.Rect stop = new android.graphics.Rect();
+        for (int i = 0; i < dots.size() && i < item.routeDetailPassedStops.getChildCount(); i++) {
+            View label = item.routeDetailPassedStops.getChildAt(i);
+            label.getDrawingRect(stop);
+            root.offsetDescendantRectToMyCoords(label, stop);
+            View dot = dots.get(i);
+            dot.setTranslationY(stop.centerY() - lane.top - dot.getLayoutParams().height / 2f);
+        }
     }
 
     static Ride readRide(String guidance) {

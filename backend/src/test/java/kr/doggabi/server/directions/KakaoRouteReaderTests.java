@@ -26,7 +26,7 @@ class KakaoRouteReaderTests {
     }
 
     @Test
-    void transitKeepsAChoiceOfBusAndSubwayEvenWhenBusRoutesComeFirst() {
+    void transitMergesTheThreeLabelsForTheSameWinningRide() {
         String route = """
                 {"properties":{"type":"%s","totalDistance":400,"totalTime":300,"transfers":1},
                  "steps":[{"properties":{"type":"%s","guidance":"테스트 정류장에서 승차","time":144,
@@ -39,9 +39,10 @@ class KakaoRouteReaderTests {
                 """.formatted(route.formatted("BUS", "BUS"), route.formatted("BUS", "BUS"),
                 route.formatted("SUBWAY", "SUBWAY"), route.formatted("BUS_AND_SUBWAY", "SUBWAY"))), true);
 
-        assertEquals(List.of("BUS", "SUBWAY", "BUS_AND_SUBWAY"),
+        assertEquals(List.of("BUS"),
                 routes.stream().map(KakaoRouteReader.Route::type).toList());
-        assertEquals(1, routes.get(1).transfers());
+        assertEquals(1, routes.get(0).transfers());
+        assertEquals(List.of("FASTEST", "LEAST_WALK", "OPTIMAL"), routes.get(0).labels());
         var firstBus = routes.get(0).steps().get(0);
         assertEquals("102", firstBus.vehicleName());
         assertEquals("간선", firstBus.vehicleType());
@@ -49,7 +50,21 @@ class KakaoRouteReaderTests {
         assertEquals(2, firstBus.stopCount());
         assertEquals(List.of("출발", "경유", "도착"), firstBus.stopNames());
         assertEquals(-1, routes.get(0).steps().get(1).stopCount());
-        assertTrue(routes.get(1).steps().get(0).points().isEmpty());
+        assertTrue(routes.get(0).steps().get(0).points().isEmpty());
+    }
+
+    @Test
+    void ranksAllTransitCandidatesIncludingWalkingOmittedFromSteps() {
+        String template = """
+                {"properties":{"type":"BUS","totalDistance":1000,"totalTime":%d},
+                 "steps":[{"properties":{"type":"BUS","distance":%d,"vehicles":[{"name":"%s"}]}}]}
+                """;
+        String routes = String.join(",", template.formatted(600, 600, "A"), template.formatted(530, 500, "B"),
+                template.formatted(520, 450, "C"), template.formatted(450, 300, "D"), template.formatted(650, 990, "E"));
+        var results = KakaoRouteReader.read(mapper.readTree("{\"status\":\"OK\",\"routes\":[" + routes + "]}"), true);
+        assertEquals(List.of("D", "E", "A"), results.stream().map(r -> r.steps().get(0).vehicleName()).toList());
+        assertEquals(List.of(List.of("FASTEST"), List.of("LEAST_WALK"), List.of("OPTIMAL")),
+                results.stream().map(KakaoRouteReader.Route::labels).toList());
     }
 
     @Test

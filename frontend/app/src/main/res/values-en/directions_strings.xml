@@ -44,7 +44,8 @@
     <string name="directions_location_required">Confirm your location to find a route.</string>
     <string name="directions_location_loading">Finding your location…</string>
     <string name="directions_route_loading">Finding a route with Kakao Map…</string>
-    <string name="directions_no_result">No routes found.</string>
+    <string name="directions_no_result">No routes found. For short distances, please walk.</string>
+    <string name="directions_same_location">The start and destination are the same. Please check and choose again.</string>
     <string name="directions_limit">Too many route requests. Try again later.</string>
     <string name="directions_service_unavailable">In-app directions are temporarily unavailable.</string>
     <string name="directions_request_error">Could not load the route. Try again.</string>

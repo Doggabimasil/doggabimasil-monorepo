@@ -41,11 +41,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:fontFamily="@font/gowun_batang_bold"
-                android:textSize="30sp" />
+                android:textSize="32sp" />
 
             <TextView
                 android:id="@+id/guideMeta"
                 style="@style/RouteCaption"
+                android:textSize="14sp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="@color/text_soft" />

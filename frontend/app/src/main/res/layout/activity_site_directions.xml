@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     android:background="@color/bg_field">
 
     <androidx.fragment.app.FragmentContainerView
@@ -138,13 +139,18 @@
                             android:layout_height="wrap_content"
                             android:text="@string/directions_origin" />
 
-                        <TextView
+                        <EditText
+                            android:background="@null"
+                            android:inputType="text"
+                            android:singleLine="true"
+                            android:selectAllOnFocus="true"
+                            android:imeOptions="actionSearch"
+                            android:hint="@string/directions_address_hint"
                             android:id="@+id/routeOrigin"
                             style="@style/RouteTitle"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:maxLines="2"
                             android:ellipsize="end" />
 
                         <ImageView
@@ -154,6 +160,49 @@
                             android:importantForAccessibility="no"
                             android:src="@drawable/route_icon_next" />
                     </LinearLayout>
+
+                    <FrameLayout
+                        android:id="@+id/originSuggestionsPanel"
+                        android:layout_width="match_parent"
+                        android:layout_height="132dp"
+                        android:visibility="gone">
+
+                        <ScrollView
+                            android:id="@+id/originSuggestions"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:clipToPadding="false"
+                            android:paddingBottom="44dp">
+                            <LinearLayout
+                                android:id="@+id/originMatches"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical" />
+                        </ScrollView>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/originUseMyLocation"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_gravity="bottom|end"
+                            android:layout_marginEnd="12dp"
+                            android:layout_marginBottom="6dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:minHeight="34dp"
+                            android:paddingHorizontal="10dp"
+                            android:text="@string/directions_my_location"
+                            android:textColor="@color/text_primary"
+                            android:textSize="13sp"
+                            app:backgroundTint="@color/bg_field"
+                            app:cornerRadius="17dp"
+                            app:icon="@drawable/map_location"
+                            app:iconPadding="4dp"
+                            app:iconSize="16dp"
+                            app:iconTint="@color/accent_dokkaebi" />
+                    </FrameLayout>
 
                     <View
                         android:layout_width="match_parent"
@@ -386,6 +435,14 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintWidth_max="420dp">
+
+            <LinearLayout
+                android:id="@+id/routeChoices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/routePrimary"
