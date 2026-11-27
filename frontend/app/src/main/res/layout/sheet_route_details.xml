@@ -27,7 +27,7 @@
             android:layout_weight="1"
             android:accessibilityHeading="true"
             android:text="@string/directions_details_title"
-            android:textSize="20sp" />
+            android:textSize="22sp" />
 
         <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/routeDetailClose"
@@ -71,6 +71,7 @@
                     <TextView
                         android:id="@+id/routeDetailMode"
                         style="@style/RouteCaption"
+                        android:textSize="14sp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="@color/accent_dokkaebi" />
@@ -81,11 +82,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/gowun_batang_bold"
-                        android:textSize="34sp" />
+                        android:textSize="36sp" />
 
                     <TextView
                         android:id="@+id/routeDetailMeta"
                         style="@style/RouteCaption"
+                        android:textSize="14sp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textColor="@color/text_soft" />
@@ -93,6 +95,7 @@
                     <TextView
                         android:id="@+id/routeDetailExample"
                         style="@style/RouteCaption"
+                        android:textSize="14sp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"

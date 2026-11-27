@@ -40,7 +40,9 @@ public class DirectionsController {
             "UIREUNG", new KakaoRouteReader.Point(37.603579631619034, 127.05702513975632),
             "SIMWOOJANG", new KakaoRouteReader.Point(37.5936232, 126.9916978923));
 
-    public record Query(String siteId, String mode, Double lat, Double lng) { }
+    public record Query(String siteId, String mode, Double lat, Double lng, Boolean compare) {
+        public Query(String siteId, String mode, Double lat, Double lng) { this(siteId, mode, lat, lng, false); }
+    }
     public record Result(List<KakaoRouteReader.Route> routes) { }
     public record WalkingConnection(String siteId, Coordinates from, Coordinates to) { }
     public record Coordinates(Double lat, Double lng) { }
@@ -95,28 +97,54 @@ public class DirectionsController {
                 || !valid(query.lat(), 90) || !valid(query.lng(), 180)) {
             throw error(HttpStatus.BAD_REQUEST, "DIRECTIONS_INVALID");
         }
-        if (driving) return drivingRoute(query);
+        KakaoRouteReader.Point end = destination(query.siteId());
+        if (query.lat() == end.lat() && query.lng() == end.lng()) {
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY, "DIRECTIONS_SAME_LOCATION");
+        }
+        if (driving) return drivingRoute(query, end);
         if (key.isEmpty()) throw error(HttpStatus.SERVICE_UNAVAILABLE, "DIRECTIONS_UNAVAILABLE");
         boolean transit = "transit".equals(query.mode());
         (transit ? transitBudget : walkBudget).take();
-        KakaoRouteReader.Point end = destination(query.siteId());
         JsonNode provider = fetch(uri -> uri.path(transit ? "/v2/routing/publictraffic" : "/v2/routing/walk")
                 .queryParam("start_x", query.lng()).queryParam("start_y", query.lat())
                 .queryParam("end_x", end.lng()).queryParam("end_y", end.lat()).build());
         try {
-            return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                    .body(new Result(KakaoRouteReader.read(provider, transit)));
+            var routes = KakaoRouteReader.read(provider, transit);
+            if (!transit && Boolean.TRUE.equals(query.compare())) routes = compareWalking(query, end, routes);
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(new Result(routes));
         } catch (IllegalArgumentException invalid) {
             throw error(HttpStatus.BAD_GATEWAY, "DIRECTIONS_PROVIDER");
         }
     }
 
-    private ResponseEntity<Result> drivingRoute(Query query) {
+    private List<KakaoRouteReader.Route> compareWalking(Query query, KakaoRouteReader.Point end,
+                                                        List<KakaoRouteReader.Route> broad) {
+        List<KakaoRouteReader.Route> shortest;
+        try {
+            walkBudget.take();
+            JsonNode response = fetch(uri -> uri.path("/v2/routing/walk").queryParam("route_mode", "SHORTEST")
+                    .queryParam("start_x", query.lng()).queryParam("start_y", query.lat())
+                    .queryParam("end_x", end.lng()).queryParam("end_y", end.lat()).build());
+            shortest = KakaoRouteReader.read(response, false);
+        } catch (ApiException | IllegalArgumentException unavailable) {
+            if (broad.isEmpty()) throw unavailable;
+            shortest = List.of();
+        }
+        if (shortest.isEmpty()) return broad.stream().map(route -> route.labeled(List.of("BROAD"))).toList();
+        var candidate = shortest.get(0);
+        if (broad.isEmpty()) return List.of(candidate.labeled(List.of("FASTEST")));
+        var mainRoad = broad.get(0);
+        if (candidate.durationSeconds() <= mainRoad.durationSeconds() && !candidate.steps().equals(mainRoad.steps())) {
+            return List.of(candidate.labeled(List.of("FASTEST")), mainRoad.labeled(List.of("BROAD")));
+        }
+        return List.of(mainRoad.labeled(List.of("FASTEST", "BROAD")));
+    }
+
+    private ResponseEntity<Result> drivingRoute(Query query, KakaoRouteReader.Point end) {
         if (naverId.isEmpty() || naverSecret.isEmpty()) {
             throw error(HttpStatus.SERVICE_UNAVAILABLE, "DIRECTIONS_UNAVAILABLE");
         }
         drivingBudget.take();
-        KakaoRouteReader.Point end = destination(query.siteId());
         JsonNode provider = fetch(naver.get().uri(uri -> uri.path("/map-direction/v1/driving")
                         .queryParam("start", query.lng() + "," + query.lat())
                         .queryParam("goal", end.lng() + "," + end.lat())

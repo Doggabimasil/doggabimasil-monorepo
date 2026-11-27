@@ -26,20 +26,22 @@ import kr.doggabi.masil.R;
 
 final class RouteGuidanceMarkers {
     private static final Pattern NUMBERED_LINE = Pattern.compile("(?:^|[^0-9])([1-9])\\s*호선");
+    // RGB values from the Seoul Metropolitan Government subway color guide.
     private static final int[] SEOUL_LINES = {
-            0xFF0052A4, 0xFF00A84D, 0xFFEF7C1C, 0xFF00A5DE, 0xFF996CAC,
-            0xFFCD7C2F, 0xFF747F00, 0xFFE6186C, 0xFFBDB092
+            0xFF004A85, 0xFF00A23F, 0xFFED6C00, 0xFF009BCE, 0xFF794698,
+            0xFF7C4932, 0xFF6E7E31, 0xFFD11D70, 0xFFA49D87
     };
     private static final Map<String, Integer> NAMED_LINES = Map.ofEntries(
-            Map.entry("우이신설", 0xFFB7C450), Map.entry("신림", 0xFF6789CA),
-            Map.entry("신분당", 0xFFD4003B), Map.entry("수인분당", 0xFFFAB700),
-            Map.entry("공항철도", 0xFF0090D2), Map.entry("경의중앙", 0xFF77C4A3),
-            Map.entry("경춘", 0xFF0C8E72), Map.entry("서해", 0xFF8FC31F),
-            Map.entry("김포골드", 0xFFA17800), Map.entry("경강", 0xFF003DA5),
-            Map.entry("GTX-A", 0xFF9A6292), Map.entry("인천1", 0xFF7CA8D5),
-            Map.entry("인천2", 0xFFF5A251), Map.entry("의정부", 0xFFFDA600),
-            Map.entry("에버라인", 0xFF56AD42));
+            Map.entry("우이신설", 0xFFBACC50), Map.entry("신림", 0xFF5E7DBB),
+            Map.entry("신분당", 0xFFB81B30), Map.entry("수인분당", 0xFFECA300),
+            Map.entry("공항철도", 0xFF0079AC), Map.entry("경의중앙", 0xFF6AC2B3),
+            Map.entry("경춘", 0xFF007A62), Map.entry("서해", 0xFF5EAC41),
+            Map.entry("김포골드", 0xFF957326), Map.entry("경강", 0xFF0B318F),
+            Map.entry("GTX-A", 0xFF9A6292), Map.entry("인천1", 0xFFB4C7E7),
+            Map.entry("인천2", 0xFFF4A462), Map.entry("의정부", 0xFFF0831E),
+            Map.entry("에버라인", 0xFF44A436));
 
+    private final Map<Integer, OverlayImage> stopIcons = new java.util.HashMap<>();
     private final Context context;
     private final List<Marker> markers = new ArrayList<>();
     private final Map<DrivingManeuver, Bitmap> maneuverIcons = new EnumMap<>(DrivingManeuver.class);
@@ -55,7 +57,7 @@ final class RouteGuidanceMarkers {
         markers.clear();
     }
 
-    int color(DirectionsApi.Step step) {
+    static int color(Context context, DirectionsApi.Step step) {
         String line = displayLine(step);
         return switch (step.type()) {
             case "BUS" -> {
@@ -70,7 +72,7 @@ final class RouteGuidanceMarkers {
                 };
             }
             case "SUBWAY" -> {
-                String compact = line.replaceAll("\\s+", "");
+                String compact = line.replaceAll("[\\s·・.-]+", "");
                 Integer namedColor = null;
                 for (var entry : NAMED_LINES.entrySet()) {
                     if (compact.contains(entry.getKey())) {
@@ -112,6 +114,10 @@ final class RouteGuidanceMarkers {
             }
             if (!subway && !"BUS".equals(step.type())) continue;
             if (!step.points().isEmpty()) {
+                for (LatLng position : step.intermediateStops()) {
+                    Marker marker = placeMarker(map, position, stopIcons.computeIfAbsent(color(context, step), this::stopIcon), 9);
+                    marker.setGlobalZIndex(1001);
+                }
                 int icon = subway ? R.drawable.ic_route_subway : R.drawable.route_icon_bus;
                 int label = boarded ? R.string.directions_guidance_transfer
                         : subway ? R.string.directions_guidance_board_subway : R.string.directions_guidance_board_bus;
@@ -161,6 +167,17 @@ final class RouteGuidanceMarkers {
         }
     }
 
+    private OverlayImage stopIcon(int color) {
+        Bitmap image = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(image);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        canvas.drawCircle(16, 16, 15, paint);
+        paint.setColor(android.graphics.Color.WHITE);
+        canvas.drawCircle(16, 16, 8, paint);
+        return OverlayImage.fromBitmap(image);
+    }
+
     Bitmap maneuverIcon(DrivingManeuver maneuver) {
         return maneuverIcons.computeIfAbsent(maneuver, this::drawManeuverIcon);
     }
@@ -170,7 +187,7 @@ final class RouteGuidanceMarkers {
     }
 
     private void addTransportMarker(NaverMap map, DirectionsApi.Step step, int icon, int label, boolean transfer) {
-        Marker marker = placeMarker(map, step.points().get(0), boardingIcon(icon, color(step), transfer),
+        Marker marker = placeMarker(map, step.points().get(0), boardingIcon(icon, color(context, step), transfer),
                 transfer ? 30 : 26);
         marker.setCaptionText(context.getString(label));
         marker.setCaptionTextSize(11);

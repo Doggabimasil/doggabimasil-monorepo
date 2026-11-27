@@ -14,13 +14,13 @@ import android.graphics.Color;
 import android.graphics.PointF;
 import android.view.View;
 import android.view.Surface;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.geometry.LatLngBounds;
 import com.naver.maps.map.CameraUpdate;
@@ -62,6 +62,8 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
 
     private ActivitySiteDirectionsBinding binding;
     private DirectionsMode mode = DirectionsMode.WALK;
+    private String walkingPreference = "FASTEST";
+    private boolean choosingTransit;
     private boolean preview, mapReady, guiding, resumeGuidance;
     private int restoredRoute;
     private DirectionsMapLayout mapLayout;
@@ -92,7 +94,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private DeviceHeading deviceHeading;
     private LocationManager locationManager;
     private boolean followHeading, trackingCourse;
-    private boolean followHeadingBeforeDrive, drivingCameraNeedsZoom;
+    private boolean followHeadingBeforeGuidance, guidanceCameraNeedsZoom;
     private DirectionsApi.Step shownDrivingStep;
     private Float deviceBearing, courseBearing;
     private Location courseAnchor;
@@ -107,6 +109,10 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private Marker addressOriginMarker, destinationMarker;
     private NaverMap.OnCameraChangeListener cameraListener;
     private boolean recenterLocation, entryLookupStarted;
+    private static final long FOLLOW_PAUSE_AFTER_GESTURE_MS = 6_000;
+    private long lastMapGestureAt;
+    private boolean followPausedByGesture;
+    private final Runnable resumeFollowCamera = this::updateFollowCamera;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -140,8 +146,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         mapLayout = new DirectionsMapLayout(binding);
         guideMarkers = new RouteGuidanceMarkers(this);
         routeDetails = new RouteDetailsSheet(this);
-        originPicker = new RouteOriginPicker(this, directions, this::setOrigin,
-                () -> currentFix == null ? null : new LatLng(currentFix.getLatitude(), currentFix.getLongitude()));
+        originPicker = new RouteOriginPicker(this, binding, directions, this::setOrigin,
+                () -> currentFix == null ? null : new LatLng(currentFix.getLatitude(), currentFix.getLongitude()),
+                () -> { if (currentFix == null) location.requestAutomatically(); });
         guidancePanel = new RouteGuidancePanel(binding.routeGuidance, binding.routeContent, routeDetails,
                 mapLayout::setGuidePeekHeight);
         deviceHeading = new DeviceHeading(this, () -> {
@@ -172,10 +179,14 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (guiding) {
+                if (originPicker.editing()) {
+                    originPicker.dismiss();
+                } else if (guiding) {
                     endGuidance();
                 } else if (mapLayout.isExpanded()) {
                     toggleMapPanels();
+                } else if (!preview && mode == DirectionsMode.TRANSIT && !choosingTransit && !routes.isEmpty()) {
+                    showAlternatives();
                 } else if (preview) {
                     preview = false;
                     render();
@@ -190,9 +201,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         binding.routeTransit.setOnClickListener(v -> selectMode(DirectionsMode.TRANSIT));
         binding.originRow.setOnClickListener(v -> {
             if (!preview && directions.configured()) {
-                if (currentFix == null) location.requestAutomatically();
-                String query = selectedOrigin == null ? "" : selectedOrigin.address();
-                originPicker.show(query, Math.round(binding.getRoot().getHeight() * .9f));
+                originPicker.show();
             }
         });
         binding.routeZoomIn.setOnClickListener(v -> moveMap(CameraUpdate.zoomIn()));
@@ -209,7 +218,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         });
         binding.routePreviewOpen.setOnClickListener(v -> {
             if (supportsLiveRoute() && !canShowDriveExample()) {
-                if (routes.size() > 1) showAlternatives();
+                if (mode == DirectionsMode.TRANSIT && !routes.isEmpty()) showAlternatives();
                 else requestRoute(true);
             } else {
                 preview = true;
@@ -262,7 +271,16 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             map.getUiSettings().setCompassEnabled(false);
             map.getUiSettings().setTiltGesturesEnabled(false);
             map.setOnMapClickListener((point, position) -> toggleMapPanels());
-            cameraListener = (reason, animated) -> updateCompass();
+            cameraListener = (reason, animated) -> {
+                if (reason == CameraUpdate.REASON_GESTURE && followHeading) {
+                    // 방향 추적 중에도 사용자가 지도를 끌어 둘러볼 수 있게 잠시 카메라 따라가기를 멈춘다.
+                    lastMapGestureAt = SystemClock.uptimeMillis();
+                    followPausedByGesture = true;
+                    binding.getRoot().removeCallbacks(resumeFollowCamera);
+                    binding.getRoot().postDelayed(resumeFollowCamera, FOLLOW_PAUSE_AFTER_GESTURE_MS + 50);
+                }
+                updateCompass();
+            };
             map.addOnCameraChangeListener(cameraListener);
             updateCompass();
             Marker marker = new Marker(destination);
@@ -291,6 +309,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     }
 
     private void selectMode(DirectionsMode next) {
+        originPicker.dismiss();
         if (mode != next) {
             cancelRouteRequest();
             clearResults();
@@ -332,16 +351,22 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
 
     private void loadRoute(LatLng origin) {
         findingLocation = false;
+        if (origin.latitude == lat && origin.longitude == lng) {
+            routeMessage = R.string.directions_same_location;
+            render();
+            return;
+        }
         routeOriginPoint = origin;
         int request = ++requestVersion;
-        routeCall = directions.load(siteId, mode, origin.latitude, origin.longitude, (items, status) ->
+        routeCall = directions.load(siteId, mode, origin.latitude, origin.longitude, mode == DirectionsMode.WALK, (items, status) ->
                 runOnUiThread(() -> {
                     if (request != requestVersion || isDestroyed() || isFinishing()) return;
                     routeCall = null;
-                    routes = items;
+                    routes = mode == DirectionsMode.TRANSIT ? optimalFirst(items) : items;
                     if (items.isEmpty()) {
                         routeMessage = switch (status) {
                             case 200 -> R.string.directions_no_result;
+                            case 422 -> R.string.directions_same_location;
                             case 429 -> R.string.directions_limit;
                             case 503 -> mode == DirectionsMode.DRIVE ? R.string.directions_drive_service_unavailable
                                     : R.string.directions_service_unavailable;
@@ -350,7 +375,8 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
                     }
                     if (!items.isEmpty()) {
                         if (resumeGuidance) selectedRoute = Math.min(restoredRoute, routes.size() - 1);
-                        loadWalkingConnections();
+                        choosingTransit = !resumeGuidance && mode == DirectionsMode.TRANSIT;
+                        if (!choosingTransit) loadWalkingConnections();
                     }
                     if (resumeGuidance && !items.isEmpty()) {
                         resumeGuidance = false;
@@ -365,6 +391,12 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         render();
     }
 
+    private static List<DirectionsApi.Route> optimalFirst(List<DirectionsApi.Route> items) {
+        List<DirectionsApi.Route> sorted = new ArrayList<>(items);
+        sorted.sort((a, b) -> Boolean.compare(!a.labels().contains("OPTIMAL"), !b.labels().contains("OPTIMAL")));
+        return sorted;
+    }
+
     private void cancelRouteRequest() {
         requestVersion++;
         findingLocation = false;
@@ -375,9 +407,11 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     }
 
     private void clearResults() {
+        choosingTransit = false;
         walkingConnections.clear();
         routes = List.of();
         selectedRoute = 0;
+        walkingPreference = "FASTEST";
         routeMessage = 0;
         paintRoute();
     }
@@ -387,7 +421,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         routeLines.clear();
         guideMarkers.clear();
         if (!mapReady) return;
-        if (routes.isEmpty() || preview) {
+        if (routes.isEmpty() || preview || choosingTransit) {
             if (destinationMarker != null) destinationMarker.setPosition(new LatLng(lat, lng));
             return;
         }
@@ -395,13 +429,29 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         List<DirectionsApi.Step> steps = walkingConnections.steps(selected);
         updateArrivalMarker(steps);
         List<LatLng> bounds = new ArrayList<>();
+        if (!guiding && mode == DirectionsMode.WALK) {
+            for (DirectionsApi.Route option : routes) {
+                if (option == selected) continue;
+                for (var step : option.steps()) {
+                    if (step.points().size() < 2) continue;
+                    PolylineOverlay line = new PolylineOverlay();
+                    line.setCoords(step.points());
+                    line.setColor(getColor(R.color.directions_inactive));
+                    line.setWidth(dp(5));
+                    line.setGlobalZIndex(999);
+                    line.setMap(routeMap);
+                    routeLines.add(line);
+                    bounds.addAll(step.points());
+                }
+            }
+        }
         for (DirectionsApi.Step step : steps) {
             if (step.points().size() < 2) continue;
             PolylineOverlay line = new PolylineOverlay();
             line.setCoords(step.points());
             line.setWidth(dp(5));
             line.setGlobalZIndex(1000);
-            line.setColor(guideMarkers.color(step));
+            line.setColor(RouteGuidanceMarkers.color(this, step));
             if (!"WALKING".equals(selected.type()) && "WALKING".equals(step.type())) {
                 line.setPattern(dp(4), dp(5));
             }
@@ -416,7 +466,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             androidx.core.view.OneShotPreDrawListener.add(binding.routeMapHost, () -> {
                 if (routeMap == null || preview || routes.isEmpty() || routes.get(selectedRoute) != selected) return;
                 mapLayout.updateViewport();
-                if (isDrivingGuidance() && followHeading && currentFix != null) {
+                if (guiding && followHeading) {
                     updateFollowCamera();
                     return;
                 }
@@ -469,6 +519,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
 
     private void setFollowHeading(boolean enabled) {
         followHeading = enabled;
+        lastMapGestureAt = 0;
+        followPausedByGesture = false;
+        binding.getRoot().removeCallbacks(resumeFollowCamera);
         binding.routeNorth.setSelected(followHeading);
         binding.routeNorth.setContentDescription(getString(followHeading
                 ? R.string.directions_follow_heading_off : R.string.directions_follow_heading_on));
@@ -547,25 +600,30 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private void updateFollowCamera() {
         if (!followHeading || !mapReady || preview
                 || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        if (SystemClock.uptimeMillis() - lastMapGestureAt < FOLLOW_PAUSE_AFTER_GESTURE_MS) return;
+        boolean resuming = followPausedByGesture;
+        followPausedByGesture = false;
         CameraPosition camera = routeMap.getCameraPosition();
-        Float heading = travelBearing();
+        Float heading = guiding && !isDrivingGuidance() && deviceBearing != null ? deviceBearing : travelBearing();
         double bearing = heading != null ? heading : camera.bearing;
         double delta = Math.abs((bearing - camera.bearing + 540) % 360 - 180);
         LatLng target = camera.target;
         double zoom = camera.zoom;
-        if (isDrivingGuidance() && currentFix != null) {
+        if (guiding && currentFix != null) {
             target = new LatLng(currentFix.getLatitude(), currentFix.getLongitude());
-            if (drivingCameraNeedsZoom) {
+            if (guidanceCameraNeedsZoom) {
                 zoom = Math.max(camera.zoom, 17.0);
-                drivingCameraNeedsZoom = false;
+                guidanceCameraNeedsZoom = false;
             }
         }
         if (delta >= 2 || target.distanceTo(camera.target) >= 1 || zoom != camera.zoom) {
-            moveMap(CameraUpdate.toCameraPosition(new CameraPosition(target, zoom, camera.tilt, bearing)));
+            CameraUpdate update = CameraUpdate.toCameraPosition(new CameraPosition(target, zoom, camera.tilt, bearing));
+            moveMap(resuming ? update.animate(com.naver.maps.map.CameraAnimation.Easing, 450) : update);
         }
     }
 
     private void toggleMapPanels() {
+        if (originPicker.editing()) { originPicker.dismiss(); return; }
         if (!guiding && !preview && mapReady) mapLayout.togglePanels();
     }
 
@@ -643,36 +701,178 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     }
 
     private void showAlternatives() {
-        String[] labels = routes.stream().map(route -> getString(R.string.directions_alternative,
-                getString(routeType(route.type())), RouteDuration.fromSeconds(this, route.seconds()), distance(route.meters())))
-                .toArray(String[]::new);
-        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Masil_MapDialog)
-                .setTitle(R.string.directions_alternatives)
-                .setSingleChoiceItems(labels, selectedRoute, (dialog, index) -> {
-                    selectedRoute = index;
-                    dialog.dismiss();
-                    loadWalkingConnections();
-                    render();
-                    paintRoute();
-                })
-                .setNegativeButton(R.string.map_close, null)
-                .show();
+        choosingTransit = true;
+        render();
+        paintRoute();
+    }
+
+    private String tagName(String tag) {
+        return getString(switch (tag) {
+            case "FASTEST" -> R.string.route_fastest;
+            case "LEAST_WALK" -> R.string.route_least_walk;
+            case "BROAD" -> R.string.route_broad;
+            default -> R.string.route_optimal;
+        });
+    }
+
+    private void renderChoices() {
+        var list = binding.routeChoices;
+        list.removeAllViews();
+        boolean walking = mode == DirectionsMode.WALK && !routes.isEmpty() && !routes.get(0).labels().isEmpty();
+        list.setVisibility(!preview && (choosingTransit || walking) ? View.VISIBLE : View.GONE);
+        if (list.getVisibility() != View.VISIBLE) {
+            setTopMargin(binding.routePrimary, 24);
+            return;
+        }
+        list.setOrientation(walking ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);
+        setTopMargin(list, walking ? 16 : 32);
+        setTopMargin(binding.routePrimary, walking ? 16 : 24);
+        for (int i = 0; i < routes.size(); i++) {
+            var route = routes.get(i);
+            String time = RouteDuration.fromSeconds(this, route.seconds());
+            if (walking) {
+                for (String tag : route.labels()) addChoice(i, tagName(tag) + "  " + time, tag);
+            } else {
+                addTransitChoice(i, route, time);
+            }
+        }
+    }
+
+    private void addChoice(int index, String text, String walkTag) {
+        var button = new MaterialButton(this);
+        button.setText(text);
+        boolean walking = walkTag != null;
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        button.setMinHeight(dp(44));
+        boolean active = walking && selectedRoute == index &&
+                (routes.get(index).labels().size() == 1 || walkTag.equals(walkingPreference));
+        button.setSelected(active);
+        button.setBackgroundTintList(ColorStateList.valueOf(getColor(active ? R.color.accent_dokkaebi : R.color.bg_surface)));
+        button.setTextColor(getColor(active ? R.color.bg_base : R.color.text_primary));
+        button.setOnClickListener(v -> chooseRoute(index, walkTag));
+        var params = walking ? new android.widget.LinearLayout.LayoutParams(0, -2, 1f)
+                : new android.widget.LinearLayout.LayoutParams(-1, -2);
+        if (walking && binding.routeChoices.getChildCount() > 0) params.setMarginStart(dp(8));
+        if (!walking) params.bottomMargin = dp(8);
+        binding.routeChoices.addView(button, params);
+    }
+
+    private void chooseRoute(int index, String walkTag) {
+        choosingTransit = false;
+        selectedRoute = index;
+        if (walkTag != null) walkingPreference = walkTag;
+        loadWalkingConnections();
+        render();
+        paintRoute();
+    }
+
+    /** 대중교통 경로 카드: 소요 시간·태그, 구간 비율 막대, 탈것 배지(아이콘+노선 색)를 보여 준다. */
+    private void addTransitChoice(int index, DirectionsApi.Route route, String time) {
+        var card = kr.doggabi.masil.databinding.ItemTransitChoiceBinding.inflate(
+                getLayoutInflater(), binding.routeChoices, false);
+        card.choiceTime.setText(time);
+
+        String length = distance(route.meters());
+        card.choiceMeta.setText(route.transfers() > 0
+                ? getString(R.string.route_choice_meta, route.transfers(), length)
+                : getString(R.string.route_choice_meta_direct, length));
+
+        List<String> labels = new ArrayList<>(route.labels());
+        labels.sort((a, b) -> Boolean.compare(!"OPTIMAL".equals(a), !"OPTIMAL".equals(b)));
+        List<String> tagNames = new ArrayList<>();
+        for (String tag : labels) {
+            boolean optimal = "OPTIMAL".equals(tag);
+            TextView pill = new TextView(this);
+            pill.setText(tagName(tag));
+            pill.setTextSize(12);
+            pill.setTypeface(pill.getTypeface(), android.graphics.Typeface.BOLD);
+            pill.setTextColor(getColor(optimal ? R.color.bg_base : R.color.accent_dokkaebi));
+            pill.setBackground(roundRect(getColor(optimal ? R.color.accent_dokkaebi : R.color.accent_dokkaebi_soft), 10));
+            pill.setPadding(dp(8), dp(3), dp(8), dp(3));
+            var params = new android.widget.LinearLayout.LayoutParams(-2, -2);
+            params.setMarginStart(dp(5));
+            card.choiceTags.addView(pill, params);
+            tagNames.add(tagName(tag));
+        }
+
+        card.choiceBar.setClipToOutline(true);
+        card.choiceBar.setBackground(roundRect(getColor(R.color.bg_field), 3));
+        List<String> rides = new ArrayList<>();
+        for (var step : route.steps()) {
+            boolean walking = "WALKING".equals(step.type());
+            int color = walking ? getColor(R.color.border_default) : RouteGuidanceMarkers.color(this, step);
+            View piece = new View(this);
+            piece.setBackgroundColor(color);
+            var pieceParams = new android.widget.LinearLayout.LayoutParams(0, -1, Math.max(60, step.durationSeconds()));
+            if (card.choiceBar.getChildCount() > 0) pieceParams.setMarginStart(dp(2));
+            card.choiceBar.addView(piece, pieceParams);
+            if (walking || step.vehicleName().isBlank()) continue;
+
+            boolean subway = "SUBWAY".equals(step.type());
+            if (card.choiceRides.getChildCount() > 0) {
+                TextView arrow = new TextView(this);
+                arrow.setText("›");
+                arrow.setTextSize(16);
+                arrow.setTextColor(getColor(R.color.text_muted));
+                card.choiceRides.addView(arrow);
+            }
+            TextView ride = new TextView(this);
+            ride.setText(step.vehicleName());
+            ride.setTextSize(13);
+            ride.setTypeface(ride.getTypeface(), android.graphics.Typeface.BOLD);
+            ride.setTextColor(Color.WHITE);
+            ride.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            ride.setBackground(roundRect(color, 12));
+            ride.setPadding(dp(8), dp(4), dp(10), dp(4));
+            var icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(this,
+                    subway ? R.drawable.ic_route_subway : R.drawable.route_icon_bus).mutate();
+            icon.setTint(Color.WHITE);
+            icon.setBounds(0, 0, dp(14), dp(14));
+            ride.setCompoundDrawablesRelative(icon, null, null, null);
+            ride.setCompoundDrawablePadding(dp(4));
+            card.choiceRides.addView(ride);
+            String kind = getString(subway ? R.string.directions_subway : R.string.directions_bus);
+            String type = subway ? "" : step.vehicleType().trim();
+            rides.add(type.isEmpty() ? kind + " " + step.vehicleName() : kind + " " + type + " " + step.vehicleName());
+        }
+
+        card.getRoot().setContentDescription(getString(R.string.route_choice_description,
+                tagNames.isEmpty() ? getString(routeType(route.type())) : String.join(", ", tagNames),
+                time, card.choiceMeta.getText(), String.join(", ", rides)));
+        card.getRoot().setOnClickListener(v -> chooseRoute(index, null));
+        var params = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(10);
+        binding.routeChoices.addView(card.getRoot(), params);
+    }
+
+    private android.graphics.drawable.GradientDrawable roundRect(int color, int radiusDp) {
+        var shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radiusDp));
+        return shape;
+    }
+
+    private void setTopMargin(View view, int dpValue) {
+        var params = (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        if (params.topMargin == dp(dpValue)) return;
+        params.topMargin = dp(dpValue);
+        view.setLayoutParams(params);
     }
 
     private void startGuidance() {
         if (guiding || routes.isEmpty()) return;
-        updateGuidanceRoute(routes.get(selectedRoute));
+        originPicker.dismiss();
         guiding = true;
         mapLayout.setGuiding(true);
         guidancePanel.show(binding.routeTime.getText(), binding.routeMeta.getText(),
-                Math.round(binding.getRoot().getHeight() * .88f));
-        if (isDrivingGuidance()) {
-            followHeadingBeforeDrive = followHeading;
-            drivingCameraNeedsZoom = true;
-            updateDrivingInstruction();
-            setFollowHeading(true);
-            refreshMapOrigins();
-        }
+                Math.round(binding.getRoot().getHeight() * .88f), !isDrivingGuidance());
+        updateGuidanceRoute(routes.get(selectedRoute));
+        followHeadingBeforeGuidance = followHeading;
+        guidanceCameraNeedsZoom = true;
+        if (isDrivingGuidance()) updateDrivingInstruction();
+        setFollowHeading(true);
+        refreshMapOrigins();
         startCourseUpdates();
         paintRoute();
     }
@@ -694,21 +894,18 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private void updateGuidanceRoute(DirectionsApi.Route route) {
         boolean numberSteps = "WALKING".equals(route.type()) || "DRIVING".equals(route.type());
         guidancePanel.updateRoute(walkingConnections.steps(route), numberSteps, binding.routeOrigin.getText(),
-                siteName, routeOriginPoint, currentFix);
+                siteName, routeOriginPoint, currentFix, route.seconds());
     }
 
     private void endGuidance() {
-        boolean wasDriving = isDrivingGuidance();
         guiding = false;
         guidancePanel.hide();
         mapLayout.setGuiding(false);
-        if (wasDriving) {
-            binding.drivingInstructionCard.setVisibility(View.GONE);
-            shownDrivingStep = null;
-            setFollowHeading(followHeadingBeforeDrive);
-            refreshMapOrigins();
-            renderHeading(deviceBearing);
-        }
+        binding.drivingInstructionCard.setVisibility(View.GONE);
+        shownDrivingStep = null;
+        setFollowHeading(followHeadingBeforeGuidance);
+        refreshMapOrigins();
+        renderHeading(deviceBearing);
         if (!followHeading) stopCourseUpdates();
         paintRoute();
     }
@@ -775,6 +972,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
 
     @Override protected void onDestroy() {
         cancelRouteRequest();
+        if (binding != null) binding.getRoot().removeCallbacks(resumeFollowCamera);
         if (originPicker != null) originPicker.dismiss();
         if (routeMap != null) {
             if (routeMapLoaded != null) routeMap.removeOnLoadListener(routeMapLoaded);
@@ -796,8 +994,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         binding.routePreviewBadge.setVisibility(preview ? View.VISIBLE : View.GONE);
         String originLabel = preview ? getString(R.string.directions_preview_departure)
                 : selectedOrigin == null ? getString(R.string.directions_my_location) : selectedOrigin.address();
-        binding.routeOrigin.setText(originLabel);
+        originPicker.setLabel(originLabel);
         boolean canEditOrigin = !preview && directions.configured();
+        binding.routeOrigin.setEnabled(canEditOrigin);
         binding.originRow.setEnabled(canEditOrigin);
         binding.originRow.setClickable(canEditOrigin);
         binding.routeOriginChevron.setVisibility(canEditOrigin ? View.VISIBLE : View.GONE);
@@ -817,8 +1016,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         binding.routeNote.setVisibility(showMetrics ? View.GONE : View.VISIBLE);
         binding.routePrimary.setVisibility(preview || live && !busy ? View.VISIBLE : View.GONE);
         binding.routePrimary.setEnabled(!busy);
-        binding.routePreviewOpen.setVisibility(preview || live && !hasRoute && !canShowDriveExample() ? View.GONE : View.VISIBLE);
-        boolean hasAlternatives = live && routes.size() > 1;
+        boolean hasAlternatives = live && hasRoute && mode == DirectionsMode.TRANSIT;
+        binding.routePreviewOpen.setVisibility(preview || live && !hasRoute && !canShowDriveExample()
+                || live && hasRoute && !hasAlternatives ? View.GONE : View.VISIBLE);
         binding.routePreviewOpen.setBackgroundTintList(ColorStateList.valueOf(
                 live ? Color.TRANSPARENT : getColor(R.color.bg_surface)));
         binding.routePreviewOpen.setText(live && !canShowDriveExample()
@@ -850,6 +1050,12 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         } else {
             binding.routeResultTitle.setText(getString(R.string.directions_pending_title, modeName));
             binding.routeNote.setText(R.string.directions_pending_body);
+        }
+        renderChoices();
+        mapLayout.setSummaryHidden(choosingTransit);
+        if (choosingTransit) {
+            binding.routePrimary.setVisibility(View.GONE);
+            binding.routePreviewOpen.setVisibility(View.GONE);
         }
     }
 

@@ -1,0 +1,9 @@
+<resources>
+    <string name="route_fastest">Fastest</string>
+    <string name="route_least_walk">Least walking</string>
+    <string name="route_optimal">Recommended</string>
+    <string name="route_broad">Main roads</string>
+    <string name="route_choice_meta">%1$d transfer(s) · %2$s</string>
+    <string name="route_choice_meta_direct">No transfer · %1$s</string>
+    <string name="route_choice_description">%1$s, %2$s, %3$s, %4$s</string>
+</resources>

@@ -34,6 +34,20 @@ public class GuidanceProgressTest {
                 point(37.59), point(37.59), 5, 1_000_000_000L));
     }
 
+    @Test
+    public void remainingTimeFollowsDistanceAndIgnoresOffRouteFixes() {
+        GuidanceProgress progress = new GuidanceProgress();
+        var route = List.of(stage("WALKING", 37.590, 37.592));
+
+        assertEquals(120, progress.remainingSeconds(route, 120));
+        progress.update(route, null, point(37.591), 5, 1_000_000_000L);
+        assertEquals(60, progress.remainingSeconds(route, 120), 1);
+        progress.update(route, null, point(37.598), 5, 2_000_000_000L);
+        assertEquals(60, progress.remainingSeconds(route, 120), 1);
+        progress.update(route, null, point(37.592), 5, 3_000_000_000L);
+        assertEquals(0, progress.remainingSeconds(route, 120));
+    }
+
     private static GuidanceProgress.Stage stage(String type, double start, double end) {
         var step = new DirectionsApi.Step(type, "", List.of(point(start), point(end)), "", "", 60, -1, List.of(), -1);
         return new GuidanceProgress.Stage(new RouteDetailsSheet.Segment(type, "", 60, -1, List.of()), List.of(step));

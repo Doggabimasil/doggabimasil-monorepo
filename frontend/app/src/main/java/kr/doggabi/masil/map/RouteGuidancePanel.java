@@ -28,6 +28,7 @@ final class RouteGuidancePanel {
     private List<GuidanceProgress.Stage> stages = List.of();
     private List<ItemRouteDetailBinding> rows = List.of();
     private LatLng originPoint;
+    private int totalSeconds;
 
     RouteGuidancePanel(ViewRouteGuidanceBinding panel, View content, RouteDetailsSheet routeDetails,
                        IntConsumer onPeekHeightChanged) {
@@ -47,10 +48,12 @@ final class RouteGuidancePanel {
         behavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override public void onStateChanged(View sheet, int state) {
                 boolean expanded = state == BottomSheetBehavior.STATE_EXPANDED;
-                if (expanded || state == BottomSheetBehavior.STATE_COLLAPSED) {
+                if (expanded || state == BottomSheetBehavior.STATE_HALF_EXPANDED || state == BottomSheetBehavior.STATE_COLLAPSED) {
                     describeGuideHandle(expanded);
-                    panel.guideScroll.setAlpha(expanded ? 1f : 0f);
-                    panel.guideScroll.setImportantForAccessibility(expanded
+                    updateGuidePeekHeight();
+                    boolean visible = state != BottomSheetBehavior.STATE_COLLAPSED;
+                    panel.guideScroll.setAlpha(visible ? 1f : 0f);
+                    panel.guideScroll.setImportantForAccessibility(visible
                             ? View.IMPORTANT_FOR_ACCESSIBILITY_AUTO : View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 }
             }
@@ -66,7 +69,8 @@ final class RouteGuidancePanel {
         if (panel.guideScroll.getPaddingBottom() != inset) panel.guideScroll.setPadding(0, 0, 0, inset);
         int peek = Math.max(dp(96), panel.guideHandle.getHeight()) + inset;
         behavior.setPeekHeight(peek);
-        onPeekHeightChanged.accept(peek);
+        onPeekHeightChanged.accept(behavior.getState() == BottomSheetBehavior.STATE_HALF_EXPANDED
+                ? Math.round(content.getHeight() * .43f) : peek);
     }
 
     private void describeGuideHandle(boolean expanded) {
@@ -75,7 +79,7 @@ final class RouteGuidancePanel {
                 panel.guideTime.getText(), panel.guideMeta.getText()));
     }
 
-    void show(CharSequence time, CharSequence meta, int maxHeight) {
+    void show(CharSequence time, CharSequence meta, int maxHeight, boolean showSteps) {
         panel.guideTime.setText(time);
         panel.guideMeta.setText(meta);
         panel.getRoot().setVisibility(View.VISIBLE);
@@ -84,6 +88,15 @@ final class RouteGuidancePanel {
         panel.guideScroll.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         behavior.setMaxHeight(maxHeight);
         behavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        behavior.setFitToContents(!showSteps);
+        if (showSteps) {
+            behavior.setHalfExpandedRatio(.43f);
+            behavior.setExpandedOffset(Math.max(0, content.getHeight() - maxHeight));
+            panel.guideSheet.post(() -> {
+                if (panel.getRoot().getVisibility() == View.VISIBLE)
+                    behavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+            });
+        }
         describeGuideHandle(false);
         updateGuidePeekHeight();
     }
@@ -97,7 +110,8 @@ final class RouteGuidancePanel {
     }
 
     void updateRoute(List<DirectionsApi.Step> steps, boolean numberSteps, CharSequence origin,
-                     CharSequence destination, LatLng originPoint, Location fix) {
+                     CharSequence destination, LatLng originPoint, Location fix, int totalSeconds) {
+        this.totalSeconds = totalSeconds;
         this.originPoint = originPoint;
         int previous = progress.current();
         GuidanceProgress.Stage previousStage = previous < 0 ? null : stages.get(previous);
@@ -135,7 +149,8 @@ final class RouteGuidancePanel {
                 stages.add(new GuidanceProgress.Stage(details, steps.subList(start, index)));
             } else {
                 RouteDetailsSheet.Segment details = new RouteDetailsSheet.Segment(step.type(),
-                        step.guidance(), step.durationSeconds(), step.stopCount(), step.stopNames());
+                        step.guidance(), step.durationSeconds(), step.stopCount(), step.stopNames(),
+                        numberSteps ? android.graphics.Color.TRANSPARENT : RouteGuidanceMarkers.color(context, step));
                 stages.add(new GuidanceProgress.Stage(details, List.of(step)));
                 index++;
             }
@@ -160,6 +175,12 @@ final class RouteGuidancePanel {
         int previous = progress.current();
         int current = progress.update(stages, originPoint, new LatLng(fix.getLatitude(), fix.getLongitude()),
                 fix.getAccuracy(), fix.getElapsedRealtimeNanos());
+        int remaining = progress.remainingSeconds(stages, totalSeconds);
+        String time = remaining == 0 ? RouteDuration.fromMinutes(context, 0) : RouteDuration.fromSeconds(context, remaining);
+        if (!time.contentEquals(panel.guideTime.getText())) {
+            panel.guideTime.setText(time);
+            describeGuideHandle(behavior.getState() == BottomSheetBehavior.STATE_EXPANDED);
+        }
         if (current == previous) return;
         if (previous >= 0) routeDetails.setCurrent(rows.get(previous), false);
         routeDetails.setCurrent(rows.get(current), true);

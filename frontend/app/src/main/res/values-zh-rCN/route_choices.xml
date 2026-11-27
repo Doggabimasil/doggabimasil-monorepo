@@ -1,0 +1,9 @@
+<resources>
+    <string name="route_fastest">最快</string>
+    <string name="route_least_walk">步行最少</string>
+    <string name="route_optimal">推荐</string>
+    <string name="route_broad">大路优先</string>
+    <string name="route_choice_meta">换乘 %1$d 次 · %2$s</string>
+    <string name="route_choice_meta_direct">无需换乘 · %1$s</string>
+    <string name="route_choice_description">%1$s，%2$s，%3$s，%4$s</string>
+</resources>

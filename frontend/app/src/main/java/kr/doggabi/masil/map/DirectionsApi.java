@@ -34,8 +34,17 @@ final class DirectionsApi {
             .build();
     private static final MediaType JSON = MediaType.get("application/json");
 
-    record Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) { }
-    record Route(String type, int meters, int seconds, int transfers, List<Step> steps) { }
+    record Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType, List<LatLng> intermediateStops) {
+        Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType,
+             int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) {
+            this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, maneuverType, List.of());
+        }
+    }
+    record Route(String type, int meters, int seconds, int transfers, List<Step> steps, List<String> labels) {
+        Route(String type, int meters, int seconds, int transfers, List<Step> steps) {
+            this(type, meters, seconds, transfers, steps, List.of());
+        }
+    }
 
     record AddressMatch(String address, String detail, LatLng position) { }
 
@@ -51,8 +60,14 @@ final class DirectionsApi {
 
     Call load(String siteId, DirectionsMode mode, double lat, double lng,
               BiConsumer<List<Route>, Integer> complete) {
+        return load(siteId, mode, lat, lng, false, complete);
+    }
+
+    Call load(String siteId, DirectionsMode mode, double lat, double lng, boolean compare,
+              BiConsumer<List<Route>, Integer> complete) {
         JSONObject request = new JSONObject();
         try {
+            request.put("compare", compare);
             String routeMode = switch (mode) {
                 case WALK -> "walk";
                 case DRIVE -> "drive";
@@ -153,12 +168,20 @@ final class DirectionsApi {
                 if (stops != null) {
                     for (int k = 0; k < stops.length(); k++) stopNames.add(stops.optString(k, ""));
                 }
+                List<LatLng> intermediate = new ArrayList<>();
+                JSONArray locations = entry.optJSONArray("intermediateStops");
+                if (locations != null) {
+                    for (int k = 0; k < locations.length(); k++) intermediate.add(point(locations.getJSONObject(k)));
+                }
                 steps.add(new Step(entry.getString("type"), entry.getString("guidance"), points,
                         entry.optString("vehicleName", ""), entry.optString("vehicleType", ""),
-                        entry.optInt("durationSeconds", -1), entry.optInt("stopCount", -1), stopNames, entry.optInt("maneuverType", -1)));
+                        entry.optInt("durationSeconds", -1), entry.optInt("stopCount", -1), stopNames, entry.optInt("maneuverType", -1), intermediate));
             }
+            List<String> labels = new ArrayList<>();
+            JSONArray tags = item.optJSONArray("labels");
+            if (tags != null) for (int k = 0; k < tags.length(); k++) labels.add(tags.getString(k));
             routes.add(new Route(item.getString("type"), item.getInt("distanceMeters"),
-                    item.getInt("durationSeconds"), item.getInt("transfers"), steps));
+                    item.getInt("durationSeconds"), item.getInt("transfers"), steps, labels));
         }
         return routes;
     }

@@ -31,7 +31,7 @@ final class DirectionsMapLayout {
     private final Rect mapPadding = new Rect(-1, -1, -1, -1);
     private final Runnable viewportUpdate = this::updateViewport;
     private NaverMap map;
-    private boolean mapExpanded, guiding, hasRoute, viewportUpdatePosted, disposed;
+    private boolean mapExpanded, guiding, hasRoute, summaryHidden, viewportUpdatePosted, disposed;
     private int guidePeekHeight;
 
     DirectionsMapLayout(ActivitySiteDirectionsBinding binding) {
@@ -72,6 +72,12 @@ final class DirectionsMapLayout {
 
     void setHasRoute(boolean hasRoute) {
         this.hasRoute = hasRoute;
+        updateSummaryVisibility();
+    }
+
+    void setSummaryHidden(boolean hidden) {
+        if (summaryHidden == hidden) return;
+        summaryHidden = hidden;
         updateSummaryVisibility();
     }
 
@@ -259,10 +265,9 @@ final class DirectionsMapLayout {
         View bottom = binding.routeBottomPanel;
         if (top.getHeight() == 0) return;
 
-        LinearLayout.LayoutParams primary = (LinearLayout.LayoutParams) binding.routePrimary.getLayoutParams();
-        int primaryGap = primary.topMargin - primary.topMargin / 2;
+        int primaryGap = dp(12);
         int topEdge = top.getBottom() + primaryGap;
-        View firstAction = binding.routePrimary.getVisibility() == View.VISIBLE
+        View firstAction = binding.routeChoices.getVisibility() == View.VISIBLE ? binding.routeChoices : binding.routePrimary.getVisibility() == View.VISIBLE
                 ? binding.routePrimary : binding.routePreviewOpen;
         LinearLayout.LayoutParams action = (LinearLayout.LayoutParams) firstAction.getLayoutParams();
         int bottomEdge = firstAction.getVisibility() == View.VISIBLE
@@ -307,7 +312,7 @@ final class DirectionsMapLayout {
     }
 
     private void updateSummaryVisibility() {
-        boolean keepSummary = !guiding && (!mapExpanded || hasRoute);
+        boolean keepSummary = !guiding && !summaryHidden && (!mapExpanded || hasRoute);
         binding.routeResultCard.setVisibility(keepSummary ? View.VISIBLE : View.GONE);
     }
 
