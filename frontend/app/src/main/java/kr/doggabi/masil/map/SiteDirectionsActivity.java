@@ -823,8 +823,11 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             ride.setTypeface(ride.getTypeface(), android.graphics.Typeface.BOLD);
             ride.setTextColor(Color.WHITE);
             ride.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            ride.setBackground(roundRect(color, 12));
-            ride.setPadding(dp(8), dp(4), dp(10), dp(4));
+            ride.setBackground(roundRect(color, 13));
+            ride.setPadding(dp(8), 0, dp(10), 0);
+            // 줄 높이는 마지막 배지 기준으로 잡히므로, 한글 노선명(3호선)이 숫자 배지보다 커져 잘리지 않게 높이를 맞춘다.
+            ride.setIncludeFontPadding(false);
+            ride.setHeight(dp(26));
             var icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(this,
                     subway ? R.drawable.ic_route_subway : R.drawable.route_icon_bus).mutate();
             icon.setTint(Color.WHITE);
