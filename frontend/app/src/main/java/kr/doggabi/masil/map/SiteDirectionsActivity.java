@@ -3,7 +3,6 @@ package kr.doggabi.masil.map;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -13,11 +12,9 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.graphics.Color;
 import android.graphics.PointF;
-import android.net.Uri;
 import android.view.View;
 import android.view.Surface;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
@@ -152,7 +149,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         routeDetails = new RouteDetailsSheet(this);
         // Address search is sorted by distance from the heritage site, not from the user.
         originPicker = new RouteOriginPicker(this, binding, directions, this::setOrigin,
-                () -> new LatLng(lat, lng), this::openMyLocationRoute, () -> { });
+                () -> new LatLng(lat, lng), () -> { });
         guidancePanel = new RouteGuidancePanel(binding.routeGuidance, binding.routeContent, routeDetails,
                 mapLayout::setGuidePeekHeight);
         headingOverlay = new LocationHeadingOverlay(this);
@@ -346,22 +343,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             loadRoute(selectedOrigin.position());
         } else {
             // The device location never goes to the team server (privacy notice, ONE store "not sent").
-            // In-app routes start only from a searched place; "my location" hands off to Naver Map.
+            // In-app routes start only from a place the user searched and picked.
             render();
             if (interactive) originPicker.show();
-        }
-    }
-
-    private void openMyLocationRoute() {
-        String uri = SiteDirections.myLocationRouteUri(mode, lat, lng, siteName, getPackageName());
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
-        } catch (ActivityNotFoundException missing) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SiteDirections.webUri(siteName))));
-            } catch (ActivityNotFoundException ignored) {
-                Toast.makeText(this, R.string.directions_naver_missing, Toast.LENGTH_SHORT).show();
-            }
         }
     }
 
