@@ -21,18 +21,21 @@ final class RouteOriginPicker {
     private final DirectionsApi directions;
     private final Consumer<DirectionsApi.AddressMatch> choose;
     private final Supplier<LatLng> near;
+    private final Runnable useMyLocation;
     private final Runnable searchLater = this::search;
     private Call request;
     private int version;
     private String label = "";
 
     RouteOriginPicker(AppCompatActivity activity, ActivitySiteDirectionsBinding view, DirectionsApi directions,
-                      Consumer<DirectionsApi.AddressMatch> choose, Supplier<LatLng> near, Runnable onEdit) {
+                      Consumer<DirectionsApi.AddressMatch> choose, Supplier<LatLng> near,
+                      Runnable useMyLocation, Runnable onEdit) {
         this.activity = activity;
         this.view = view;
         this.directions = directions;
         this.choose = choose;
         this.near = near;
+        this.useMyLocation = useMyLocation;
         view.routeOrigin.setOnFocusChangeListener((v, focused) -> {
             if (focused) {
                 onEdit.run();
@@ -59,7 +62,7 @@ final class RouteOriginPicker {
         });
         view.originUseMyLocation.setOnClickListener(v -> {
             dismiss();
-            choose.accept(null);
+            useMyLocation.run();
         });
         view.routeOrigin.setOnEditorActionListener((v, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH) return false;

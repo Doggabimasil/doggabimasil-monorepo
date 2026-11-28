@@ -193,7 +193,7 @@
                             android:minWidth="0dp"
                             android:minHeight="34dp"
                             android:paddingHorizontal="10dp"
-                            android:text="@string/directions_my_location"
+                            android:text="@string/directions_my_location_naver"
                             android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             app:backgroundTint="@color/bg_field"
