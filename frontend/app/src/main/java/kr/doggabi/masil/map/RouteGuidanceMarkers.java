@@ -83,10 +83,10 @@ final class RouteGuidanceMarkers {
     static int busColor(Context context, String type, String line) {
         String category = type.isBlank() ? line.strip().split("\\s+", 2)[0] : type.strip();
         return switch (category) {
-            case "간선" -> 0xFF3978D6;
-            case "지선", "마을" -> 0xFF559D27;
-            case "광역", "직행", "직행좌석" -> 0xFFE44B50;
-            case "순환" -> 0xFFE8B817;
+            case "간선" -> context.getColor(R.color.directions_bus_trunk);
+            case "지선", "마을" -> context.getColor(R.color.directions_bus_branch);
+            case "광역", "직행", "직행좌석" -> context.getColor(R.color.directions_bus_express);
+            case "순환" -> context.getColor(R.color.directions_bus_circular);
             default -> context.getColor(R.color.directions_line_bus);
         };
     }
