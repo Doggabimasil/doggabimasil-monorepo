@@ -31,4 +31,9 @@
     </style>
     <color name="directions_line_bus">#71ACFF</color>
     <color name="directions_line_subway">#FFC879</color>
+    <!-- 서울 버스 노선 종류별 색. 경로 선, 정류장 점, 번호 배지가 같은 값을 쓴다. -->
+    <color name="directions_bus_trunk">#3978D6</color>
+    <color name="directions_bus_branch">#559D27</color>
+    <color name="directions_bus_express">#E44B50</color>
+    <color name="directions_bus_circular">#E8B817</color>
 </resources>

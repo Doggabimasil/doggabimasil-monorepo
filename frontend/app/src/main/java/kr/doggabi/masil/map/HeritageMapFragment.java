@@ -47,8 +47,6 @@ import com.naver.maps.map.NaverMapSdk;
 
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
-import kr.doggabi.masil.auth.AuthSession;
-import kr.doggabi.masil.auth.StartActivity;
 import kr.doggabi.masil.collection.CollectionHooks;
 import kr.doggabi.masil.collection.ListeningBundle;
 import kr.doggabi.masil.narration.NarrationActivity;
