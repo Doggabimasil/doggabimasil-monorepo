@@ -95,7 +95,7 @@
     <string name="directions_guidance_board_subway">乘坐地铁</string>
     <string name="directions_detail_stop_count">乘坐%1$d站</string>
     <string name="directions_detail_duration_stops">%1$s · %2$s</string>
-    <string name="directions_guidance_start_walking">下车后步行</string>
+    <string name="directions_guidance_alight">下车</string>
     <string name="directions_guidance_walk_to">步行至%1$s</string>
     <string name="directions_guidance_walk_transfer">步行至下一上车点</string>
     <string name="directions_guidance_current_step">当前步骤</string>

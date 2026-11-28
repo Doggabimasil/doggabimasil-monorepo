@@ -3,6 +3,7 @@ package kr.doggabi.masil.map;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PointF;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -21,23 +22,35 @@ import kr.doggabi.masil.site.Site;
 
 /** Registry belongs to a view, never to the retained model. */
 final class SiteMarkerRenderer {
-    private final Map<String, Marker> markers = new HashMap<>();
+    private final Map<String, SiteMarker> markers = new HashMap<>();
     private final Context context;
+    private final MapScaleBar scaleBar;
     private final Map<String, MarkerIcon> icons = new HashMap<>();
     private final int text, halo;
+    private final MarkerIcon dot, selectedDot;
+    private double lastZoom = Double.NaN;
+    private boolean lastDetailed;
     SiteMarkerRenderer(Context context) {
         this.context = context;
+        scaleBar = new MapScaleBar(context);
         text = ContextCompat.getColor(context, R.color.text_primary);
         halo = ContextCompat.getColor(context, R.color.bg_base);
+        dot = dotIcon(false);
+        selectedDot = dotIcon(true);
     }
     void render(NaverMap map, List<Site> sites, String candidate, List<HeritagePoint> points, Consumer<String> select) {
         Set<String> wanted = new HashSet<>();
         for (Site site : sites) wanted.add(site.siteId);
-        for (String id : new HashSet<>(markers.keySet())) if (!wanted.contains(id)) markers.remove(id).setMap(null);
+        for (String id : new HashSet<>(markers.keySet())) {
+            if (!wanted.contains(id)) markers.remove(id).marker().setMap(null);
+        }
+        lastZoom = map.getCameraPosition().zoom;
+        lastDetailed = scaleBar.isTwoKilometersOrCloser(map);
         for (Site site : sites) {
-            Marker marker = markers.get(site.siteId);
+            SiteMarker existing = markers.get(site.siteId);
+            Marker marker = existing == null ? null : existing.marker();
             if (marker == null) {
-                marker = new Marker(); markers.put(site.siteId, marker);
+                marker = new Marker();
                 marker.setHideCollidedSymbols(true);
                 marker.setForceShowIcon(true);
                 marker.setForceShowCaption(true);
@@ -56,20 +69,64 @@ final class SiteMarkerRenderer {
                 icon = icon(site.siteId, kr.doggabi.masil.site.SiteNames.site(context, site.siteId, site.name), selected);
                 icons.put(iconKey, icon);
             }
-            marker.setIcon(icon.image);
-            marker.setWidth(icon.width);
-            marker.setHeight(icon.height);
-            marker.setAnchor(new PointF(0.5f, icon.anchorY));
-            marker.setCaptionText("");
-            marker.setSubCaptionText("");
-            marker.setZIndex(site.siteId.equals(candidate) ? 1 : 0); marker.setMap(map);
+            SiteMarker entry = new SiteMarker(marker, icon, selected ? selectedDot : dot);
+            markers.put(site.siteId, entry);
+            applyZoom(entry, lastZoom, lastDetailed);
+            marker.setZIndex(selected ? 1 : 0);
+            if (marker.getMap() != map) marker.setMap(map);
         }
     }
+
+    void updateZoom(NaverMap map) {
+        double zoom = map.getCameraPosition().zoom;
+        boolean detailed = scaleBar.isTwoKilometersOrCloser(map);
+        if (detailed == lastDetailed && (!detailed || zoom == lastZoom)) return;
+        lastZoom = zoom;
+        lastDetailed = detailed;
+        for (SiteMarker entry : markers.values()) applyZoom(entry, zoom, detailed);
+    }
+
+    private void applyZoom(SiteMarker entry, double zoom, boolean detailed) {
+        MarkerIcon icon = detailed ? entry.detail() : entry.dot();
+        double scale = detailed ? Math.max(.72, Math.min(1.25, Math.pow(1.2, zoom - 16.5))) : 1;
+        Marker marker = entry.marker();
+        if (marker.getIcon() != icon.image) {
+            marker.setIcon(icon.image);
+            marker.setAnchor(new PointF(.5f, icon.anchorY));
+        }
+        int width = (int) Math.round(icon.width * scale);
+        int height = (int) Math.round(icon.height * scale);
+        if (marker.getWidth() != width) marker.setWidth(width);
+        if (marker.getHeight() != height) marker.setHeight(height);
+    }
+
     void clear() {
-        for (Marker marker : markers.values()) { marker.setOnClickListener(null); marker.setMap(null); }
+        for (SiteMarker entry : markers.values()) {
+            entry.marker().setOnClickListener(null);
+            entry.marker().setMap(null);
+        }
         markers.clear();
         icons.clear();
     }
+
+    private MarkerIcon dotIcon(boolean selected) {
+        float density = context.getResources().getDisplayMetrics().density;
+        int size = Math.round((selected ? 20 : 16) * density);
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float center = size / 2f;
+        paint.setColor(halo);
+        canvas.drawCircle(center, center, center, paint);
+        paint.setColor(text);
+        canvas.drawCircle(center, center, center - density, paint);
+        paint.setColor(ContextCompat.getColor(context, R.color.accent_dokkaebi));
+        canvas.drawCircle(center, center, center - 2.5f * density, paint);
+        return new MarkerIcon(OverlayImage.fromBitmap(bitmap), size, size, .5f);
+    }
+
+    private record SiteMarker(Marker marker, MarkerIcon detail, MarkerIcon dot) { }
+
     private MarkerIcon icon(String siteId, String name, boolean selected) {
         float dp = context.getResources().getDisplayMetrics().density;
         // Flame portion: 44×40dp. Capsule label: at least 52×20dp below, with 4dp gap.

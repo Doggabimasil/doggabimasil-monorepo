@@ -31,7 +31,8 @@ class KakaoRouteReaderTests {
                 {"properties":{"type":"%s","totalDistance":400,"totalTime":300,"transfers":1},
                  "steps":[{"properties":{"type":"%s","guidance":"테스트 정류장에서 승차","time":144,
                    "stops":[{"name":"출발"},{"name":"경유"},{"name":"도착"}],
-                   "vehicles":[{"name":"102","type":"간선"},{"name":"1022","type":"지선"}]}},
+                   "vehicles":[{"name":"102","type":"간선"},{"name":"1022","type":"지선"},
+                       {"name":"성북22","type":"마을"},{"name":"272","type":"간선"},{"name":"9401","type":"광역"}]}},
                    {"properties":{"type":"WALKING","time":68,"stops":[{"name":"하차"},{"name":"도착"}]}}]}
                 """;
         var routes = KakaoRouteReader.read(mapper.readTree("""
@@ -46,6 +47,10 @@ class KakaoRouteReaderTests {
         var firstBus = routes.get(0).steps().get(0);
         assertEquals("102", firstBus.vehicleName());
         assertEquals("간선", firstBus.vehicleType());
+        assertEquals(List.of("102", "1022", "성북22", "272", "9401"),
+                firstBus.vehicles().stream().map(KakaoRouteReader.Vehicle::name).toList());
+        assertEquals(List.of("간선", "지선", "마을", "간선", "광역"),
+                firstBus.vehicles().stream().map(KakaoRouteReader.Vehicle::type).toList());
         assertEquals(144, firstBus.durationSeconds());
         assertEquals(2, firstBus.stopCount());
         assertEquals(List.of("출발", "경유", "도착"), firstBus.stopNames());

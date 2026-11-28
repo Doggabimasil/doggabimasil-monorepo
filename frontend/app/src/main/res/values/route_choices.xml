@@ -6,5 +6,6 @@
     <color name="directions_inactive">#5C7384</color>
     <string name="route_choice_meta">환승 %1$d회 · %2$s</string>
     <string name="route_choice_meta_direct">환승 없음 · %1$s</string>
+    <string name="route_choice_more_buses">외 %1$d대</string>
     <string name="route_choice_description">%1$s, %2$s, %3$s, %4$s</string>
 </resources>

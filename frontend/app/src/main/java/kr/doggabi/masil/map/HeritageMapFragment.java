@@ -1,7 +1,6 @@
 package kr.doggabi.masil.map;
 
 import android.content.Intent;
-import android.graphics.PointF;
 import android.view.Surface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -45,8 +44,6 @@ import com.naver.maps.map.MapFragment;
 import com.naver.maps.map.NaverMap;
 import com.naver.maps.map.NaverMapOptions;
 import com.naver.maps.map.NaverMapSdk;
-import com.naver.maps.map.overlay.LocationOverlay;
-import com.naver.maps.map.overlay.OverlayImage;
 
 import kr.doggabi.masil.BuildConfig;
 import kr.doggabi.masil.R;
@@ -113,7 +110,7 @@ public class HeritageMapFragment extends Fragment {
     private kr.doggabi.masil.location.MapLocationController mapLocation;
     private android.location.Location locationFix;
     private DeviceHeading deviceHeading;
-    private OverlayImage headingIcon;
+    private LocationHeadingOverlay headingOverlay;
     private boolean locating;
     private long automaticLocationFocusTicket;
     private Integer pendingNearbyCategory;
@@ -124,6 +121,7 @@ public class HeritageMapFragment extends Fragment {
     @Override public void onCreate(@Nullable Bundle state) {
         super.onCreate(state);
         bookmarks = new kr.doggabi.masil.bookmark.BookmarkButtons(this);
+        headingOverlay = new LocationHeadingOverlay(requireContext());
         deviceHeading = new DeviceHeading(requireContext(), () -> {
             android.view.Display display = binding == null ? null : binding.getRoot().getDisplay();
             return display == null ? Surface.ROTATION_0 : display.getRotation();
@@ -193,20 +191,7 @@ public class HeritageMapFragment extends Fragment {
     }
 
     private void renderDeviceHeading(@Nullable Float bearing) {
-        if (map == null) return;
-        LocationOverlay overlay = map.getLocationOverlay();
-        if (bearing == null) {
-            if (overlay.getSubIcon() != null) overlay.setSubIcon(null);
-            return;
-        }
-        if (headingIcon == null) {
-            headingIcon = OverlayImage.fromResource(R.drawable.map_location_heading);
-        }
-        if (overlay.getSubIcon() == null) {
-            overlay.setSubAnchor(new PointF(.5f, 1f));
-            overlay.setSubIcon(headingIcon);
-        }
-        overlay.setBearing(bearing);
+        headingOverlay.setBearing(map, bearing);
     }
 
     private void startEntryLocation() {
@@ -413,6 +398,8 @@ public class HeritageMapFragment extends Fragment {
             updateNorthCompass();
             heritageCameraListener = (reason, animated) -> {
                 cameraMoving = true;
+                headingOverlay.updateZoom(ready);
+                if (markers != null) markers.updateZoom(ready);
                 updateNorthCompass();
                 if (reason == CameraUpdate.REASON_GESTURE) {
                     model.selection.cameraFitted = true;

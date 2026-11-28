@@ -12,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -26,9 +27,10 @@ import kr.doggabi.masil.databinding.ItemRouteDetailBinding;
 import kr.doggabi.masil.databinding.SheetRouteDetailsBinding;
 
 final class RouteDetailsSheet {
-    record Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames, int lineColor) {
+    record Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames,
+                   int lineColor, List<TransitVehicleBadges.Badge> busBadges) {
         Segment(String type, String guidance, int durationSeconds, int stopCount, List<String> stopNames) {
-            this(type, guidance, durationSeconds, stopCount, stopNames, Color.TRANSPARENT);
+            this(type, guidance, durationSeconds, stopCount, stopNames, Color.TRANSPARENT, List.of());
         }
     }
 
@@ -98,7 +100,13 @@ final class RouteDetailsSheet {
             } else if ("BUS".equals(segment.type()) || "SUBWAY".equals(segment.type())) {
                 Ride ride = readRide(guidance);
                 List<String> stops = segment.stopNames();
-                if (ride != null) item.routeDetailInstruction.setText(ride.line());
+                if (!segment.busBadges().isEmpty()) {
+                    item.routeDetailInstruction.setVisibility(View.GONE);
+                    item.routeDetailBusBadges.setVisibility(View.VISIBLE);
+                    for (var badge : segment.busBadges()) TransitVehicleBadges.add(item.routeDetailBusBadges, badge, false);
+                } else if (ride != null) {
+                    item.routeDetailInstruction.setText(ride.line());
+                }
                 if (ride != null || stops.size() >= 2) {
                     String boarding = ride != null ? ride.boarding() : stops.get(0);
                     String alighting = ride != null ? ride.alighting() : stops.get(stops.size() - 1);
@@ -127,8 +135,8 @@ final class RouteDetailsSheet {
             if (name.isEmpty()) continue;
             TextView label = new TextView(activity);
             label.setText(name);
-            label.setTextSize(15);
-            label.setTextColor(activity.getColor(R.color.text_primary));
+            label.setTextSize(13);
+            label.setTextColor(activity.getColor(R.color.text_muted));
             label.setPadding(0, dp(7), 0, dp(7));
             label.setLineSpacing(dp(4), 1f);
             item.routeDetailPassedStops.addView(label, new LinearLayout.LayoutParams(-1, -2));
@@ -137,11 +145,12 @@ final class RouteDetailsSheet {
             View dot = new View(activity);
             GradientDrawable dotShape = new GradientDrawable();
             dotShape.setShape(GradientDrawable.OVAL);
-            dotShape.setColor(Color.WHITE);
-            dotShape.setStroke(dp(2), lineColor);
+            int surface = activity.getColor(R.color.bg_field);
+            dotShape.setColor(ColorUtils.blendARGB(Color.WHITE, surface, .25f));
+            dotShape.setStroke(dp(1), ColorUtils.blendARGB(lineColor, surface, .25f));
             dot.setBackground(dotShape);
             dot.setVisibility(View.GONE);
-            item.routeDetailLane.addView(dot, new FrameLayout.LayoutParams(dp(10), dp(10),
+            item.routeDetailLane.addView(dot, new FrameLayout.LayoutParams(dp(8), dp(8),
                     Gravity.TOP | Gravity.CENTER_HORIZONTAL));
             dots.add(dot);
         }

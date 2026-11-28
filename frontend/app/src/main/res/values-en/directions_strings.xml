@@ -96,7 +96,7 @@
     <string name="directions_guidance_board_subway">Board subway</string>
     <string name="directions_detail_stop_count">Stops: %1$d</string>
     <string name="directions_detail_duration_stops">%1$s · %2$s</string>
-    <string name="directions_guidance_start_walking">Walk after getting off</string>
+    <string name="directions_guidance_alight">Get off</string>
     <string name="directions_guidance_walk_to">Walk to %1$s</string>
     <string name="directions_guidance_walk_transfer">Walk to the next boarding point</string>
     <string name="directions_guidance_current_step">Current step</string>

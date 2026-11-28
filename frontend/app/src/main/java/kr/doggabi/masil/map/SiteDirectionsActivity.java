@@ -35,6 +35,7 @@ import com.naver.maps.map.overlay.PolylineOverlay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.auth.AppLanguage;
@@ -105,7 +106,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         updateCurrentFix(fix);
         updateFollowCamera();
     };
-    private OverlayImage headingIcon;
+    private LocationHeadingOverlay headingOverlay;
     private Marker addressOriginMarker, destinationMarker;
     private NaverMap.OnCameraChangeListener cameraListener;
     private boolean recenterLocation, entryLookupStarted;
@@ -151,6 +152,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
                 () -> { if (currentFix == null) location.requestAutomatically(); });
         guidancePanel = new RouteGuidancePanel(binding.routeGuidance, binding.routeContent, routeDetails,
                 mapLayout::setGuidePeekHeight);
+        headingOverlay = new LocationHeadingOverlay(this);
         deviceHeading = new DeviceHeading(this, () -> {
             android.view.Display display = binding.getRoot().getDisplay();
             return display == null ? Surface.ROTATION_0 : display.getRotation();
@@ -272,6 +274,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             map.getUiSettings().setTiltGesturesEnabled(false);
             map.setOnMapClickListener((point, position) -> toggleMapPanels());
             cameraListener = (reason, animated) -> {
+                headingOverlay.updateZoom(map);
                 if (reason == CameraUpdate.REASON_GESTURE && followHeading) {
                     // 방향 추적 중에도 사용자가 지도를 끌어 둘러볼 수 있게 잠시 카메라 따라가기를 멈춘다.
                     lastMapGestureAt = SystemClock.uptimeMillis();
@@ -674,22 +677,9 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private void renderHeading(Float bearing) {
         deviceBearing = bearing;
         updateFollowCamera();
-        if (routeMap == null) return;
-        if (isDrivingGuidance()) {
-            refreshDrivingPosition();
-            return;
-        }
-        LocationOverlay overlay = routeMap.getLocationOverlay();
-        if (bearing == null) {
-            if (overlay.getSubIcon() != null) overlay.setSubIcon(null);
-            return;
-        }
-        if (headingIcon == null) headingIcon = OverlayImage.fromResource(R.drawable.map_location_heading);
-        if (overlay.getSubIcon() == null) {
-            overlay.setSubAnchor(new PointF(.5f, 1f));
-            overlay.setSubIcon(headingIcon);
-        }
-        overlay.setBearing(bearing);
+        boolean driving = isDrivingGuidance();
+        headingOverlay.setBearing(routeMap, driving ? null : bearing);
+        if (driving) refreshDrivingPosition();
     }
 
     private void setOrigin(DirectionsApi.AddressMatch next) {
@@ -807,37 +797,18 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
             var pieceParams = new android.widget.LinearLayout.LayoutParams(0, -1, Math.max(60, step.durationSeconds()));
             if (card.choiceBar.getChildCount() > 0) pieceParams.setMarginStart(dp(2));
             card.choiceBar.addView(piece, pieceParams);
-            if (walking || step.vehicleName().isBlank()) continue;
-
+            List<TransitVehicleBadges.Badge> badges = switch (step.type()) {
+                case "BUS" -> TransitVehicleBadges.forBus(this, step);
+                case "SUBWAY" -> step.vehicleName().isBlank() ? List.of()
+                        : List.of(new TransitVehicleBadges.Badge(step.vehicleName(), color));
+                default -> List.of();
+            };
+            if (badges.isEmpty()) continue;
             boolean subway = "SUBWAY".equals(step.type());
-            if (card.choiceRides.getChildCount() > 0) {
-                TextView arrow = new TextView(this);
-                arrow.setText("›");
-                arrow.setTextSize(16);
-                arrow.setTextColor(getColor(R.color.text_muted));
-                card.choiceRides.addView(arrow);
-            }
-            TextView ride = new TextView(this);
-            ride.setText(step.vehicleName());
-            ride.setTextSize(13);
-            ride.setTypeface(ride.getTypeface(), android.graphics.Typeface.BOLD);
-            ride.setTextColor(Color.WHITE);
-            ride.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            ride.setBackground(roundRect(color, 13));
-            ride.setPadding(dp(8), 0, dp(10), 0);
-            // 줄 높이는 마지막 배지 기준으로 잡히므로, 한글 노선명(3호선)이 숫자 배지보다 커져 잘리지 않게 높이를 맞춘다.
-            ride.setIncludeFontPadding(false);
-            ride.setHeight(dp(26));
-            var icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(this,
-                    subway ? R.drawable.ic_route_subway : R.drawable.route_icon_bus).mutate();
-            icon.setTint(Color.WHITE);
-            icon.setBounds(0, 0, dp(14), dp(14));
-            ride.setCompoundDrawablesRelative(icon, null, null, null);
-            ride.setCompoundDrawablePadding(dp(4));
-            card.choiceRides.addView(ride);
+            card.choiceRides.addRide(badges, subway);
             String kind = getString(subway ? R.string.directions_subway : R.string.directions_bus);
-            String type = subway ? "" : step.vehicleType().trim();
-            rides.add(type.isEmpty() ? kind + " " + step.vehicleName() : kind + " " + type + " " + step.vehicleName());
+            String names = badges.stream().map(TransitVehicleBadges.Badge::name).collect(Collectors.joining(", "));
+            rides.add(kind + " " + names);
         }
 
         card.getRoot().setContentDescription(getString(R.string.route_choice_description,
