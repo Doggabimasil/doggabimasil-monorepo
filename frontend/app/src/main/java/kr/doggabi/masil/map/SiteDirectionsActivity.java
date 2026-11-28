@@ -147,9 +147,10 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         mapLayout = new DirectionsMapLayout(binding);
         guideMarkers = new RouteGuidanceMarkers(this);
         routeDetails = new RouteDetailsSheet(this);
-        // Address search is sorted by distance from the heritage site, not from the user.
+        // Address search sends no coordinates, so results follow the query instead of distance
+        // (sorting by the site's distance buried the station itself under nearby shops).
         originPicker = new RouteOriginPicker(this, binding, directions, this::setOrigin,
-                () -> new LatLng(lat, lng), () -> { });
+                () -> null, () -> { });
         guidancePanel = new RouteGuidancePanel(binding.routeGuidance, binding.routeContent, routeDetails,
                 mapLayout::setGuidePeekHeight);
         headingOverlay = new LocationHeadingOverlay(this);
