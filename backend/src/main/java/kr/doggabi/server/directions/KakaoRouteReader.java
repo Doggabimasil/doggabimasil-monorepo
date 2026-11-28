@@ -8,14 +8,15 @@ import tools.jackson.databind.JsonNode;
 
 final class KakaoRouteReader {
     record Point(double lat, double lng) { }
-    record Step(String type, String guidance, List<Point> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) {
+    record Vehicle(String name, String type) { }
+    record Step(String type, String guidance, List<Point> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType, List<Vehicle> vehicles) {
         @com.fasterxml.jackson.annotation.JsonProperty("intermediateStops")
         public List<TransitStopIndex.Stop> intermediateStops() {
             return stopNames.size() > 2 ? TransitStopIndex.intermediate(type, stopNames, points) : List.of();
         }
         Step(String type, String guidance, List<Point> points, String vehicleName, String vehicleType,
-             int durationSeconds, int stopCount, List<String> stopNames) {
-            this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, -1);
+             int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) {
+            this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, maneuverType, List.of());
         }
     }
     record Route(String type, int distanceMeters, int durationSeconds, int transfers, List<Step> steps, List<String> labels) {
@@ -58,7 +59,7 @@ final class KakaoRouteReader {
                 Route route = winners.get(i).route();
                 List<List<?>> rides = new ArrayList<>();
                 for (Step step : route.steps()) {
-                    if (!"WALKING".equals(step.type())) rides.add(List.of(step.type(), step.vehicleName(),
+                    if (!"WALKING".equals(step.type())) rides.add(List.of(step.type(), step.vehicleName(), step.vehicles(),
                             step.stopNames().isEmpty() ? List.of(step.guidance(), step.points()) : step.stopNames()));
                 }
                 Route existing = recommended.getOrDefault(rides, route);
@@ -103,7 +104,15 @@ final class KakaoRouteReader {
                 points.add(new Point(lat, lng));
             }
             String type = transit ? properties.path("type").asText("") : "WALKING";
-            JsonNode vehicle = properties.path("vehicles").path(0);
+            JsonNode providerVehicles = properties.path("vehicles");
+            JsonNode vehicle = providerVehicles.path(0);
+            List<Vehicle> vehicles = new ArrayList<>();
+            if ("BUS".equals(type)) {
+                for (JsonNode candidate : providerVehicles) {
+                    String name = candidate.path("name").asText("").strip();
+                    if (!name.isEmpty()) vehicles.add(new Vehicle(name, candidate.path("type").asText("").strip()));
+                }
+            }
             JsonNode stops = properties.path("stops");
             boolean ridesTransit = "BUS".equals(type) || "SUBWAY".equals(type);
             List<String> stopNames = new ArrayList<>();
@@ -114,7 +123,7 @@ final class KakaoRouteReader {
             steps.add(new Step(type,
                     properties.path("guidance").asText(""), points,
                     vehicle.path("name").asText(""), vehicle.path("type").asText(""),
-                    properties.path("time").asInt(-1), stopCount, stopNames));
+                    properties.path("time").asInt(-1), stopCount, stopNames, -1, List.copyOf(vehicles)));
         }
     }
 

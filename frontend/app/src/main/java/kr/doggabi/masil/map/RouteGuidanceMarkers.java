@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Location;
 
 import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.graphics.ColorUtils;
 
 import com.naver.maps.geometry.LatLng;
 import com.naver.maps.map.NaverMap;
@@ -60,17 +61,7 @@ final class RouteGuidanceMarkers {
     static int color(Context context, DirectionsApi.Step step) {
         String line = displayLine(step);
         return switch (step.type()) {
-            case "BUS" -> {
-                String type = step.vehicleType();
-                if (type.isBlank()) type = line.split("\\s+", 2)[0];
-                yield switch (type) {
-                    case "간선" -> 0xFF3978D6;
-                    case "지선", "마을" -> 0xFF559D27;
-                    case "광역", "직행", "직행좌석" -> 0xFFE44B50;
-                    case "순환" -> 0xFFE8B817;
-                    default -> context.getColor(R.color.directions_line_bus);
-                };
-            }
+            case "BUS" -> busColor(context, step.vehicleType(), line);
             case "SUBWAY" -> {
                 String compact = line.replaceAll("[\\s·・.-]+", "");
                 Integer namedColor = null;
@@ -89,6 +80,17 @@ final class RouteGuidanceMarkers {
         };
     }
 
+    static int busColor(Context context, String type, String line) {
+        String category = type.isBlank() ? line.strip().split("\\s+", 2)[0] : type.strip();
+        return switch (category) {
+            case "간선" -> 0xFF3978D6;
+            case "지선", "마을" -> 0xFF559D27;
+            case "광역", "직행", "직행좌석" -> 0xFFE44B50;
+            case "순환" -> 0xFFE8B817;
+            default -> context.getColor(R.color.directions_line_bus);
+        };
+    }
+
     void show(NaverMap map, DirectionsApi.Route route, List<DirectionsApi.Step> steps) {
         if ("WALKING".equals(route.type())) {
             drawWalkingTurns(map, steps);
@@ -101,30 +103,27 @@ final class RouteGuidanceMarkers {
         }
 
         boolean boarded = false;
-        boolean afterRide = false;
         for (DirectionsApi.Step step : steps) {
             boolean subway = "SUBWAY".equals(step.type());
-            if ("WALKING".equals(step.type())) {
-                if (afterRide && !step.points().isEmpty()) {
-                    addTransportMarker(map, step, R.drawable.route_icon_walk,
-                            R.string.directions_guidance_start_walking, false);
-                    afterRide = false;
-                }
-                continue;
-            }
             if (!subway && !"BUS".equals(step.type())) continue;
-            if (!step.points().isEmpty()) {
+            List<LatLng> points = step.points();
+            if (!points.isEmpty()) {
+                int color = color(context, step);
                 for (LatLng position : step.intermediateStops()) {
-                    Marker marker = placeMarker(map, position, stopIcons.computeIfAbsent(color(context, step), this::stopIcon), 9);
+                    Marker marker = placeMarker(map, position, stopIcons.computeIfAbsent(color, this::stopIcon), 7);
                     marker.setGlobalZIndex(1001);
                 }
                 int icon = subway ? R.drawable.ic_route_subway : R.drawable.route_icon_bus;
                 int label = boarded ? R.string.directions_guidance_transfer
                         : subway ? R.string.directions_guidance_board_subway : R.string.directions_guidance_board_bus;
-                addTransportMarker(map, step, icon, label, boarded);
+                Marker boarding = addTransportMarker(map, points.get(0), icon, label, color, boarded);
+                boarding.setZIndex(1);
+                if (points.size() > 1 && !points.get(0).equals(points.get(points.size() - 1))) {
+                    addTransportMarker(map, points.get(points.size() - 1), R.drawable.route_icon_walk,
+                            R.string.directions_guidance_alight, color, false);
+                }
             }
             boarded = true;
-            afterRide = true;
         }
     }
 
@@ -171,9 +170,9 @@ final class RouteGuidanceMarkers {
         Bitmap image = Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(image);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(color);
+        paint.setColor(ColorUtils.setAlphaComponent(color, 196));
         canvas.drawCircle(16, 16, 15, paint);
-        paint.setColor(android.graphics.Color.WHITE);
+        paint.setColor(0xC4FFFFFF);
         canvas.drawCircle(16, 16, 8, paint);
         return OverlayImage.fromBitmap(image);
     }
@@ -186,14 +185,14 @@ final class RouteGuidanceMarkers {
         return mapManeuverIcons.computeIfAbsent(maneuver, key -> OverlayImage.fromBitmap(maneuverIcon(key)));
     }
 
-    private void addTransportMarker(NaverMap map, DirectionsApi.Step step, int icon, int label, boolean transfer) {
-        Marker marker = placeMarker(map, step.points().get(0), boardingIcon(icon, color(context, step), transfer),
-                transfer ? 30 : 26);
+    private Marker addTransportMarker(NaverMap map, LatLng position, int icon, int label, int color, boolean transfer) {
+        Marker marker = placeMarker(map, position, boardingIcon(icon, color, transfer), transfer ? 30 : 26);
         marker.setCaptionText(context.getString(label));
         marker.setCaptionTextSize(11);
         marker.setCaptionMinZoom(15);
         marker.setCaptionColor(context.getColor(R.color.text_primary));
         marker.setCaptionHaloColor(context.getColor(R.color.bg_base));
+        return marker;
     }
 
     private static String displayLine(DirectionsApi.Step step) {

@@ -150,7 +150,8 @@ final class RouteGuidancePanel {
             } else {
                 RouteDetailsSheet.Segment details = new RouteDetailsSheet.Segment(step.type(),
                         step.guidance(), step.durationSeconds(), step.stopCount(), step.stopNames(),
-                        numberSteps ? android.graphics.Color.TRANSPARENT : RouteGuidanceMarkers.color(context, step));
+                        numberSteps ? android.graphics.Color.TRANSPARENT : RouteGuidanceMarkers.color(context, step),
+                        "BUS".equals(step.type()) ? TransitVehicleBadges.forBus(context, step) : List.of());
                 stages.add(new GuidanceProgress.Stage(details, List.of(step)));
                 index++;
             }

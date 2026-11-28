@@ -95,7 +95,7 @@
     <string name="directions_guidance_board_subway">지하철 승차</string>
     <string name="directions_detail_stop_count">%1$d정거장</string>
     <string name="directions_detail_duration_stops">%1$s · %2$s</string>
-    <string name="directions_guidance_start_walking">하차 후 도보</string>
+    <string name="directions_guidance_alight">하차</string>
     <string name="directions_guidance_walk_to">%1$s까지 걷기</string>
     <string name="directions_guidance_walk_transfer">다음 승차 지점까지 걷기</string>
     <string name="directions_guidance_current_step">현재 단계</string>

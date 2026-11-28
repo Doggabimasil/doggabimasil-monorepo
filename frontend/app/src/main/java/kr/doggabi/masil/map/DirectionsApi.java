@@ -34,10 +34,12 @@ final class DirectionsApi {
             .build();
     private static final MediaType JSON = MediaType.get("application/json");
 
-    record Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType, List<LatLng> intermediateStops) {
+    record Vehicle(String name, String type) { }
+
+    record Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType, int durationSeconds, int stopCount, List<String> stopNames, int maneuverType, List<LatLng> intermediateStops, List<Vehicle> vehicles) {
         Step(String type, String guidance, List<LatLng> points, String vehicleName, String vehicleType,
              int durationSeconds, int stopCount, List<String> stopNames, int maneuverType) {
-            this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, maneuverType, List.of());
+            this(type, guidance, points, vehicleName, vehicleType, durationSeconds, stopCount, stopNames, maneuverType, List.of(), List.of());
         }
     }
     record Route(String type, int meters, int seconds, int transfers, List<Step> steps, List<String> labels) {
@@ -173,9 +175,19 @@ final class DirectionsApi {
                 if (locations != null) {
                     for (int k = 0; k < locations.length(); k++) intermediate.add(point(locations.getJSONObject(k)));
                 }
+                List<Vehicle> vehicles = new ArrayList<>();
+                JSONArray options = entry.optJSONArray("vehicles");
+                if (options != null) {
+                    for (int k = 0; k < options.length(); k++) {
+                        JSONObject vehicle = options.optJSONObject(k);
+                        if (vehicle == null) continue;
+                        String name = vehicle.optString("name", "").trim();
+                        if (!name.isEmpty()) vehicles.add(new Vehicle(name, vehicle.optString("type", "").trim()));
+                    }
+                }
                 steps.add(new Step(entry.getString("type"), entry.getString("guidance"), points,
                         entry.optString("vehicleName", ""), entry.optString("vehicleType", ""),
-                        entry.optInt("durationSeconds", -1), entry.optInt("stopCount", -1), stopNames, entry.optInt("maneuverType", -1), intermediate));
+                        entry.optInt("durationSeconds", -1), entry.optInt("stopCount", -1), stopNames, entry.optInt("maneuverType", -1), intermediate, List.copyOf(vehicles)));
             }
             List<String> labels = new ArrayList<>();
             JSONArray tags = item.optJSONArray("labels");
