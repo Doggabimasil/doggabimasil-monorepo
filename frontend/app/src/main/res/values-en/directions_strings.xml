@@ -49,8 +49,8 @@
     <string name="directions_limit">Too many route requests. Try again later.</string>
     <string name="directions_service_unavailable">In-app directions are temporarily unavailable.</string>
     <string name="directions_request_error">Could not load the route. Try again.</string>
-    <string name="directions_search">Find a route from my location</string>
-    <string name="directions_ready">Find a route from your location to the selected site with Kakao Map.</string>
+    <string name="directions_search">Search a start point</string>
+    <string name="directions_ready">Search and pick a start point to find a route from there to the site with Kakao Map.</string>
     <string name="directions_wait">Searching…</string>
     <string name="directions_retry">Search route again</string>
     <string name="directions_live_title">%1$s route</string>
@@ -105,6 +105,7 @@
     <string name="directions_detail_stop_item">· %1$s</string>
     <string name="directions_distance_naver">%1$s · Powered by Naver Maps</string>
     <string name="directions_drive_loading">Finding a driving route with Naver Maps…</string>
-    <string name="directions_drive_ready">Find a driving route from your location to the selected site with Naver Maps.</string>
+    <string name="directions_drive_ready">Search and pick a start point to find a driving route from there to the site with Naver Maps.</string>
     <string name="directions_drive_service_unavailable">Driving directions are currently unavailable.</string>
+    <string name="directions_origin_prompt">Search a start point</string>
 </resources>

@@ -57,10 +57,6 @@ final class RouteOriginPicker {
                 if (s.toString().trim().length() >= 2) view.routeOrigin.postDelayed(searchLater, 320);
             }
         });
-        view.originUseMyLocation.setOnClickListener(v -> {
-            dismiss();
-            choose.accept(null);
-        });
         view.routeOrigin.setOnEditorActionListener((v, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH) return false;
             cancel();

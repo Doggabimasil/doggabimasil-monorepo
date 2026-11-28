@@ -147,9 +147,10 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         mapLayout = new DirectionsMapLayout(binding);
         guideMarkers = new RouteGuidanceMarkers(this);
         routeDetails = new RouteDetailsSheet(this);
+        // Address search sends no coordinates, so results follow the query instead of distance
+        // (sorting by the site's distance buried the station itself under nearby shops).
         originPicker = new RouteOriginPicker(this, binding, directions, this::setOrigin,
-                () -> currentFix == null ? null : new LatLng(currentFix.getLatitude(), currentFix.getLongitude()),
-                () -> { if (currentFix == null) location.requestAutomatically(); });
+                () -> null, () -> { });
         guidancePanel = new RouteGuidancePanel(binding.routeGuidance, binding.routeContent, routeDetails,
                 mapLayout::setGuidePeekHeight);
         headingOverlay = new LocationHeadingOverlay(this);
@@ -168,7 +169,6 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
                 recenterLocation = false;
                 moveMap(CameraUpdate.scrollTo(point));
             }
-            if (findingLocation) loadRoute(point);
         }, loading -> binding.routeMyLocation.setEnabled(!loading));
         location.setOnUnavailableListener(() -> {
             recenterLocation = false;
@@ -324,9 +324,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
     private boolean startAutomaticRoute() {
         if (preview || !supportsLiveRoute() || findingLocation || routeCall != null
                 || !routes.isEmpty()) return false;
-        if (selectedOrigin == null
-                && checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return false;
+        if (selectedOrigin == null) return false;
         requestRoute(false);
         return true;
     }
@@ -345,10 +343,10 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         if (selectedOrigin != null) {
             loadRoute(selectedOrigin.position());
         } else {
-            findingLocation = true;
+            // The device location never goes to the team server (privacy notice, ONE store "not sent").
+            // In-app routes start only from a place the user searched and picked.
             render();
-            if (interactive) location.request();
-            else location.requestAutomatically();
+            if (interactive) originPicker.show();
         }
     }
 
@@ -967,7 +965,7 @@ public final class SiteDirectionsActivity extends AppCompatActivity {
         renderTab(binding.routeTransit, DirectionsMode.TRANSIT);
         binding.routePreviewBadge.setVisibility(preview ? View.VISIBLE : View.GONE);
         String originLabel = preview ? getString(R.string.directions_preview_departure)
-                : selectedOrigin == null ? getString(R.string.directions_my_location) : selectedOrigin.address();
+                : selectedOrigin == null ? getString(R.string.directions_origin_prompt) : selectedOrigin.address();
         originPicker.setLabel(originLabel);
         boolean canEditOrigin = !preview && directions.configured();
         binding.routeOrigin.setEnabled(canEditOrigin);

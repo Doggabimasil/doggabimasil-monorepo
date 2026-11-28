@@ -172,36 +172,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:clipToPadding="false"
-                            android:paddingBottom="44dp">
+                            android:paddingBottom="8dp">
                             <LinearLayout
                                 android:id="@+id/originMatches"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical" />
                         </ScrollView>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/originUseMyLocation"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="34dp"
-                            android:layout_gravity="bottom|end"
-                            android:layout_marginEnd="12dp"
-                            android:layout_marginBottom="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:minWidth="0dp"
-                            android:minHeight="34dp"
-                            android:paddingHorizontal="10dp"
-                            android:text="@string/directions_my_location"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            app:backgroundTint="@color/bg_field"
-                            app:cornerRadius="17dp"
-                            app:icon="@drawable/map_location"
-                            app:iconPadding="4dp"
-                            app:iconSize="16dp"
-                            app:iconTint="@color/accent_dokkaebi" />
                     </FrameLayout>
 
                     <View
