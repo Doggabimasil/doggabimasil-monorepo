@@ -3384,7 +3384,7 @@
         "date:기간:start": "2026-11-25",
         "date:기간:end": "2026-12-01",
         "date:기간:is_datetime": 0,
-        "작업": "[\"https://app.notion.com/p/4221e85ee44d800cba11dcf7df22bf79\",\"https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6\",\"https://app.notion.com/p/4221e85ee44d817bb519e8fffb4773c4\",\"https://app.notion.com/p/4221e85ee44d8139bed0dd1d1b883df1\",\"https://app.notion.com/p/06f52672fd494430a330744b5e8ca0a3\",\"https://app.notion.com/p/e9749161c0cd4c30918968bfab9816dc\",\"https://app.notion.com/p/d9444cdf10794a6b9524f9d4e91a9a6b\",\"https://app.notion.com/p/264c8f67782049658bcd0cbb65eb6d2c\",\"https://app.notion.com/p/966a08d42a4f44cab10c0e4161a3a2e7\",\"https://app.notion.com/p/ea0ebd20572b4f609eeffa5fbfad0ab4\",\"https://app.notion.com/p/7885c5c0a85e42928d5c126c1929a595\",\"https://app.notion.com/p/4231e85ee44d802f9adac47dfe38a8cf\",\"https://app.notion.com/p/4231e85ee44d808db527e07222ad4640\",\"https://app.notion.com/p/4261e85ee44d8075a660d5e71c1ed797\",\"https://app.notion.com/p/4261e85ee44d8045afecf6383bd40ba6\",\"https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1\",\"https://app.notion.com/p/4261e85ee44d804aa799e09ad7419aa7\",\"https://app.notion.com/p/4261e85ee44d80048cbfe71f16814834\"]",
+        "작업": "[\"https://app.notion.com/p/4221e85ee44d800cba11dcf7df22bf79\",\"https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6\",\"https://app.notion.com/p/4221e85ee44d817bb519e8fffb4773c4\",\"https://app.notion.com/p/4221e85ee44d8139bed0dd1d1b883df1\",\"https://app.notion.com/p/06f52672fd494430a330744b5e8ca0a3\",\"https://app.notion.com/p/e9749161c0cd4c30918968bfab9816dc\",\"https://app.notion.com/p/d9444cdf10794a6b9524f9d4e91a9a6b\",\"https://app.notion.com/p/264c8f67782049658bcd0cbb65eb6d2c\",\"https://app.notion.com/p/966a08d42a4f44cab10c0e4161a3a2e7\",\"https://app.notion.com/p/ea0ebd20572b4f609eeffa5fbfad0ab4\",\"https://app.notion.com/p/7885c5c0a85e42928d5c126c1929a595\",\"https://app.notion.com/p/4231e85ee44d802f9adac47dfe38a8cf\",\"https://app.notion.com/p/4231e85ee44d808db527e07222ad4640\",\"https://app.notion.com/p/4261e85ee44d8075a660d5e71c1ed797\",\"https://app.notion.com/p/4261e85ee44d8045afecf6383bd40ba6\",\"https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1\",\"https://app.notion.com/p/4261e85ee44d804aa799e09ad7419aa7\",\"https://app.notion.com/p/4261e85ee44d80048cbfe71f16814834\",\"https://app.notion.com/p/4271e85ee44d81e883faf3d2a472692c\"]",
         "상태": "예정",
         "스프린트명": "13주차"
       },
@@ -3789,14 +3789,8 @@
     "direction": "notion_to_github",
     "partial": true,
     "changed_pages": [
-      "실행 리뷰·팀 스크럼·회고·주간보고",
-      "개인 API 소유권 계약과 저장 복귀 검증",
-      "🌱 12주차",
-      "[AI 대화] Google Play 배포판 일일 질문 한도 적용",
-      "[공통·운영] 운영 개인정보·AI 보안 점검과 후속 과제",
-      "[공통·운영] 파일 업로드 차단 및 npm 취약점 감사",
-      "[공통·운영] 길찾기 API 운영 배포·버스 후보 응답 검증"
+      "🌱 13주차"
     ],
-    "completed_at": "2026-11-29T07:49:11.035Z"
+    "completed_at": "2026-11-29T19:46:27.200Z"
   }
 }
