@@ -3813,6 +3813,11 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
+## 실행 리뷰·회고 기록 정리
+
+- 팀 회고는 <mention url="https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb">11주차 회고록</mention>과 <mention url="https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9">12주차 회고록</mention>에서 볼 수 있다.
+- 교수님 피드백과 개별 이슈의 연결, 실행 리뷰 횟수, 주간보고와 백로그 갱신의 전체 충족 여부는 이 카드의 근거로 확인되지 않았다.
+
 ---
 
 ## 정릉 이야기·근거·음성 콘텐츠 연결
@@ -5496,6 +5501,12 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617), 회원 연결은 [인증 카드](https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871)에 기록한다. 정릉 저장 복귀와 다른 UID 접근 거절은 여기서 추적한다.
 </toggle>
+
+## 검증 결과 정리
+
+- 운영 도감 API에서 비로그인 요청이 401로 차단되는 것을 확인했다. 기존 통합 검증에서 도감 API 테스트 24건과 AI·도감 연동 테스트 3건이 통과했다.
+- 기존 체크리스트에 기록된 로그인 취소·다른 계정 로그인·중복 저장·응답 유실 뒤 조회·UID 간 접근 거절 결과를 정리했다. 장소별 청취율이 복제되지 않는다는 사용자 실기기 확인도 반영했다.
+- 출시 서명본에서 정릉 해설 → 로그인 → 저장 복귀 → 저장 → 도감 재조회까지 이어지는 실기기 시연은 미확인이다.
 
 ---
 
@@ -10075,6 +10086,11 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 관련 출시 준비는 <mention url="https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128">[공통·운영] Google Play 테스트 준비</mention>에서 관리한다.
 
+## 작업 정리
+
+- Google Play 배포판의 회원별 일일 20회 제한 적용 범위와 인수 기준을 정리했다. 원스토어 배포판의 한도 정책은 별도 카드에 기록돼 있다.
+- Google Play 배포 환경에서의 20번째·21번째 요청, 일일 초기화, 출시 빌드 오류 안내·약관 일치 여부는 확인 기록이 없다. 운영 적용과 인수 검증을 확인한 뒤 완료로 변경한다.
+
 ---
 
 ## [콘텐츠·도감] 의릉 해설 수령 후 도감 청취 기준 추가
@@ -10622,6 +10638,12 @@ AI를 이용한 자동화 요청에 대비해 앱 화면의 제한보다 서버�
 - [Firebase 비밀번호 해시](https://firebase.google.com/docs/cli/auth#password_hash_parameters)
 - [Lightsail 디스크 암호화 범위](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-faq-block-storage.html)
 
+## 점검 마무리
+
+- 운영 AI의 인증 요청과 정릉 실제 답변·출처를 확인했다. 회원·도감·AI 경로의 입력 검증과 SQL 매개변수 바인딩을 점검했다.
+- 운영 SQLite 백업의 파일 권한과 격리 복원 검증은 <mention url="https://app.notion.com/p/4221e85ee44d812cb5e9cfe6453932b4">[공통·운영] 운영 SQLite 백업 게시 안전성 보강</mention>에 기록했다.
+- 로그인 실패 5회 제한, 저장 계층 암호화 확인, 독립 저장소 백업은 후속 과제로 남아 있다.
+
 ---
 
 ## [공통·운영] 파일 업로드 차단 및 npm 취약점 감사
@@ -10640,7 +10662,7 @@ AI를 이용한 자동화 요청에 대비해 앱 화면의 제한보다 서버�
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
-  "상태": "진행 중",
+  "상태": "완료",
   "작업명": "\\[공통·운영\\] 파일 업로드 차단 및 npm 취약점 감사"
 }
 ```
@@ -10664,6 +10686,14 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 의존성 해석을 재현할 수 있게 package-lock.json을 만들고 공식 레지스트리에서 npm audit을 실행했다. 알려진 취약점은 0건으로 npm 버전 변경은 없었다. Gradle 의존성은 이번 감사 범위 밖이다. PR 대상을 main에서 back-develop으로 수정했다. 단순히 대상을 바꾸면 main의 다른 변경까지 포함되므로 해당 커밋만 옮겨 Spring 설정과 잠금 파일 두 개만 포함된 것을 검증했다.
 
 - [업로드 차단 및 npm 잠금 PR #213](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/213)
+
+## 마무리 기록
+
+- 운영 Caddy에서 multipart 요청 차단(415), 공개 유적지 조회(200), 비인증 회원 조회 차단(401)을 확인했다.
+- npm 잠금 파일을 추가하고 감사 결과 알려진 취약점 0건을 확인했다. Spring multipart 비활성화와 잠금 파일은 PR #213으로 제출했고 PR #219를 통해 main에 병합됐다.
+- 운영 검증은 Caddy 차단과 기존 API 응답까지다. Spring 설정의 운영 런타임 적용은 별도로 확인하지 않았다.
+
+[main 통합 PR #219](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/219)
 
 ---
 
@@ -11363,3 +11393,49 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 - [PR #221 — 내 위치 방향 부채꼴과 지도 방향 따라가기 추가](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/221)
 - [PR #222 — 길안내 중 지도 이동과 방향 추적 재개](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/222)
 - [PR #224 — 2km 축척 기준 유적지·방향 표시 개선](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/224)
+
+---
+
+## [공통·운영] 길찾기 API 운영 배포·버스 후보 응답 검증
+
+<!-- notion-page-id: https://app.notion.com/p/4271e85ee44d81e883faf3d2a472692c -->
+
+[노션 원문](https://app.notion.com/p/4271e85ee44d81e883faf3d2a472692c)
+
+### 속성
+
+```json
+{
+  "개발 영역": "[\"백엔드\",\"공통/운영\"]",
+  "기능 설명": "운영 길찾기 API 404를 해결하고 버스 후보 전체 응답과 길찾기 API 3개를 검증한다.",
+  "기능 영역": "지도·탐색",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
+  "작업 유형": "버그",
+  "작업명": "\\[공통·운영\\] 길찾기 API 운영 배포·버스 후보 응답 검증"
+}
+```
+
+### 본문
+
+## 문제와 선택 이유
+
+운영 서버의 <code>/api/v1/directions</code>가 HTTP 404를 반환했다. 길찾기 API를 운영에 배포한 뒤 버스 더보기에서 전체 후보를 받을 수 있도록 후속 변경도 반영했다. 운영 JAR과 <code>main</code>의 DB 마이그레이션 차이를 확인해, 기존 운영 JAR에 길찾기 클래스와 리소스를 반영하는 방식으로 배포했다.
+
+## 적용 및 검증
+
+- [x] 카카오 REST 키와 네이버 Directions Client ID·Secret을 운영 systemd 환경변수 파일에 설정하고, 세 변수가 실행 중인 프로세스에 로드됐는지 확인했다. 파일은 root 전용 권한으로 저장했고 키는 레포에 커밋하지 않았다.
+- [x] <code>main</code>의 <code>a6cf873</code>에서 길찾기 백엔드를 빌드해 운영에 재배포하고 서비스를 재시작했다. 길찾기 테스트를 통과했다.
+- [x] 운영 <code>POST /api/v1/directions</code>에서 도보 1개, 대중교통 2개, 자동차 1개 경로를 모두 HTTP 200으로 받았다.
+- [x] 경복궁 → 의릉의 대중교통 응답에서 한 버스 구간의 <code>vehicles</code> 배열에 후보 5대가 포함된 것을 확인했다.
+- [x] 환승용 도보 연결 API는 경로 1개, 출발지 검색 API는 후보 8개, 공개 유적지 목록 API는 3곳을 모두 HTTP 200으로 반환했다.
+
+이번 검증 범위는 운영 API 응답까지다. 재배포 후 앱에서 더보기를 누르는 동작은 별도로 확인하지 않았다.
+
+## 관련 코드·기록
+
+- <mention url="https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1">[지도·탐색] 대중교통 경로 선택·버스 후보 표시</mention>
+- [PR #221 — 앱 내부 길찾기 추가](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/221)
+- [PR #224 — 버스 후보 전체 전달](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/224)
+- [운영 길찾기 배포 기준 커밋 a6cf873](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/a6cf873)
