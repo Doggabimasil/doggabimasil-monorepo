@@ -54,6 +54,28 @@ class DirectionsAddressTests {
     }
 
     @Test
+    void abbreviatedUniversityBeatsNearbyFacilitiesAndPreservesOtherProviderResults() {
+        var entrance = new DirectionsController.AddressMatch("국민대학교 정문", "", 37.5926, 127.0172);
+        var cafe = new DirectionsController.AddressMatch("카페 국민대점", "", 37.5926, 127.0173);
+        var university = new DirectionsController.AddressMatch("국민대학교", "", 37.611, 126.997);
+        var origin = new DirectionsController.Coordinates(37.5926, 127.0173);
+
+        assertEquals(List.of(university, entrance, cafe),
+                DirectionsController.relevantFirst(List.of(entrance, cafe, university), "국민대", origin));
+    }
+
+    @Test
+    void exactPlaceNamesUseDistanceToBreakTiesAndRankBeforeUniversityAliases() {
+        var campus = new DirectionsController.AddressMatch("국민대학교 서울캠퍼스", "", 37.610, 126.997);
+        var nearer = new DirectionsController.AddressMatch("국민대", "", 37.5927, 127.017);
+        var farther = new DirectionsController.AddressMatch("국민대", "", 37.545, 126.922);
+        var origin = new DirectionsController.Coordinates(37.5926, 127.0173);
+
+        assertEquals(List.of(nearer, farther, campus),
+                DirectionsController.relevantFirst(List.of(campus, farther, nearer), "국민대", origin));
+    }
+
+    @Test
     void optionalOriginSortsMatchingPlacesByGeographicDistance() {
         var far = new DirectionsController.AddressMatch("먼 지점", "", 37.546, 126.922);
         var nearby = new DirectionsController.AddressMatch("가까운 지점", "", 37.5927, 127.017);
