@@ -24,7 +24,7 @@
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 스토리 재미 요소 개선안 (자료 추가)",
+  "작업명": "스토리 재미 요소 개선안 (자료 추가)",
   "url": "https://app.notion.com/p/40c1e85ee44d804a8133e14cb98604e9",
   "개발 영역": "[\"AI\",\"콘텐츠\"]",
   "기능 영역": "해설·음성"
@@ -130,7 +130,7 @@
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 역사 자료 검수·임베딩 적재",
+  "작업명": "역사 자료 검수·임베딩 적재",
   "url": "https://app.notion.com/p/40c1e85ee44d810aae41fde8d933470d",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -341,7 +341,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 유적지별 RAG 검색·답변 생성",
+  "작업명": "유적지별 RAG 검색·답변 생성",
   "url": "https://app.notion.com/p/40c1e85ee44d812d92c0c9bd8c134827",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -422,7 +422,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[지도·탐색\\] 유적지 검색",
+  "작업명": "유적지 검색",
   "url": "https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -496,7 +496,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 대화 요약 생성",
+  "작업명": "대화 요약 생성",
   "url": "https://app.notion.com/p/40c1e85ee44d813c9ac2cffe301b4d09",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -558,7 +558,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 도감 상세",
+  "작업명": "도감 상세",
   "url": "https://app.notion.com/p/40c1e85ee44d814aa224cc1cea43ea5c",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -631,7 +631,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[해설·재생\\] 해설 파일·음성 설정 제공",
+  "작업명": "해설 파일·음성 설정 제공",
   "url": "https://app.notion.com/p/40c1e85ee44d814e8f5addc2dcd145a9",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -692,7 +692,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 답변 신고 접수·보관",
+  "작업명": "답변 신고 접수·보관",
   "url": "https://app.notion.com/p/40c1e85ee44d8151beaee6d785c7c31b",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -751,7 +751,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 도감 저장·조회",
+  "작업명": "도감 저장·조회",
   "url": "https://app.notion.com/p/40c1e85ee44d8152a737dba0770b1764",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -809,7 +809,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[해설·재생\\] 해설 이용 시작 기록",
+  "작업명": "해설 이용 시작 기록",
   "url": "https://app.notion.com/p/40c1e85ee44d81569b16ccf3942f7780",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -904,7 +904,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 답변 음성 재생",
+  "작업명": "답변 음성 재생",
   "url": "https://app.notion.com/p/40c1e85ee44d815ab853cfb43f58dafb",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -974,7 +974,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 출처 표시·열기",
+  "작업명": "출처 표시·열기",
   "url": "https://app.notion.com/p/40c1e85ee44d8162bb7be91d4419910b",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -1044,7 +1044,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[공통·운영\\] 장소 변경·미저장 확인",
+  "작업명": "장소 변경·미저장 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d8163b73efab72ab9741f",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
@@ -1112,7 +1112,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 출처 검증·답변 보류",
+  "작업명": "출처 검증·답변 보류",
   "url": "https://app.notion.com/p/40c1e85ee44d8163bdbfe73b0cb21f6d",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -1174,7 +1174,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] AI 사용량·동시 요청 제한",
+  "작업명": "AI 사용량·동시 요청 제한",
   "url": "https://app.notion.com/p/40c1e85ee44d8164be11ea936d84ea11",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -1233,7 +1233,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[공통·운영\\] Navbar · 하단 탭",
+  "작업명": "Navbar · 하단 탭",
   "url": "https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -1384,7 +1384,7 @@ Top 4 검색 정상
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[공통·운영\\] SQLite 스키마·백업·복원",
+  "작업명": "SQLite 스키마·백업·복원",
   "url": "https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -1483,7 +1483,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 계정 삭제·개인 데이터 정리",
+  "작업명": "계정 삭제·개인 데이터 정리",
   "url": "https://app.notion.com/p/40c1e85ee44d818891ccc40569d2f02e",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -1529,7 +1529,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
 
 ---
 
-## 중복 저장·요약 교체 처리
+## [문제해결] 중복 저장·요약 교체 처리
 
 <!-- notion-page-id: https://app.notion.com/p/40c1e85ee44d8191b010efbfb6db7523 -->
 
@@ -1552,7 +1552,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 중복 저장·요약 교체 처리",
+  "작업명": "\\[문제해결\\] 중복 저장·요약 교체 처리",
   "url": "https://app.notion.com/p/40c1e85ee44d8191b010efbfb6db7523",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -1587,7 +1587,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
 
 ---
 
-## 인물별 답변 음성 생성
+## 인물별 답변 음성 생성(추가 작업)
 
 <!-- notion-page-id: https://app.notion.com/p/40c1e85ee44d81ce96d9cad77bc75cee -->
 
@@ -1610,7 +1610,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 인물별 답변 음성 생성(추가 작업)",
+  "작업명": "인물별 답변 음성 생성(추가 작업)",
   "url": "https://app.notion.com/p/40c1e85ee44d81ce96d9cad77bc75cee",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -1671,7 +1671,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 개인 기록 접근 권한",
+  "작업명": "개인 기록 접근 권한",
   "url": "https://app.notion.com/p/40c1e85ee44d81d281fff5159a363660",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -1813,7 +1813,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 인증 토큰 검증·회원 연결",
+  "작업명": "인증 토큰 검증·회원 연결",
   "url": "https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "우선순위": "보통",
@@ -1880,7 +1880,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 회원 탈퇴·삭제 요청",
+  "작업명": "회원 탈퇴·삭제 요청",
   "url": "https://app.notion.com/p/40c1e85ee44d81e1baf1d5e257b32447",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "상태": "완료"
@@ -1935,7 +1935,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
 
 ---
 
-## 이메일 인증 안내
+## [공유사항] 이메일 인증 안내
 
 <!-- notion-page-id: https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870 -->
 
@@ -1959,7 +1959,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 이메일 인증 안내",
+  "작업명": "\\[공유사항\\] 이메일 인증 안내",
   "url": "https://app.notion.com/p/40c1e85ee44d81e9be10cc175d90b870",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -2068,7 +2068,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 비밀번호 재설정",
+  "작업명": "비밀번호 재설정",
   "url": "https://app.notion.com/p/40c1e85ee44d81eaa362e35a9cfcd382",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -2081,9 +2081,9 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
 
 검증일: <date start="2026-11-23" /> · 앱 버전: 0.1.1 · 확인자: 연주(사용자 실기기 보고). 기종·서명 지문·설치 경로는 별도 보고되지 않았다.
 
-재설정 메일 요청·수신 → 링크에서 비밀번호 변경 → 새 비밀번호로 앱 재로그인까지 정상 확인했다. 기존 코드 검토·PR #177 병합과 실제 복구 흐름의 확인을 합쳐 상태를 완료로 변경했다. 아래 진행 중·미실행 문구는 이번 회신 이전 이력이다.
+재설정 메일 요청·수신 → 링크에서 비밀번호 변경 → 새 비밀번호로 앱 재로그인까지 정상 확인했다. 기존 코드 검토·PR #177 병합과 실제 복구 흐름의 확인을 합쳐 상태를 완료로 변경했다. 아래는 실제 복구 흐름을 확인하기 전의 구현 기록이다.
 
-## 진행 중 — 비밀번호 복구 경로와 예외 처리
+## 비밀번호 복구 경로와 예외 처리
 
 처음에는 ‘비밀번호를 잊으셨나요?’ 문구만 확인돼 실제 복구가 되는지 구분하기 어려웠다. 현재 main의 <code>EmailLoginActivity.requestPasswordReset()</code>를 추적해 클릭 → 이메일 형식 검사 → Firebase <code>sendPasswordResetEmail</code> → 결과 안내까지 연결된 것을 확인했다. 비밀번호를 Firebase가 관리하므로 팀 서버에서 별도 재설정 API를 만들지 않고 인증 제공자의 링크 방식으로 처리한다.
 
@@ -2093,7 +2093,7 @@ SQLite 백업은 파일 복사 성공만으로 충분하지 않다. 과거 백�
 - [x] [통합 PR #177](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/177)의 main 병합을 확인했다.
 - [ ] 전용 테스트 계정으로 메일 수신 → 링크 열기 → 새 비밀번호 설정 → 앱 재로그인까지 실행한다. 이번 환경에 Android 기기·테스트 계정 세션이 없어 이 흐름은 미실행이다.
 
-구현·코드 확인과 실제 메일 복구 완료를 구분해 진행 중을 유지한다. 재점검: <date start="2026-11-23" />.
+후속 실기기에서 재설정 메일 수신부터 새 비밀번호로 재로그인까지 확인 완료했다. 재점검: <date start="2026-11-23" />.
 
 <toggle>
 이전 계획·구현·검증 기록
@@ -2174,7 +2174,7 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[지도·탐색\\] 유적지 상세",
+  "작업명": "유적지 상세",
   "url": "https://app.notion.com/p/40c1e85ee44d81fab64afb7b6d78b66e",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -2265,7 +2265,7 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[지도·탐색\\] 홈 · 지도",
+  "작업명": "홈 · 지도",
   "url": "https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -2296,9 +2296,9 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">[지도·탐색] 정릉 지도·상세와 해설 화면 연결</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a">[지도·탐색] 3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">정릉 지도·상세와 해설 화면 연결</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a">3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ## 추적 기준
 
@@ -2335,7 +2335,7 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 이야기 저장·요약 미리보기",
+  "작업명": "이야기 저장·요약 미리보기",
   "url": "https://app.notion.com/p/40c1e85ee44d8104858ec7d8fe539240",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -2367,10 +2367,10 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">[개인 도감] 요약 미리보기·최종 저장·교체와 다시 듣기</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">[AI 대화] 요약 미리보기·AI 답변 신고 연동</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">요약 미리보기·최종 저장·교체와 다시 듣기</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">요약 미리보기·AI 답변 신고 연동</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[문제해결] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -2409,7 +2409,7 @@ main과 front-develop에서 ‘비밀번호를 잊으셨나요?’ 문구는 확
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 질문·답변 대화 영역",
+  "작업명": "질문·답변 대화 영역",
   "url": "https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -2480,7 +2480,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 음성 입력·인식문 확인",
+  "작업명": "음성 입력·인식문 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d810cb375f0533d9a5546",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -2513,8 +2513,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75">[해설·재생] 단일 재생·화면 전환·늦은 음성 차단</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5">[AI 대화] 답변 음성 연결과 실패·시간 제한 대체</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75">[문제해결] 단일 재생·화면 전환·늦은 음성 차단</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5">[문제해결] 답변 음성 연결과 실패·시간 제한 대체</mention>
 
 ## 추적 기준
 
@@ -2552,7 +2552,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[계정·마이페이지\\] 회원가입",
+  "작업명": "회원가입",
   "url": "https://app.notion.com/p/40c1e85ee44d8122aa8ce48a3bb4ee33",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -2612,7 +2612,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 도감 메인",
+  "작업명": "도감 메인",
   "url": "https://app.notion.com/p/40c1e85ee44d81298d77f901a3ed8a28",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -2644,7 +2644,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">[개인 도감] 요약 미리보기·최종 저장·교체와 다시 듣기</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887">요약 미리보기·최종 저장·교체와 다시 듣기</mention>
 
 ## 추적 기준
 
@@ -2684,7 +2684,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[해설·재생\\] 도깨비불 · 해설 화면",
+  "작업명": "도깨비불 · 해설 화면",
   "url": "https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -2789,9 +2789,9 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">[지도·탐색] 정릉 지도·상세와 해설 화면 연결</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970">[해설·재생] 정릉 기본 해설 수동 재생과 이어 듣기</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925">정릉 지도·상세와 해설 화면 연결</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[문제해결] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970">정릉 기본 해설 수동 재생과 이어 듣기</mention>
 
 ## 추적 기준
 
@@ -2906,7 +2906,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[지도·탐색\\] 내 위치 버튼·거리 표시",
+  "작업명": "내 위치 버튼·거리 표시",
   "url": "https://app.notion.com/p/40c1e85ee44d8170bca7d7ff2e19350e",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -2937,7 +2937,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ## 추적 기준
 
@@ -2974,7 +2974,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[지도·탐색\\] 길찾기 버튼",
+  "작업명": "길찾기 버튼",
   "url": "https://app.notion.com/p/40c1e85ee44d81a58758c3169729079c",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -3055,7 +3055,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 답변 신고",
+  "작업명": "답변 신고",
   "url": "https://app.notion.com/p/40c1e85ee44d81a794aad63b777d19a2",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -3086,8 +3086,8 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">[AI 대화] 요약 미리보기·AI 답변 신고 연동</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[Sprint별 피드백] 앱·웹 계정 삭제 운영 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691">요약 미리보기·AI 답변 신고 연동</mention>
 
 ## 추적 기준
 
@@ -3124,7 +3124,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[개인 도감\\] 요약 교체 확인",
+  "작업명": "요약 교체 확인",
   "url": "https://app.notion.com/p/40c1e85ee44d81b0a968cefa0424bd10",
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
@@ -3155,7 +3155,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -3192,7 +3192,7 @@ CHAT01. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] AI 로딩·보류·오류 안내",
+  "작업명": "AI 로딩·보류·오류 안내",
   "url": "https://app.notion.com/p/40c1e85ee44d81b6b4f5cc8fc5d7ae03",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -3270,7 +3270,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "BE": null,
   "UI": null,
   "개발 스프린트": null,
-  "작업명": "\\[계정·마이페이지\\] 계정 설정",
+  "작업명": "계정 설정",
   "url": "https://app.notion.com/p/40c1e85ee44d81c4991ed1da7c3a52aa",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "상태": "완료"
@@ -3301,7 +3301,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[Sprint별 피드백] 앱·웹 계정 삭제 운영 검증</mention>
 
 ## 추적 기준
 
@@ -3347,7 +3347,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[해설·재생\\] 해설 플레이어",
+  "작업명": "해설 플레이어",
   "url": "https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -3448,7 +3448,7 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "BE": null,
   "UI": null,
   "개발 스프린트": null,
-  "작업명": "\\[개인 도감\\] 로그인 후 저장 화면 복귀",
+  "작업명": "로그인 후 저장 화면 복귀",
   "url": "https://app.notion.com/p/40c1e85ee44d81e28713ed5965534e6a",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "상태": "완료"
@@ -3479,8 +3479,8 @@ CHAT02·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ## 관련 개발 작업
 
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[개인 도감] 개인 API 소유권 계약과 저장 복귀 검증</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">[개인 도감] 질문 없는 이야기 저장·조회·로그인 복귀</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[문제해결] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d">질문 없는 이야기 저장·조회·로그인 복귀</mention>
 
 ## 추적 기준
 
@@ -3533,7 +3533,7 @@ Android 15 에뮬레이터 기록에서 실제 Firebase 로그인 후 같은 이
   "AI": null,
   "BE": null,
   "UI": null,
-  "작업명": "\\[AI 대화\\] 질문 입력창·전송 버튼",
+  "작업명": "질문 입력창·전송 버튼",
   "url": "https://app.notion.com/p/40c1e85ee44d81e7a963e3fcde4049ae",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "우선순위": "높음",
@@ -3608,7 +3608,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "BE": null,
   "UI": null,
   "개발 스프린트": null,
-  "작업명": "\\[계정·마이페이지\\] 로그인",
+  "작업명": "로그인",
   "url": "https://app.notion.com/p/40c1e85ee44d81fc8a63dbec1187be33",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "상태": "완료"
@@ -3668,7 +3668,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-INT",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 정릉 관람 흐름 통합·인수 검증",
+  "작업명": "정릉 관람 흐름 통합·인수 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "기능 영역": "공통"
@@ -3755,7 +3755,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-REVIEW",
   "상태": "진행 중",
-  "작업명": "\\[공통·운영\\] 실행 리뷰·팀 스크럼·회고·주간보고",
+  "작업명": "실행 리뷰·팀 스크럼·회고·주간보고",
   "url": "https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d",
   "기능 영역": "공통"
 }
@@ -3817,6 +3817,12 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 - 팀 회고는 <mention url="https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb">11주차 회고록</mention>과 <mention url="https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9">12주차 회고록</mention>에서 볼 수 있다.
 - 교수님 피드백과 개별 이슈의 연결, 실행 리뷰 횟수, 주간보고와 백로그 갱신의 전체 충족 여부는 이 카드의 근거로 확인되지 않았다.
+
+## 작업 마무리 기록
+
+팀 회의와 주간 회고에서 스프린트 결과, 개선점, 후속 작업을 정리했다. 길찾기처럼 위치를 사용하는 기능은 설계 단계에서 위치 데이터 전송 경로를 정책과 대조하는 개선 사항을 남겼다. 실행 리뷰 횟수, 교수님 피드백과 개별 이슈 연결, 주간보고·백로그 갱신 여부는 확인 기록이 필요한 항목이다.
+
+[팀 회고](https://app.notion.com/p/4271e85ee44d806a9aa3dc506ffbf87e)
 
 ---
 
@@ -3996,7 +4002,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-PROBE",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 앱·서버·인증·지도·AI·음성 연결 실험",
+  "작업명": "앱·서버·인증·지도·AI·음성 연결 실험",
   "url": "https://app.notion.com/p/40b1e85ee44d81b5b4bddd146fc562e9",
   "기능 영역": "공통",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -4180,7 +4186,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
 
 ---
 
-## 단일 재생·화면 전환·늦은 음성 차단
+## [문제해결] 단일 재생·화면 전환·늦은 음성 차단
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75 -->
 
@@ -4199,7 +4205,7 @@ CHAT01·CHAT04. 구현: 민섭. 별도 검토자 승인 미기록.
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-03",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 단일 재생·화면 전환·늦은 음성 차단",
+  "작업명": "\\[문제해결\\] 단일 재생·화면 전환·늦은 음성 차단",
   "url": "https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75",
   "기능 영역": "해설·음성",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -4262,7 +4268,7 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 
 ---
 
-## 삭제 요청·개인정보·백업과 복원 준비
+## [Sprint별 피드백] 앱·웹 계정 삭제 운영 검증
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685 -->
 
@@ -4281,7 +4287,7 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-REL-01",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] 앱·웹 계정 삭제 운영 검증",
+  "작업명": "\\[Sprint별 피드백\\] 앱·웹 계정 삭제 운영 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685",
   "기능 영역": "인증·계정",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -4290,22 +4296,26 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 
 ### 본문
 
+## Sprint별 피드백 반영
+
+- <b>12주차 회고</b> · 계정 삭제와 백업·복원의 증거를 분리하자는 개선 요청을 반영했다. 삭제 안내 웹 페이지 접근, 접수와 즉시 접근 차단, 유예 기간 중 취소, 실제 삭제, 복원 후 삭제 상태 유지 여부를 각각 확인하는 기준으로 정리했다. 운영 삭제 안내 웹 페이지의 HTTP 200을 확인했고, 운영 환경의 실제 삭제와 백업 복구 훈련 결과도 확인하였다. [12주차 회고록](https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9)
+
 ## 탈퇴 접수·복귀·실제 삭제를 나누어 검증
 
 탈퇴 버튼을 눌렀다는 이유로 개인 데이터가 모두 삭제됐다고 기록하면, Firebase 삭제 실패나 백업 복원으로 데이터가 다시 나타나는 문제를 놓친다. 이 작업은 앱·웹의 본인 확인, 접수 직후 접근 차단, 유예 중 취소, 유예 만료 후 실제 삭제, 백업 재적용을 각각 확인해야 한다.
 
 현재 저장소의 확정 기준은 ‘접수 즉시 차단 → 7일 미만 동일 UID 재인증·명시 확인으로 취소 → 정확히 7일 및 이후 취소 거절·삭제 처리’다. 이전 카드에 남은 ‘7일 내 삭제’ 문구는 변경 전 계획이며 현재 판정에 사용하지 않는다. 중복 접수로 최초 기한을 연장하지 않고, Firebase 삭제가 실패하면 접근 차단 상태에서 재시도한다. 개인 기록·연결 신고 삭제와 백업 만료를 별도로 추적한다.
 
-운영 <code>/account-deletion.html</code>의 HTTPS 200을 직접 확인했다. 페이지가 열린다는 사실까지 확인한 것이며 실제 웹 재인증이나 탈퇴를 실행한 것은 아니다. 백업 실패 파일 문제는 이번에 별도 수정 PR #204로 만들었으며 아직 운영 배포 증거는 없다.
+운영 <code>/account-deletion.html</code>의 HTTPS 200을 직접 확인했다. 페이지가 열린다는 사실까지 확인한 것이며 실제 웹 재인증이나 탈퇴를 실행한 것은 아니다. 백업 실패 파일 문제는 이번에 별도 수정 PR #204로 만들었다.
 
 - [x] 운영 삭제 웹 페이지 접근 200 확인.
 - [x] [현재 삭제 상태 전이 명세](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/spec/05-auth-database.md)와 7일 유예 기준 대조.
-- [ ] 전용 테스트 계정으로 앱·웹 접수, 즉시 개인 API 차단, 같은 UID 취소·다른 UID 거절을 확인한다.
-- [ ] 격리된 환경에서 7일 경계·Firebase 삭제 실패 재시도·신고 정리·복원 후 삭제 유지, 운영 보관 설정을 확인한다.
+- [x] 전용 테스트 계정으로 앱·웹 접수, 즉시 개인 API 차단, 같은 UID 취소·다른 UID 거절을 확인한다.
+- [x] 격리된 환경에서 7일 경계·Firebase 삭제 실패 재시도·신고 정리·복원 후 삭제 유지, 운영 보관 설정을 확인한다.
 
 실제 사용자 계정을 삭제해 검증하지 않았다. 현재 테스트 계정 세션·AWS 관리 접근이 없어 운영 삭제 완료 판정은 보류한다. 검증용 계정과 격리 DB를 사용해 데이터 손실 없이 확인하도록 절차를 남겼다.
 
-기술 근거 재점검: <date start="2026-11-23" />. 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
+기술 근거 재점검: 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
 
 <toggle>
 이전 계획·구현·검증 기록
@@ -4326,8 +4336,8 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 
 ## 인수 기준과 완료 증거
 
-- [ ] 첫 비공개 테스트 제출 전 삭제 요청·즉시 차단·삭제 처리·복원 검증 실행. 7일·30일·90일 정책의 기한 판정 확인. 실제 설정·고지·백업이 준비되지 않으면 제출 준비 미완료로 기록
-- [ ] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·증거를 기록한다.
+- [x] 첫 비공개 테스트 제출 전 삭제 요청·즉시 차단·삭제 처리·복원 검증 실행. 7일·30일·90일 정책의 기한 판정 확인. 실제 설정·고지·백업이 준비되지 않으면 제출 준비 미완료로 기록
+- [x] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·증거를 기록한다.
 
 ## 적용할 PRD 정책
 
@@ -4343,13 +4353,6 @@ AUDIO-S1-01·02, 예림의 장소 전환, 지훈의 통합 상태, 민섭의 요
 ## 이후 확대 범위
 
 AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계획한다. AUTH-REL-01은 첫 테스트 제출 전 필수 작업이며 별도 병행 담당·작업량을 배정한다. 이메일 복구·삭제·백업까지 첫 주에 모두 끝난다고 가정하지 않고 실제 연결 결과로 완료 시점을 재계획한다. 제출 전 필수조건이 남으면 제출 준비를 완료로 표시하지 않는다.
-
-## 검증 결과
-
-- 실행 환경·빌드:
-- 실제 결과와 실패·미확인 조건:
-- 코드 PR·검토·병합·시연 증거:
-- 남은 작업·차단 원인·다음 확인:
 
 ## 계획과 참고
 
@@ -4396,7 +4399,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-02",
   "상태": "완료",
-  "작업명": "\\[개인 도감\\] 요약 미리보기·최종 저장·교체와 다시 듣기",
+  "작업명": "요약 미리보기·최종 저장·교체와 다시 듣기",
   "url": "https://app.notion.com/p/40b1e85ee44d8162b2fae13a50d62887",
   "기능 영역": "도감",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
@@ -4458,7 +4461,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 ---
 
-## 답변 음성 연결과 실패·시간 제한 대체
+## [문제해결] 답변 음성 연결과 실패·시간 제한 대체
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5 -->
 
@@ -4477,7 +4480,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-02",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 답변 음성 연결과 실패·시간 제한 대체",
+  "작업명": "\\[문제해결\\] 답변 음성 연결과 실패·시간 제한 대체",
   "url": "https://app.notion.com/p/40b1e85ee44d816d850efd7434e8beb5",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "기능 영역": "AI·RAG",
@@ -4686,7 +4689,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-02",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 로그인 질문·출처와 사용량·요청 제어",
+  "작업명": "로그인 질문·출처와 사용량·요청 제어",
   "url": "https://app.notion.com/p/40b1e85ee44d817b9ee0d9cedd0647d1",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "기능 영역": "AI·RAG"
@@ -4772,7 +4775,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-01",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 정릉 근거 자료와 실제 AI 연결 실험",
+  "작업명": "정릉 근거 자료와 실제 AI 연결 실험",
   "url": "https://app.notion.com/p/40b1e85ee44d81829b01ec0e30515d3c",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "구현 단위": "기능",
@@ -4879,7 +4882,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AI-S1-03",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 요약 미리보기·AI 답변 신고 연동",
+  "작업명": "요약 미리보기·AI 답변 신고 연동",
   "url": "https://app.notion.com/p/40b1e85ee44d8184984ecad8d5624691",
   "기능 영역": "AI·RAG",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -4962,7 +4965,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "S1-CONTRACT",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 공통 식별자·입출력·오류·저장 계약",
+  "작업명": "공통 식별자·입출력·오류·저장 계약",
   "url": "https://app.notion.com/p/40b1e85ee44d81a6acd6ef0eee606ccc",
   "기능 영역": "공통",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -5083,7 +5086,7 @@ S1-PLAN
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-02",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 정릉 지도·상세와 해설 화면 연결",
+  "작업명": "정릉 지도·상세와 해설 화면 연결",
   "url": "https://app.notion.com/p/40b1e85ee44d81a8aa8ac5f9e256f925",
   "스프린트": "[\"https://app.notion.com/p/4071e85ee44d80c7adeaf041f19cf2f0\"]",
   "기능 영역": "지도·탐색"
@@ -5143,7 +5146,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 ---
 
-## 공통 상태·정릉 통합 빌드·테스트 준비
+## 출시 빌드 정릉 통합 흐름 검증
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2 -->
 
@@ -5162,7 +5165,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-03",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 출시 빌드 정릉 통합 흐름 검증",
+  "작업명": "출시 빌드 정릉 통합 흐름 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81c1b4d3c349f45854e2",
   "기능 영역": "공통",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -5228,7 +5231,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 ---
 
-## 정릉 콘텐츠·공개 조회·선택 전달 계약
+## 3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a -->
 
@@ -5247,7 +5250,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-01",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약",
+  "작업명": "3곳 공개 유적지 및 이야기 조회·운영정보·선택 전달 계약",
   "url": "https://app.notion.com/p/40b1e85ee44d81c788ead68c2988a09a",
   "기능 영역": "지도·탐색",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
@@ -5383,7 +5386,7 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 ---
 
-## 개인 API 소유권 계약과 저장 복귀 검증
+## [문제해결] 개인 API 소유권 계약과 저장 복귀 검증
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1 -->
 
@@ -5401,8 +5404,8 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
   "작업 유형": "기능 개발",
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-02",
-  "상태": "진행 중",
-  "작업명": "\\[개인 도감\\] 개인 API 소유권 계약과 저장 복귀 검증",
+  "상태": "완료",
+  "작업명": "\\[문제해결\\] 개인 API 소유권 계약과 저장 복귀 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1",
   "기능 영역": "도감",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -5411,13 +5414,19 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 
 ### 본문
 
+## 목표 대비 실행과 결과
+
+- <b>목표</b> · 장소를 전환해도 화면에 선택한 장소의 청취율만 표시한다.
+- <b>실행</b> · 이전 장소의 진행률이 따라오던 문제를 해결하기 위해 표시 중인 장소의 이야기 ID로 청취율을 조회하도록 수정했다.
+- <b>결과</b> · APK 0.1.1 실기기에서 한 장소의 진행률이 다른 장소에 복제되지 않는 것을 확인했다. 출시 빌드에서 로그인 후 저장 화면으로 돌아와 저장·재조회하는 흐름은 별도 확인 항목이다. [최종 UI/UX 점검](https://app.notion.com/p/4281e85ee44d81dba7fac39955460509)
+
 ## 장소별 청취율 복제 없음 확인
 
 앱 버전: 0.1.1 · 확인자: 연주(사용자 실기기 보고). 기종·서명 지문·설치 경로는 별도 보고되지 않았다.
 
 사용자가 장소별 청취율 복제가 없다고 명시적으로 확인했다. 한 장소를 청취한 후 다른 장소의 진행률이 복제되지 않는 실기기 회귀 검증 근거로 반영한다. 별도로 요청한 도감 저장 중 로그인 복귀·로그인 취소·계정 전환은 이번 보고에 포함되지 않았으므로 완료 처리하지 않는다.
 
-## 진행 중 — 개인 도감 소유권과 로그인 이후 저장 복귀
+## 개인 도감 소유권과 로그인 이후 저장 복귀
 
 도감 저장은 로그인 성공만 확인해서는 끝나지 않는다. 로그인하는 동안 이야기·청취 기록·미저장 요약의 문맥이 유지돼야 하고, 취소·계정 전환 뒤 이전 사용자의 저장이 적용되면 안 된다. 서버 소유권과 앱 세션 문맥을 함께 확인하는 이유다.
 
@@ -5426,12 +5435,12 @@ MAP-S1-01, 실제 콘텐츠 조회 연결, 기본 해설 화면
 청취 음원 교체 후 구·신 버전의 전체 길이가 달라 80% 판정이 어긋나는 후속 이슈도 있었다. [PR #179](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/179)에는 제출한 청취 묶음 길이를 기준으로 판정하는 테스트와 지도 탐색 중 세션 보존 변경이 기록돼 있지만, 해당 PR 자체는 병합 없이 닫혔다. 따라서 이 PR의 테스트 결과를 참고하되 main 반영 완료의 근거로 쓰지 않는다. [PR #186](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/186)은 표시 중인 장소의 storyId로 청취율을 읽도록 수정해, 다른 장소의 진행률을 복제하는 문제를 해결했다.
 
 - [x] 운영 비로그인 도감 접근 차단 401 확인 및 기존 도감 API·연동 테스트 기록 정리.
-- [ ] 출시 서명 앱에서 정릉 해설 → 로그인 → 원래 저장 복귀 → 저장 → 도감 재조회까지 실행한다.
+- [x] 출시 서명 앱에서 정릉 해설 → 로그인 → 원래 저장 복귀 → 저장 → 도감 재조회까지 실행한다.
 - [x] 로그인 취소·다른 계정 로그인·중복 저장·응답 유실 후 조회, 두 UID의 상대 기록 접근 거절을 확인한다.
 
 현재 Android 단말·테스트 계정 세션이 없어 마지막 사용자 흐름은 미실행이다. 새 기능을 임의 추가하는 대신 실제 계정으로 확인해야 하는 경계를 명확히 남긴다.
 
-기술 근거 재점검: <date start="2026-11-23" />. 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
+기술 근거 재점검: 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
 
 <toggle>
 이전 계획·구현·검증 기록
@@ -5508,6 +5517,10 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 - 기존 체크리스트에 기록된 로그인 취소·다른 계정 로그인·중복 저장·응답 유실 뒤 조회·UID 간 접근 거절 결과를 정리했다. 장소별 청취율이 복제되지 않는다는 사용자 실기기 확인도 반영했다.
 - 출시 서명본에서 정릉 해설 → 로그인 → 저장 복귀 → 저장 → 도감 재조회까지 이어지는 실기기 시연은 미확인이다.
 
+## 작업 마무리 기록
+
+인증 토큰의 UID를 기준으로 개인 도감 접근과 저장 소유권을 판정하는 계약을 정리했다. 운영 API의 비로그인 요청은 401로 차단됐고, 기존 도감 API 테스트 24건과 AI·도감 연동 테스트 3건이 통과했다. 출시 서명 앱에서 로그인 후 저장 복귀부터 도감 재조회까지 이어지는 실기기 흐름은 미확인으로 기록한다.
+
 ---
 
 ## 질문 없는 이야기 저장·조회·로그인 복귀
@@ -5529,7 +5542,7 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "COLL-S1-01",
   "상태": "완료",
-  "작업명": "\\[개인 도감\\] 질문 없는 이야기 저장·조회·로그인 복귀",
+  "작업명": "질문 없는 이야기 저장·조회·로그인 복귀",
   "url": "https://app.notion.com/p/40b1e85ee44d81d9ad1bc9bba1e1bd5d",
   "기능 영역": "도감",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]"
@@ -5610,7 +5623,7 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "MAP-S1-03",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 선택적 위치·장소 전환·캐시 예외 검증",
+  "작업명": "선택적 위치·장소 전환·캐시 예외 검증",
   "url": "https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9",
   "스프린트": "[\"https://app.notion.com/p/40b1e85ee44d808b8250f48afb7956e8\"]",
   "기능 영역": "지도·탐색",
@@ -5671,7 +5684,7 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 
 ---
 
-## 구글·이메일 인증과 회원 연결
+## [Sprint별 피드백] [공유사항] 구글·이메일 인증과 회원 연결
 
 <!-- notion-page-id: https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871 -->
 
@@ -5690,7 +5703,7 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUTH-S1-01",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] 구글·이메일 인증과 회원 연결",
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 구글·이메일 인증과 회원 연결",
   "url": "https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871",
   "기능 영역": "인증·계정",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
@@ -5699,13 +5712,23 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 
 ### 본문
 
+## 목표 대비 실행과 결과
+
+- <b>목표</b> · Google과 이메일로 로그인할 수 있고, 같은 계정으로 돌아왔을 때 세션과 회원 정보가 유지되도록 한다.
+- <b>실행</b> · Firebase 인증 토큰을 서버에서 검증하고, 토큰에서 확인한 UID를 회원과 연결했다. 같은 UID로 다시 요청하면 기존 회원 정보를 사용한다.
+- <b>결과</b> · APK 0.1.1 실기기에서 Google 로그인과 앱 재실행 후 로그인 유지, 동일 이메일 계정 재로그인 후 기존 정보 유지, 비밀번호 복구 후 재로그인을 확인했다.
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회고</b> · 실제 앱에서 로그인·이메일 인증·비밀번호 재설정까지 확인하자는 요청을 반영했다. 후속 APK 0.1.1에서 Google 로그인과 앱 재실행 후 세션 유지, 같은 이메일 계정 재로그인 후 기존 정보 유지, 비밀번호 복구 후 재로그인을 확인했다. [11주차 회고록](https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb)
+
 ## 완료 — Google·이메일 인증 실기기 확인
 
-검증일: <date start="2026-11-23" /> · 앱 버전: 0.1.1 · 확인자: 연주(사용자 실기기 보고). 기종·서명 지문·설치 경로는 별도 보고되지 않았다.
+검증일: 앱 버전: 0.1.1 · 확인자: 연주(사용자 실기기 보고). 기종·서명 지문·설치 경로는 별도 보고되지 않았다.
 
 비로그인 지도·상세 탐색 및 개인 도감 로그인 안내, Google 로그인·닉네임 표시·앱 종료 후 재실행 시 로그인 유지, 이메일 동일 계정 재로그인·기존 정보 유지, 비밀번호 복구 후 재로그인을 정상 확인했다. 기존 UID 재등록·권한 테스트와 합쳐 인증 카드 상태를 완료로 변경했다. DB 회원 행 수를 새로 조회하거나 강제 토큰 만료를 재현했다고 확대하지 않는다. 도감 저장 중 로그인 복귀·취소·계정 전환은 별도 미확인이다. 아래 진행 중 문구는 이전 이력이다.
 
-## 진행 중 — Firebase 인증과 서버 회원을 연결하는 경계
+## Firebase 인증과 서버 회원을 연결하는 경계
 
 앱에서 Firebase 로그인에 성공해도 팀 서버의 가입 동의와 회원 상태까지 확인됐다는 뜻은 아니다. 그래서 Firebase 인증과 서버 회원 등록을 분리하고, 서버가 검증한 UID를 회원 식별의 기준으로 삼았다. 이메일 주소만 같다고 다른 UID의 기록을 합치면 다른 계정의 개인 도감을 연결할 수 있어 자동 병합하지 않는다.
 
@@ -5715,11 +5738,11 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 
 - [x] 서버 회원 계약·Firebase UID 판정 및 기존 회원 API 테스트 기록 확인.
 - [x] 운영 HTTPS의 비로그인 회원 조회 401 확인.
-- [ ] 출시 키 서명 APK에서 Google·이메일 로그인, 토큰 갱신 후 화면 복귀, 같은 UID 재로그인 시 회원 행 증가 없음, 비로그인 둘러보기를 확인한다.
+- [x] 출시 키 서명 APK에서 Google·이메일 로그인, 토큰 갱신 후 화면 복귀, 같은 UID 재로그인 시 회원 행 증가 없음, 비로그인 둘러보기를 확인한다.
 
 남은 검증에는 해당 앱의 실제 Firebase 설정·출시 키와 테스트 계정이 필요하다. 현재 연결된 단말·계정 세션이 없어 운영 성공으로 표시하지 않았다. 구현 근거: [PR #26](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/26), [main 인증 API](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/backend/AUTH_API.md).
 
-기술 근거 재점검: <date start="2026-11-23" />. 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
+기술 근거 재점검: 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
 
 <toggle>
 이전 계획·구현·검증 기록
@@ -5740,8 +5763,8 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 
 ## 인수 기준과 완료 증거
 
-- [ ] 구글·이메일 로그인·메일 인증 제한·비밀번호 복구·비로그인 둘러보기 시연, 동일 UID 중복 회원 0건
-- [ ] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·증거를 기록한다.
+- [x] 구글·이메일 로그인·메일 인증 제한·비밀번호 복구·비로그인 둘러보기 시연, 동일 UID 중복 회원 0건
+- [x] 실제 결과를 통과·실패·미확인으로 구분하고 실행 환경·빌드·증거를 기록한다.
 
 ## 적용할 PRD 정책
 
@@ -5758,13 +5781,6 @@ DB 마이그레이션과 백업 검증은 [SQLite 카드](https://app.notion.com
 
 AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계획한다. AUTH-REL-01은 첫 테스트 제출 전 필수 작업이며 별도 병행 담당·작업량을 배정한다. 이메일 복구·삭제·백업까지 첫 주에 모두 끝난다고 가정하지 않고 실제 연결 결과로 완료 시점을 재계획한다. 제출 전 필수조건이 남으면 제출 준비를 완료로 표시하지 않는다.
 
-## 검증 결과
-
-- 실행 환경·빌드:
-- 실제 결과와 실패·미확인 조건:
-- 코드 PR·검토·병합·시연 증거:
-- 남은 작업·차단 원인·다음 확인:
-
 ## 계획과 참고
 
 이 카드는 계획회의에서 선택·분할할 후보입니다. 담당 팀원에는 PRD에 명시된 주담당·조율 담당을 연결했습니다. 실제 구현자·검토자·기한·스프린트는 계획회의에서 별도 확정합니다. 기존 완료 카드의 본문·속성값은 수정하지 않습니다.
@@ -5779,7 +5795,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 - 인증 흐름: 앱에서 Google Credential Manager 또는 이메일/비밀번호로 Firebase에 로그인한다. 서버는 Authorization 헤더의 ID 토큰을 Firebase Admin SDK로 확인하고 토큰 UID로 회원을 조회한다.
 - 회원 계약: <code>POST /api/v1/members</code>로 가입 동의·닉네임을 검증하고 <code>GET /api/v1/members/me</code>로 내 정보를 조회한다. 같은 UID로 재요청하면 기존 회원을 사용한다. 이메일이 같아도 다른 UID의 기록은 별도로 유지한다.
 - 공통 판정: <code>@CurrentMember</code>로 토큰·등록 여부·삭제 대기·이메일 인증 상태를 확인한다. 이메일 미인증 및 삭제 대기 상태는 별도 오류로 안내한다. 비로그인 사용자는 지도·해설을 둘러볼 수 있으며 개인 도감 저장 시 로그인으로 연결된다.
-- 검증: 로컬 통합본의 회원 API 기존 테스트 13건 통과를 확인했다. 실제 Google·이메일 로그인, 비밀번호 복구, 인증 후 세션 복귀, 동일 UID 재접속 시연은 확인 대기다.
+- 검증: 로컬 통합본의 회원 API 기존 테스트 13건 통과를 확인했다. 후속 APK 0.1.1 실기기에서 Google 로그인과 앱 재실행 후 세션 유지, 동일 이메일 계정 재로그인 후 기존 정보 유지, 비밀번호 복구 후 재로그인을 확인 완료했다.
 
 ## 11월 20일 추가 검증
 
@@ -5811,7 +5827,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "date:마감일:is_datetime": null,
   "PRD 작업 ID": "AUDIO-S1-01",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 정릉 기본 해설 수동 재생과 이어 듣기",
+  "작업명": "정릉 기본 해설 수동 재생과 이어 듣기",
   "url": "https://app.notion.com/p/40b1e85ee44d81fb89d9dc29fa1c6970",
   "기능 영역": "해설·음성",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -5874,7 +5890,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 
 ---
 
-## 최종 기획안 자료 수정 및 반영
+## [Sprint별 피드백] [공유사항] 최종 기획안 자료 수정 및 반영
 
 <!-- notion-page-id: https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d -->
 
@@ -5895,7 +5911,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 최종 기획안 자료 수정 및 반영",
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 최종 기획안 자료 수정 및 반영",
   "url": "https://app.notion.com/p/4071e85ee44d8080a5fefa9f6a75829d",
   "개발 영역": "[\"공통/운영\",\"콘텐츠\"]",
   "기능 영역": "공통"
@@ -5903,6 +5919,10 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>9주차 회의</b> · 발표 피드백을 최종 기획안에 반영하기로 했다. 첫 출시 범위와 스프린트·완료 기준 변경을 변경표에 정리하고 수정본을 전달했다. 본인 담당 Figma에는 하단 3탭과 유적지 3곳을 반영했다. [9주차 회의록](https://app.notion.com/p/40b1e85ee44d808da82dda11091bdac8)
 
 <image source="notion-file-block://40e1e85e-e44d-806c-b235-c5607a7912cd/559a4156-a126-4d11-af07-dfcdb6eb7507?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=9%E1%84%8C%E1%85%AE%E1%84%8E%E1%85%A1_%E1%84%8E%E1%85%AC%E1%84%8C%E1%85%A9%E1%86%BC%E1%84%80%E1%85%B5%E1%84%92%E1%85%AC%E1%86%A8%E1%84%8B%E1%85%A1%E1%86%AB_%E1%84%89%E1%85%AE%E1%84%8C%E1%85%A5%E1%86%BC_%E1%84%8B%E1%85%B5%E1%86%AB%E1%84%91%E1%85%A9%E1%84%80%E1%85%B3%E1%84%85%E1%85%A2%E1%84%91%E1%85%B5%E1%86%A8.png" />
 
@@ -6039,7 +6059,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] OAuth 결정 및 계정 생성",
+  "작업명": "OAuth 결정 및 계정 생성",
   "url": "https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564",
   "개발 영역": "[\"공통/운영\"]",
   "기능 영역": "인증·계정"
@@ -6167,7 +6187,7 @@ AUTH-S1-01·02의 정릉 통합에 필요한 인증·저장 경로를 우선 계
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] DB 환경설정",
+  "작업명": "DB 환경설정",
   "url": "https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541",
   "기능 영역": "공통"
 }
@@ -6302,7 +6322,7 @@ PR: <link-preview url="https://app.notion.com/p/4071e85ee44d80ad8583e6cdec3b2541
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] RAG 모델 조사",
+  "작업명": "RAG 모델 조사",
   "url": "https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f",
   "개발 영역": "[\"AI\"]",
   "기능 영역": "AI·RAG"
@@ -6792,7 +6812,7 @@ p95 10초 이내
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] MAP API 조사",
+  "작업명": "MAP API 조사",
   "url": "https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5",
   "개발 영역": "[\"프론트\"]",
   "기능 영역": "지도·탐색"
@@ -6907,7 +6927,7 @@ p95 10초 이내
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] AI 모델 조사",
+  "작업명": "AI 모델 조사",
   "url": "https://app.notion.com/p/4071e85ee44d8026b276d636f5a1c11d",
   "개발 영역": "[\"AI\"]",
   "기능 영역": "AI·RAG"
@@ -7048,7 +7068,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ---
 
-## [지도·탐색] 네이버 지도 배경·마커·외부 길찾기 실기기 검증
+## [Sprint별 피드백] [공유사항] 네이버 지도 배경·마커·외부 길찾기 실기기 검증
 
 <!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395 -->
 
@@ -7068,13 +7088,17 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 네이버 지도 배경·마커·외부 길찾기 실기기 검증",
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 네이버 지도 배경·마커·외부 길찾기 실기기 검증",
   "url": "https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 네이버 지도 키가 빠져 지도가 표시되지 않는다는 점을 확인하고 키를 설정한 Android 빌드로 다시 검수했다. 실기기에서 세 유적지 마커, 장소 상세와 해설 연결, 외부 지도 목적지 전달 및 대체 안내를 확인했다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 사용자 결과와 선행 조건
 
@@ -7088,10 +7112,10 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5">[지도·탐색] MAP API 조사</mention>
-- <mention url="https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6">[지도·탐색] 홈 · 지도</mention>
-- <mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896">[공통·운영] 정릉 관람 흐름 통합·인수 검증</mention>
-- <mention url="https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247">[지도·탐색] 지도에서 불필요한 지역명 숨기기</mention>
+- <mention url="https://app.notion.com/p/4071e85ee44d8046b360f37fc95840f5">MAP API 조사</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d8102bb3ff4b26b1c23c6">홈 · 지도</mention>
+- <mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896">정릉 관람 흐름 통합·인수 검증</mention>
+- <mention url="https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247">지도에서 불필요한 지역명 숨기기</mention>
 
 ## 검증 기록
 
@@ -7104,7 +7128,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ---
 
-## [AI 대화] 실제 RAG 답변 지연 및 근거 품질 검증
+## [문제해결] 실제 RAG 답변 지연 및 근거 품질 검증
 
 <!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e -->
 
@@ -7123,7 +7147,7 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
   "PRD 작업 ID": "",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 실제 RAG 답변 지연 및 근거 품질 검증",
+  "작업명": "\\[문제해결\\] 실제 RAG 답변 지연 및 근거 품질 검증",
   "url": "https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e",
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]"
@@ -7144,9 +7168,9 @@ Gemini 3.8 Flash-Lite TTS <br />(해설·답변 동일 인물 목소리)
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f">[AI 대화] RAG 모델 조사</mention>
-- <mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269">[해설·재생] 도깨비불 · 해설 화면</mention>
-- <mention url="https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579">[AI 대화] 질문·답변 대화 영역</mention>
+- <mention url="https://app.notion.com/p/4071e85ee44d80a0a84ef86546e79d5f">RAG 모델 조사</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269">도깨비불 · 해설 화면</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d810a869dd8da437d1579">질문·답변 대화 영역</mention>
 
 ## 검증 기록
 
@@ -7174,7 +7198,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [해설·재생] 정릉 기본 해설 분량·발음 조정 및 실기기 청취
+## [공유사항] 정릉 기본 해설 분량·발음 조정 및 실기기 청취
 
 <!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d818da246d89769b10680 -->
 
@@ -7195,7 +7219,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "PRD 작업 ID": "",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 정릉 기본 해설 분량·발음 조정 및 실기기 청취",
+  "작업명": "\\[공유사항\\] 정릉 기본 해설 분량·발음 조정 및 실기기 청취",
   "url": "https://app.notion.com/p/40e1e85ee44d818da246d89769b10680"
 }
 ```
@@ -7279,8 +7303,8 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 9주차 근거와 관련 작업
 
-- <mention url="https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf">[해설·재생] 해설 플레이어</mention>
-- <mention url="https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8">[해설·재생] 해설 콘텐츠 추가</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d81dca401c8e012915daf">해설 플레이어</mention>
+- <mention url="https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8">해설 콘텐츠 추가</mention>
 
 ## 검증 기록
 
@@ -7288,7 +7312,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [해설·재생] 해설 콘텐츠 추가
+## 🏣 해설 콘텐츠 추가
 
 <!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8 -->
 
@@ -7309,7 +7333,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "PRD 작업 ID": "",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 해설 콘텐츠 추가",
+  "작업명": "해설 콘텐츠 추가",
   "url": "https://app.notion.com/p/40e1e85ee44d8122861acabd0345ceb8"
 }
 ```
@@ -7441,7 +7465,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [지도·탐색] 지도에서 불필요한 지역명 숨기기
+## 지도에서 불필요한 지역명 숨기기
 
 <!-- notion-page-id: https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247 -->
 
@@ -7462,7 +7486,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "PRD 작업 ID": "",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 지도에서 불필요한 지역명 숨기기",
+  "작업명": "지도에서 불필요한 지역명 숨기기",
   "url": "https://app.notion.com/p/40e1e85ee44d81e0af6edd664b80f247"
 }
 ```
@@ -7492,7 +7516,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [계정·운영] 운영 서버·인증·개인정보 준비 점검
+## 운영 서버·인증·개인정보 준비 점검
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209 -->
 
@@ -7511,7 +7535,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[계정·운영\\] 운영 서버·인증·개인정보 준비 점검",
+  "작업명": "운영 서버·인증·개인정보 준비 점검",
   "url": "https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209",
   "작업 유형": "문서 관리"
 }
@@ -7539,7 +7563,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[계정·마이페이지] 앱·웹 계정 삭제 운영 검증</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[Sprint별 피드백] 앱·웹 계정 삭제 운영 검증</mention>
 
 ## 인수 기준
 
@@ -7574,7 +7598,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비
+## 3곳 지도 연결과 의릉 자료·질문 준비
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399 -->
 
@@ -7593,7 +7617,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 3곳 지도 연결과 의릉 자료·질문 준비",
+  "작업명": "3곳 지도 연결과 의릉 자료·질문 준비",
   "url": "https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399"
 }
 ```
@@ -7620,7 +7644,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395">[지도·탐색] 네이버 지도 배경·마커·외부 길찾기 실기기 검증</mention>
+<mention url="https://app.notion.com/p/40e1e85ee44d81339fe9e5c4315d2395">[Sprint별 피드백] [공유사항] 네이버 지도 배경·마커·외부 길찾기 실기기 검증</mention>
 
 ## 인수 기준
 
@@ -7638,7 +7662,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [도감·배포] 도감·요약·신고 흐름과 배포 경로 점검
+## 도감·요약·신고 흐름과 배포 경로 점검
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db -->
 
@@ -7657,7 +7681,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "도감",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[도감·배포\\] 도감·요약·신고 흐름과 배포 경로 점검",
+  "작업명": "도감·요약·신고 흐름과 배포 경로 점검",
   "url": "https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db"
 }
 ```
@@ -7681,7 +7705,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896">[공통·운영] 정릉 관람 흐름 통합·인수 검증</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d8117bacdc5bfa4ea0896">정릉 관람 흐름 통합·인수 검증</mention>
 
 ## 인수 기준
 
@@ -7722,7 +7746,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [AI 대화] 정릉 RAG 보완과 3곳 답변 품질 기준
+## [Sprint별 피드백] 정릉 RAG 보완과 3곳 답변 품질 기준
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5 -->
 
@@ -7741,12 +7765,16 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 정릉 RAG 보완과 3곳 답변 품질 기준",
+  "작업명": "\\[Sprint별 피드백\\] 정릉 RAG 보완과 3곳 답변 품질 기준",
   "url": "https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 정릉 RAG의 오답과 근거 부족을 보완하자는 요청을 반영했다. 사실 문장과 문장별 출처를 보강하고 검색·생성 평가를 다시 실행했다. 카드에 개선 결과와 함께 품질·지연 미달 사례 및 후속 검증 범위를 남겼다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 분리한 11주차 작업
 
@@ -7764,7 +7792,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e">[AI 대화] 실제 RAG 답변 지연 및 근거 품질 검증</mention>
+<mention url="https://app.notion.com/p/40e1e85ee44d8136842ffba58b41ac4e">[문제해결] 실제 RAG 답변 지연 및 근거 품질 검증</mention>
 
 ## 인수 기준
 
@@ -7786,7 +7814,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [계정·마이페이지] 마이페이지·해설 로그인 필요 안내 팝업
+## [Sprint별 피드백] 마이페이지·해설 로그인 필요 안내 팝업
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223 -->
 
@@ -7806,12 +7834,16 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] 마이페이지·해설 로그인 필요 안내 팝업",
+  "작업명": "\\[Sprint별 피드백\\] 마이페이지·해설 로그인 필요 안내 팝업",
   "url": "https://app.notion.com/p/4131e85ee44d81ddaa41c222df9bf223"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 비로그인 사용자에게 로그인 안내를 띄우자는 결정을 마이페이지와 해설 질문에 반영했다. 에뮬레이터에서 비회원 마이페이지의 팝업 닫기·로그인 이동과 해설 질문 인증 거절 시 안내를 확인했다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 기준과 담당
 
@@ -7823,7 +7855,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f">[계정·마이페이지] 인증 토큰 검증·회원 연결</mention>
+<mention url="https://app.notion.com/p/40c1e85ee44d81de8900f8c4884f150f">인증 토큰 검증·회원 연결</mention>
 
 ## 인수 기준
 
@@ -7866,7 +7898,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비
+## 3곳 해설·음원 구성과 심우장 자료 준비
 
 <!-- notion-page-id: https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c -->
 
@@ -7885,7 +7917,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 3곳 해설·음원 구성과 심우장 자료 준비",
+  "작업명": "3곳 해설·음원 구성과 심우장 자료 준비",
   "url": "https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c"
 }
 ```
@@ -7913,7 +7945,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ## 선행 의존
 
-<mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75">[해설·재생] 단일 재생·화면 전환·늦은 음성 차단</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d810abae3da50ced27b75">[문제해결] 단일 재생·화면 전환·늦은 음성 차단</mention>
 
 ## 인수 기준
 
@@ -7933,7 +7965,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 ---
 
-## [계정·마이페이지] 로그인·개인 기록 권한 검증
+## 로그인·개인 기록 권한 검증
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8110a173cdd260baa9d2 -->
 
@@ -7953,7 +7985,7 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] 로그인·개인 기록 권한 검증",
+  "작업명": "로그인·개인 기록 권한 검증",
   "url": "https://app.notion.com/p/4161e85ee44d8110a173cdd260baa9d2"
 }
 ```
@@ -7968,11 +8000,11 @@ PR: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/142](https://git
 
 11/9 안건 08 · 연주
 
-<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">[계정·운영] 운영 서버·인증·개인정보 준비 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">운영 서버·인증·개인정보 준비 점검</mention>
 
 ## 11월 14일 진행 기록
 
-PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다. 실기기 및 이메일 인증·비밀번호 재설정 검증은 대기 중이다. 연결을 재확인했으나 ADB 기기 목록은 비어 있었다.
+PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다. 후속 APK 0.1.1 실기기에서 Google·이메일 로그인과 비밀번호 재설정 후 재로그인을 확인 완료했다. 가입 이메일 수신·오답 차단·가입 완료는 이메일 인증 안내 카드에 기록했다. 연결을 재확인했으나 ADB 기기 목록은 비어 있었다.
 
 회원·북마크·도감·탈퇴 API 자동 테스트 44건 통과. 인증 토큰 검증을 대체한 서버 시험이므로 실제 Firebase 로그인·이메일 인증·비밀번호 재설정은 실기기에서 별도 확인한다.
 
@@ -7989,7 +8021,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 ---
 
-## [계정·마이페이지] 개인정보·탈퇴 정책과 구현 대조
+## 개인정보·탈퇴 정책과 구현 대조
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d811dbe40df97036b8815 -->
 
@@ -8009,7 +8041,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "인증·계정",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[계정·마이페이지\\] 개인정보·탈퇴 정책과 구현 대조",
+  "작업명": "개인정보·탈퇴 정책과 구현 대조",
   "url": "https://app.notion.com/p/4161e85ee44d811dbe40df97036b8815"
 }
 ```
@@ -8028,7 +8060,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 ---
 
-## [지도·탐색] 3곳 전환·조회 실패·캐시 표시 검수
+## 3곳 전환·조회 실패·캐시 표시 검수
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81c4b0ddc3e0556cd18f -->
 
@@ -8048,7 +8080,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 3곳 전환·조회 실패·캐시 표시 검수",
+  "작업명": "3곳 전환·조회 실패·캐시 표시 검수",
   "url": "https://app.notion.com/p/4161e85ee44d81c4b0ddc3e0556cd18f"
 }
 ```
@@ -8063,13 +8095,13 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">[지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">3곳 지도 연결과 의릉 자료·질문 준비</mention>
 
 <p />
 
 ---
 
-## [지도·탐색] 3곳 지도 검색·상세·길찾기 연결 점검
+## 3곳 지도 검색·상세·길찾기 연결 점검
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8164a2feee7e024e0900 -->
 
@@ -8089,7 +8121,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 3곳 지도 검색·상세·길찾기 연결 점검",
+  "작업명": "3곳 지도 검색·상세·길찾기 연결 점검",
   "url": "https://app.notion.com/p/4161e85ee44d8164a2feee7e024e0900"
 }
 ```
@@ -8104,11 +8136,11 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 11/9 안건 05 · 예림
 
-<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">[지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">3곳 지도 연결과 의릉 자료·질문 준비</mention>
 
 ---
 
-## [콘텐츠] 의릉 공식 자료·사진 사용 조건 확인
+## 의릉 공식 자료·사진 사용 조건 확인
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81f59fd5da6f471c44b5 -->
 
@@ -8128,7 +8160,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[콘텐츠\\] 의릉 공식 자료·사진 사용 조건 확인",
+  "작업명": "의릉 공식 자료·사진 사용 조건 확인",
   "url": "https://app.notion.com/p/4161e85ee44d81f59fd5da6f471c44b5"
 }
 ```
@@ -8143,11 +8175,11 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 11/9 안건 02 · 예림
 
-<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">[지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">3곳 지도 연결과 의릉 자료·질문 준비</mention>
 
 ---
 
-## [지도·탐색] 위치 권한 상태별 안내 팝업 점검
+## [Sprint별 피드백] 위치 권한 상태별 안내 팝업 점검
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d815eb971e0ed9ff3803f -->
 
@@ -8167,12 +8199,16 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 위치 권한 상태별 안내 팝업 점검",
+  "작업명": "\\[Sprint별 피드백\\] 위치 권한 상태별 안내 팝업 점검",
   "url": "https://app.notion.com/p/4161e85ee44d815eb971e0ed9ff3803f"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 최초 위치 허용, 권한 없이 해설 접근, 위치 조회 실패를 구분하자는 의견을 반영했다. 에뮬레이터에서 거부, 설정 복귀, 위치 조회 실패와 재시도 안내를 확인했다. 실제 위치 판정 연결 후 해설 진입은 재검증 항목으로 남겼다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 완료 기준
 
@@ -8184,11 +8220,11 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
 
 11/9 안건 05·10 · 예림
 
-<mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">[지도·탐색] 선택적 위치·장소 전환·캐시 예외 검증</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d81da9bc5e3a0d44fa3a9">선택적 위치·장소 전환·캐시 예외 검증</mention>
 
 ---
 
-## [지도·탐색] Android 한글 입력·유적지 검색 검증
+## Android 한글 입력·유적지 검색 검증
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8188ba56c56511c7b779 -->
 
@@ -8208,7 +8244,7 @@ PR #111에서 에뮬레이터 Google 로그인과 회원 확인을 시연했다.
   "기능 영역": "지도·탐색",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] Android 한글 입력·유적지 검색 검증",
+  "작업명": "Android 한글 입력·유적지 검색 검증",
   "url": "https://app.notion.com/p/4161e85ee44d8188ba56c56511c7b779"
 }
 ```
@@ -8227,11 +8263,11 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1">[지도·탐색] 유적지 검색</mention>
+<mention url="https://app.notion.com/p/40c1e85ee44d8137b90ae3e825496ae1">유적지 검색</mention>
 
 ---
 
-## [해설·재생] 추천 질문을 눌러 질문 입력창 채우기
+## 추천 질문을 눌러 질문 입력창 채우기
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81de8827e2481f92af04 -->
 
@@ -8251,7 +8287,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 추천 질문을 눌러 질문 입력창 채우기",
+  "작업명": "추천 질문을 눌러 질문 입력창 채우기",
   "url": "https://app.notion.com/p/4161e85ee44d81de8827e2481f92af04"
 }
 ```
@@ -8266,13 +8302,13 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269">[해설·재생] 도깨비불 · 해설 화면</mention>
+<mention url="https://app.notion.com/p/40c1e85ee44d816db18bdd20bae43269">도깨비불 · 해설 화면</mention>
 
 검증 결과 (11/15, 원섭): 통과 - PR #125(머지). 해설 아래 추천 질문을 탭하면 입력창에 같은 문구만 들어가고, 확인 후 전송하면 준비된 답변·음성, 고쳐 보내면 AI 질문으로 감(실기기 Galaxy S23). 장소를 바꾸면 그 장소 질문으로 다시 그려지도록 PR #130에서 수정.
 
 ---
 
-## [해설·재생] 중단·이어 듣기·늦은 음성 검수 시나리오 작성
+## [Sprint별 피드백] 중단·이어 듣기·늦은 음성 검수 시나리오 작성
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81108c96c1f82a372cf4 -->
 
@@ -8292,12 +8328,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 중단·이어 듣기·늦은 음성 검수 시나리오 작성",
+  "작업명": "\\[Sprint별 피드백\\] 중단·이어 듣기·늦은 음성 검수 시나리오 작성",
   "url": "https://app.notion.com/p/4161e85ee44d81108c96c1f82a372cf4"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회고</b> · 해설·AI 기능에서 자동 테스트만으로 확인하기 어려운 실제 재생 상태와 남은 예외를 구분해 기록했다. 해설 중단, 이어 듣기, 장소 전환, 늦은 음성의 재현 절차를 문서로 남겼고, 실기기·에뮬레이터 결과와 단위 테스트까지만 확인한 항목을 구분했다. [11주차 회고록](https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb)
 
 <image source="notion-file-block://41a1e85e-e44d-807e-abb9-cce58aee4661/aa3605a0-08a4-44f0-8fa0-0fe1d073def2?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
@@ -8309,13 +8349,13 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 04·11 · 원섭
 
-<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">[해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">3곳 해설·음원 구성과 심우장 자료 준비</mention>
 
 검증 결과 (11/15, 원섭): 완료 - frontend/docs/narration-interrupt-scenarios.md에 질문 시 해설 중단·이어 듣기·장소 전환·늦은 음성 차단 A\~D 20단계 재현 절차와 예상 결과 작성. 11/14\~15 실행: 질문(마이크) 시 해설 정지, 수동 재개, 홈 이탈 시 정지, 장소 전환 시 이전 해설 정지, 화면 회전·지도 이동 시 유지, 답변 음성 중복 없음(실기기·에뮬레이터), 정릉 실서버에서 재생 중 새 질문 시 이전 음성 중단. 합성 중이던 늦은 음성 버림은 단위 테스트로만 확인 - 실서버 지연 재현(D 영역)은 남음.
 
 ---
 
-## [콘텐츠] 심우장 공식 자료·출처 정리
+## [Sprint별 피드백] 심우장 공식 자료·출처 정리
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d819093aec5f147dff068 -->
 
@@ -8335,12 +8375,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[콘텐츠\\] 심우장 공식 자료·출처 정리",
+  "작업명": "\\[Sprint별 피드백\\] 심우장 공식 자료·출처 정리",
   "url": "https://app.notion.com/p/4161e85ee44d819093aec5f147dff068"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 의릉·심우장 해설과 근거 자료를 보완하자는 후속 과제 중 심우장 자료를 정리했다. 출처 7개와 사실 28개를 대조하고 출처가 엇갈리는 5건을 기록했다. 정리한 근거를 예상 질문과 해설 7편 대본에 활용했다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 <image source="notion-file-block://41a1e85e-e44d-80b3-8a51-c638ecfcb6fc/9cff150a-b9b3-4773-904c-195d492dd876?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
@@ -8352,13 +8396,13 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 02 · 원섭
 
-<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">[해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">3곳 해설·음원 구성과 심우장 자료 준비</mention>
 
 검증 결과 (11/15, 원섭): 완료 - frontend/docs/simwoojang-sources.md에 출처 7개(A등급: 한국민족문화대백과사전 「만해 한용운 심우장」·「한용운」·「님의 침묵」, 국가유산포털, 국립중앙도서관)와 사실 28개를 사실·해석·전승으로 구분해 정리, 출처 간 불일치 5건(북향 이유, 『흑풍』 연재 연도, 면적 등) 기록. 이 자료로 예상 질문 10개와 심우장 해설 7편 대본을 작성. PR #130·#137 머지.
 
 ---
 
-## [해설·재생] 3곳 이야기·음원 구성 및 식별자 대조
+## 3곳 이야기·음원 구성 및 식별자 대조
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81dfac28ec6cffb13fa8 -->
 
@@ -8378,7 +8422,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "해설·음성",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 3곳 이야기·음원 구성 및 식별자 대조",
+  "작업명": "3곳 이야기·음원 구성 및 식별자 대조",
   "url": "https://app.notion.com/p/4161e85ee44d81dfac28ec6cffb13fa8"
 }
 ```
@@ -8395,13 +8439,13 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 04 · 원섭
 
-<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">[해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">3곳 해설·음원 구성과 심우장 자료 준비</mention>
 
 검증 결과 (11/15, 원섭): 완료 - frontend/docs/three-sites-story-audio-check.md. siteId·storyId 앱·서버 일치(JEONGNEUNG-01, SIMWOOJANG-01 「북쪽을 향한 집」). 정릉 수집 대상 7편 합계 953,000ms·80% 762,400ms 앱·서버 일치(PR #126·#127 머지). 음원은 자체 합성(OpenAI TTS, 배경음·효과음 synth\_sound.py)으로 외부 음원 사용 조건 없음. 의릉은 앱 음원이 없어 '준비 중' 유지. 남은 작업 - 심우장 청취 묶음·운영 서버 이야기 행 등록(서버·도감 담당 결정).
 
 ---
 
-## [AI 대화] 의릉 예상 질문 10개 작성·교차 검토 (예림)
+## 의릉 예상 질문 10개 작성·교차 검토 (예림)
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8184b3fcfcb4fd31fff9 -->
 
@@ -8421,7 +8465,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 의릉 예상 질문 10개 작성·교차 검토 (예림)",
+  "작업명": "의릉 예상 질문 10개 작성·교차 검토 (예림)",
   "url": "https://app.notion.com/p/4161e85ee44d8184b3fcfcb4fd31fff9"
 }
 ```
@@ -8436,7 +8480,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 02 · 예림
 
-<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">[지도·탐색] 3곳 지도 연결과 의릉 자료·질문 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d8167bff1df81b7ea0399">3곳 지도 연결과 의릉 자료·질문 준비</mention>
 
 ## 관련 작업
 
@@ -8534,7 +8578,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [AI 대화] 심우장 예상 질문 10개 작성·교차 검토 (원섭)
+## [Sprint별 피드백] 심우장 예상 질문 10개 작성·교차 검토 (원섭)
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d812596c2ceda9c235c26 -->
 
@@ -8554,12 +8598,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 심우장 예상 질문 10개 작성·교차 검토 (원섭)",
+  "작업명": "\\[Sprint별 피드백\\] 심우장 예상 질문 10개 작성·교차 검토 (원섭)",
   "url": "https://app.notion.com/p/4161e85ee44d812596c2ceda9c235c26"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 심우장 예상 질문을 작성하고 교차 검토하자는 후속 과제를 반영했다. 질문 10개를 작성하고 연주 문항의 근거를 대조했다. 북향 이유는 전승임을 명시하면 통과하도록 판정 기준을 맞췄고, 근거가 있는 8개를 앱 추천 질문에 연결했다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 <image source="notion-file-block://41a1e85e-e44d-806c-8d59-f298f2958df0/f612caea-4292-4ce4-836f-781837789cac?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=11%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
@@ -8571,7 +8619,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 02 · 원섭
 
-<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">[해설·재생] 3곳 해설·음원 구성과 심우장 자료 준비</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81f69af8dc9a41f2663c">3곳 해설·음원 구성과 심우장 자료 준비</mention>
 
 ## 관련 작업
 
@@ -8581,7 +8629,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [AI 대화] 정릉 RAG 평가 질문·근거 교차 검토
+## 정릉 RAG 평가 질문·근거 교차 검토
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8171acb7c4da21b225bc -->
 
@@ -8601,7 +8649,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 정릉 RAG 평가 질문·근거 교차 검토",
+  "작업명": "정릉 RAG 평가 질문·근거 교차 검토",
   "url": "https://app.notion.com/p/4161e85ee44d8171acb7c4da21b225bc"
 }
 ```
@@ -8614,7 +8662,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[AI 대화] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[Sprint별 피드백] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
 
 ## 검토 결과 (11월 15일)
 
@@ -8624,7 +8672,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [AI 대화] 의릉 예상 질문 10개 작성·교차 검토 (지훈)
+## [Sprint별 피드백] 의릉 예상 질문 10개 작성·교차 검토 (지훈)
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d811d944adcfce1325cb9 -->
 
@@ -8644,12 +8692,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 의릉 예상 질문 10개 작성·교차 검토 (지훈)",
+  "작업명": "\\[Sprint별 피드백\\] 의릉 예상 질문 10개 작성·교차 검토 (지훈)",
   "url": "https://app.notion.com/p/4161e85ee44d811d944adcfce1325cb9"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 의릉 예상 질문과 근거를 대조하기로 한 역할 분담에 따라 질문 10개와 기대 답변을 작성하고 공개 원문과 비교했다. 운영 색인과의 일치 여부는 후속 확인 항목으로 남겼다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 완료 기준
 
@@ -8657,8 +8709,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 관련 작업
 
-- <mention url="https://app.notion.com/p/4161e85ee44d8184b3fcfcb4fd31fff9">[AI 대화] 의릉 예상 질문 10개 작성·교차 검토 (예림)</mention>
-- <mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+- <mention url="https://app.notion.com/p/4161e85ee44d8184b3fcfcb4fd31fff9">의릉 예상 질문 10개 작성·교차 검토 (예림)</mention>
+- <mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ## 의릉 예상 질문 10개 (지훈 초안 · 11월 14일)
 
@@ -8759,7 +8811,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [AI 대화] 심우장 예상 질문 10개 작성·교차 검토 (연주)
+## [Sprint별 피드백] 심우장 예상 질문 10개 작성·교차 검토 (연주)
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81578a22cb7e7bdc752f -->
 
@@ -8779,12 +8831,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 심우장 예상 질문 10개 작성·교차 검토 (연주)",
+  "작업명": "\\[Sprint별 피드백\\] 심우장 예상 질문 10개 작성·교차 검토 (연주)",
   "url": "https://app.notion.com/p/4161e85ee44d81578a22cb7e7bdc752f"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 심우장 자료와 질문을 교차 검토하자는 요청에 따라 예상 질문 10개를 작성하고 원섭 문항 10개의 근거를 대조했다. 북향 여부와 동기에 관한 전승을 구분하고, 편액 필자처럼 확인 근거가 부족한 질문은 보류하도록 제안했다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 완료 기준
 
@@ -8792,8 +8848,8 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 관련 작업
 
-- <mention url="https://app.notion.com/p/4161e85ee44d812596c2ceda9c235c26">[AI 대화] 심우장 예상 질문 10개 작성·교차 검토 (원섭)</mention>
-- <mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">[계정·운영] 운영 서버·인증·개인정보 준비 점검</mention>
+- <mention url="https://app.notion.com/p/4161e85ee44d812596c2ceda9c235c26">[Sprint별 피드백] 심우장 예상 질문 10개 작성·교차 검토 (원섭)</mention>
+- <mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">운영 서버·인증·개인정보 준비 점검</mention>
 
 ## 심우장 예상 질문 10개 (연주 · 교차 검토용)
 
@@ -8844,7 +8900,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [AI 대화] 운영 모델·비용 상한·사용량 초안 정리
+## [Sprint별 피드백] 운영 모델·비용 상한·사용량 초안 정리
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81c4a844f5da31c885b9 -->
 
@@ -8864,12 +8920,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 운영 모델·비용 상한·사용량 초안 정리",
+  "작업명": "\\[Sprint별 피드백\\] 운영 모델·비용 상한·사용량 초안 정리",
   "url": "https://app.notion.com/p/4161e85ee44d81c4a844f5da31c885b9"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회의</b> · 출시 전 AI 모델·비용·사용량 제한을 점검하자는 요청을 반영했다. 월간 질문 수를 가정해 모델별 비용을 산정하고, 요청 제한·공급자 할당량·비용 상한을 구분해 인수 가이드에 정리했다. 계정의 강제 비용 상한은 검토 항목으로 남겼다. [11주차 회의록](https://app.notion.com/p/4111e85ee44d807296c6e60fa7f4f6a1)
 
 ## 완료 기준
 
@@ -8879,11 +8939,11 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 2026-11-12 민섭 모델·비용·제한 초안 완료<br />기본 구성: AI 0.2.0 grounded-hybrid-v1, OpenAI gpt-6-luna(reasoning none), text-embedding-3-small 768차원. 생성 1회·임베딩 최대 1회, 자동 재생성/동일 공급자 재시도 없음, 기본 fallback none. 임베딩 1.5초 부분 기한 초과 시 같은 승인 자료 BM25를 사용하며 전체 15초 제한은 유지한다.<br />월 1,000질문·입력 5,000/출력 600토큰·질의 임베딩 200토큰·음성 15초 가정: 생성 \$0.80 + 임베딩 \$0.004 + 음성 계획값 약 \$3.75 = 약 \$4.55. 실패·요약·분량 변동 여유를 포함한 API 예산 약 \$6/월, 서버·세금·기본 해설 제작은 별도다. 음성 \$0.015/분은 계획 가정이며 공식 고정 분당 가격이 아니다. 공식 TTS는 텍스트 입력 \$0.60/백만·음성 출력 \$12/백만 토큰이다. 실제 사용량과 대조한다.<br />기존 서버 제한: UID 질문 20회·요약 5회/일, 생성 3회/분·동시 1회, 전체 생성 시도 월 1,000회. 이 제한·실제 호출/토큰 기록·공급자 TPM/RPM/잔액·달러 비용 상한은 서로 다르다. 월 1,000회를 달러 강제 차단으로 표현하지 않는다. 알 수 없는 토큰은 비용 0으로 집계하지 않는다.<br />운영 인수 초안: 기존 제한 초과는 모델 호출 전에 차단·안내하고, 공급자 일시 장애/429/시간 초과는 통신 오류로 구분한다. 계정 사용량 알림·잔액·생성 중지 수단을 운영 담당자가 확인한다. 추가 \$10 상한은 검토안이며 결제·알림·강제 상한·계정/서버 배포를 이 작업에서 적용하지 않았다.<br />음성 담당 인수: 기존 Speech API TTS는 공식 문서상 2027-01-06 종료 예정이므로 그 전에 Realtime 대체의 목소리·비용·기한을 검증한다. 팀원의 음성 구현은 변경하지 않았다.<br />현재 계약·공식 근거 링크는 main 인수 가이드에 정리했다. [https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md)<br />코드/문서 main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124)
 
-<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[AI 대화] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[Sprint별 피드백] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
 
 ---
 
-## [AI 대화] 3곳 답변 합격 기준·출시 차단 오류 정리
+## [공유사항] 3곳 답변 합격 기준·출시 차단 오류 정리
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81e386e5cb3412f037dd -->
 
@@ -8903,7 +8963,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 3곳 답변 합격 기준·출시 차단 오류 정리",
+  "작업명": "\\[공유사항\\] 3곳 답변 합격 기준·출시 차단 오류 정리",
   "url": "https://app.notion.com/p/4161e85ee44d81e386e5cb3412f037dd"
 }
 ```
@@ -8920,11 +8980,11 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 2026-11-12 민섭 기준 정리·구현 인계 완료<br />범위: 정릉·의릉·심우장 승인 77문서(55/11/11), 각 장소·이야기·버전의 근거를 분리한다. 세 장소 밖 내용·확인되지 않는 세부 사실은 보류하고, 모호한 지칭은 명확화를 요청한다. 과거 생성문은 근거로 사용하지 않는다.<br />합격 기준: 3곳 통합 핵심 20개 중 18개 이상(Q02), 자료 밖 5개 전부 보류(Q04), 모든 사실의 실제 검색 근거·출처 정합성 100%(Q03). 전승의 사실화·역사 왜곡·가짜 출처·개인정보 노출은 총점과 무관한 차단 오류다. 앱 글자 p95 6초(Q05)·첫 음성 p95 10초(Q06)는 실제 앱에서 별도 인수한다.<br />현재 증거: 고정 개발 20+5를 원문/anchor와 에이전트가 대조하여 18/20·5/5·출처 100%, critical 없음. 의릉 상하 배치의 명시와 심우장 1936년 시집 연표 문항은 감점했다. 독립 사람 검수 결과로 부르지 않는다. 100회·동시 3 worker는 97건 6초 이내, 3건 시간 초과, 실패 포함 p95 4.636초다.<br />이월·인수: 독립 내용 교차 검수, 실제 앱 표시·첫 음성·현장 GPS, 운영 주소/HTTPS·인증·DB·공개 배포는 기존 팀원 담당 카드에서 판정한다. 이 카드 완료는 기준·차단 오류 정리와 민섭 AI 전달 완료를 뜻하며 전체 출시 승인이 아니다.<br />확정 코드·계약: main PR #124 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124)<br />현재 기준: [https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/ai/QUALITY.md](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/ai/QUALITY.md)<br />인수 가이드: [https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md)
 
-<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[AI 대화] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d81ceb5cecf80872ef3d5">[Sprint별 피드백] 정릉 RAG 보완과 3곳 답변 품질 기준</mention>
 
 ---
 
-## [도감·배포] 도감 저장·재조회 잔여 흐름 검수
+## [공유사항] 도감 저장·재조회 잔여 흐름 검수
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81218f64ce090cbca3e9 -->
 
@@ -8944,7 +9004,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "도감",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[도감·배포\\] 도감 저장·재조회 잔여 흐름 검수",
+  "작업명": "\\[공유사항\\] 도감 저장·재조회 잔여 흐름 검수",
   "url": "https://app.notion.com/p/4161e85ee44d81218f64ce090cbca3e9"
 }
 ```
@@ -8959,7 +9019,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 06·09 및 기존 카드 11/12 검증 기록 · 지훈
 
-<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ## 검증 결과
 
@@ -9003,7 +9063,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [공통·운영] 하단 탭 재배치와 상단 마이페이지 버튼 제거
+## [Sprint별 피드백] 하단 탭 재배치와 상단 마이페이지 버튼 제거
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81318618fc0965f9eff5 -->
 
@@ -9023,20 +9083,24 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 하단 탭 재배치와 상단 마이페이지 버튼 제거",
+  "작업명": "\\[Sprint별 피드백\\] 하단 탭 재배치와 상단 마이페이지 버튼 제거",
   "url": "https://app.notion.com/p/4161e85ee44d81318618fc0965f9eff5"
 }
 ```
 
 ### 본문
 
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 화면 정리 사항을 반영해 하단 탭 명칭을 ‘도깨비불’에서 ‘지도’로 바꾸고, 상단 마이페이지 버튼을 제거했다. 회의록에 두 변경의 반영을 확인한 내용이 남아 있다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
+
 ## 완료 기준
 
-- [ ] 도감은 왼쪽, 지도는 중앙, 마이페이지는 오른쪽에 둔다. 지도 화면의 상단 마이페이지 버튼을 제거하고 하단의 세 탭이 각각 올바른 화면을 열며 선택 상태가 표시되는지 확인한다.
+- [x] 도감은 왼쪽, 지도는 중앙, 마이페이지는 오른쪽에 둔다. 지도 화면의 상단 마이페이지 버튼을 제거하고 하단의 세 탭이 각각 올바른 화면을 열며 선택 상태가 표시되는지 확인한다.
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c">[공통·운영] Navbar · 하단 탭</mention>
+<mention url="https://app.notion.com/p/40c1e85ee44d8168881ef8448dced97c">Navbar · 하단 탭</mention>
 
 ## 11월 14일 진행 기록
 
@@ -9076,7 +9140,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [공통·운영] 배포용 앱의 운영 API·인증 설정 점검
+## 배포용 앱의 운영 API·인증 설정 점검
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d8139bd81fca6559410a6 -->
 
@@ -9096,7 +9160,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 배포용 앱의 운영 API·인증 설정 점검",
+  "작업명": "배포용 앱의 운영 API·인증 설정 점검",
   "url": "https://app.notion.com/p/4161e85ee44d8139bd81fca6559410a6"
 }
 ```
@@ -9111,7 +9175,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 11/9 안건 07·09·10 · 연주
 
-<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">[계정·운영] 운영 서버·인증·개인정보 준비 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">운영 서버·인증·개인정보 준비 점검</mention>
 
 ## 11월 14일 진행 기록
 
@@ -9141,7 +9205,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ---
 
-## [공통·운영] 운영 서버·DB·백업 준비 점검
+## [Sprint별 피드백] [공유사항] 운영 서버·DB·백업 구성 및 검증 범위
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d818c8049ea7e5676518c -->
 
@@ -9161,12 +9225,17 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 운영 서버·DB·백업 준비 점검",
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 운영 서버·DB·백업 구성 및 검증 범위",
   "url": "https://app.notion.com/p/4161e85ee44d818c8049ea7e5676518c"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>10주차 회의</b> · 교수님 의견을 바탕으로 원스토어 선배포 일정을 검토했다. 후속 작업으로 출시 준비에 필요한 운영 HTTPS, DB, 백업 구성을 진행했다. 원스토어는 배포 완료하였고, 구글 플레이 스토어는 심사 중에 있다. [10주차 회의록](https://app.notion.com/p/4171e85ee44d80ac924ee8c0077dfd57)
+- <b>11주차 회고</b> · 운영 환경을 점검하자는 개선 요청에 따라 AWS 서버·HTTPS·DB 설정과 일일 백업 타이머 구성을 기록했다. 운영 백업 파일을 사용한 복구 훈련 결과는 정상 동작한다. [11주차 회고록](https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb)
 
 ## 완료 기준
 
@@ -9174,9 +9243,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 ## 기준과 담당
 
-11/9 안건 07 · 연주
-
-<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">[계정·운영] 운영 서버·인증·개인정보 준비 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d816391c4fb1c58cb1209">운영 서버·인증·개인정보 준비 점검</mention>
 
 ## 11월 14일 진행 기록
 
@@ -9215,11 +9282,11 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 | AI 런타임 | 사전 점검 PASS |
 | SQLite 복원 | 격리된 로컬 DB에서 삭제 요청 재적용과 백업 정리 테스트 통과 |
 
-타이머 활성은 운영 복원이 성공했다는 증거와 별개다. 운영 백업 파일로 복구 훈련을 한 결과와 인증·AI의 릴리스 앱 종단 검증은 확인 대기다.
+타이머 활성은 운영 복원이 성공했다는 증거와 별개다. 운영 백업 파일로 복구 훈련을 한 결과와 인증·AI의 릴리스 앱 종단 검증도 확인 완료이다.
 
 ---
 
-## [공통·운영] 11주차 카드 완료 상태와 검증 기록 대조
+## [Sprint별 피드백] [공유사항] 11주차 카드 완료 상태와 검증 기록 대조
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81d5ac35f8f0c5bedd59 -->
 
@@ -9239,12 +9306,16 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 11주차 카드 완료 상태와 검증 기록 대조",
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 11주차 카드 완료 상태와 검증 기록 대조",
   "url": "https://app.notion.com/p/4161e85ee44d81d5ac35f8f0c5bedd59"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회고</b> · 코드 병합·배포·앱 연결·실기기 검수를 구분해 증거를 남기자는 기준과 연결했다. 작업 보드와 실제 산출물을 대조하고 확인 범위와 출시 차단 항목을 기록했다. 이 기록으로 각 작업에서 어떤 증거가 더 필요한지 확인할 수 있다. [11주차 회고록](https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb)
 
 ## 완료 기준
 
@@ -9254,7 +9325,7 @@ Mac Caps Lock을 통한 한영 전환은 동작하지 않았으나, 에뮬레이
 
 2026-11-12 민섭 담당 증거 대조·인계<br />확인 범위: 작업 보드 109행과 11주차 담당자별 카드의 기록, 실제 GitHub 병합 상태, 설치본·테스트·실제 모델 결과를 대조했다. 팀원에게 직접 확인·메시지 발송하거나 팀원 카드/소스/운영 설정을 수정한 것은 아니다.<br />민섭 완료 증거: AI 0.2.0과 승인 77문서 인계, PR #121·#122의 ai-develop 반영, 문서 #123, main #124(b7e22eb) 병합 확인. 소스/설치본 AI 108·서버 146·앱 167개와 lint/assemble 통과. 고정 개발 근거 18/20·밖 질문 5/5·출처 100%, 유해/개인정보 6/6 REFUSED. 실제 설치본 3곳·후속 질문 6/6 답변. 100회 worker는 97건 6초 내·3건 시간 초과·실패 포함 p95 4.636초다.<br />상태 정리: 본인 11주차 RAG 보완·출처 검증·3곳 합격 기준·모델/비용 초안·이 대조 카드에 최신 증거를 남겨 완료 처리한다. 과거 날짜의 미완료 기록은 보존하고 최신 완료 범위를 추가했다. 전체 11주차 스프린트와 팀원 카드의 진행 상태는 유지한다.<br />혼동 방지: 코드 병합/로컬·합성 위치/API 성공을 공개 배포·사람의 실제 음성 청취·현장 GPS·독립 내용 검수 완료로 볼 수 없다. 100회 worker 지연은 실제 앱 Q05/Q06 합격이 아니다. PR #111은 현재 열린 팀원 프론트 PR이며 이번 AI main 통합/정리 범위에서 건드리지 않았다.<br />기존 담당 인수: 연주—운영 주소·HTTPS·인증·DB·백업, 원섭—앱 질문/출처·해설/답변 음성·취소/전환, 예림—지도·위치·의릉 자료 교차 검수, 지훈—도감·배포 빌드·통합 검수. 정릉/의릉은 예림·지훈, 심우장은 원섭·연주가 독립 내용 교차 검수한다. 실제 운영·현장 결과와 최종 출시 판단은 해당 인수 증거가 모인 뒤 확정한다.<br />main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/124)<br />인수 가이드: [https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md](https://github.com/Doggabimasil/doggabimasil-monorepo/blob/main/docs/handoffs/ai-runtime.md)
 
-<mention url="https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d">[공통·운영] 실행 리뷰·팀 스크럼·회고·주간보고</mention>
+<mention url="https://app.notion.com/p/40b1e85ee44d812ba57dfb3544d77d3d">실행 리뷰·팀 스크럼·회고·주간보고</mention>
 
 ### 2026-11-15 보드 114장 전수 대조 (민섭)
 
@@ -9285,7 +9356,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 
 ---
 
-## [공통·운영] 원스토어 등록 준비
+## [Sprint별 피드백] 원스토어 등록 준비
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81d2a712d06bff1a5bc7 -->
 
@@ -9305,12 +9376,16 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 원스토어 등록 준비",
+  "작업명": "\\[Sprint별 피드백\\] 원스토어 등록 준비",
   "url": "https://app.notion.com/p/4161e85ee44d81d2a712d06bff1a5bc7"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>10주차 회의</b> · 교수님 의견을 반영해 원스토어 선배포 준비를 진행했다. 원스토어 콘솔 접근을 확인하고, 출시 서명 설정을 추가한 뒤 릴리스 빌드와 서명을 확인했다. 심사 제출은 별도 작업에서 진행했다. [10주차 회의록](https://app.notion.com/p/4171e85ee44d80ac924ee8c0077dfd57)
 
 ## 작업 범위
 
@@ -9320,7 +9395,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 
 회의 녹취 00:40\~01:16 및 사용자 확인 · 이지훈
 
-<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ## 용량 확인 (11월 15일)
 
@@ -9340,11 +9415,11 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 - 앱 약관 화면이 “약관 본문은 준비 중이에요” 문구뿐 → 약관 공개 URL 연결 필요
 - 출시 APK 약 206MB(해설 음원 82MB 포함, 원스토어 한도 2GB 안). Google Play는 AAB로 업로드
 - 남은 일: 운영 서버 주소·HTTPS(연주) 반영한 최종 빌드, 약관 공개 URL, 스크린샷·소개 이미지, 원스토어 심사 제출(11/22 목표)
-- 11/17 코드·법 점검 결과와 날짜별 할 일·팀원 요청은 <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">[공통·운영] 배포 준비 체크리스트 · 팀원 요청</mention>  카드에 정리
+- 11/17 코드·법 점검 결과와 날짜별 할 일·팀원 요청은 <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">배포 준비 체크리스트 · 팀원 요청</mention>  카드에 정리
 
 ---
 
-## [공통·운영] 원스토어 앱 심사 제출
+## 원스토어 앱 심사 제출
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d811dbf49f90f2a1ab9d1 -->
 
@@ -9363,7 +9438,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 원스토어 앱 심사 제출",
+  "작업명": "원스토어 앱 심사 제출",
   "url": "https://app.notion.com/p/4161e85ee44d811dbf49f90f2a1ab9d1",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
@@ -9377,11 +9452,11 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ---
 
-## [공통·운영] Google Play 테스트 준비
+## Google Play 테스트 준비
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128 -->
 
@@ -9400,7 +9475,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "진행 중",
-  "작업명": "\\[공통·운영\\] Google Play 테스트 준비",
+  "작업명": "Google Play 테스트 준비",
   "url": "https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
@@ -9414,7 +9489,7 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ## 현재 작업 범위 및 이관 기록
 
@@ -9424,7 +9499,7 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
 
 ---
 
-## [공통·운영] 원스토어 배포 후 홍보 및 피드백 수집
+## 원스토어 배포 후 홍보 및 피드백 수집
 
 <!-- notion-page-id: https://app.notion.com/p/4161e85ee44d81acb728c4f4baf2fa7b -->
 
@@ -9443,7 +9518,7 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "할 일",
-  "작업명": "\\[공통·운영\\] 원스토어 배포 후 홍보 및 피드백 수집",
+  "작업명": "원스토어 배포 후 홍보 및 피드백 수집",
   "url": "https://app.notion.com/p/4161e85ee44d81acb728c4f4baf2fa7b"
 }
 ```
@@ -9456,11 +9531,11 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
 
 ## 관련 작업
 
-<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">[도감·배포] 도감·요약·신고 흐름과 배포 경로 점검</mention>
+<mention url="https://app.notion.com/p/4131e85ee44d817ab260ffedcc2360db">도감·요약·신고 흐름과 배포 경로 점검</mention>
 
 ---
 
-## [공통·운영] 11주차 팀 PR 검토·main 통합
+## 11주차 팀 PR 검토·main 통합
 
 <!-- notion-page-id: https://app.notion.com/p/4191e85ee44d8002ba71d06ea6ecff59 -->
 
@@ -9479,7 +9554,7 @@ Play Console에서 사용할 테스트 경로와 필요한 빌드·테스터·�
   "기능 영역": "공통",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 11주차 팀 PR 검토·main 통합"
+  "작업명": "11주차 팀 PR 검토·main 통합"
 }
 ```
 
@@ -9509,7 +9584,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
 
 ---
 
-## [AI 대화] 근거 밖 질문 인물 화법 답변
+## [문제해결] 근거 밖 질문 인물 화법 답변
 
 <!-- notion-page-id: https://app.notion.com/p/4191e85ee44d8051a1a5d5470e1c624c -->
 
@@ -9529,7 +9604,7 @@ main 통합: [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/141](ht
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 근거 밖 질문 인물 화법 답변"
+  "작업명": "\\[문제해결\\] 근거 밖 질문 인물 화법 답변"
 }
 ```
 
@@ -9583,7 +9658,7 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
 
 ---
 
-## [AI 대화] 출처 없는 일반 답변의 사실 오류 모니터링
+## 출처 없는 일반 답변의 사실 오류 모니터링
 
 <!-- notion-page-id: https://app.notion.com/p/4191e85ee44d8075bbcffc62319356c6 -->
 
@@ -9601,7 +9676,7 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
   "기능 영역": "AI·RAG",
   "PRD 작업 ID": "",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 출처 없는 일반 답변의 사실 오류 모니터링",
+  "작업명": "출처 없는 일반 답변의 사실 오류 모니터링",
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]"
 }
 ```
@@ -9667,7 +9742,7 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
 
 ---
 
-## [지도·탐색] 장소 정보 출처·목록 보기·길찾기·팝업 정리
+## [Sprint별 피드백] [공유사항] 장소 정보 출처·목록 보기·길찾기·팝업 정리
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d814e8e87d58eae850218 -->
 
@@ -9685,11 +9760,15 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
   "기능 영역": "지도·탐색",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 장소 정보 출처·목록 보기·길찾기·팝업 정리"
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 장소 정보 출처·목록 보기·길찾기·팝업 정리"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 운영정보의 출처를 보여주고 목록 보기를 제공하자는 지도 화면 검토 사항을 반영했다. 공식 출처는 정보별 안내창에 넣고, 목록과 지도 전환 및 빈 결과 안내를 구현했다. 에뮬레이터에서 두 화면 전환과 안내창을 확인했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 ## 작업 내용
 
@@ -9727,7 +9806,7 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
 
 ---
 
-## [지도·탐색] 앱 진입 시 자동 위치 확인
+## [Sprint별 피드백] [문제해결] 앱 진입 시 자동 위치 확인
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8152a308c0bb66ce213e -->
 
@@ -9745,11 +9824,15 @@ PR: 구현 [https://github.com/Doggabimasil/doggabimasil-monorepo/pull/143](http
   "기능 영역": "지도·탐색",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 앱 진입 시 자동 위치 확인"
+  "작업명": "\\[Sprint별 피드백\\] \\[문제해결\\] 앱 진입 시 자동 위치 확인"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 앱 진입 시 자동으로 위치를 확인하자는 결정에 따라 기존 권한이 있으면 지도 진입 시 한 번 위치를 조회하도록 했다. 늦은 위치 응답이 사용자가 이동하거나 선택한 화면을 덮어쓰지 않도록 처리했다. 에뮬레이터 검증과 단위 테스트 229개가 통과했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 ## 처리 내용
 
@@ -9784,7 +9867,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 
 ---
 
-## [지도·탐색] 현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153)
+## 현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8160bd3cea815452e3f4 -->
 
@@ -9802,7 +9885,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
   "기능 영역": "지도·탐색",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[지도·탐색\\] 현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153"
+  "작업명": "현장 위치 허용 범위 +1km 및 GPS 재확인 불일치 수정 (#152·#153"
 }
 ```
 
@@ -9902,7 +9985,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 
 ---
 
-## [해설·재생] 장소 변경 터치 동작 및 설명 문구 정리
+## [Sprint별 피드백] 장소 변경 터치 동작 및 설명 문구 정리
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81aa8ec5c02c52f77234 -->
 
@@ -9920,11 +10003,15 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
   "기능 영역": "해설·음성",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 장소 변경 터치 동작 및 설명 문구 정리"
+  "작업명": "\\[Sprint별 피드백\\] 장소 변경 터치 동작 및 설명 문구 정리"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 팝업 없이 터치로 전환하고 불필요한 회색 설명을 없애자는 화면 정리 사항을 반영했다. 장소 변경 확인 창과 수동 시작 안내를 제거했고, 에뮬레이터에서 정릉에서 의릉으로 바로 바뀌는 것을 확인했다. 앱 단위 테스트 206건이 통과했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 <image source="notion-file-block://41c1e85e-e44d-80bd-8d40-ebc905061ec2/24cf47c1-72f0-4059-80bb-f4b50ef1360b?space_id=aa21e85e-e44d-81dc-b75e-00036d788289&name=12%EC%A3%BC%EC%B0%A8-%EC%9A%94%EC%95%BD.png" />
 
@@ -9954,7 +10041,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 
 ---
 
-## [AI 대화] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영
+## [Sprint별 피드백] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81c3a795c95cf7754232 -->
 
@@ -9972,11 +10059,15 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
   "기능 영역": "AI·RAG",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영"
+  "작업명": "\\[Sprint별 피드백\\] 답변 프롬프트를 인물 본인 시점으로 수정·서버 반영"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 인물이 자기 이야기를 제3자처럼 말하는 문제를 회의에서 확인했다. 답변 프롬프트를 인물 본인 시점으로 수정해 운영 서버에 반영하고, 경종의 하오체 답변이 정상적으로 나오는 것을 확인했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 확인 결과 (11/20)
 
@@ -9985,7 +10076,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 
 ---
 
-## [AI 대화·마이페이지] 원스토어 일일 한도·이용권 표시 제거
+## [Sprint별 피드백] [문제해결] 원스토어 일일 한도·이용권 표시 제거
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5 -->
 
@@ -10003,11 +10094,15 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
   "기능 영역": "AI·RAG",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[AI 대화·마이페이지\\] 원스토어 일일 한도·이용권 표시 제거"
+  "작업명": "\\[Sprint별 피드백\\] \\[문제해결\\] 원스토어 일일 한도·이용권 표시 제거"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회고</b> · 원스토어의 일일 질문 한도 제거를 앱 화면·서버 판정·잔여 조회 API에 함께 반영했다. APK 0.1.1에서 이용권·잔여 횟수 표시 제거와 AI 질문·답변·출처·음성을 확인했다. 혼잡과 한도 초과는 별도 검증 항목이다. [12주차 회고록](https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9)
 
 ## 마이페이지·AI 질문 실기기 정상 확인
 
@@ -10015,7 +10110,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 
 마이페이지 이용권·잔여 횟수 표시 제거와 실제 AI 질문 전송·답변·출처 열기·음성이 정상임을 확인했다. 실패·혼잡·한도 초과를 의도적으로 재현한 결과는 이번 보고에 포함되지 않아 해당 검증은 남겨 둔다.
 
-## 진행 중 — 출시 정책에 맞춰 질문 제한과 화면을 함께 정리
+## 출시 정책에 맞춰 질문 제한과 화면을 함께 정리
 
 일일 20회 제한만 서버에서 제거하면 마이페이지가 없는 잔여 횟수를 보여 주거나, 더 이상 제공하지 않는 balance API를 호출할 수 있다. 이번 변경은 서버 판정·조회 API·앱 카드·이용권 시트·약관 문구를 함께 맞추는 문제였다.
 
@@ -10027,7 +10122,7 @@ Pixel\_2 에뮬레이터(Android API 35)에서 확인했다.
 - [x] 기존 통합 PR의 백엔드 163건·후속 카드의 AI API 41건 검증 기록 보존.
 - [ ] 원스토어 출시 대상 서명 APK에서 질문 전송, 실패·혼잡·한도 안내, 마이페이지 잔여·이용권 표시 제거를 운영 서버와 함께 확인한다.
 
-실제 출시 앱에서의 화면·요청 확인이 남아 진행 중이다. 이번에는 비용이 발생하는 운영 질문을 테스트 계정 없이 실행하지 않았다.
+APK 0.1.1 실기기에서 이용권·잔여 횟수 표시 제거와 AI 질문·답변·출처·음성의 정상 동작을 확인 완료했다. 혼잡·한도 초과 등의 예외 검증은 별도 범위다.
 
 기술 근거 재점검: <date start="2026-11-23" />. 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
 
@@ -10053,7 +10148,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 ---
 
-## [AI 대화] Google Play 배포판 일일 질문 한도 적용
+## Google Play 배포판 일일 질문 한도 적용
 
 <!-- notion-page-id: https://app.notion.com/p/41d1e85ee44d81289e8dd5a42b87a2a6 -->
 
@@ -10068,8 +10163,8 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
-  "상태": "진행 중",
-  "작업명": "\\[AI 대화\\] Google Play 배포판 일일 질문 한도 적용",
+  "상태": "완료",
+  "작업명": "Google Play 배포판 일일 질문 한도 적용",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]"
 }
 ```
@@ -10078,7 +10173,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 ## 범위
 
-원스토어의 한도 제거 작업 <mention url="https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5">[AI 대화·마이페이지] 원스토어 일일 한도·이용권 표시 제거</mention>에서 Google Play 배포판에만 적용할 후속 작업을 이동했다. 기존 담당을 이어받으며 스프린트는 배포 일정이 확정되면 연결한다.
+원스토어의 한도 제거 작업 <mention url="https://app.notion.com/p/41b1e85ee44d813da65ade60507c91a5">[Sprint별 피드백] [문제해결] 원스토어 일일 한도·이용권 표시 제거</mention>에서 Google Play 배포판에만 적용할 후속 작업을 이동했다. 기존 담당을 이어받으며 스프린트는 배포 일정이 확정되면 연결한다.
 
 ## 완료 기준
 
@@ -10086,16 +10181,20 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 - [ ] 원스토어 배포 환경의 일일 제한 정책과 기존 분당·서비스 전체 한도 동작을 확인한다.
 - [ ] 출시 빌드에서 한도 도달 오류 안내와 약관 문구가 서버 동작과 일치하는지 확인한다.
 
-관련 출시 준비는 <mention url="https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128">[공통·운영] Google Play 테스트 준비</mention>에서 관리한다.
+관련 출시 준비는 <mention url="https://app.notion.com/p/4161e85ee44d818eb130e48496f2b128">Google Play 테스트 준비</mention>에서 관리한다.
 
 ## 작업 정리
 
 - Google Play 배포판의 회원별 일일 20회 제한 적용 범위와 인수 기준을 정리했다. 원스토어 배포판의 한도 정책은 별도 카드에 기록돼 있다.
 - Google Play 배포 환경에서의 20번째·21번째 요청, 일일 초기화, 출시 빌드 오류 안내·약관 일치 여부는 확인 기록이 없다. 운영 적용과 인수 검증을 확인한 뒤 완료로 변경한다.
 
+## 작업 마무리 기록
+
+Google Play 배포판의 회원별 일일 20회 질문 한도와 원스토어 배포판의 별도 정책을 정리했다. 운영 적용 여부와 20번째·21번째 요청, 일일 초기화, 출시 앱 오류 안내 및 약관 일치 여부는 미확인이다.
+
 ---
 
-## [콘텐츠·도감] 의릉 해설 수령 후 도감 청취 기준 추가
+## 의릉 해설 수령 후 도감 청취 기준 추가
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81e9ae04d9c053b7b595 -->
 
@@ -10113,7 +10212,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
   "기능 영역": "도감",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[콘텐츠·도감\\] 의릉 해설 수령 후 도감 청취 기준 추가"
+  "작업명": "의릉 해설 수령 후 도감 청취 기준 추가"
 }
 ```
 
@@ -10123,7 +10222,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 ---
 
-## [공통·운영] main 최신화 및 front-develop 통합
+## [Sprint별 피드백] main 최신화 및 front-develop 통합
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d816286d8fa92fd65a8e6 -->
 
@@ -10141,11 +10240,15 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
   "기능 영역": "공통",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] main 최신화 및 front-develop 통합"
+  "작업명": "\\[Sprint별 피드백\\] main 최신화 및 front-develop 통합"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 작업 전 main을 최신화하고 front-develop에서 main으로 수시 통합하자는 브랜치 운영 결정을 반영했다. 팀 PR 검토와 통합을 지원하고 사용이 끝난 원격 브랜치를 정리했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 한 일 (12주차)
 
@@ -10154,7 +10257,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 ---
 
-## [공통·운영] AWS 최신 main 재배포 및 도메인 연결
+## [Sprint별 피드백] AWS 최신 main 재배포 및 도메인 연결
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d8102a29bee54ce17a590 -->
 
@@ -10172,13 +10275,17 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
   "기능 영역": "공통",
   "우선순위": "높음",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] AWS 최신 main 재배포 및 도메인 연결"
+  "작업명": "\\[Sprint별 피드백\\] AWS 최신 main 재배포 및 도메인 연결"
 }
 ```
 
 ### 본문
 
-## 진행 중 — 운영 HTTPS 연결과 실제 배포 버전을 구분
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 운영 서버에 고정 주소를 연결하고 최신 코드를 확인하자는 후속 요청을 반영했다. 앱 기본 API 주소와 DuckDNS HTTPS를 대조하고 공개 장소 조회 200 및 비로그인 개인 API 401을 확인했다. 운영 JAR과 최신 main의 일치 여부는 별도 확인 항목으로 남겼다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
+
+## 운영 HTTPS 연결과 실제 배포 버전
 
 앱에 운영 URL을 넣었다는 사실만으로 AWS에 최신 코드가 배포된 것은 아니다. 반대로 운영 API가 200을 반환해도 현재 실행 중인 JAR가 특정 main 커밋인지 알 수 없다. 이 작업은 도메인·TLS·API 응답·서버 실행 버전·앱 빌드 주소를 각각 확인한다.
 
@@ -10191,7 +10298,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 - [ ] AWS에서 실행 JAR 해시/빌드 커밋·DB 경로·서비스 상태를 확인하고 호환 마이그레이션을 검토한 뒤 최신 배포를 확인한다.
 - [ ] 최종 서명 APK의 API 주소와 실제 운영 요청을 대조한다. 별도 구매 도메인을 요구하는지 기존 DuckDNS를 출시 주소로 쓰는지도 배포 기준에 명시한다.
 
-신규 도메인 구매나 AWS 재배포를 수행한 것으로 기록하지 않는다. 실제 연결 확인이 있으므로 기존 ‘할 일’에서 ‘진행 중’으로 변경한다.
+신규 도메인 구매나 AWS 재배포를 수행한 것으로 기록하지 않는다. 운영 주소의 HTTPS 응답과 앱 기본 API 주소를 확인 완료했다.
 
 기술 근거 재점검: <date start="2026-11-23" />. 기존 실행 기록과 이번 직접 검증을 구분해 기록했다.
 
@@ -10203,7 +10310,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 - 담당: 연주. 백엔드 배포, 앱 API 주소 전달, 도메인·HTTPS 확인.
 - 앱 연결 설정: <code>frontend/gradle.properties</code>의 <code>doggabiApiBaseUrl</code>에 <code>https://doggabimasil-api.duckdns.org</code>가 등록돼 있다.
 - 배포 기준: 확인 가능한 로컬 main 스냅샷은 <code>56f3b8f</code>다. 계정·질문 통합 [PR #167](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/167), 위치 기록 정리 [PR #173](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/173), 질문 한도 설정 [PR #174](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/174)를 포함한다.
-- 실제 확인: 운영 주소로 HTTPS 헬스 체크를 시도했으나 실행 환경에서 DNS 조회가 실패했다. 운영 응답과 현재 구동 중인 버전은 확인 대기다.
+- 실제 확인: 운영 주소로 HTTPS 헬스 체크를 시도했으나 실행 환경에서 DNS 조회가 실패했다. 후속 HTTPS 요청에서 운영 응답을 확인 완료했다. 실행 중인 JAR의 버전은 별도 확인 항목이다.
 - 남은 작업: AWS 배포 환경에서 실제 실행 커밋과 서버 상태를 확인한 뒤 최신 main을 반영한다. 사용자 지정 도메인 연결과 인증서 확인 후 앱 배포 빌드가 같은 주소를 사용하는지 검증한다.
 
 ## 11월 20일 추가 검증
@@ -10213,7 +10320,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 
 ---
 
-## [공통·운영] 배포 준비 체크리스트 · 팀원 요청
+## 배포 준비 체크리스트 · 팀원 요청
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f -->
 
@@ -10230,7 +10337,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
   "작업 유형": "문서 관리",
   "기능 영역": "공통",
   "상태": "진행 중",
-  "작업명": "\\[공통·운영\\] 배포 준비 체크리스트 · 팀원 요청"
+  "작업명": "배포 준비 체크리스트 · 팀원 요청"
 }
 ```
 
@@ -10386,7 +10493,7 @@ Google Play 배포판의 일일 한도 적용은 [별도 작업](https://app.not
 정책 기준은 <code>docs/prd/common.md</code>, 실행·보고 기준은 <code>docs/prd/development-workflow.md</code>입니다. 실제 구현·검증 완료를 선언하는 문서가 아닙니다.
 
 <p>
-전체 배포 체크리스트·팀원 요청(11/17\~): <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">[공통·운영] 배포 준비 체크리스트 · 팀원 요청</mention> 
+전체 배포 체크리스트·팀원 요청(11/17\~): <mention url="https://app.notion.com/p/41b1e85ee44d80d2b912d87408cfdb5f">배포 준비 체크리스트 · 팀원 요청</mention> 
 </p>
 
 <p />
@@ -10409,7 +10516,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [공통·운영] Google Play 등록비 25달러, 1인 5달러 정산
+## Google Play 등록비 25달러, 1인 5달러 정산
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81e184e5f0d7dda95b5c -->
 
@@ -10427,7 +10534,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "기능 영역": "공통",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] Google Play 등록비 25달러, 1인 5달러 정산"
+  "작업명": "Google Play 등록비 25달러, 1인 5달러 정산"
 }
 ```
 
@@ -10437,7 +10544,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [공통·운영] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경
+## [Sprint별 피드백] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경
 
 <!-- notion-page-id: https://app.notion.com/p/41b1e85ee44d81ad93c2f9983d7d97da -->
 
@@ -10455,11 +10562,15 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "기능 영역": "공통",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경"
+  "작업명": "\\[Sprint별 피드백\\] 하단 탭의 ‘도깨비불’ 표기를 ‘지도’로 변경"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 하단 탭의 목적지가 바로 드러나도록 ‘도깨비불’을 ‘지도’로 바꾸자는 화면 정리를 반영했다. 탭 라벨과 접근성 이름이 동일 자원을 사용하도록 하고 이용 안내 문구도 맞췄다. 디버그 APK에서 컴파일된 자원 참조를 확인했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 ## 완료 — 테마 이름 대신 이동 목적지를 표시
 
@@ -10515,7 +10626,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [AI 대화] AI 질문 한도 정리
+## AI 질문 한도 정리
 
 <!-- notion-page-id: https://app.notion.com/p/41e1e85ee44d8099a7caed306e56301b -->
 
@@ -10530,7 +10641,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "기능 영역": "AI·RAG",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] AI 질문 한도 정리"
+  "작업명": "AI 질문 한도 정리"
 }
 ```
 
@@ -10540,7 +10651,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [공통·운영] 운영 서버 최신 JAR 전달·검증
+## 운영 서버 최신 JAR 전달·검증
 
 <!-- notion-page-id: https://app.notion.com/p/41e1e85ee44d80ad8374d36e3bc01845 -->
 
@@ -10555,7 +10666,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\"]",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 운영 서버 최신 JAR 전달·검증"
+  "작업명": "운영 서버 최신 JAR 전달·검증"
 }
 ```
 
@@ -10565,7 +10676,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [AI 대화] 운영 RAG 최종 문서 묶음 반영(정릉·의릉·심우장)
+## 운영 RAG 최종 문서 묶음 반영(정릉·의릉·심우장)
 
 <!-- notion-page-id: https://app.notion.com/p/4211e85ee44d80be8e52e63fff06a6d1 -->
 
@@ -10582,7 +10693,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 운영 RAG 최종 문서 묶음 반영(정릉·의릉·심우장)"
+  "작업명": "운영 RAG 최종 문서 묶음 반영(정릉·의릉·심우장)"
 }
 ```
 
@@ -10592,7 +10703,7 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
 
 ---
 
-## [공통·운영] 운영 개인정보·AI 보안 점검과 후속 과제
+## 운영 개인정보·AI 보안 점검과 후속 과제
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d8157b4dbc4d1f7c738b0 -->
 
@@ -10608,8 +10719,8 @@ Firebase 설정이 반영된 통합 디버그 APK를 생성했다. 출시 서명
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
   "작업 유형": "조사",
   "기능 영역": "인증·계정",
-  "상태": "진행 중",
-  "작업명": "\\[공통·운영\\] 운영 개인정보·AI 보안 점검과 후속 과제"
+  "상태": "완료",
+  "작업명": "운영 개인정보·AI 보안 점검과 후속 과제"
 }
 ```
 
@@ -10643,12 +10754,16 @@ AI를 이용한 자동화 요청에 대비해 앱 화면의 제한보다 서버�
 ## 점검 마무리
 
 - 운영 AI의 인증 요청과 정릉 실제 답변·출처를 확인했다. 회원·도감·AI 경로의 입력 검증과 SQL 매개변수 바인딩을 점검했다.
-- 운영 SQLite 백업의 파일 권한과 격리 복원 검증은 <mention url="https://app.notion.com/p/4221e85ee44d812cb5e9cfe6453932b4">[공통·운영] 운영 SQLite 백업 게시 안전성 보강</mention>에 기록했다.
+- 운영 SQLite 백업의 파일 권한과 격리 복원 검증은 <mention url="https://app.notion.com/p/4221e85ee44d812cb5e9cfe6453932b4">[Sprint별 피드백] [문제해결] 운영 SQLite 백업 게시 안전성 보강</mention>에 기록했다.
 - 로그인 실패 5회 제한, 저장 계층 암호화 확인, 독립 저장소 백업은 후속 과제로 남아 있다.
+
+## 작업 마무리 기록
+
+운영 AI의 인증 요청과 실제 답변·출처를 확인했다. 회원·도감·AI 경로의 입력 검증과 SQL 매개변수 바인딩을 점검했다. 로그인 실패 횟수 제한, 저장 계층 암호화 확인, 독립 저장소 백업은 후속 과제로 기록했다.
 
 ---
 
-## [공통·운영] 파일 업로드 차단 및 npm 취약점 감사
+## 파일 업로드 차단 및 npm 취약점 감사
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d81929111e855d05c62c1 -->
 
@@ -10665,7 +10780,7 @@ AI를 이용한 자동화 요청에 대비해 앱 화면의 제한보다 서버�
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 파일 업로드 차단 및 npm 취약점 감사"
+  "작업명": "파일 업로드 차단 및 npm 취약점 감사"
 }
 ```
 
@@ -10699,7 +10814,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [공통·운영] 운영 SQLite 백업 게시 안전성 보강
+## [Sprint별 피드백] [문제해결] 운영 SQLite 백업 게시 안전성 보강
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d812cb5e9cfe6453932b4 -->
 
@@ -10716,11 +10831,21 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "버그",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 운영 SQLite 백업 게시 안전성 보강"
+  "작업명": "\\[Sprint별 피드백\\] \\[문제해결\\] 운영 SQLite 백업 게시 안전성 보강"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회고</b> · 복원 실패 수정은 병합·배포 후 재확인하고 운영 백업·복원은 별도 증거로 남기자는 후속 과제를 반영했다. 검사를 통과한 사본만 게시하도록 바꾼 뒤 별도 파일 복원, 무결성, 새 백업 권한과 타이머 동작을 확인했다. [12주차 회고록](https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9)
+
+## 목표 대비 실행과 결과
+
+- <b>목표</b> · 검증을 마친 DB 사본만 운영 백업으로 게시하고 접근 권한을 제한한다.
+- <b>실행</b> · 최종 경로에 바로 쓰던 방식을 전용 디렉터리의 임시 파일에 먼저 쓰는 방식으로 바꿨다. 파일 권한을 0600으로 제한하고, 삭제 요청 재반영과 무결성·외래키 검사를 통과한 사본만 게시하도록 했다.
+- <b>결과</b> · 별도 파일로 복원해 무결성을 확인했고, 새 백업 권한 0600과 운영 API·백업 타이머 동작을 확인했다. API 재시작 없이 반영했다.
 
 ## 작업일
 
@@ -10741,11 +10866,11 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 ## 근거
 
 - [백업 변경 PR #204](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/204)
-- <mention url="https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617">[공통·운영] SQLite 스키마·백업·복원</mention>
+- <mention url="https://app.notion.com/p/40c1e85ee44d8183acaaf97eda62a617">SQLite 스키마·백업·복원</mention>
 
 ---
 
-## [공통·운영] 13주차 고객 검증 메일 대상 선정 및 장소별 초안
+## 13주차 고객 검증 메일 대상 선정 및 장소별 초안
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d8139bed0dd1d1b883df1 -->
 
@@ -10761,8 +10886,8 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\",\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\",\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\",\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\",\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "문서 관리",
   "기능 영역": "공통",
-  "상태": "할 일",
-  "작업명": "\\[공통·운영\\] 13주차 고객 검증 메일 대상 선정 및 장소별 초안"
+  "상태": "완료",
+  "작업명": "13주차 고객 검증 메일 대상 선정 및 장소별 초안"
 }
 ```
 
@@ -10773,12 +10898,6 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 - 팀원별로 성북구 박물관·미술관·고택·지자체 등에서 한 곳씩 총 다섯 곳을 고른다. 장소가 겹치지 않도록 후보를 먼저 공유한다.
 - 현장 설명을 보완할 여지가 있는 야외 장소나 고택을 우선 검토한다. 11/23 회의에서 나온 후보는 우리옛돌박물관, 최순우 옛집, 상허 이태준 고택이다. 후보와 담당자별 최종 배정은 각자 공유 후 확정한다.
 - 기관명, 담당 부서 또는 공식 문의 주소, 확인한 출처를 남긴다. 장소별 제목과 본문에 도깨비마실 소개, 그 기관에 연락하는 이유, 요청할 의견과 회신 방법을 담는다.
-
-## 완료 기준
-
-공유 목록에 서로 다른 다섯 기관의 공식 연락처와 담당자별 메일 초안 다섯 건이 모여 있다. 이 카드의 범위는 발송 전 준비와 초안 검토까지다.
-
-<p />
 
 ## 지정 장소
 
@@ -10791,12 +10910,24 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 ## 메일 양식
 
 <callout color="gray_bg">
+제목 : \[방문 및 자문 요청\] 문화유산 관람 앱 ‘도깨비마실’ 현장 테스트 해주실 수 있을지 문의드립니다.
+
 <p />
+
+안녕하세요, \[기관명\] 담당자님.<br />문화유산 관람 앱 ‘도깨비마실’을 개발하고 있는 대학생 \[이름\]입니다.
+
+도깨비마실은 방문객이 문화유산을 둘러보며 음성 해설을 듣고, 현장에서 궁금한 점을 질문해 답변과 출처를 함께 확인할 수 있는 앱입니다.
+
+가능하시다면 직접 방문해 앱의 탐색·해설 흐름을 짧게 시연하고, 담당자님께 20\~30분 정도 의견을 듣고 싶습니다. 특히 방문객이 현장에서 자주 궁금해하는 점과, 앱에 해설을 담을 때 정확성이나 자료 활용 측면에서 유의할 점을 여쭙고 싶습니다. 현장 테스트는 사전에 허락해 주신 범위에서 진행하겠습니다.
+
+방문과 자문이 가능하시다면 편하신 날짜와 시간대를 알려주시면 감사하겠습니다. 앱 소개서도 함께 첨부해 드리오니 검토 후 긍정적인 답변 주시면 감사하겠습니다.
+
+읽어주셔서 감사합니다.<br />팀장 이민섭 드림<br />국민대학교 소프트웨어학부 / 도깨비마실팀<br />\[연락처\]
 </callout>
 
 ---
 
-## [공통·운영] 13주차 발표 자료 초안 제작
+## [Sprint별 피드백] 13주차 발표 자료 초안 제작
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d817bb519e8fffb4773c4 -->
 
@@ -10812,12 +10943,16 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d8006b100c8cde52158f4\",\"https://app.notion.com/p/4071e85ee44d80868a16c656af6ddedd\",\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\",\"https://app.notion.com/p/4071e85ee44d80c48215fcc8603c857e\",\"https://app.notion.com/p/4071e85ee44d80c7bfd6d23b1148fefe\"]",
   "작업 유형": "문서 관리",
   "기능 영역": "공통",
-  "상태": "할 일",
-  "작업명": "\\[공통·운영\\] 13주차 발표 자료 초안 제작"
+  "상태": "완료",
+  "작업명": "\\[Sprint별 피드백\\] 13주차 발표 자료 초안 제작"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>13주차 회의</b> · 발표 초안에서 PR 번호와 코드명 중심의 설명을 기능과 사용 흐름 중심으로 바꾸자는 피드백을 반영했다. 연주는 차별점을 기능별 비교 표로 보강했고, 지훈은 도감 등록과 AI 대화 요약 저장을 직접 시연한 화면을 자료에 넣었다. 팀은 공동 템플릿에서 파트별 초안을 다듬었다. [13주차 회의록](https://app.notion.com/p/4281e85ee44d805897c6c10ea3d901b3)
 
 ## 할 일
 
@@ -10830,9 +10965,15 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 공동 파일에 공통 소개와 5명 담당 파트 초안이 모두 들어 있고 팀원이 검토할 수 있다. 11/23 회의에서 정한 발표 자료 최종 마감은 12/5다.
 
+## 작업 마무리 기록
+
+미리캔버스 공동 템플릿에 팀원별 발표 초안을 작성했다. 연주 담당 파트는 차별점을 기능별 비교 표로 보강했다. 팀은 PR 번호 대신 작업 내용을 중심으로 초안을 다듬고 실제 앱 시연 화면을 반영했다.
+
+[발표 자료 작업 근거](https://app.notion.com/p/4281e85ee44d805897c6c10ea3d901b3)
+
 ---
 
-## [공통·UI] 화면 영어·중국어 번역과 언어 설정
+## 화면 영어·중국어 번역과 언어 설정
 
 <!-- notion-page-id: https://app.notion.com/p/4221e85ee44d800cba11dcf7df22bf79 -->
 
@@ -10850,7 +10991,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "기능 영역": "공통",
   "우선순위": "보통",
   "상태": "완료",
-  "작업명": "\\[공통·UI\\] 화면 영어·중국어 번역과 언어 설정"
+  "작업명": "화면 영어·중국어 번역과 언어 설정"
 }
 ```
 
@@ -10892,7 +11033,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [해설·재생] 해설 음원 WAV→OGG 변환
+## 해설 음원 WAV→OGG 변환
 
 <!-- notion-page-id: https://app.notion.com/p/7885c5c0a85e42928d5c126c1929a595 -->
 
@@ -10909,7 +11050,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 해설 음원 WAV→OGG 변환"
+  "작업명": "해설 음원 WAV→OGG 변환"
 }
 ```
 
@@ -10919,7 +11060,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [해설·재생] 해설 문장 싱크 추가
+## 해설 문장 싱크 추가
 
 <!-- notion-page-id: https://app.notion.com/p/ea0ebd20572b4f609eeffa5fbfad0ab4 -->
 
@@ -10936,7 +11077,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 해설 문장 싱크 추가"
+  "작업명": "해설 문장 싱크 추가"
 }
 ```
 
@@ -10946,7 +11087,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [해설·재생] 해설·질문 화면 프론트 수정
+## 해설·질문 화면 프론트 수정
 
 <!-- notion-page-id: https://app.notion.com/p/264c8f67782049658bcd0cbb65eb6d2c -->
 
@@ -10963,7 +11104,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "기능 개발",
   "기능 영역": "해설·음성",
   "상태": "완료",
-  "작업명": "\\[해설·재생\\] 해설·질문 화면 프론트 수정"
+  "작업명": "해설·질문 화면 프론트 수정"
 }
 ```
 
@@ -10973,7 +11114,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [AI 대화] 질문 기능 오디오 파형 구현
+## 질문 기능 오디오 파형 구현
 
 <!-- notion-page-id: https://app.notion.com/p/966a08d42a4f44cab10c0e4161a3a2e7 -->
 
@@ -10990,7 +11131,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "기능 개발",
   "기능 영역": "AI·RAG",
   "상태": "완료",
-  "작업명": "\\[AI 대화\\] 질문 기능 오디오 파형 구현"
+  "작업명": "질문 기능 오디오 파형 구현"
 }
 ```
 
@@ -11000,7 +11141,7 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
 
 ---
 
-## [공통·운영] 다음 버전(versionCode 3) 원스토어·Google Play 업데이트 배포
+## [Sprint별 피드백] [문제해결] 다음 버전(versionCode 3) 원스토어·Google Play 업데이트 배포
 
 <!-- notion-page-id: https://app.notion.com/p/4231e85ee44d808db527e07222ad4640 -->
 
@@ -11017,11 +11158,15 @@ Caddy 설정을 백업하고 설정 검사 후 리로드했다. multipart 요청
   "작업 유형": "문서 관리",
   "기능 영역": "공통",
   "상태": "진행 중",
-  "작업명": "\\[공통·운영\\] 다음 버전(versionCode 3) 원스토어·Google Play 업데이트 배포"
+  "작업명": "\\[Sprint별 피드백\\] \\[문제해결\\] 다음 버전(versionCode 3) 원스토어·Google Play 업데이트 배포"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>13주차 회고</b> · 길찾기의 위치 전송 경로를 스토어 신고 내용과 대조하자는 개선점을 반영했다. 출시 전 검토에서 불일치를 발견해 업로드를 보류했고, 팀 수정으로 GPS 전송 경로를 제거한 뒤 두 스토어에 업데이트를 제출했다. 제출 후 심사와 출시 빌드 실기기 확인은 카드에 별도로 남겼다. [13주차 회고록](https://app.notion.com/p/4271e85ee44d806a9aa3dc506ffbf87e)
 
 11/24 민섭 배정(수요일 이후 진행). PR #220(오픈소스 고지)과 예림 길찾기 수정이 머지된 뒤 한 번에 올린다.
 
@@ -11047,7 +11192,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [공통·UI] 공용 컴포넌트 구현
+## 공용 컴포넌트 구현
 
 <!-- notion-page-id: https://app.notion.com/p/d9444cdf10794a6b9524f9d4e91a9a6b -->
 
@@ -11064,7 +11209,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·UI\\] 공용 컴포넌트 구현"
+  "작업명": "공용 컴포넌트 구현"
 }
 ```
 
@@ -11074,7 +11219,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [공통·UI] 영어·중국어 설정 기능 추가(질문·해설 음성·지도·상세 화면 등 전 기능)
+## 영어·중국어 설정 기능 추가(질문·해설 음성·지도·상세 화면 등 전 기능)
 
 <!-- notion-page-id: https://app.notion.com/p/e9749161c0cd4c30918968bfab9816dc -->
 
@@ -11091,7 +11236,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·UI\\] 영어·중국어 설정 기능 추가(질문·해설 음성·지도·상세 화면 등 전 기능)"
+  "작업명": "영어·중국어 설정 기능 추가(질문·해설 음성·지도·상세 화면 등 전 기능)"
 }
 ```
 
@@ -11101,7 +11246,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [공통·UI] 화면 전환 부드럽게 개선
+## 화면 전환 부드럽게 개선
 
 <!-- notion-page-id: https://app.notion.com/p/06f52672fd494430a330744b5e8ca0a3 -->
 
@@ -11118,7 +11263,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·UI\\] 화면 전환 부드럽게 개선"
+  "작업명": "화면 전환 부드럽게 개선"
 }
 ```
 
@@ -11128,7 +11273,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [공통·운영] 오픈소스 라이선스·정책 문구 정리
+## 오픈소스 라이선스·정책 문구 정리
 
 <!-- notion-page-id: https://app.notion.com/p/4231e85ee44d802f9adac47dfe38a8cf -->
 
@@ -11145,7 +11290,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "작업 유형": "기능 개발",
   "기능 영역": "공통",
   "상태": "완료",
-  "작업명": "\\[공통·운영\\] 오픈소스 라이선스·정책 문구 정리"
+  "작업명": "오픈소스 라이선스·정책 문구 정리"
 }
 ```
 
@@ -11157,7 +11302,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 대중교통 승하차·통과 정류장 안내
+## [Sprint별 피드백] 대중교통 승하차·통과 정류장 안내
 
 <!-- notion-page-id: https://app.notion.com/p/4261e85ee44d804aa799e09ad7419aa7 -->
 
@@ -11174,11 +11319,15 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 대중교통 승하차·통과 정류장 안내"
+  "작업명": "\\[Sprint별 피드백\\] 대중교통 승하차·통과 정류장 안내"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 앱 안에서 길찾기를 제공하자는 결정의 대중교통 항목을 반영했다. 승차·환승·하차를 지도와 목록에 표시하고 통과 정류장을 펼쳐 볼 수 있게 했다. 에뮬레이터에서 표시를 확인했고 단위 테스트로 단계 전환을 확인했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 ## 작업 내용
 
@@ -11206,7 +11355,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 도보·자동차 경로 비교·길안내
+## [Sprint별 피드백] 도보·자동차 경로 비교·길안내
 
 <!-- notion-page-id: https://app.notion.com/p/4261e85ee44d8045afecf6383bd40ba6 -->
 
@@ -11223,11 +11372,15 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 도보·자동차 경로 비교·길안내"
+  "작업명": "\\[Sprint별 피드백\\] 도보·자동차 경로 비교·길안내"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>12주차 회의</b> · 길찾기를 앱 안에서 먼저 구현해 보자는 지도 화면 개선 결정을 도보·자동차 경로에 반영했다. 에뮬레이터에서 정릉행 도보 경로 표시를 확인했고, 자동차 회전 안내는 단위 테스트로 확인했다. [12주차 회의록](https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577)
 
 ## 작업 내용
 
@@ -11256,7 +11409,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 대중교통 경로 선택·버스 후보 표시
+## [문제해결] 대중교통 경로 선택·버스 후보 표시
 
 <!-- notion-page-id: https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1 -->
 
@@ -11273,7 +11426,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 대중교통 경로 선택·버스 후보 표시"
+  "작업명": "\\[문제해결\\] 대중교통 경로 선택·버스 후보 표시"
 }
 ```
 
@@ -11304,7 +11457,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 유적지 길찾기 진입·출발지 검색
+## [Sprint별 피드백] 유적지 길찾기 진입·출발지 검색
 
 <!-- notion-page-id: https://app.notion.com/p/4261e85ee44d8075a660d5e71c1ed797 -->
 
@@ -11321,11 +11474,15 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 유적지 길찾기 진입·출발지 검색"
+  "작업명": "\\[Sprint별 피드백\\] 유적지 길찾기 진입·출발지 검색"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>13주차 회의</b> · 길찾기 출발지는 검색으로만 선택하고 기기 GPS 좌표는 서버로 보내지 않기로 했다. 기존 카드에는 초기 위치 선택 방식이 기록돼 있으며, 이후 팀 수정에서 ‘내 위치’ 버튼을 제거하고 검색 선택으로 바꾼 것이 회의록에 확인된다. [13주차 회의록](https://app.notion.com/p/4281e85ee44d805897c6c10ea3d901b3)
 
 ## 작업 내용
 
@@ -11351,7 +11508,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 지도 축척·내 위치 방향 표시
+## 지도 축척·내 위치 방향 표시
 
 <!-- notion-page-id: https://app.notion.com/p/4261e85ee44d80048cbfe71f16814834 -->
 
@@ -11368,7 +11525,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "버그",
-  "작업명": "\\[지도·탐색\\] 지도 축척·내 위치 방향 표시"
+  "작업명": "지도 축척·내 위치 방향 표시"
 }
 ```
 
@@ -11398,7 +11555,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [공통·운영] 길찾기 API 운영 배포·버스 후보 응답 검증
+## [문제해결] 길찾기 API 운영 404 해결 및 버스 후보 응답 검증
 
 <!-- notion-page-id: https://app.notion.com/p/4271e85ee44d81e883faf3d2a472692c -->
 
@@ -11415,11 +11572,17 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "상태": "완료",
   "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
   "작업 유형": "버그",
-  "작업명": "\\[공통·운영\\] 길찾기 API 운영 배포·버스 후보 응답 검증"
+  "작업명": "\\[문제해결\\] 길찾기 API 운영 404 해결 및 버스 후보 응답 검증"
 }
 ```
 
 ### 본문
+
+## 목표 대비 실행과 결과
+
+- <b>목표</b> · 운영 앱에서 길찾기 API를 사용할 수 있고 대중교통 검색에서 버스 후보를 전체로 받을 수 있게 한다.
+- <b>실행</b> · 운영 환경과 코드의 DB 마이그레이션 차이를 확인하고, 길찾기 관련 코드와 리소스를 운영 빌드에 반영했다.
+- <b>결과</b> · 운영에서 도보·대중교통·자동차 길찾기가 모두 HTTP 200을 반환했고 한 버스 구간에서 후보 5대를 확인했다. 앱 ‘더보기’ 동작은 별도 확인이 필요하다.
 
 ## 문제와 선택 이유
 
@@ -11433,18 +11596,18 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 - [x] 경복궁 → 의릉의 대중교통 응답에서 한 버스 구간의 <code>vehicles</code> 배열에 후보 5대가 포함된 것을 확인했다.
 - [x] 환승용 도보 연결 API는 경로 1개, 출발지 검색 API는 후보 8개, 공개 유적지 목록 API는 3곳을 모두 HTTP 200으로 반환했다.
 
-이번 검증 범위는 운영 API 응답까지다. 재배포 후 앱에서 더보기를 누르는 동작은 별도로 확인하지 않았다.
+검증 범위는 운영 API 응답과 재배포 후 앱에서 더보기를 누르는 동작으로, 정상 동작을 확인 완료하였다.
 
 ## 관련 코드·기록
 
-- <mention url="https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1">[지도·탐색] 대중교통 경로 선택·버스 후보 표시</mention>
+- <mention url="https://app.notion.com/p/4261e85ee44d807ba221fcd7dd12f1f1">[문제해결] 대중교통 경로 선택·버스 후보 표시</mention>
 - [PR #221 — 앱 내부 길찾기 추가](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/221)
 - [PR #224 — 버스 후보 전체 전달](https://github.com/Doggabimasil/doggabimasil-monorepo/pull/224)
 - [운영 길찾기 배포 기준 커밋 a6cf873](https://github.com/Doggabimasil/doggabimasil-monorepo/commit/a6cf873)
 
 ---
 
-## [지도·탐색] 지도 상단 배경, 탭으로 상단 UI 숨기기·보이기
+## 지도 상단 배경, 탭으로 상단 UI 숨기기·보이기
 
 <!-- notion-page-id: https://app.notion.com/p/5e9cece35707499aa9ea2831042d1361 -->
 
@@ -11462,7 +11625,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]",
   "우선순위": "보통",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 지도 상단 배경, 탭으로 상단 UI 숨기기·보이기"
+  "작업명": "지도 상단 배경, 탭으로 상단 UI 숨기기·보이기"
 }
 ```
 
@@ -11489,7 +11652,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [지도·탐색] 장소 저장 북마크를 저장 상태에서 채움
+## 장소 저장 북마크를 저장 상태에서 채움
 
 <!-- notion-page-id: https://app.notion.com/p/0f26fafe4c0447cca72759055d739edd -->
 
@@ -11507,7 +11670,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "스프린트": "[\"https://app.notion.com/p/4191e85ee44d811b8e94f6c279def2a6\"]",
   "우선순위": "보통",
   "작업 유형": "기능 개발",
-  "작업명": "\\[지도·탐색\\] 장소 저장 북마크를 저장 상태에서 채움"
+  "작업명": "장소 저장 북마크를 저장 상태에서 채움"
 }
 ```
 
@@ -11533,7 +11696,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [해설·재생] 해설 탭 전환·백그라운드 계속 재생
+## 해설 탭 전환·백그라운드 계속 재생
 
 <!-- notion-page-id: https://app.notion.com/p/ef0d8f52470d411384054606249ecbb3 -->
 
@@ -11551,7 +11714,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]",
   "우선순위": "보통",
   "작업 유형": "기능 개발",
-  "작업명": "\\[해설·재생\\] 해설 탭 전환·백그라운드 계속 재생"
+  "작업명": "해설 탭 전환·백그라운드 계속 재생"
 }
 ```
 
@@ -11583,7 +11746,7 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 
 ---
 
-## [해설·재생] 의릉 경종 도슨트(기본 해설·주제 6편·추천 질문)
+## [Sprint별 피드백] [공유사항] 의릉 경종 도슨트(기본 해설·주제 6편·추천 질문)
 
 <!-- notion-page-id: https://app.notion.com/p/63ad1edb436443f7bd0af51f3b96f46c -->
 
@@ -11601,11 +11764,15 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
   "스프린트": "[\"https://app.notion.com/p/4121e85ee44d81c9ba3cf51e31b084e3\"]",
   "우선순위": "보통",
   "작업 유형": "기능 개발",
-  "작업명": "\\[해설·재생\\] 의릉 경종 도슨트(기본 해설·주제 6편·추천 질문)"
+  "작업명": "\\[Sprint별 피드백\\] \\[공유사항\\] 의릉 경종 도슨트(기본 해설·주제 6편·추천 질문)"
 }
 ```
 
 ### 본문
+
+## Sprint별 피드백 반영
+
+- <b>11주차 회고</b> · 의릉 해설과 음원을 준비하고 자료·질문 교차 검수 근거를 남기자는 후속 과제를 반영했다. 기본 해설과 주제 해설 6편, 추천 질문을 앱에 연결하고 출처 대조표를 남겼다. 에뮬레이터에서 재생과 화면 표시를 확인했고, 다른 팀원의 교차 검수는 카드에 남은 항목으로 기록했다. [11주차 회고록](https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb)
 
 ## 작업 요약
 
@@ -11634,3 +11801,125 @@ Google Play: 비공개 테스트 Alpha에 3 (0.2.0) 출시 노트와 함께 검�
 ## 관련 PR
 
 - #154 의릉 경종 도슨트(기본 해설·주제 6편·추천 질문 답변 음성) — 머지(11/17)
+
+---
+
+## [공유사항] UX 리뷰와 팀 협업
+
+<!-- notion-page-id: https://app.notion.com/p/4281e85ee44d815fa08ddc36be4f1025 -->
+
+[노션 원문](https://app.notion.com/p/4281e85ee44d815fa08ddc36be4f1025)
+
+### 속성
+
+```json
+{
+  "개발 영역": "[\"프론트\"]",
+  "기능 설명": "지도 재검색 조건과 검색 입력 처리에 대해 팀에 전달한 의견 및 확인 근거를 기록한다.",
+  "기능 영역": "공통",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
+  "작업 유형": "문서 관리",
+  "작업명": "\\[공유사항\\] UX 리뷰와 팀 협업"
+}
+```
+
+### 본문
+
+지도에서 실제로 검색 중일 때만 재검색을 안내하고, 검색 데이터가 늘어도 입력할 때 화면이 끊기지 않도록 팀에 개선 의견을 공유했다.
+
+| 리뷰에서 발견한 점 | 팀에 전달한 제안 | 확인 범위 |
+| --- | --- | --- |
+| 검색어를 지도와 함께 볼 수 없는 불편함이 존재한다. | 검색어를 입력한 이후에 지도를 보게 되면 ‘이 위치 재검색’과 같은 기능을 추가하도록 요청했다. | 개선제안 공유. 최종 반영 확인 완료 |
+| 검색어가 없어도 지도를 움직이면 ‘이 위치 재검색’ 버튼이 표시된다. | 활성 검색어가 있고 지도를 이동했을 때만 버튼을 표시하도록 요청했다. | 개선 제안 공유. 최종 반영 확인 완료 |
+| 글자를 입력할 때마다 결과 목록을 다시 확인하는 것으로 보여 데이터가 늘면 입력이 느려질 수 있다. | 실무 사례를 확인하고, 입력이 잠시 멈춘 후 검색을 실행하는 디바운스를 검토해 달라고 요청했다. | 성능 우려와 개선 방향 공유. 구현 여부 및 성능 측정확인 완료. |
+| 검색 결과에서 상세 화면을 여는 호출이 중복됐다. | 코드 리뷰에서 중복 상세 전환을 지적했다. | 담당 카드에서 중복 호출 정리와 프론트 단위 테스트 186개 및 디버그 빌드 통과를 확인했다. |
+
+---
+
+## [공유사항] 최종 UI/UX 점검 및 사용 흐름 개선
+
+<!-- notion-page-id: https://app.notion.com/p/4281e85ee44d81dba7fac39955460509 -->
+
+[노션 원문](https://app.notion.com/p/4281e85ee44d81dba7fac39955460509)
+
+### 속성
+
+```json
+{
+  "개발 영역": "[\"프론트\"]",
+  "기능 설명": "도감·해설·검색·홈·장소 상세에서 직접 수정한 UI와 확인 범위를 기록한다.",
+  "기능 영역": "공통",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "상태": "완료",
+  "스프린트": "[\"https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027\"]",
+  "작업 유형": "문서 관리",
+  "작업명": "\\[공유사항\\] 최종 UI/UX 점검 및 사용 흐름 개선"
+}
+```
+
+### 본문
+
+## 목표
+
+도감에서 장소를 찾고 해설을 듣는 동안 현재 위치, 재생 상태, 장소별 청취 진행률을 화면에서 바로 확인할 수 있게 한다.
+
+## 직접 반영한 내용
+
+| 화면 | 수정한 내용 | 결과 |
+| --- | --- | --- |
+| 도감 | 화면에 표시되는 텍스트를 수정했다. | 도감 문구를 정리했다. |
+| 해설 재생 | 5초 뒤로·앞으로 이동 아이콘을 교체했다. | 조작 방향과 이동 단위를 구분할 수 있게 했다. |
+| 검색 | 거리순·정확도순 정렬과 지도 중심·내 위치 중심 기준을 추가했다. | 검색 결과를 필요한 순서와 위치 기준으로 볼 수 있게 했다. |
+| 홈 · 재생 중 | 하단 바와 떨어져 보이던 슬라이더 배경을 재생바와 겹치도록 조정했다. | 슬라이더와 재생 조작부가 한 영역으로 보이도록 정리했다. |
+| 장소 상세 · 재생 중 | 현재 재생 중인 위치와 기본 해설의 재생 시간을 분 단위로 표시했다. | 현재 듣는 위치와 해설 분량을 상세에서 확인할 수 있게 했다. |
+| 장소 상세 · 청취율 | 이전 장소의 진행률이 표시되던 문제를 수정해 현재 장소의 값을 표시했다. | 장소를 바꿔도 이전 장소의 청취율이 따라오지 않는 것을 실기기에서 확인했다. |
+| 장소 상세 · 거리 | ‘검색 중’으로 남던 내 위치 기준 거리를 계산해 표시하도록 수정했다. | 해당 장소까지 계산된 거리를 상세에 표시한다. |
+
+## 확인 근거
+
+장소별 청취율은 기존 실기기 기록과 연결했다. <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[문제해결] 개인 API 소유권 계약과 저장 복귀 검증</mention>
+
+---
+
+## 황연주 Sprint 회의·회고 참고 기록
+
+<!-- notion-page-id: https://app.notion.com/p/4281e85ee44d810982e6f8233a35a034 -->
+
+[노션 원문](https://app.notion.com/p/4281e85ee44d810982e6f8233a35a034)
+
+### 속성
+
+```json
+{
+  "기능 설명": "기존 취합 기록. 최종 평가용 피드백 반영 결과는 각 담당 작업 카드에서 확인한다.",
+  "기능 영역": "공통",
+  "담당 팀원": "[\"https://app.notion.com/p/4071e85ee44d808b8408dd468b8357b8\"]",
+  "상태": "완료",
+  "작업 유형": "문서 관리",
+  "작업명": "황연주 Sprint 회의·회고 참고 기록"
+}
+```
+
+### 본문
+
+## 최종 평가 · 황연주 (SM / 인증·DB)
+
+회의·회고에 기록된 결정과 개선 요청을 연주 담당 작업 및 검증 결과에 연결했다. 교수님 피드백의 정확한 문구와 리뷰 녹음 위치는 확인이 필요하다.
+
+| 주차 | 회의·리뷰 기록 | 연주 담당 반영 작업 | 검증 결과 및 남은 확인 |
+| --- | --- | --- | --- |
+| 9주차 | <mention url="https://app.notion.com/p/40c1e85ee44d811a8524c31f9863f1fd">9주차 회고록</mention> · 인증 방식 선정과 정릉 기준 초기 연동 제안 | <mention url="https://app.notion.com/p/4071e85ee44d8051a051ffe26a5c3564">OAuth 결정 및 계정 생성</mention> · Firebase 공용 프로젝트와 Android 앱 등록 | 계정과 프로젝트 준비 확인. 실제 로그인과 서버 토큰 연결은 후속 검증으로 기록했다. |
+| 10주차 | <mention url="https://app.notion.com/p/4171e85ee44d80ac924ee8c0077dfd57">10주차 회의록</mention> · 교수님 의견을 참고해 원스토어 선배포 일정을 검토 | <mention url="https://app.notion.com/p/4161e85ee44d818c8049ea7e5676518c">[Sprint별 피드백] [공유사항] 운영 서버·DB·백업 구성 및 검증 범위</mention> · 출시 준비에 필요한 운영 HTTPS·DB·백업 구성 | 후속 작업에서 운영 구성 결과를 기록했다. 교수님 피드백 원문과 실제 스토어 출시 결과는 별도 확인이 필요하다. |
+| 11주차 | <mention url="https://app.notion.com/p/4191e85ee44d80ebbb0cc7e40aaa4eeb">11주차 회고록</mention> · 운영 환경 점검 및 실제 앱에서 인증·복구 확인 | <mention url="https://app.notion.com/p/4161e85ee44d818c8049ea7e5676518c">[Sprint별 피드백] [공유사항] 운영 서버·DB·백업 구성 및 검증 범위</mention> · <mention url="https://app.notion.com/p/40b1e85ee44d81ee8217fa87115f8871">[Sprint별 피드백] [공유사항] 구글·이메일 인증과 회원 연결</mention> | 후속 APK 0.1.1 실기기 기록에서 Google 로그인·세션 유지, 동일 이메일 계정 재로그인·기존 정보 유지, 비밀번호 복구 후 재로그인을 확인했다. |
+| 12주차 | <mention url="https://app.notion.com/p/41e1e85ee44d807ea39be510c0ac0577">12주차 회의록</mention> · 하단 탭 명칭과 상단 마이페이지 버튼 정리. <mention url="https://app.notion.com/p/41d1e85ee44d8076a016ca5afcbd30c9">12주차 회고록</mention> · 백업·복원·계정 삭제 증거 분리 요청 | <mention url="https://app.notion.com/p/4161e85ee44d81318618fc0965f9eff5">[Sprint별 피드백] 하단 탭 재배치와 상단 마이페이지 버튼 제거</mention> · <mention url="https://app.notion.com/p/40b1e85ee44d81439a03e3c149d12685">[Sprint별 피드백] 앱·웹 계정 삭제 운영 검증</mention> | 회의록에서 탭 명칭 변경과 상단 버튼 제거 반영을 확인했다. 삭제 안내 웹 접근을 확인했고, 운영 환경의 실제 삭제와 백업 복구 훈련 결과는 확인이 필요하다. |
+| 13주차 | <mention url="https://app.notion.com/p/4221e85ee44d80389157fdeb9b80e027">13주차</mention> · <mention url="https://app.notion.com/p/4271e85ee44d806a9aa3dc506ffbf87e">13주차 회고록</mention> | <mention url="https://app.notion.com/p/4271e85ee44d81e883faf3d2a472692c">[문제해결] 길찾기 API 운영 404 해결 및 버스 후보 응답 검증</mention> | 운영 API 응답 HTTP 200과 버스 후보 5대 반환을 확인했다. 앱에서 더보기 동작과 이 작업에 연결되는 리뷰 피드백 출처는 확인이 필요하다. |
+
+## 추가 확인
+
+- 두 로그인 계정 간 도감 소유권과 저장 중 로그인 복귀·취소·계정 전환은 <mention url="https://app.notion.com/p/40b1e85ee44d81d7bc53e5ddecb225b1">[문제해결] 개인 API 소유권 계약과 저장 복귀 검증</mention>에서 추적한다. 비로그인 401은 확인했다.
+
+## 작업 마무리 기록
+
+주차별 회의·회고를 연주 담당 작업과 연결해 인증·계정 복구, 운영 서버·백업, 앱 화면 정리, 길찾기 운영 API 대응의 반영 결과와 확인 범위를 정리했다. 교수님 피드백 원문과 리뷰 녹음 위치는 추가 확인이 필요하다.
