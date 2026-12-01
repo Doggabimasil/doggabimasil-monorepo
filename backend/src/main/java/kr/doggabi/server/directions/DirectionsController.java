@@ -9,7 +9,9 @@ import java.util.function.Function;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +33,8 @@ import kr.doggabi.server.common.ApiException;
 
 @RestController
 public class DirectionsController {
+    private static final int MAX_ADDRESS_MATCHES = 8;
+    private static final int PLACE_CANDIDATES = 15;
     private static final int MAX_PROVIDER_BYTES = 4_000_000;
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
     // Official visitor guide points, also used by Android's SiteVisitLocation.
@@ -53,6 +57,8 @@ public class DirectionsController {
     private static final Pattern EXIT = Pattern.compile("(\\d+(?:-\\d+)?)\\s*번\\s*출구");
     private static final Pattern LINE = Pattern.compile("(\\d+)\\s*호선");
     private static final Pattern ADDRESS = Pattern.compile("(?:[로길읍면동리]\\s*\\d+(?:-\\d+)?|[시군구읍면동리])$");
+
+    private static final Pattern UNIVERSITY_NAME = Pattern.compile("대학교(?:\\s+\\S*캠퍼스)?$");
 
     private final JdbcTemplate jdbc;
     private final JsonMapper mapper;
@@ -203,7 +209,7 @@ public class DirectionsController {
         addressBudget.take();
         List<AddressMatch> matches = searchOrigins(address, origin);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new AddressResult(nearestFirst(matches, origin)));
+                .body(new AddressResult(matches));
     }
 
     private List<AddressMatch> searchOrigins(String query, Coordinates origin) {
@@ -214,18 +220,39 @@ public class DirectionsController {
             String spaced = EXIT.matcher(normalized).replaceAll("$1번 출구");
             for (String keyword : List.of(query, compact, spaced).stream().distinct().toList()) {
                 List<AddressMatch> matches = findExits(keyword, query, origin);
-                if (!matches.isEmpty()) return matches;
+                if (!matches.isEmpty()) return nearestFirst(matches, origin);
             }
             return List.of();
         }
         boolean addressFirst = ADDRESS.matcher(query).find();
-        List<AddressMatch> matches = lookupOrigins(query, !addressFirst, origin);
-        return matches.isEmpty() ? lookupOrigins(query, addressFirst, origin) : matches;
+        if (addressFirst) {
+            List<AddressMatch> addresses = lookupOrigins(query, false, null);
+            if (!addresses.isEmpty()) return nearestFirst(addresses, origin);
+        }
+        List<AddressMatch> places = lookupPlaceCandidates(query, origin);
+        if (!places.isEmpty()) return relevantFirst(places, query, origin);
+        return addressFirst ? List.of() : nearestFirst(lookupOrigins(query, false, null), origin);
+    }
+
+    private List<AddressMatch> lookupPlaceCandidates(String query, Coordinates origin) {
+        List<AddressMatch> relevant = lookupOrigins(query, true, null);
+        if (origin == null) return relevant;
+
+        List<AddressMatch> nearby;
+        try {
+            nearby = lookupOrigins(query, true, origin);
+        } catch (ApiException unavailable) {
+            if (relevant.isEmpty()) throw unavailable;
+            return relevant;
+        }
+        var candidates = new LinkedHashSet<>(relevant);
+        candidates.addAll(nearby);
+        return List.copyOf(candidates);
     }
 
     private List<AddressMatch> findExits(String keyword, String requested, Coordinates origin) {
         return lookupOrigins(keyword, true, origin).stream()
-                .filter(match -> matchesExit(match.address(), requested)).toList();
+                .filter(match -> matchesExit(match.address(), requested)).limit(MAX_ADDRESS_MATCHES).toList();
     }
 
     static boolean matchesExit(String placeName, String requested) {
@@ -245,13 +272,43 @@ public class DirectionsController {
     private List<AddressMatch> lookupOrigins(String query, boolean places, Coordinates origin) {
         String path = places ? "/v2/local/search/keyword.json" : "/v2/local/search/address.json";
         JsonNode provider = fetch(uri -> {
-            uri.path(path).queryParam("query", "{query}").queryParam("size", 8);
-            if (places && origin != null) {
-                uri.queryParam("x", origin.lng()).queryParam("y", origin.lat()).queryParam("sort", "distance");
+            uri.path(path).queryParam("query", "{query}");
+            if (places && origin == null) {
+                uri.queryParam("size", PLACE_CANDIDATES).queryParam("sort", "accuracy");
+            } else {
+                uri.queryParam("size", MAX_ADDRESS_MATCHES);
+                if (places) {
+                    uri.queryParam("x", origin.lng()).queryParam("y", origin.lat()).queryParam("sort", "distance");
+                }
             }
             return uri.build(query);
         });
         return places ? readOrigins(provider, true) : readAddresses(provider);
+    }
+
+    static List<AddressMatch> relevantFirst(List<AddressMatch> matches, String query, Coordinates origin) {
+        String name = compactName(query);
+        List<AddressMatch> exact = new ArrayList<>();
+        List<AddressMatch> aliases = new ArrayList<>();
+        List<AddressMatch> others = new ArrayList<>();
+        for (AddressMatch match : matches) {
+            if (compactName(match.address()).equals(name)) {
+                exact.add(match);
+            } else if (compactName(UNIVERSITY_NAME.matcher(match.address()).replaceFirst("대")).equals(name)) {
+                aliases.add(match);
+            } else {
+                others.add(match);
+            }
+        }
+        List<AddressMatch> ranked = new ArrayList<>(matches.size());
+        ranked.addAll(nearestFirst(exact, origin));
+        ranked.addAll(nearestFirst(aliases, origin));
+        ranked.addAll(others);
+        return ranked.stream().limit(MAX_ADDRESS_MATCHES).toList();
+    }
+
+    private static String compactName(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("\\s+", "");
     }
 
     static List<AddressMatch> nearestFirst(List<AddressMatch> matches, Coordinates origin) {
