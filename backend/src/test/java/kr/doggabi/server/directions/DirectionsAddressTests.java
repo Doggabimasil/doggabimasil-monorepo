@@ -3,11 +3,19 @@ package kr.doggabi.server.directions;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.queryParam;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class DirectionsAddressTests {
     private final JsonMapper mapper = JsonMapper.builder().build();
@@ -73,6 +81,59 @@ class DirectionsAddressTests {
 
         assertEquals(List.of(nearer, farther, campus),
                 DirectionsController.relevantFirst(List.of(campus, farther, nearer), "국민대", origin));
+    }
+
+    @Test
+    void placeSearchRecoversNearestSameNameFromDistanceResultsAndDeduplicates() {
+        var controller = new DirectionsController(null, mapper, "test-key", "", "");
+        var kakao = RestClient.builder().baseUrl("https://dapi.kakao.com");
+        var upstream = MockRestServiceServer.bindTo(kakao).build();
+        ReflectionTestUtils.setField(controller, "kakao", kakao.build());
+
+        upstream.expect(queryParam("sort", "accuracy")).andExpect(queryParam("size", "15"))
+                .andRespond(withSuccess("""
+                        {"documents":[
+                          {"place_name":"예시카페","address_name":"서울 중구","x":"126.978","y":"37.566"},
+                          {"place_name":"예시카페 베이커리","address_name":"서울 성북구","x":"127.017","y":"37.592"}
+                        ]}
+                        """, MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("sort", "distance"))
+                .andExpect(queryParam("x", "127.0173")).andExpect(queryParam("y", "37.5926"))
+                .andRespond(withSuccess("""
+                        {"documents":[
+                          {"place_name":"예시카페","address_name":"서울 성북구","x":"127.0172","y":"37.5927"},
+                          {"place_name":"예시카페 베이커리","address_name":"서울 성북구","x":"127.017","y":"37.592"}
+                        ]}
+                        """, MediaType.APPLICATION_JSON));
+
+        var response = controller.searchAddresses(
+                new DirectionsController.AddressQuery("예시카페", 37.5926, 127.0173));
+        assertEquals(List.of(
+                new DirectionsController.AddressMatch("예시카페", "서울 성북구", 37.5927, 127.0172),
+                new DirectionsController.AddressMatch("예시카페", "서울 중구", 37.566, 126.978),
+                new DirectionsController.AddressMatch("예시카페 베이커리", "서울 성북구", 37.592, 127.017)
+        ), response.getBody().matches());
+        upstream.verify();
+    }
+
+    @Test
+    void placeSearchKeepsRelevantResultsWhenDistanceLookupFails() {
+        var controller = new DirectionsController(null, mapper, "test-key", "", "");
+        var kakao = RestClient.builder().baseUrl("https://dapi.kakao.com");
+        var upstream = MockRestServiceServer.bindTo(kakao).build();
+        ReflectionTestUtils.setField(controller, "kakao", kakao.build());
+
+        upstream.expect(queryParam("sort", "accuracy")).andRespond(withSuccess("""
+                {"documents":[{"place_name":"예시카페","address_name":"서울 중구","x":"126.978","y":"37.566"}]}
+                """, MediaType.APPLICATION_JSON));
+        upstream.expect(queryParam("sort", "distance"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+
+        var response = controller.searchAddresses(
+                new DirectionsController.AddressQuery("예시카페", 37.5926, 127.0173));
+        assertEquals(List.of(new DirectionsController.AddressMatch("예시카페", "서울 중구", 37.566, 126.978)),
+                response.getBody().matches());
+        upstream.verify();
     }
 
     @Test

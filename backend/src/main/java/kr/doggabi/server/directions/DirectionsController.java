@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -228,9 +229,25 @@ public class DirectionsController {
             List<AddressMatch> addresses = lookupOrigins(query, false, null);
             if (!addresses.isEmpty()) return nearestFirst(addresses, origin);
         }
-        List<AddressMatch> places = lookupOrigins(query, true, null);
+        List<AddressMatch> places = lookupPlaceCandidates(query, origin);
         if (!places.isEmpty()) return relevantFirst(places, query, origin);
         return addressFirst ? List.of() : nearestFirst(lookupOrigins(query, false, null), origin);
+    }
+
+    private List<AddressMatch> lookupPlaceCandidates(String query, Coordinates origin) {
+        List<AddressMatch> relevant = lookupOrigins(query, true, null);
+        if (origin == null) return relevant;
+
+        List<AddressMatch> nearby;
+        try {
+            nearby = lookupOrigins(query, true, origin);
+        } catch (ApiException unavailable) {
+            if (relevant.isEmpty()) throw unavailable;
+            return relevant;
+        }
+        var candidates = new LinkedHashSet<>(relevant);
+        candidates.addAll(nearby);
+        return List.copyOf(candidates);
     }
 
     private List<AddressMatch> findExits(String keyword, String requested, Coordinates origin) {
