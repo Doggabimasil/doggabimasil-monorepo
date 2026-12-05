@@ -42,7 +42,7 @@
 
 | 유적지 지도 | 장소 상세 | 인물 해설 | AI 질문 | 개인 도감 |
 | --- | --- | --- | --- | --- |
-| <img src="docs/readme-assets/map.webp" width="160" alt="정릉·의릉·심우장이 표시된 유적지 지도"> | <img src="docs/readme-assets/heritage-detail.webp" width="160" alt="정릉 장소 상세와 해설 시작 버튼"> | <img src="docs/readme-assets/narration.webp" width="160" alt="신덕왕후 해설 재생 화면"> | <img src="docs/readme-assets/ai-question.webp" width="160" alt="지도 위에서 신덕왕후에게 질문하는 화면"> | <img src="docs/readme-assets/collection.png" width="160" alt="정릉·의릉·심우장이 보이는 개인 도감"> |
+| <img src="docs/readme-assets/map.webp" width="160" alt="정릉·의릉·심우장이 표시된 유적지 지도"> | <img src="docs/readme-assets/heritage-detail.webp" width="160" alt="정릉 장소 상세와 기본 해설·골라 듣기 목록"> | <img src="docs/readme-assets/narration.webp" width="160" alt="신덕왕후 해설 재생 화면"> | <img src="docs/readme-assets/ai-question.webp" width="160" alt="신덕왕후 AI 질문 화면과 추천 질문"> | <img src="docs/readme-assets/collection.png" width="160" alt="정릉·의릉·심우장의 수집 현황이 보이는 도깨비 도감"> |
 
 ## 사용법
 
