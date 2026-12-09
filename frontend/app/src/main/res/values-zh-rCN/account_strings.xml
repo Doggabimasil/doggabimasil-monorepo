@@ -20,7 +20,9 @@
     <string name="mypage_manage">账号管理</string>
     <string name="mypage_greeting">%1$s，一起去散步吧？</string>
     <string name="mypage_meeting_days">与鬼怪相识第%1$d天</string>
-    <string name="mypage_saved_count">已收藏%1$d处文化遗产</string>
+    <plurals name="mypage_saved_count">
+        <item quantity="other">已收藏%1$d处文化遗产</item>
+    </plurals>
     <string name="mypage_saved_loading">正在确认已收藏的文化遗产</string>
     <string name="mypage_saved_unavailable">无法加载已收藏的文化遗产数量</string>
     <string name="mypage_location">位置与通知</string>

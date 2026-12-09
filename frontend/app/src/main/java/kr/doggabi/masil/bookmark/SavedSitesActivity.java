@@ -11,7 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
@@ -28,7 +28,7 @@ import kr.doggabi.masil.map.SiteArtwork;
 import kr.doggabi.masil.ui.SystemInsets;
 
 /** 도감과 별개인 저장 장소 목록. 공개 지도 이동만 제공하며 청취·AI·위치를 요구하지 않는다. */
-public class SavedSitesActivity extends AppCompatActivity {
+public class SavedSitesActivity extends AppTextActivity {
     private LinearLayout cards;
     private TextView message,credits;
     private MaterialButton action;

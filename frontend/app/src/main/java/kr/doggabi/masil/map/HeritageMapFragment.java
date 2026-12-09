@@ -415,6 +415,7 @@ public class HeritageMapFragment extends Fragment {
                 updateAreaSearchMovement();
                 updateAreaSearchButton();
                 if (model.selection.listMode && model.selection.listSort != SiteListSort.ACCURACY) renderData();
+                highlightEntryMarkers();
             };
             ready.addOnCameraIdleListener(areaCameraIdleListener);
             ready.setLocale(mapLocale());
@@ -762,7 +763,7 @@ public class HeritageMapFragment extends Fragment {
                 binding.siteList.addView(header);
             }
             SiteListSort.Origin origin = sort == SiteListSort.DISTANCE ? listSortOrigin(center) : null;
-            for (Site site : sort.ordered(searchEmpty ? all : visibleSites, model.selection.query, origin, this::siteName)) {
+            for (Site site : sort.ordered(visibleSites, model.selection.query, origin, this::siteName)) {
                 ItemSiteFallbackBinding row = ItemSiteFallbackBinding.inflate(getLayoutInflater(), binding.siteList, false);
                 row.name.setText(siteName(site)); row.persona.setText(SiteArtwork.subtitle(requireContext(), site));
                 String address = SiteArtwork.displayAddress(requireContext(), site.siteId);
@@ -834,6 +835,19 @@ public class HeritageMapFragment extends Fragment {
                 });
             }
             scheduleMapFocus(all);
+            highlightEntryMarkers();
+        }
+    }
+
+    private void highlightEntryMarkers() {
+        if (model.entryMarkersHighlighted || map == null || !map.isLoaded() || isHidden() || cameraMoving
+                || model.selection.listMode || detailSiteId != null || !overlayAllowsPreview
+                || !model.selection.cameraFitted) return;
+        if (markers.highlightVisible(map, binding.naverMapHost.getWidth(), binding.naverMapHost.getHeight())) {
+            model.entryMarkersHighlighted = true;
+            handler.postDelayed(() -> {
+                if (markers != null) markers.clearHighlight();
+            }, 1800);
         }
     }
 
@@ -1184,6 +1198,10 @@ public class HeritageMapFragment extends Fragment {
         renderData();
     }
 
+    public void showVisitDetails(String siteId) {
+        if (binding != null) openDetail(siteId);
+    }
+
     private void openDetail(String siteId) {
         model.mapFocus.cancel();
         if (siteId == null) { notice(R.string.map_select_for_narration); return; }
@@ -1195,6 +1213,18 @@ public class HeritageMapFragment extends Fragment {
         renderData();
         binding.detail.detailScroll.scrollTo(0, 0);
         binding.detail.detailBack.requestFocus();
+        showFirstDetailGuide();
+    }
+
+    private void showFirstDetailGuide() {
+        android.content.SharedPreferences prefs = requireContext().getSharedPreferences(
+                "map_guides", android.content.Context.MODE_PRIVATE);
+        if (prefs.getBoolean("on_site_guide_seen", false)) return;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setMessage(R.string.narration_on_site_intro)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> { })
+                .show();
+        prefs.edit().putBoolean("on_site_guide_seen", true).apply();
     }
 
     /**

@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.lifecycle.Lifecycle;
 
 import com.google.firebase.FirebaseNetworkException;
@@ -24,7 +24,7 @@ import kr.doggabi.masil.ui.TopToast;
  * 인증 전에는 개인 기록 기능을 쓸 수 없으므로(PRD AUTH01) 뒤로 가면 로그아웃하고 시작 화면으로 돌아간다.
  * 다시 보내기 대기 시간은 VerifyMailCooldown이 계정별로 기억한다.
  */
-public class EmailVerifyActivity extends AppCompatActivity {
+public class EmailVerifyActivity extends AppTextActivity {
 
 	private static final String STATE_LINK_MODE = "linkMode";
 	private static final long POLL_MILLIS = 3000;

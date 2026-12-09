@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.firebase.FirebaseNetworkException;
@@ -31,7 +31,7 @@ import kr.doggabi.masil.ui.TopToast;
  * 06~09 이메일 로그인. 입력 전에는 버튼 비활성, 요청 중에는 로딩·입력 잠금.
  * 입력 오류(형식)와 인증 오류(계정 존재를 드러내지 않는 공통 문구)를 구분하고, 어떤 오류 뒤에도 입력값은 지우지 않는다.
  */
-public class EmailLoginActivity extends AppCompatActivity {
+public class EmailLoginActivity extends AppTextActivity {
 
 	private ActivityEmailLoginBinding binding;
 	private TextFieldState emailState;

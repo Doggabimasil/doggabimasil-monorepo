@@ -25,6 +25,7 @@ public final class MapViewModel extends AndroidViewModel {
 
     public final MapSelection selection = new MapSelection();
     public boolean entryLocationAttempted;
+    public boolean entryMarkersHighlighted;
     public final MapFocusRequest mapFocus = new MapFocusRequest();
     private final MutableLiveData<SiteRepository.State> state = new MutableLiveData<>();
     private final SiteRepository repository;

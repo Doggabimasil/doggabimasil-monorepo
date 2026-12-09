@@ -9,7 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,7 +21,7 @@ import kr.doggabi.masil.ui.SystemInsets;
  * 03 수집 획득 팝업. 서버 저장 결과가 CREATED일 때만 연다 (재저장·재전송 응답은 팝업 없음).
  * 카드 모서리의 도깨비불이 켜지는 짧은 연출만 두고, 소리·진동은 쓰지 않는다.
  */
-public class CollectionAcquiredActivity extends AppCompatActivity {
+public class CollectionAcquiredActivity extends AppTextActivity {
 
     private static final String EXTRA_SITE_ID = "acquired.siteId";
     private static final String EXTRA_SITE_NAME = "acquired.siteName";

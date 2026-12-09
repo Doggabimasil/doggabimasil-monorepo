@@ -10,7 +10,7 @@ import android.widget.FrameLayout;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -43,7 +43,7 @@ import kr.doggabi.masil.ui.TopToast;
  * 01 스플래시 → 02 시작하기. Google 로그인(03 대기 · 04 취소 토스트 · 05 첫 가입 동의),
  * 이메일 로그인 진입, 로그인 없이 둘러보기를 제공한다. 세션이 유효하면 스플래시에서 바로 다음 화면으로 간다.
  */
-public class StartActivity extends AppCompatActivity {
+public class StartActivity extends AppTextActivity {
 
 	private static final String TAG = "StartActivity";
 	private static final String STATE_CONSENTS = "consents";

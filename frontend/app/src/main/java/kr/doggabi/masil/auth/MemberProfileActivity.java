@@ -12,7 +12,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 
 import com.google.firebase.auth.FirebaseUser;
 
@@ -29,7 +29,7 @@ import kr.doggabi.masil.collection.CollectionHttp;
 import kr.doggabi.masil.databinding.ActivityMemberProfileBinding;
 import kr.doggabi.masil.ui.SystemInsets;
 
-public final class MemberProfileActivity extends AppCompatActivity {
+public final class MemberProfileActivity extends AppTextActivity {
     private static final String PATH = "/api/v1/members/me/profile";
     private final ExecutorService images = Executors.newSingleThreadExecutor();
     private FirebaseUser user;

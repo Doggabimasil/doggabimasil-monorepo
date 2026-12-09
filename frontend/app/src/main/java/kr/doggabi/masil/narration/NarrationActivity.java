@@ -27,7 +27,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -58,7 +58,7 @@ import kr.doggabi.masil.site.StoryContent;
  * 도깨비불: 선택한 장소의 기본 해설 재생과 인물 질문.
  * 연주 Figma 48:1755 · 51:1942 기준으로 전체 해설·미니·대화를 오간다.
  */
-public class NarrationActivity extends AppCompatActivity implements NarrationViewModel.Host {
+public class NarrationActivity extends AppTextActivity implements NarrationViewModel.Host {
 
     private static final long SEEK_STEP_MS = 5_000;
     /** 배속 버튼을 누를 때마다 이 순서로 바뀐다(최대 2배). */
@@ -905,37 +905,56 @@ public class NarrationActivity extends AppCompatActivity implements NarrationVie
             final int ticket = ++playbackLocationTicket;
             // 위치 확인은 최대 12초 걸릴 수 있어, 짧은 토스트 대신 결과가 나올 때까지 안내를 유지한다.
             showLocatingNotice();
-            java.util.concurrent.CompletableFuture.runAsync(() -> {
-                model.presenceGate.currentPresence(siteId, () -> ticket != playbackLocationTicket);
-                runOnUiThread(() -> {
-                    if (ticket == playbackLocationTicket) hideLocatingNotice();
-                    if (ticket != playbackLocationTicket || isFinishing() || isDestroyed()
-                            || !getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return;
-                    PresenceGate.Verdict verdict = model.presenceGate.check(siteId);
-                    if (verdict != PresenceGate.Verdict.ON_SITE) {
-                        Toast.makeText(this, verdict == PresenceGate.Verdict.OFF_SITE
-                                ? R.string.narration_not_on_site : R.string.narration_presence_unverified,
-                                Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    action.run();
-                });
-            });
+            java.util.concurrent.CompletableFuture.runAsync(
+                    () -> model.presenceGate.currentPresence(siteId, () -> ticket != playbackLocationTicket))
+                    .whenComplete((unused, error) -> runOnUiThread(() -> {
+                        if (ticket != playbackLocationTicket) return;
+                        hideLocatingNotice();
+                        if (isFinishing() || isDestroyed()) return;
+                        PresenceGate.Verdict verdict = error == null ? model.presenceGate.check(siteId)
+                                : PresenceGate.Verdict.UNVERIFIED;
+                        if (verdict != PresenceGate.Verdict.ON_SITE) {
+                            boolean offSite = verdict == PresenceGate.Verdict.OFF_SITE;
+                            showPlaybackNotice(offSite ? R.string.narration_not_on_site
+                                            : R.string.narration_presence_unverified,
+                                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG,
+                                    offSite ? () -> openVisitDetails(siteId) : null);
+                            return;
+                        }
+                        action.run();
+                    }));
         });
     }
 
     private void showLocatingNotice() {
+        showPlaybackNotice(R.string.narration_locating,
+                com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE, null);
+    }
+
+    private void openVisitDetails(String siteId) {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        if (homeTab != TAB_MAP) selectHomeTab(TAB_MAP);
+        if (getSupportFragmentManager().findFragmentById(R.id.homeMapHost) instanceof HeritageMapFragment map) {
+            map.showVisitDetails(siteId);
+        }
+    }
+
+    private void showPlaybackNotice(@StringRes int message, int duration, Runnable action) {
         hideLocatingNotice();
         View root = findViewById(android.R.id.content);
         if (root == null) return;
-        locatingNotice = com.google.android.material.snackbar.Snackbar.make(root, R.string.narration_locating,
-                        com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE)
+        locatingNotice = com.google.android.material.snackbar.Snackbar.make(root, message, duration)
                 .setBackgroundTint(getColor(R.color.bg_surface))
                 .setTextColor(getColor(R.color.text_primary));
         View nav = findViewById(R.id.homeBottomNav);
         if (nav != null && nav.getVisibility() == View.VISIBLE) locatingNotice.setAnchorView(nav);
+        if (action != null) {
+            locatingNotice.setAction(R.string.narration_visit_details, view -> action.run())
+                    .setActionTextColor(getColor(R.color.accent_dokkaebi));
+        }
         locatingNotice.show();
     }
+
 
     private void hideLocatingNotice() {
         if (locatingNotice != null) locatingNotice.dismiss();

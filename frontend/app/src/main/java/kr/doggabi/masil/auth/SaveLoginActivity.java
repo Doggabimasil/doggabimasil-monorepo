@@ -2,10 +2,10 @@ package kr.doggabi.masil.auth;
 import android.app.Activity;
 import android.content.*;
 import android.os.*;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import java.util.UUID;
 /** Authentication trampoline. Drafts and return context deliberately do not survive process death. */
-public class SaveLoginActivity extends AppCompatActivity {
+public class SaveLoginActivity extends AppTextActivity {
  public static final int RESULT_DISCARD = RESULT_FIRST_USER;
  private static SaveLoginContext pending;
  private static String ticket;
