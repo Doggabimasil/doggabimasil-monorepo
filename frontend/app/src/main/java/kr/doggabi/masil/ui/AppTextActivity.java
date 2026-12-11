@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.narration.AudioSettings;
 
 /** Applies the app text preference on top of the device's font scale. */
 public abstract class AppTextActivity extends AppCompatActivity {
@@ -28,7 +29,12 @@ public abstract class AppTextActivity extends AppCompatActivity {
     }
 
     protected static boolean usesLargeText(Context context) {
-        return textPreferences(context).getBoolean(LARGE_TEXT, false);
+        SharedPreferences preferences = textPreferences(context);
+        if (!preferences.contains(LARGE_TEXT)) {
+            // Upgrades inherit the old setting once. Later text choices are independent.
+            preferences.edit().putBoolean(LARGE_TEXT, AudioSettings.largeTranscript(context)).apply();
+        }
+        return preferences.getBoolean(LARGE_TEXT, false);
     }
 
     protected static void setLargeText(Context context, boolean large) {
