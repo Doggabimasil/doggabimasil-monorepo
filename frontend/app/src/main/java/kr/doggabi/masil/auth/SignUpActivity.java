@@ -12,7 +12,7 @@ import android.util.Base64;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.content.ContextCompat;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -26,7 +26,7 @@ import kr.doggabi.masil.ui.SystemInsets;
 import kr.doggabi.masil.ui.TextFieldState;
 
 /** 10 가입 · 정보 입력: 닉네임 · 이메일 · 비밀번호(규칙 안내 유지). 다음 → 11 약관 동의. */
-public class SignUpActivity extends AppCompatActivity {
+public class SignUpActivity extends AppTextActivity {
 
 	private ActivitySignUpBinding binding;
 	private TextFieldState emailState;

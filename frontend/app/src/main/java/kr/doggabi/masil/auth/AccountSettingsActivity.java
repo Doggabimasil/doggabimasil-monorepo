@@ -4,7 +4,7 @@ import android.text.InputType;
 import android.content.Intent;
 import android.widget.*;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.*;
 import androidx.credentials.exceptions.GetCredentialException;
@@ -14,7 +14,7 @@ import com.google.firebase.auth.*;
 import kr.doggabi.masil.R;
 import kr.doggabi.masil.ui.SystemInsets;
 /** Owns account UI only. Firebase reauthentication and server deletion are separate steps. */
-public class AccountSettingsActivity extends AppCompatActivity {
+public class AccountSettingsActivity extends AppTextActivity {
  public static final String EXTRA_MANAGE = "account.manage";
  private FirebaseUser user;
  private MemberApi.Member member;

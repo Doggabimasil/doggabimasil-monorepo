@@ -17,7 +17,7 @@ import android.view.Surface;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.button.MaterialButton;
@@ -47,7 +47,7 @@ import kr.doggabi.masil.location.MapLocationFix;
 import okhttp3.Call;
 import kr.doggabi.masil.ui.SystemInsets;
 
-public final class SiteDirectionsActivity extends AppCompatActivity {
+public final class SiteDirectionsActivity extends AppTextActivity {
     private static final String MODE = "mode";
     private static final String PREVIEW = "preview";
     private static final String GUIDANCE = "guidance";

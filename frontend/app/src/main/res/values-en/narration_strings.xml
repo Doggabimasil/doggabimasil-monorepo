@@ -76,4 +76,6 @@
     <string name="narration_narrator">A story told by %1$s</string>
     <string name="persona_chat_title">Talk with %1$s</string>
     <string name="question_text_hint">Type your question</string>
+    <string name="narration_visit_details">Visitor information</string>
+    <string name="narration_on_site_intro">Narration and AI questions are available only on site.</string>
 </resources>

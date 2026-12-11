@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
@@ -21,7 +21,7 @@ import kr.doggabi.masil.ui.SystemInsets;
 import kr.doggabi.masil.ui.TopToast;
 
 /** 11 가입 · 약관 동의 (05와 같은 항목·순서). 동의하고 가입하기 → 계정 생성 · 인증 메일 발송 → 12 메일 인증 대기. */
-public class SignUpConsentActivity extends AppCompatActivity {
+public class SignUpConsentActivity extends AppTextActivity {
 
 	private static final String STATE_CONSENTS = "consents";
 

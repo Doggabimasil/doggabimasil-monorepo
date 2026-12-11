@@ -23,6 +23,7 @@ import kr.doggabi.masil.site.Site;
 /** Registry belongs to a view, never to the retained model. */
 final class SiteMarkerRenderer {
     private final Map<String, SiteMarker> markers = new HashMap<>();
+    private final Set<String> highlighted = new HashSet<>();
     private final Context context;
     private final MapScaleBar scaleBar;
     private final Map<String, MarkerIcon> icons = new HashMap<>();
@@ -42,7 +43,10 @@ final class SiteMarkerRenderer {
         Set<String> wanted = new HashSet<>();
         for (Site site : sites) wanted.add(site.siteId);
         for (String id : new HashSet<>(markers.keySet())) {
-            if (!wanted.contains(id)) markers.remove(id).marker().setMap(null);
+            if (!wanted.contains(id)) {
+                highlighted.remove(id);
+                markers.remove(id).marker().setMap(null);
+            }
         }
         lastZoom = map.getCameraPosition().zoom;
         lastDetailed = scaleBar.isTwoKilometersOrCloser(map);
@@ -69,7 +73,7 @@ final class SiteMarkerRenderer {
                 icon = icon(site.siteId, kr.doggabi.masil.site.SiteNames.site(context, site.siteId, site.name), selected);
                 icons.put(iconKey, icon);
             }
-            SiteMarker entry = new SiteMarker(marker, icon, selected ? selectedDot : dot);
+            SiteMarker entry = new SiteMarker(site.siteId, marker, icon, selected ? selectedDot : dot);
             markers.put(site.siteId, entry);
             applyZoom(entry, lastZoom, lastDetailed);
             marker.setZIndex(selected ? 1 : 0);
@@ -89,6 +93,7 @@ final class SiteMarkerRenderer {
     private void applyZoom(SiteMarker entry, double zoom, boolean detailed) {
         MarkerIcon icon = detailed ? entry.detail() : entry.dot();
         double scale = detailed ? Math.max(.72, Math.min(1.25, Math.pow(1.2, zoom - 16.5))) : 1;
+        if (highlighted.contains(entry.siteId())) scale *= 1.3;
         Marker marker = entry.marker();
         if (marker.getIcon() != icon.image) {
             marker.setIcon(icon.image);
@@ -100,7 +105,27 @@ final class SiteMarkerRenderer {
         if (marker.getHeight() != height) marker.setHeight(height);
     }
 
+    boolean highlightVisible(NaverMap map, int width, int height) {
+        for (SiteMarker entry : markers.values()) {
+            PointF point = map.getProjection().toScreenLocation(entry.marker().getPosition());
+            if (point.x >= 0 && point.x < width && point.y >= 0 && point.y < height) {
+                highlighted.add(entry.siteId());
+                applyZoom(entry, lastZoom, lastDetailed);
+            }
+        }
+        return !highlighted.isEmpty();
+    }
+
+    void clearHighlight() {
+        for (String id : new HashSet<>(highlighted)) {
+            highlighted.remove(id);
+            SiteMarker entry = markers.get(id);
+            if (entry != null) applyZoom(entry, lastZoom, lastDetailed);
+        }
+    }
+
     void clear() {
+        highlighted.clear();
         for (SiteMarker entry : markers.values()) {
             entry.marker().setOnClickListener(null);
             entry.marker().setMap(null);
@@ -125,7 +150,7 @@ final class SiteMarkerRenderer {
         return new MarkerIcon(OverlayImage.fromBitmap(bitmap), size, size, .5f);
     }
 
-    private record SiteMarker(Marker marker, MarkerIcon detail, MarkerIcon dot) { }
+    private record SiteMarker(String siteId, Marker marker, MarkerIcon detail, MarkerIcon dot) { }
 
     private MarkerIcon icon(String siteId, String name, boolean selected) {
         float dp = context.getResources().getDisplayMetrics().density;

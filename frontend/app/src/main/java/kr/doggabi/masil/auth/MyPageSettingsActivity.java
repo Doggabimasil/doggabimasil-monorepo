@@ -13,7 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
@@ -27,7 +27,7 @@ import kr.doggabi.masil.ui.SystemInsets;
 import java.io.File;
 import java.io.IOException;
 
-public final class MyPageSettingsActivity extends AppCompatActivity {
+public final class MyPageSettingsActivity extends AppTextActivity {
     private static final String PAGE = "settings.page";
     private static final String DOCUMENT = "settings.document";
     /** 오픈소스·저작물 고지 원문. 라이브러리·글꼴·사진을 더하면 이 파일도 함께 고친다. */
@@ -85,7 +85,7 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
             accessibility();
         } else if (page == R.string.settings_text_size) {
             LinearLayout options = card(R.color.mypage_card);
-            boolean large = AudioSettings.largeTranscript(this);
+            boolean large = usesLargeText(this);
             row(options, R.string.settings_normal, null, state(!large), () -> selectTextSize(false));
             row(options, R.string.settings_large, null, state(large), () -> selectTextSize(true));
         } else if (page == R.string.mypage_storage) {
@@ -128,7 +128,7 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
 
     private void accessibility() {
         LinearLayout options = card(R.color.mypage_card);
-        link(options, R.string.settings_text_size, getString(AudioSettings.largeTranscript(this)
+        link(options, R.string.settings_text_size, getString(usesLargeText(this)
                         ? R.string.settings_large : R.string.settings_normal),
                 () -> open(this, R.string.settings_text_size));
         link(options, R.string.settings_contrast, getString(R.string.settings_contrast_hint),
@@ -158,7 +158,7 @@ public final class MyPageSettingsActivity extends AppCompatActivity {
     }
 
     private void selectTextSize(boolean large) {
-        AudioSettings.setLargeTranscript(this, large);
+        setLargeText(this, large);
         finish();
     }
 

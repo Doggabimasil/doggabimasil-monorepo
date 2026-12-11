@@ -76,4 +76,6 @@
     <string name="narration_narrator">%1$s讲述的故事</string>
     <string name="persona_chat_title">与%1$s聊天</string>
     <string name="question_text_hint">用文字提问</string>
+    <string name="narration_visit_details">参观指南</string>
+    <string name="narration_on_site_intro">只有到达现场后才能收听讲解并向 AI 提问。</string>
 </resources>

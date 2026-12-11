@@ -113,7 +113,7 @@ final class MyPageView {
                 R.string.mypage_manage_caption, manage);
         BookmarkApi.list(user, result -> {
             if (AuthSession.currentUser(activity) != user) return;
-            savedCount.setText(result.ok() ? activity.getString(R.string.mypage_saved_count, result.value.size())
+            savedCount.setText(result.ok() ? activity.getResources().getQuantityString(R.plurals.mypage_saved_count, result.value.size(), result.value.size())
                     : activity.getString(R.string.mypage_saved_unavailable));
         });
     }

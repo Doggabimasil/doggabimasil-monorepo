@@ -82,4 +82,6 @@
     <string name="narration_narrator">%1$s 들려주는 이야기</string>
     <string name="persona_chat_title">%1$s 이야기</string>
     <string name="question_text_hint">궁금한 점을 글자로 물어보기</string>
+    <string name="narration_visit_details">방문 안내</string>
+    <string name="narration_on_site_intro">해설과 AI 질문은 현장에서만 이용할 수 있어요.</string>
 </resources>

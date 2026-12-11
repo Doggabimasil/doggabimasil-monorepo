@@ -14,7 +14,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
+import kr.doggabi.masil.ui.AppTextActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -33,7 +33,7 @@ import kr.doggabi.masil.ui.SystemInsets;
  * 02 도감 상세: 내가 모은 이야기 하나와 저장한 대화 요약·출처.
  * 해설 재생·다시 듣기 진입은 두지 않는다 (PRD v1.1). 요약이 없으면 없다고 안내하고 생성하지 않는다.
  */
-public class CollectionDetailActivity extends AppCompatActivity {
+public class CollectionDetailActivity extends AppTextActivity {
 
     private static final String EXTRA_SITE_ID = "collection.siteId";
     private static final String EXTRA_STORY_ID = "collection.storyId";

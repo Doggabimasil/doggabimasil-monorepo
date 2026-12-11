@@ -20,7 +20,10 @@
     <string name="mypage_manage">Manage account</string>
     <string name="mypage_greeting">%1$s, ready for a stroll?</string>
     <string name="mypage_meeting_days">Day %1$d with Dokkaebi</string>
-    <string name="mypage_saved_count">%1$d saved heritage sites</string>
+    <plurals name="mypage_saved_count">
+        <item quantity="one">%1$d saved heritage site</item>
+        <item quantity="other">%1$d saved heritage sites</item>
+    </plurals>
     <string name="mypage_saved_loading">Checking saved heritage sites</string>
     <string name="mypage_saved_unavailable">Couldn\'t load your saved heritage sites</string>
     <string name="mypage_location">Location &amp; notifications</string>
