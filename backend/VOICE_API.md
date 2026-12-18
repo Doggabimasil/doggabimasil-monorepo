@@ -6,13 +6,14 @@ Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **�
 
 | 환경 변수 | 설명 |
 |---|---|
-| `VOICE_PROVIDER` | 기본 `openai`. `gemini`는 무료 등급 하루 10회 한도라 시험용으로만 쓴다 |
+| `VOICE_PROVIDER` | 기본 `openai-realtime`(OpenAI Realtime API로 낭독). `openai`(Speech API)는 2027-01-06 모델 종료 전까지 되돌림용, `gemini`는 무료 등급 하루 10회 한도라 시험용으로만 쓴다 |
 | `OPENAI_API_KEY` 또는 `OPENAI_API_KEY_FILE` | OpenAI 사용 시 둘 중 **하나만** 설정. 파일은 저장소 밖 절대 경로. 없으면 서버는 뜨고 음성 API만 `503 VOICE_NOT_CONFIGURED` |
-| `VOICE_OPENAI_MODEL` | 기본 `gpt-4o-mini-tts-2025-12-15` |
+| `VOICE_OPENAI_REALTIME_MODEL` | 기본 `gpt-realtime-2.1-mini`(`openai-realtime`일 때) |
+| `VOICE_OPENAI_MODEL` | 기본 `gpt-4o-mini-tts-2025-12-15`. `VOICE_PROVIDER=openai`일 때만 쓰며 2027-01-06에 종료된다 |
 | `GEMINI_API_KEY` 또는 `GEMINI_API_KEY_FILE`, `VOICE_MODEL` | `VOICE_PROVIDER=gemini`일 때만. 모델 기본 `gemini-3.8-flash-tts` |
 | `VOICE_JEONGNEUNG` | 신덕왕후 목소리. OpenAI 기본 `coral`(2026-11-11 샘플 비교로 확정). Gemini로 바꾸면 `Kore` |
 
-말투 지시(`doggabi.voice.instructions.*`)는 OpenAI에만 낭독 문장과 분리해 보낸다. Gemini TTS는 지시를 소리 내어 읽으므로 보내지 않는다. OpenAI 스트리밍 WAV의 길이 헤더는 서버가 실제 길이로 고쳐 돌려준다.
+말투 지시(`doggabi.voice.instructions.*`)는 OpenAI에만 낭독 문장과 분리해 보낸다(Realtime은 세션 instructions, Speech API는 `instructions` 필드). Gemini TTS는 지시를 소리 내어 읽으므로 보내지 않는다. OpenAI 스트리밍 WAV의 길이 헤더는 서버가 실제 길이로 고쳐 돌려준다.
 
 키는 요청 헤더(OpenAI `Authorization`, Gemini `x-goog-api-key`)로만 보내고 URL·로그에 남기지 않는다. 리다이렉트는 따르지 않는다. 공급자 오류는 상태 코드만 기록하며 요청 문장·응답 본문은 로그에 남기지 않는다.
 
@@ -26,9 +27,10 @@ Java 17 / Spring Boot · 대상 back-develop. 기본 해설과 AI 답변을 **�
 
 성공: `200 audio/wav`(24kHz·16bit·모노) 바이트. 헤더 `X-Voice-Name`(목소리), `X-Voice-Cache`(HIT/MISS), `X-Voice-Synthetic: true`, `Cache-Control: no-store`.
 
+- `openai-realtime`은 요청마다 Realtime WebSocket 세션을 하나 열어 문장을 읽게 한다(`reasoning.effort: minimal`, 24kHz PCM → WAV). 대화 모델이 문장을 바꿔 읽는 것을 막기 위해 오디오 자막을 원문과 비교하며, 공백·문장부호·대소문자 외의 차이가 있으면 `502 VOICE_PROVIDER_FAILED`로 돌려 앱의 기기 TTS·글자 대체 흐름을 따른다.
 - 문장은 공백·줄바꿈을 한 칸으로 정리한 뒤 1~500자(코드 포인트)다. 앱은 **검수된 해설 문단이나 RAG의 정상·부분 답변 본문만** 보낸다. 근거 부족·거절·명확화는 음성으로 만들지 않는다(글자만).
 - OpenAI는 낭독 문장을 바꾸지 않고 별도 `instructions`로 말투를 지정한다. Gemini 경로에는 말투 지시를 보내지 않고 지원하는 목소리 이름으로 인물을 고정한다.
-- 정릉 신덕왕후는 `coral`, 의릉 경종은 `cedar`, 심우장 한용운은 `onyx`로 설정한다. 각 장소의 말투 지시는 별도 `instructions` 필드에 전달한다. 실제 인물의 육성을 재현한 것이 아닌 합성 연출이다. 알려지지 않은 장소는 `404 VOICE_PERSONA_NOT_FOUND`.
+- 정릉 신덕왕후는 `coral`, 의릉 경종은 `cedar`, 심우장 한용운은 `ash`로 설정한다. Realtime 목소리에는 `onyx`가 없어 심우장 즉석 답변은 `ash`이고, 미리 만든 심우장 해설·추천 답변 음원은 `onyx` 그대로다(통일 여부는 별도 결정). 각 장소의 말투 지시는 별도 `instructions` 필드에 전달한다. 실제 인물의 육성을 재현한 것이 아닌 합성 연출이다. 알려지지 않은 장소는 `404 VOICE_PERSONA_NOT_FOUND`.
 
 ## 비용·남용 방지
 
