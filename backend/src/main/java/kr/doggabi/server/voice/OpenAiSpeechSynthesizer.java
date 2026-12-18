@@ -25,11 +25,12 @@ import java.util.Arrays;
 import kr.doggabi.server.voice.SpeechSynthesizer.SynthesisException.Kind;
 
 /**
- * OpenAI speech API로 문장을 읽는다. 말투 지시는 낭독 문장과 분리된 instructions로 보내므로 소리 내어 읽히지 않는다.
+ * OpenAI speech API(gpt-4o-mini-tts)로 문장을 읽는다. 이 모델 계열은 2027-01-06에 종료되므로 VOICE_PROVIDER=openai로 되돌릴 때만 쓴다.
+ * 말투 지시는 낭독 문장과 분리된 instructions로 보내므로 소리 내어 읽히지 않는다.
  * 키는 OPENAI_API_KEY 또는 저장소 밖 파일을 가리키는 OPENAI_API_KEY_FILE로만 받으며 로그에 남기지 않는다. 자동 재시도는 하지 않는다.
  */
 @Component
-@ConditionalOnProperty(name = "doggabi.voice.provider", havingValue = "openai", matchIfMissing = true)
+@ConditionalOnProperty(name = "doggabi.voice.provider", havingValue = "openai")
 public class OpenAiSpeechSynthesizer implements SpeechSynthesizer {
 
 	private static final Logger log = LoggerFactory.getLogger(OpenAiSpeechSynthesizer.class);

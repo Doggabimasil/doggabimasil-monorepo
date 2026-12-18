@@ -112,9 +112,9 @@ class VoiceApiTests {
         speech("good", "UIREUNG", "의릉입니다. " + uid)
                 .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "cedar"));
         speech("good", "SIMWOOJANG", "심우장입니다. " + uid)
-                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "onyx"));
+                .andExpect(status().isOk()).andExpect(header().string("X-Voice-Name", "ash"));
         verify(synthesizer).synthesize(contains("의릉"), eq("cedar"), contains("경종"));
-        verify(synthesizer).synthesize(contains("심우장"), eq("onyx"), contains("한용운"));
+        verify(synthesizer).synthesize(contains("심우장"), eq("ash"), contains("한용운"));
     }
 
 	@Test
